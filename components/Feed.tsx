@@ -138,6 +138,9 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
     };
 
     const onWheel = (e: WheelEvent) => {
+      // Wheel inside a chart belongs to the chart (zoom/pan) — never page
+      // the feed from it.
+      if ((e.target as HTMLElement | null)?.closest?.(".chart-fs")) return;
       userTouchedRef.current = true;
       const now = Date.now();
       const gap = now - prevWheelAt;
