@@ -45,7 +45,7 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
         </div>
       </div>
       <div className="glass h-[clamp(110px,17vh,190px)] overflow-hidden rounded-2xl border border-primary/30">
-        <Candles projectId="system" metric="ppc" tf={tf} />
+        <Candles projectId="system" metric="ppc" tf={tf} title="OUTDOOR INDEX" value={`$${ppc.toFixed(2)}`} />
       </div>
       <div className="mt-1 flex items-center justify-between">
         <div className="glass flex rounded-full border p-0.5">

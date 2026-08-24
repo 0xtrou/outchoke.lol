@@ -130,7 +130,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       </section>
 
-      <section className="mx-auto mt-8 w-[min(96vw,1180px)]">
+      <section className="mx-auto mt-8 w-full max-w-[1180px] px-4 sm:px-6">
         <DetailsChart
           projectId={p.id}
           name={p.name}

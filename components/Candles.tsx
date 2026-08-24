@@ -2,12 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { Maximize2, Minimize2 } from "lucide-react";
 import type { Chart, KLineData } from "klinecharts";
-
-/** Cached klinecharts module — enables synchronous dispose on remount
- *  (a stale async dispose was killing the NEW chart on the same host node
- *  whenever a slide remounted, leaving the chart blank until a tf click). */
-let kline: typeof import("klinecharts") | null = null;
 import type { Candle } from "@/lib/candles";
 import { subscribeChartTick } from "@/lib/chartTick";
 
@@ -15,7 +11,14 @@ interface CandlesProps {
   projectId: string;
   metric: "usd" | "taps" | "ppc";
   tf: number; // seconds
+  title?: string; // fullscreen header
+  value?: string; // current value chip
 }
+
+/** Cached klinecharts module — enables synchronous dispose on remount
+ *  (a stale async dispose was killing the NEW chart on the same host node
+ *  whenever a slide remounted, leaving the chart blank until a tf click). */
+let kline: typeof import("klinecharts") | null = null;
 
 function cssVar(name: string): string {
   if (typeof window === "undefined") return "#888888";
@@ -54,10 +57,10 @@ async function fetchCandles(projectId: string, metric: string, tf: number): Prom
 /**
  * TradingView-style candle chart (KLineCharts v10). "Price" = cumulative
  * metric, so every candle is the pump. Live votes/taps nudge the last bar
- * via the per-project chart-tick store → subscribeBar callback — only events
- * for THIS project trigger a refetch, throttled to ~4/s in bursts.
+ * via the per-project chart-tick store → subscribeBar callback. Fullscreen
+ * mode (pro trading view) on every instance.
  */
-export function Candles({ projectId, metric, tf }: CandlesProps) {
+export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<Chart | null>(null);
   const barCbRef = useRef<((d: KLineData) => void) | null>(null);
@@ -65,6 +68,7 @@ export function Candles({ projectId, metric, tf }: CandlesProps) {
   propsRef.current = { projectId, metric, tf };
   const { resolvedTheme } = useTheme();
   const [tick, setTick] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
 
   // Scoped live ticks for this chart's project only.
   useEffect(() => subscribeChartTick(projectId, () => setTick((t) => t + 1)), [projectId]);
@@ -127,7 +131,7 @@ export function Candles({ projectId, metric, tf }: CandlesProps) {
       chartRef.current = null;
       if (kline && hostRef.current) kline.dispose(hostRef.current);
     };
-  }, []);
+  }, [fullscreen]); // re-init when entering/leaving fullscreen (host re-parents)
 
   // metric / timeframe change → new symbol identity reloads via the loader
   useEffect(() => {
@@ -198,7 +202,7 @@ export function Candles({ projectId, metric, tf }: CandlesProps) {
     const onInit = () => apply();
     window.addEventListener("outdoor-chart-init", onInit);
     return () => window.removeEventListener("outdoor-chart-init", onInit);
-  }, [resolvedTheme]);
+  }, [resolvedTheme, fullscreen]);
 
   // live nudge: refetch and push the last bar through subscribeBar
   useEffect(() => {
@@ -217,5 +221,57 @@ export function Candles({ projectId, metric, tf }: CandlesProps) {
     };
   }, [tick]);
 
-  return <div ref={hostRef} className="h-full w-full" />;
+  // ESC exits fullscreen; lock background scroll while in it
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [fullscreen]);
+
+  const chartNode = <div ref={hostRef} className="h-full w-full" />;
+
+  if (fullscreen) {
+    return (
+      <div className="fixed inset-0 z-[120] flex flex-col bg-background/95 p-3 backdrop-blur sm:p-6">
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2 text-sm font-black uppercase tracking-widest">
+            <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
+            <span className="truncate">
+              {title ?? "OUTDOOR"} <span className="text-primary">· $/tap</span>
+            </span>
+            {value && <span className="text-primary tabular-nums">{value}</span>}
+          </div>
+          <button
+            onClick={() => setFullscreen(false)}
+            className="glass rounded-full border p-2 hover:text-primary"
+            aria-label="exit fullscreen"
+          >
+            <Minimize2 className="size-4" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 rounded-2xl border">{chartNode}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="group relative h-full w-full">
+      {chartNode}
+      <button
+        onClick={() => setFullscreen(true)}
+        className="glass absolute right-10 top-2 z-10 rounded-lg border p-1.5 text-muted-foreground opacity-50 transition-opacity hover:text-primary hover:opacity-100 focus-visible:opacity-100"
+        aria-label="fullscreen chart"
+      >
+        <Maximize2 className="size-3.5" />
+      </button>
+    </div>
+  );
 }

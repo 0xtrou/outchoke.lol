@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Nav } from "@/components/Nav";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -71,7 +72,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
-          {children}
+          <Nav />
+          {/* sidebar (lg+) occupies the left rail — content shifts right */}
+          <div className="lg:pl-56">{children}</div>
           <Toaster position="top-center" richColors />
         </ThemeProvider>
       </body>

@@ -1,9 +1,16 @@
 "use client";
 
-import { Eye, Sun, Moon, Plus, LayoutGrid, Radio, BarChart3 } from "lucide-react";
+import { Eye, Sun, Moon, Plus, LayoutGrid, Radio, BarChart3, Menu, FileText, Shield, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +27,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo 
   const { theme, setTheme } = useTheme();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 pt-safe">
+    <header className="fixed inset-x-0 top-0 z-50 pt-safe lg:hidden">
       <div className="pointer-events-none absolute inset-0 h-24 bg-gradient-to-b from-background via-background/80 to-transparent" />
       <div className="relative flex items-center justify-between gap-2 px-3 pt-2 sm:px-5">
         <button
@@ -85,6 +92,37 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo 
             <Sun className="size-4 rotate-0 scale-100 transition-transform dark:-rotate-90 dark:scale-0" />
             <Moon className="absolute size-4 rotate-90 scale-0 transition-transform dark:rotate-0 dark:scale-100" />
           </Button>
+
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="size-9 rounded-full" aria-label="menu">
+                <Menu className="size-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-64">
+              <SheetHeader className="text-left">
+                <SheetTitle className="text-sm font-black uppercase tracking-tight">
+                  ⛰️ outdoor<span className="text-primary">.lol</span>
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="mt-2 space-y-1 px-2" aria-label="legal">
+                {[
+                  { href: "/terms", label: "terms", icon: FileText },
+                  { href: "/privacy", label: "privacy", icon: Shield },
+                  { href: "/disclaimer", label: "disclaimer", icon: AlertTriangle },
+                ].map(({ href, label, icon: Icon }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-wide text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  >
+                    <Icon className="size-4" />
+                    {label}
+                  </a>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
 
           <Button
             size="sm"

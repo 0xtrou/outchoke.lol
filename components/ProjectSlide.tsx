@@ -174,7 +174,13 @@ export const ProjectSlide = memo(function ProjectSlide({
           </div>
           <div className="glass h-[clamp(140px,22vh,260px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(96px,16vh,150px)]">
             {active ? (
-              <Candles projectId={project.house ? "system" : project.id} metric="ppc" tf={tf} />
+              <Candles
+                projectId={project.house ? "system" : project.id}
+                metric="ppc"
+                tf={tf}
+                title={project.house ? "OUTDOOR INDEX" : `${project.emoji} ${project.name}`}
+                value={`$${(usd / Math.max(project.clicks, 1)).toFixed(2)}`}
+              />
             ) : (
               <ChartPlaceholder />
             )}
