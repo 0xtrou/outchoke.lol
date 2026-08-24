@@ -192,7 +192,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               <Button
                 onClick={choke}
                 disabled={busy}
-                className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight hover:bg-hot/30"
+                className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground"
               >
                 {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it 🫳"}
               </Button>

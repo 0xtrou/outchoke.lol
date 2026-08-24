@@ -31,17 +31,17 @@
 
 .dark {
   --background: oklch(0.11 0.014 285);
-  --foreground: oklch(0.96 0.005 285);
+  --foreground: oklch(0.985 0.004 285);
   --card: oklch(0.16 0.018 285);
-  --card-foreground: oklch(0.96 0.005 285);
+  --card-foreground: oklch(0.985 0.004 285);
   --popover: oklch(0.16 0.018 285);
-  --popover-foreground: oklch(0.96 0.005 285);
+  --popover-foreground: oklch(0.985 0.004 285);
   --primary: oklch(0.93 0.23 125); /* acid green #CCFF00-ish */
   --primary-foreground: oklch(0.14 0.02 125);
   --secondary: oklch(0.2 0.02 285);
-  --secondary-foreground: oklch(0.95 0.005 285);
+  --secondary-foreground: oklch(0.97 0.004 285);
   --muted: oklch(0.2 0.015 285);
-  --muted-foreground: oklch(0.62 0.015 285);
+  --muted-foreground: oklch(0.72 0.012 285);
   --accent: oklch(0.24 0.05 330);
   --accent-foreground: oklch(0.93 0.01 330);
   --destructive: oklch(0.65 0.22 25);
@@ -349,6 +349,29 @@
 .marquee {
   animation: marquee 22s linear infinite;
 }
+
+/* Marquee life: a gentle transform-only wave across the items + a money
+   pulse, staggered per item so the strip breathes instead of sliding flat.
+   Live-activity items pop in once. All compositor-friendly (no paint). */
+@keyframes tick-wave {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-2.5px) }
+}
+@keyframes tick-money {
+  0%, 100% { transform: scale(1) }
+  50% { transform: scale(1.09) }
+}
+@keyframes tick-pop {
+  from { transform: translateY(8px) scale(0.55); opacity: 0 }
+  60% { transform: translateY(0) scale(1.06); opacity: 1 }
+  to { transform: translateY(0) scale(1); opacity: 1 }
+}
+.tick-wave { animation: tick-wave 2.6s ease-in-out infinite; }
+.tick-money {
+  display: inline-block;
+  animation: tick-money 2.6s ease-in-out infinite;
+}
+.tick-pop { animation: tick-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 /* Let users actually click ticker items: pause on hover/focus (desktop)
    and on touch (mobile) — controlled via [data-paused] from React. */

@@ -50,11 +50,24 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
     >
       <div className="marquee flex w-max items-center gap-5 py-1.5 text-[11px] font-black uppercase tracking-wider">
         {[...items, ...items].map((it, i) => {
+          // staggered wave so the strip breathes; activity items also pop in
+          const delay = `${(i % 9) * 0.3}s`;
           const inner = (
             <>
-              <span className="text-foreground">
+              <span
+                className={
+                  it.amount
+                    ? "tick-wave flex items-center gap-1 text-foreground"
+                    : "tick-wave tick-pop flex items-center gap-1 text-foreground"
+                }
+                style={{ animationDelay: it.amount ? delay : undefined }}
+              >
                 {it.label}{" "}
-                {it.amount ? <span className="text-primary text-glow">{it.amount}</span> : null}
+                {it.amount ? (
+                  <span className="tick-money text-primary text-glow" style={{ animationDelay: delay }}>
+                    {it.amount}
+                  </span>
+                ) : null}
               </span>
               <span className="text-primary/80" aria-hidden>
                 •
