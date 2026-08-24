@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { RankedProject } from "@/lib/types";
 import type { TickerEntry } from "@/components/ActivityTicker";
@@ -29,11 +29,23 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
     return [...ranks, ...live];
   }, [board, activity]);
 
+  // Touch has no hover — freeze the strip briefly on touch so links are
+  // tappable, then let it roll again.
+  const [paused, setPaused] = useState(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onTouchStart = () => {
+    setPaused(true);
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => setPaused(false), 3000);
+  };
+
   if (!items.length) return null;
 
   return (
     <div
-      className="glass pointer-events-none fixed inset-x-0 top-[52px] z-40 overflow-hidden border-b border-border/40"
+      className="ticker-host glass pointer-events-none fixed inset-x-0 top-[52px] z-40 overflow-hidden border-b border-border/40"
+      data-paused={paused}
+      onTouchStart={onTouchStart}
       aria-label="live leaderboard ticker"
     >
       <div className="marquee flex w-max items-center gap-5 py-1.5 text-[11px] font-black uppercase tracking-wider">

@@ -292,6 +292,14 @@
   animation: marquee 22s linear infinite;
 }
 
+/* Let users actually click ticker items: pause on hover/focus (desktop)
+   and on touch (mobile) — controlled via [data-paused] from React. */
+.ticker-host:hover .marquee,
+.ticker-host:focus-within .marquee,
+.ticker-host[data-paused="true"] .marquee {
+  animation-play-state: paused;
+}
+
 @keyframes banner-pop {
   0% { transform: translateY(-140%) scale(0.9); opacity: 0 }
   12% { transform: translateY(0) scale(1); opacity: 1 }
