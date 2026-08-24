@@ -1,4 +1,5 @@
 import { store } from "@/lib/store";
+import { rebuildDirtyCandles } from "@/lib/candlestore";
 import { redisEnabled } from "@/lib/redis";
 import { polarEnabled } from "@/lib/polar";
 import { SEED } from "@/lib/seed";
@@ -24,6 +25,19 @@ interface BoardSnapshot {
 
 let snapshot: BoardSnapshot | null = null;
 let inflight: Promise<BoardSnapshot> | null = null;
+let lastSweepAt = 0;
+const SWEEP_EVERY_MS = 300_000;
+
+// Hobby cron runs daily — keep receipts-reconciliation + candle prebuild
+// fresh by sweeping opportunistically on board reads (throttled, in the
+// background; never blocks the response).
+function sweepInBackground() {
+  const now = Date.now();
+  if (now - lastSweepAt < SWEEP_EVERY_MS) return;
+  lastSweepAt = now;
+  void store.reconcileFromReceipts().catch(() => {});
+  void rebuildDirtyCandles().catch(() => {});
+}
 
 function seedBoard(reason: string): BoardSnapshot {
   console.warn(`[projects] ${reason} — serving seed board`);
@@ -70,6 +84,7 @@ function respond(s: BoardSnapshot): Response {
 export async function GET() {
   try {
     if (snapshot && Date.now() - snapshot.at < SNAPSHOT_TTL_MS) return respond(snapshot);
+    sweepInBackground();
     if (!inflight) {
       inflight = loadBoard()
         .then((s) => {
