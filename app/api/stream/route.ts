@@ -22,6 +22,10 @@ const HEARTBEAT_MS = 15_000;
  * its `since` cursor on reconnect.
  */
 export async function GET(req: Request) {
+  // Each serverless instance needs its own demo generator running (demo mode
+  // is in-memory per instance) — without this the stream instance serves an
+  // empty feed and the client never sees live activity.
+  await store.ensureInit();
   const url = new URL(req.url);
   const since = Number(url.searchParams.get("since") ?? 0);
   const clientId = sanitizeClientId(url.searchParams.get("clientId") ?? "");

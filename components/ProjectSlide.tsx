@@ -190,6 +190,7 @@ export const ProjectSlide = memo(function ProjectSlide({
                 projectId={project.house ? "system" : project.id}
                 metric="ppc"
                 tf={tf}
+                yHeadroom={3}
                 tfs={TFS}
                 onTfChange={setTf}
                 title={project.house ? "OUTCHOKE INDEX" : `${project.emoji} ${project.name}`}

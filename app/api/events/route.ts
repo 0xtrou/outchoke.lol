@@ -9,6 +9,9 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: Request) {
   try {
+    // See /api/stream: demo-mode activity lives per-instance — make sure
+    // this instance's generator is running before reading the feed.
+    await store.ensureInit();
     const url = new URL(req.url);
     const since = Number(url.searchParams.get("since") ?? 0);
     const clientId = sanitizeClientId(url.searchParams.get("clientId") ?? "");

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTheme } from "next-themes";
 import { Maximize2, Minimize2 } from "lucide-react";
-import type { Chart, KLineData } from "klinecharts";
+import type { AxisCreateRangeParams, AxisRange, Chart, KLineData } from "klinecharts";
 import type { Candle } from "@/lib/candles";
 import { subscribeChartTick } from "@/lib/chartTick";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,9 @@ interface CandlesProps {
   value?: string; // current value chip
   tfs?: Array<[string, number]>; // timeframe tabs shown in fullscreen
   onTfChange?: (tf: number) => void;
+  /** Y-axis headroom multiplier: axis max = high + (mult-1)×range. 3 → the
+   *  top of the scale sits ≥3× above the highest candle in the batch. */
+  yHeadroom?: number;
 }
 
 /** Cached klinecharts module — enables synchronous dispose on remount
@@ -68,12 +71,12 @@ async function fetchCandles(projectId: string, metric: string, tf: number): Prom
  * via the per-project chart-tick store → subscribeBar callback. Fullscreen
  * mode (pro trading view) on every instance.
  */
-export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }: CandlesProps) {
+export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, yHeadroom = 1 }: CandlesProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<Chart | null>(null);
   const barCbRef = useRef<((d: KLineData) => void) | null>(null);
-  const propsRef = useRef({ projectId, metric, tf });
-  propsRef.current = { projectId, metric, tf };
+  const propsRef = useRef({ projectId, metric, tf, yHeadroom });
+  propsRef.current = { projectId, metric, tf, yHeadroom };
   const { resolvedTheme } = useTheme();
   const [tick, setTick] = useState(0);
   const [nativeFs, setNativeFs] = useState(false);
@@ -151,9 +154,36 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
 
       // Price-scale padding: without a top gap the y-range hugs the data
       // min/max and wicks render at the exact canvas edge (visually tangling
-      // with anything near the top of the chart). This is the library's own
-      // knob for it — applies to every chart instance incl. fullscreen.
-      c.overrideYAxis({ gap: { top: 14, bottom: 6 } });
+      // with anything near the top of the chart). yHeadroom > 1 additionally
+      // stretches the axis top well above the batch high (e.g. 3× on the
+      // feed) so there's always visible zoom-out room. Library's own knob —
+      // applies to every chart instance incl. fullscreen.
+      const headroom = propsRef.current.yHeadroom ?? 1;
+      c.overrideYAxis({
+        gap: { top: 14, bottom: 6 },
+        ...(headroom > 1
+          ? {
+              createRange: ({ defaultRange }: AxisCreateRangeParams): AxisRange => {
+                const { from, to, range } = defaultRange;
+                if (!(range > 0) || !Number.isFinite(from) || !Number.isFinite(to)) return defaultRange;
+                // guarantee: axis top ≥ headroom × the batch high
+                const newTo = Math.max(to + range * (headroom - 1), to * headroom);
+                const newRange = newTo - from;
+                return {
+                  from,
+                  to: newTo,
+                  range: newRange,
+                  realFrom: from,
+                  realTo: newTo,
+                  realRange: newRange,
+                  displayFrom: from,
+                  displayTo: newTo,
+                  displayRange: newRange,
+                };
+              },
+            }
+          : {}),
+      });
 
       resizeObs = new ResizeObserver(() => c.resize());
       resizeObs.observe(host);
