@@ -114,7 +114,10 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
     const tryUnlock = () => {
       if (!lock) return;
       const now = Date.now();
-      if (now - lastWheelAt > 280 && now - lastScrollAt > 170) {
+      // Fast unlock — a strong, clearly-separated flick during the animation
+      // bypasses the lock entirely (see onWheel), so this only needs to be
+      // quick enough to not feel sluggish for normal gestures.
+      if (now - lastWheelAt > 180 && now - lastScrollAt > 130) {
         lock = false;
         acc = 0;
         root.style.scrollSnapType = "";
@@ -130,21 +133,33 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
       lastScrollAt = Date.now();
       root.style.scrollSnapType = "none";
       root.scrollTo({ top: next * root.clientHeight, behavior: "smooth" });
-      if (!poll) poll = setInterval(tryUnlock, 80);
+      if (!poll) poll = setInterval(tryUnlock, 60);
     };
 
     const onWheel = (e: WheelEvent) => {
       userTouchedRef.current = true;
       const now = Date.now();
+      const gap = now - prevWheelAt;
+      const strong = Math.abs(e.deltaY) >= 90; // fresh flicks start big
       // a gap between wheel events = a new gesture; stale accumulation and
       // reversed direction both reset so one flick can only ever page once.
-      if (now - prevWheelAt > 220 || (acc !== 0 && Math.sign(e.deltaY) !== Math.sign(acc))) {
+      if (gap > 220 || (acc !== 0 && Math.sign(e.deltaY) !== Math.sign(acc))) {
         acc = 0;
       }
       prevWheelAt = now;
       lastWheelAt = now;
       e.preventDefault();
-      if (lock) return;
+      if (lock) {
+        // Chained page: a STRONG flick separated by a real gap (momentum
+        // tails are dense and decaying — they never satisfy the gap). The
+        // mid-animation Math.round in go() is always safe: the scroll is
+        // between two slides, so chaining pages exactly once per flick.
+        if (strong && gap > 200) {
+          acc = e.deltaY;
+          go(acc > 0 ? 1 : -1);
+        }
+        return;
+      }
       acc += e.deltaY;
       if (Math.abs(acc) >= 60) {
         go(acc > 0 ? 1 : -1);
