@@ -29,6 +29,10 @@ function cssVar(name: string): string {
   return v || "#888888";
 }
 
+// Binance up-green (#0ECB81). The acid theme green was too bright to read
+// axis/price numbers against — this one carries both themes cleanly.
+const BINANCE_UP = "#0ECB81";
+
 function periodFor(tf: number) {
   return tf === 60
     ? { span: 1, type: "minute" as const }
@@ -73,6 +77,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
   const [tick, setTick] = useState(0);
   const [nativeFs, setNativeFs] = useState(false);
   const [overlayFs, setOverlayFs] = useState(false); // iOS fallback
+  const centeredRef = useRef(false); // first-load centering latch, per view
 
   // Scoped live ticks for this chart's project only.
   useEffect(() => subscribeChartTick(projectId, () => setTick((t) => t + 1)), [projectId]);
@@ -106,7 +111,27 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
         getBars: async ({ callback }) => {
           const { projectId: p, metric: m, tf: t } = propsRef.current;
           const candles = await fetchCandles(p, m, t);
-          if (candles.length) callback(candles.map((c) => ({ ...c })), { forward: false, backward: false });
+          if (candles.length) {
+            callback(candles.map((c) => ({ ...c })), { forward: false, backward: false });
+            // Sparse first load: klinecharts anchors the bars to the right
+            // edge, so a handful of candles huddle right with a blank left
+            // half. Center the block once per (project, metric, tf) view —
+            // the latch keeps later history fetches from yanking the scroll.
+            if (!centeredRef.current) {
+              centeredRef.current = true;
+              requestAnimationFrame(() => {
+                const c = chartRef.current;
+                const host = hostRef.current;
+                if (!c || !host) return;
+                const bs = c.getBarSpace();
+                const dataW = candles.length * (bs.bar + bs.gapBar);
+                const w = host.clientWidth;
+                if (dataW > 0 && dataW < w - 20) {
+                  c.setOffsetRightDistance(Math.round((w - dataW) / 2));
+                }
+              });
+            }
+          }
         },
         subscribeBar: ({ callback }) => {
           barCbRef.current = callback;
@@ -137,8 +162,10 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
     };
   }, [overlayFs]); // re-init only for the overlay fallback (host re-parents)
 
-  // metric / timeframe change → new symbol identity reloads via the loader
+  // metric / timeframe change → new symbol identity reloads via the loader;
+  // re-arm the latch so the new view centers too
   useEffect(() => {
+    centeredRef.current = false;
     const chart = chartRef.current;
     if (!chart) return;
     chart.setSymbol(symbolIdentity(projectId, metric, tf));
@@ -152,7 +179,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
       if (!chart) return;
       const fg = cssVar("--foreground");
       const muted = cssVar("--muted-foreground");
-      const up = cssVar("--primary"); // acid green = pump
+      const up = BINANCE_UP; // binance green = pump
       const down = cssVar("--hot"); // degen magenta
       chart.setStyles({
         grid: {

@@ -37,7 +37,7 @@ export function DetailsActions({ project }: { project: RankedProject }) {
 
   return (
     <>
-      <div className="mt-4 flex w-full max-w-xs items-stretch justify-center gap-2">
+      <div className="mx-auto mt-4 flex w-full max-w-xs items-stretch justify-center gap-2">
         <Button
           size="lg"
           onClick={() => {
