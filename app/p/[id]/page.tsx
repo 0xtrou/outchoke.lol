@@ -5,7 +5,7 @@ import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
 
-export const revalidate = 60;
+export const revalidate = 15;
 export const dynamicParams = true;
 
 async function getRanked(id: string): Promise<RankedProject | null> {

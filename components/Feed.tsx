@@ -28,6 +28,9 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
   const containerRef = useRef<HTMLDivElement>(null);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const didInitScroll = useRef(false);
+  // Shared "the user is driving now" flag — releases the top-pinner and is
+  // set by the first wheel/touch/key event (including the pager below).
+  const userTouchedRef = useRef(false);
 
   // First paint lands on slide 0 (#1 project). Without this, scroll
   // anchoring + content-visibility estimation can park the feed at a random
@@ -56,29 +59,83 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
     // sometimes seconds late in dev. Keep re-pinning to slide #1 on every
     // foreign scroll until the user genuinely interacts (wheel/touch/key);
     // their intent always wins after that.
-    let userTouched = false;
     const onTouch = () => {
-      userTouched = true;
+      userTouchedRef.current = true;
     };
-    root.addEventListener("wheel", onTouch, { passive: true, once: true });
     root.addEventListener("touchstart", onTouch, { passive: true, once: true });
     window.addEventListener("keydown", onTouch, { once: true });
     const onForeignScroll = () => {
-      if (!userTouched && root.scrollTop !== 0) goTop();
+      if (!userTouchedRef.current && root.scrollTop !== 0) goTop();
     };
     root.addEventListener("scroll", onForeignScroll, { passive: true });
-    const stopWatch = () => {
-      root.removeEventListener("scroll", onForeignScroll);
-      clearInterval(watchdog);
-    };
     const watchdog = setInterval(() => {
-      if (userTouched) {
-        stopWatch();
+      if (userTouchedRef.current) {
+        root.removeEventListener("scroll", onForeignScroll);
+        clearInterval(watchdog);
         return;
       }
       if (root.scrollTop !== 0) goTop();
     }, 300);
   }, [projects.length, onActiveChange, focusId]);
+
+  // TikTok UX: one wheel gesture / arrow key = exactly ONE project. Native
+  // wheel scrolling is replaced with discrete smooth paging; touch keeps
+  // native snap physics (it already feels right).
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    let acc = 0;
+    let lock = false;
+    let unlockTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const slideCount = () => root.querySelectorAll("[data-slide-id]").length;
+    const current = () => Math.round(root.scrollTop / root.clientHeight);
+
+    const go = (dir: 1 | -1) => {
+      const last = slideCount() - 1;
+      const next = Math.min(Math.max(current() + dir, 0), last);
+      lock = true;
+      acc = 0;
+      const prevSnap = root.style.scrollSnapType;
+      root.style.scrollSnapType = "none";
+      root.scrollTo({ top: next * root.clientHeight, behavior: "smooth" });
+      unlockTimer = setTimeout(() => {
+        root.style.scrollSnapType = prevSnap;
+        lock = false;
+      }, 450);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      userTouchedRef.current = true;
+      if (lock) {
+        e.preventDefault();
+        return;
+      }
+      acc += e.deltaY;
+      if (Math.abs(acc) >= 60) {
+        e.preventDefault();
+        go(acc > 0 ? 1 : -1);
+      } else if (Math.abs(e.deltaY) > 2) {
+        // small nudges shouldn't free-scroll the page either
+        e.preventDefault();
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "PageDown" && e.key !== "PageUp") return;
+      userTouchedRef.current = true;
+      e.preventDefault();
+      if (lock) return;
+      go(e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1);
+    };
+
+    root.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      if (unlockTimer) clearTimeout(unlockTimer);
+    };
+  }, []);
 
   // Returning voter lands on the project they just pumped. Index math +
   // scrollTo — scrollIntoView misplaces the offset with content-visibility

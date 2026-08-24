@@ -3,7 +3,7 @@ import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 
 export const runtime = "edge";
-export const revalidate = 300;
+export const revalidate = 60;
 export const alt = "THE RANKS — the .lol leaderboard";
 export const size = { width: 1200, height: 630 };
 

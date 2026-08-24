@@ -3,7 +3,7 @@ import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
 
-export const revalidate = 60;
+export const revalidate = 15;
 
 async function board(): Promise<RankedProject[]> {
   try {

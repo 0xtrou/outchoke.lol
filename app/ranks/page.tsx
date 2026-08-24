@@ -4,7 +4,7 @@ import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
 
-export const revalidate = 60;
+export const revalidate = 15;
 
 export const metadata: Metadata = {
   title: "THE RANKS — every .lol site ranked by USD voted",

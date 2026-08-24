@@ -3,7 +3,7 @@ import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 
 export const runtime = "edge";
-export const revalidate = 300;
+export const revalidate = 60;
 export const alt = "OUTDOOR.LOL stats — the whole .lol wave in numbers";
 export const size = { width: 1200, height: 630 };
 
