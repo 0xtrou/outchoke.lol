@@ -83,33 +83,73 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
   // native snap physics.
   //
   // Per-event threshold + fixed cooldown — no gesture state machine:
-  //   • one event with |deltaY| ≥ 45 pages immediately (fresh flicks and
+  //   • one event with |deltaY| ≥ 50 pages immediately (fresh flicks and
   //     notched-mouse steps both peak well above this)
-  //   • momentum tails decay below the threshold within the 320ms cooldown,
-  //     so one flick = one page, always
-  //   • steady continuous scrolling re-pages every cooldown expiry — instant,
+  //   • momentum tails decay below the threshold within the cooldown, so one
+  //     flick = one page, always
+  //   • steady continuous scrolling re-pages on cooldown expiry — instant,
   //     fluid, never "locked until you stop scrolling"
+  //
+  // The page animation is a cancellable rAF tween, NOT behavior:"smooth" —
+  // native smooth scrolling runs on the main thread and stutters whenever
+  // React commits (live board updates), which made paging feel laggy. A
+  // short deterministic tween keeps every flick responsive.
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
-    const COOLDOWN_MS = 400;
+    const COOLDOWN_MS = 300;
     const PAGE_DELTA = 50;
+    const TWEEN_MS = 230;
     let lastPageAt = 0;
     let snapTimer: ReturnType<typeof setTimeout> | null = null;
+    let tweenRaf = 0;
+    let tweenCancel = 0;
 
     const slideCount = () => root.querySelectorAll("[data-slide-id]").length;
-    const current = () => Math.round(root.scrollTop / root.clientHeight);
+
+    const stopTween = () => {
+      if (tweenRaf) cancelAnimationFrame(tweenRaf);
+      tweenRaf = 0;
+      tweenCancel += 1;
+    };
 
     const go = (dir: 1 | -1) => {
       const last = slideCount() - 1;
-      const next = Math.min(Math.max(current() + dir, 0), last);
+      const current = Math.round((tweenRaf ? root.scrollTop : root.scrollTop) / root.clientHeight);
+      const next = Math.min(Math.max(current + dir, 0), last);
       lastPageAt = performance.now();
       root.style.scrollSnapType = "none";
-      root.scrollTo({ top: next * root.clientHeight, behavior: "smooth" });
+      stopTween();
+
+      const from = root.scrollTop;
+      const to = next * root.clientHeight;
+      if (from === to) {
+        if (snapTimer) clearTimeout(snapTimer);
+        snapTimer = setTimeout(() => {
+          root.style.scrollSnapType = "";
+        }, 120);
+        return;
+      }
+      const t0 = performance.now();
+      const token = tweenCancel;
+      const step = (t: number) => {
+        if (token !== tweenCancel) return; // superseded by a newer gesture
+        const p = Math.min(1, (t - t0) / TWEEN_MS);
+        const eased = 1 - Math.pow(1 - p, 3);
+        root.scrollTop = from + (to - from) * eased;
+        if (p < 1) tweenRaf = requestAnimationFrame(step);
+        else {
+          tweenRaf = 0;
+          root.scrollTop = to;
+        }
+      };
+      tweenRaf = requestAnimationFrame(step);
+
       if (snapTimer) clearTimeout(snapTimer);
       snapTimer = setTimeout(() => {
         root.style.scrollSnapType = "";
-      }, 300);
+        if (!tweenRaf) root.scrollTop = next * root.clientHeight; // settle exact
+      }, TWEEN_MS + 90);
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -125,7 +165,7 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "PageDown" && e.key !== "PageUp") return;
       userTouchedRef.current = true;
       e.preventDefault();
-      if (performance.now() - lastPageAt < 200) return; // key repeat guard
+      if (performance.now() - lastPageAt < 120) return; // key repeat guard
       go(e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1);
     };
 
@@ -135,6 +175,7 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
       root.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       if (snapTimer) clearTimeout(snapTimer);
+      stopTween();
       root.style.scrollSnapType = "";
     };
   }, []);

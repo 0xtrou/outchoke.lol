@@ -127,31 +127,35 @@ function startDemoGenerator() {
     "whale",
   ];
   const tick = () => {
-    const ids = [...mem.projects.keys()];
-    if (ids.length) {
-      const projectId = pick(ids);
-      const roll = Math.random();
-      if (roll < 0.16) {
-        const n = 1 + Math.floor(Math.random() * 24);
-        store.recordMetric(projectId, "view", n).catch(() => {});
-        if (Math.random() < 0.3) store.recordMetric(projectId, "pump", 1).catch(() => {});
-      } else if (roll < 0.62) {
-        const n = 1 + Math.floor(Math.random() * 9);
-        store.addClicks(projectId, n, true).catch(() => {});
-      } else {
-        const tierKey = pick(tierWeights);
-        const tier = TIERS.find((t) => t.key === tierKey)!;
-        store
-          .creditVote({
-            projectId,
-            amountCents: tier.amount * 100,
-            tier: tier.key,
-            name: pick(DEMO_NAMES),
-            idempotencyKey: `demo-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-            demo: true,
-          })
-          .catch(() => {});
+    try {
+      const ids = [...mem.projects.keys()];
+      if (ids.length) {
+        const projectId = pick(ids);
+        const roll = Math.random();
+        if (roll < 0.16) {
+          const n = 1 + Math.floor(Math.random() * 24);
+          store.recordMetric(projectId, "view", n).catch((e) => console.error("[demo] metric", e));
+          if (Math.random() < 0.3) store.recordMetric(projectId, "pump", 1).catch((e) => console.error("[demo] pump", e));
+        } else if (roll < 0.62) {
+          const n = 1 + Math.floor(Math.random() * 9);
+          store.addClicks(projectId, n, true).catch((e) => console.error("[demo] clicks", e));
+        } else {
+          const tierKey = pick(tierWeights);
+          const tier = TIERS.find((t) => t.key === tierKey)!;
+          store
+            .creditVote({
+              projectId,
+              amountCents: tier.amount * 100,
+              tier: tier.key,
+              name: pick(DEMO_NAMES),
+              idempotencyKey: `demo-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+              demo: true,
+            })
+            .catch((e) => console.error("[demo] vote", e));
+        }
       }
+    } catch (err) {
+      console.error("[demo] tick died", err);
     }
     setTimeout(tick, 1400 + Math.random() * 3200);
   };

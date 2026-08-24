@@ -15,7 +15,7 @@ import { TermsGate, termsAccepted } from "@/components/TermsGate";
 import { Ticker } from "@/components/Ticker";
 import { SearchBox } from "@/components/SearchBox";
 import { useLive } from "@/hooks/useLive";
-import { TIERS } from "@/lib/tiers";
+import { useBoardEngine } from "@/hooks/useBoardEngine";
 import { blip, buzz } from "@/lib/sfx";
 import { tickChart } from "@/lib/chartTick";
 import type { LiveEvent, RankedProject } from "@/lib/types";
@@ -27,26 +27,6 @@ const SubmitModal = dynamic(
   { ssr: false }
 );
 
-function resort(projects: RankedProject[]): RankedProject[] {
-  const sorted = [...projects].sort(
-    (a, b) => b.usdCents - a.usdCents || a.createdAt - b.createdAt
-  );
-  // Identity-preserving re-rank: rows whose rank didn't change keep their
-  // object identity so memoized slides / leaderboard rows skip re-rendering
-  // when relative order didn't move.
-  let same = true;
-  const out = new Array<RankedProject>(sorted.length);
-  for (let i = 0; i < sorted.length; i++) {
-    const p = sorted[i];
-    if (p.rank === i + 1) out[i] = p;
-    else {
-      same = false;
-      out[i] = { ...p, rank: i + 1 };
-    }
-  }
-  return same ? projects : out;
-}
-
 export function App({
   initialView = "feed",
   initialFocusId,
@@ -56,7 +36,6 @@ export function App({
 }) {
   const router = useRouter();
   const fxRef = useRef<EffectsHandle>(null);
-  const [board, setBoard] = useState<RankedProject[]>([]);
   const [feedIds, setFeedIds] = useState<string[]>([]);
   const [view, setView] = useState<"feed" | "ranks">(initialView);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -77,12 +56,24 @@ export function App({
   }, []);
 
   const clientIdRef = useRef("");
-  const boardRef = useRef<RankedProject[]>([]);
-  boardRef.current = board;
 
   const pushTicker = useCallback((entry: TickerEntry) => {
     setTicker((prev) => [entry, ...prev].slice(0, 12));
   }, []);
+
+  // Worker-owned board state; derived output (ticker rows, banners, chart
+  // ticks) commits here — one callback per folded batch, not per event.
+  const boardRef = useRef<RankedProject[]>([]);
+  const engine = useBoardEngine((out) => {
+    boardRef.current = out.board;
+    if (out.ticker.length) {
+      setTicker((prev) => [...out.ticker.slice(0, 4), ...prev].slice(0, 12));
+    }
+    for (const b of out.banners) fxRef.current?.banner(b.text);
+    for (const id of out.chartTicks) tickChart(id);
+  });
+  const board = engine.board;
+  boardRef.current = board;
 
   // Affiliate: ?ref=project domain captured once, persisted, attached to checkouts.
   useEffect(() => {
@@ -117,7 +108,7 @@ export function App({
       if (el) el.setAttribute(attr, value);
     };
     const base = window.location.origin;
-    const p = activeId ? board.find((x) => x.id === activeId) : null;
+    const p = activeId ? boardRef.current.find((x) => x.id === activeId) : null;
 
     if (view === "ranks") {
       document.title = "THE RANKS — every .lol site ranked by USD voted · OUTDOOR.LOL";
@@ -143,7 +134,8 @@ export function App({
       setMeta('meta[name="twitter:description"]', "content", desc);
       setMeta('meta[name="twitter:image"]', "content", `${base}/product/${p.id}/details/opengraph-image`);
     }
-  }, [activeId, view, board]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, view]);
 
   // TikTok-style URL sync: the active slide owns the address bar
   // (replaceState — scrolling must not spam browser history).
@@ -192,107 +184,36 @@ export function App({
     return () => clearInterval(t);
   }, []);
 
-  // Note: event-id dedupe happens in useLive (SSE reconnects and polling can
-  // overlap); this handler only mutates state and fires effects. Chart ticks
-  // are scoped per project so only the affected slide's chart refetches.
+  // Main thread does FX + sound ONLY — the board fold (totals, re-rank,
+  // engagements, ticker text, stats) happens in the board worker and comes
+  // back as one batched commit. Nothing heavy runs on the UI thread.
   const handleEvent = useCallback(
     (e: LiveEvent) => {
-      switch (e.type) {
-        case "vote": {
-          const tier = TIERS.find((t) => t.key === e.tier);
-          setBoard((prev) =>
-            resort(
-              prev.map((p) =>
-                p.id === e.projectId
-                  ? {
-                      ...p,
-                      usdCents: p.usdCents + (e.amountCents ?? 0),
-                      votes: p.votes + 1,
-                      engagements: (p.engagements ?? 0) + 1,
-                    }
-                  : p
-              )
-            )
-          );
-          const target = boardRef.current.find((p) => p.id === e.projectId);
-          fxRef.current?.gift(e.tier ?? "spice");
-          pushTicker({
-            id: e.id,
-            text: `${tier?.emoji ?? "💸"} ${e.name ?? "anon"} dropped ${tier?.label ?? "VOTE"} $${(
-              (e.amountCents ?? 0) / 100
-            ).toLocaleString()} on ${target?.name ?? "the wave"}`,
-            hot: (e.amountCents ?? 0) >= 2500,
-            projectId: e.projectId,
-          });
-          if (e.forClient && e.forClient === clientIdRef.current) {
-            blip([523, 784], 0.3, 0.07);
-            buzz([40, 60, 120]);
-          }
-          tickChart(e.projectId);
-          tickChart("system"); // OUTDOOR INDEX ticks on any project's move
-          break;
+      if (e.type === "vote") {
+        fxRef.current?.gift(e.tier ?? "spice");
+        if (e.forClient && e.forClient === clientIdRef.current) {
+          blip([523, 784], 0.3, 0.07);
+          buzz([40, 60, 120]);
         }
-        case "clicks": {
-          setBoard((prev) =>
-            prev.map((p) =>
-              p.id === e.projectId
-                ? { ...p, clicks: p.clicks + (e.n ?? 1), engagements: (p.engagements ?? 0) + (e.n ?? 1) }
-                : p
-              )
-          );
-          const n = e.n ?? 1;
-          pushTicker({
-            id: e.id,
-            text: `🫳 ${n} ${n === 1 ? "choke" : "chokes"} on ${
-              boardRef.current.find((p) => p.id === e.projectId)?.name ?? "it"
-            }`,
-            projectId: e.projectId,
-          });
-          tickChart(e.projectId);
-          tickChart("system"); // OUTDOOR INDEX ticks on any project's move
-          break;
-        }
-        case "metric": {
-          // views / link clicks / pump opens echo — engagement moves live
-          setBoard((prev) =>
-            prev.map((p) =>
-              p.id === e.projectId
-                ? {
-                    ...p,
-                    views: (p.views ?? 0) + (e.metricKind === "view" ? (e.n ?? 1) : 0),
-                    engagements: (p.engagements ?? 0) + (e.n ?? 1),
-                  }
-                : p
-            )
-          );
-          break;
-        }
-        case "overtake": {
-          const p = boardRef.current.find((x) => x.id === e.projectId);
-          if (p) fxRef.current?.banner(`📈 ${p.name} → #${e.to}. it's happening.`);
-          break;
-        }
-        case "submit": {
-          // New project joined — resync the board shortly.
-          setTimeout(() => setSnapshotVersion((v) => v + 1), 1200);
-          break;
-        }
-        default:
-          break;
       }
+      if (e.type === "submit") {
+        setTimeout(() => setSnapshotVersion((v) => v + 1), 1200);
+      }
+      engine.pushEvents([e]);
     },
-    [pushTicker]
+    [engine]
   );
 
   const live = useLive(handleEvent);
   clientIdRef.current = live.clientId;
 
-  // Adopt snapshots (initial load + resyncs).
+  // Adopt snapshots (initial load + resyncs) — straight into the worker.
   useEffect(() => {
     if (!live.snapshot) return;
-    setBoard(live.snapshot.projects);
+    engine.adoptSnapshot(live.snapshot.projects);
     setFeedIds(live.snapshot.projects.map((p) => p.id));
     setDemo(live.snapshot.demo || live.snapshot.demoPay);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live.snapshot]);
 
   // Request a resync (used after submissions etc.).
@@ -329,13 +250,20 @@ export function App({
 
   // Optimistic engagement bump for metrics that have no SSE echo
   // (outbound link clicks, gift-sheet opens) — snapshot refetch reconciles.
-  const handleEngage = useCallback((projectId: string, delta = 1) => {
-    setBoard((prev) =>
-      prev.map((p) =>
-        p.id === projectId ? { ...p, engagements: (p.engagements ?? 0) + delta } : p
-      )
-    );
-  }, []);
+  const handleEngage = useCallback(
+    (projectId: string, delta = 1) => {
+      engine.pushEvents([
+        {
+          id: `opt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          ts: Date.now() * 1024,
+          type: "metric",
+          projectId,
+          n: delta,
+        },
+      ]);
+    },
+    [engine]
+  );
 
   const handlePump = useCallback((p: RankedProject) => {
     setGiftTarget(p.id);
@@ -385,7 +313,7 @@ export function App({
         viewers={live.viewers}
         connected={live.connected}
         view={view}
-        stats={boardStats}
+        stats={engine.stats ?? undefined}
         onViewChange={(v) => {
           // Real URLs: / and /ranks are separate, indexable pages.
           router.push(v === "feed" ? "/" : "/ranks");
