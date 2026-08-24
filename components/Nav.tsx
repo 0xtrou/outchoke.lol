@@ -2,31 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "next-themes";
-import { Flame, Trophy, BarChart3, FileText, Shield, AlertTriangle, Sun, Moon } from "lucide-react";
+import { Flame, Trophy, BarChart3, CircleHelp, Workflow, FileText, Shield, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+export const NAV_LINKS = [
   { href: "/", label: "the wave", icon: Flame },
   { href: "/ranks", label: "the ranks", icon: Trophy },
   { href: "/stats", label: "stats", icon: BarChart3 },
+  { href: "/about", label: "about", icon: CircleHelp },
+  { href: "/how-it-works", label: "how it works", icon: Workflow },
 ];
 
-const LEGAL = [
+export const LEGAL_LINKS = [
   { href: "/terms", label: "terms", icon: FileText },
   { href: "/privacy", label: "privacy", icon: Shield },
   { href: "/disclaimer", label: "disclaimer", icon: AlertTriangle },
 ];
 
-/** Desktop left sidebar: logo, primary nav, legal, theme. Hidden below lg
- *  (the top bar + its menu sheet cover mobile). */
-export function Nav() {
+/** Drawer content: logo, primary nav, fine print. Used by the mobile
+ *  hamburger (left Sheet). */
+export function DrawerNav() {
   const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
-
   return (
-    <aside className="fixed inset-y-0 left-0 z-50 hidden w-56 flex-col border-r border-border/60 bg-card/40 p-4 backdrop-blur lg:flex">
-      <Link href="/" className="flex items-center gap-2 px-2 py-1" aria-label="OUTDOOR.LOL home">
+    <div className="flex h-full flex-col">
+      <Link href="/" className="flex items-center gap-2 px-1 py-2" aria-label="OUTDOOR.LOL home">
         <span className="text-3xl" aria-hidden>
           ⛰️
         </span>
@@ -36,8 +35,8 @@ export function Nav() {
         </span>
       </Link>
 
-      <nav className="mt-8 space-y-1" aria-label="primary">
-        {NAV.map(({ href, label, icon: Icon }) => {
+      <nav className="mt-4 space-y-1" aria-label="primary">
+        {NAV_LINKS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (
             <Link
@@ -63,15 +62,13 @@ export function Nav() {
           the fine print
         </p>
         <nav className="space-y-0.5" aria-label="legal">
-          {LEGAL.map(({ href, label, icon: Icon }) => (
+          {LEGAL_LINKS.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wide transition-colors",
-                pathname === href
-                  ? "text-primary"
-                  : "text-muted-foreground/80 hover:text-foreground"
+                pathname === href ? "text-primary" : "text-muted-foreground/80 hover:text-foreground"
               )}
             >
               <Icon className="size-3.5" />
@@ -81,19 +78,9 @@ export function Nav() {
         </nav>
       </div>
 
-      <div className="mt-auto flex items-center justify-between px-2">
-        <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground/50">
-          money talks
-        </span>
-        <button
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="rounded-full border border-border/60 p-2 text-muted-foreground hover:text-foreground"
-          aria-label="toggle theme"
-        >
-          <Sun className="size-4 rotate-0 scale-100 transition-transform dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute size-4 rotate-90 scale-0 transition-transform dark:rotate-0 dark:scale-100" />
-        </button>
-      </div>
-    </aside>
+      <p className="mt-auto px-3 pb-2 text-[9px] font-black uppercase tracking-widest text-muted-foreground/50">
+        money talks · .lol walks
+      </p>
+    </div>
   );
 }

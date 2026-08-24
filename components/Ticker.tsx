@@ -43,7 +43,7 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
 
   return (
     <div
-      className="ticker-host glass pointer-events-none fixed inset-x-0 top-[52px] z-40 overflow-hidden border-b border-border/40 lg:left-56"
+      className="ticker-host glass pointer-events-none fixed inset-x-0 top-[52px] z-40 overflow-hidden border-b border-border/40"
       data-paused={paused}
       onTouchStart={onTouchStart}
       aria-label="live leaderboard ticker"

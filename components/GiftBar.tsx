@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { TIERS } from "@/lib/tiers";
+import { TIER_PERKS } from "@/lib/tier-perks";
 import type { Project, TierKey } from "@/lib/types";
 import { blip, buzz } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
@@ -18,16 +19,6 @@ interface GiftBarProps {
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }
-
-/** What each tier buys — fun outside, dead clear inside. */
-const TIER_PERKS: Record<TierKey, string> = {
-  spice: "+$1 to the total · 🌶️ sparks on stream",
-  fire: "+$3 to the total · 🔥 fire burst",
-  ice: "+$10 to the total · 💎 diamond rain",
-  moon: "+$25 to the total · 🚀 rocket + screen shake",
-  king: "+$100 to the total · 👑 gold storm + flash",
-  whale: "+$500 to the total · 🐋 full whale takeover",
-};
 
 /**
  * The pump panel. Opened straight from a slide's PUMP button (no floating

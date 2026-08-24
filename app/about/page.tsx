@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalPage } from "@/components/legal";
+
+export const metadata: Metadata = {
+  title: "About — what is OUTDOOR.LOL",
+  description:
+    "OUTDOOR.LOL ranks the .lol meme SaaS wave by real dollars. born from the outbid.lol clone dynasty. the house starts at $69.42 — dethrone it.",
+  alternates: { canonical: "/about" },
+  openGraph: {
+    title: "About OUTDOOR.LOL — the .lol leaderboard",
+    description: "the wave has a leaderboard. money talks, .lol walks.",
+    type: "website",
+    images: [{ url: "/opengraph-image" }],
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export default function AboutPage() {
+  return (
+    <LegalPage title="About" emoji="🏔️">
+      <h2>What this is</h2>
+      <p>
+        OUTDOOR.LOL is a live leaderboard that ranks websites ending in{" "}
+        <strong>.lol</strong> by one metric only: <strong>how many real dollars people
+        voluntarily throw at them</strong>. No votes-per-IP, no upvote brigades, no
+        engagement algorithms. Money talks. Everything walks.
+      </p>
+
+      <h2>The wave</h2>
+      <p>
+        In August 2026, <Link href="https://outbid.lol" className="text-primary underline" target="_blank" rel="noopener">outbid.lol</Link>{" "}
+        — a plain pay-to-rank board — reportedly made $100K in 48 hours and broke
+        everyone&apos;s brains. Within days the internet filled with clones:
+        outrank.lol, mapbid.lol, winbid.lol, bidwall.lol, and a few hundred more.
+        A whole ecosystem of websites whose entire personality is a domain
+        extension. We call it the wave.
+      </p>
+      <p>
+        OUTDOOR.LOL is the wave&apos;s leaderboard: one feed where every .lol
+        project fights for the top with actual money, live, with TikTok-style
+        effects when the big tiers land.
+      </p>
+
+      <h2>The house</h2>
+      <p>
+        outdoor.lol seeds itself at <strong>$69.42</strong> — rank #1 from day one.
+        Every other project starts at $0. Dethroning the house is the whole game.
+        The house does not vote back. Probably.
+      </p>
+
+      <h2>How ranking works</h2>
+      <ul>
+        <li><strong>Rank</strong> = total USD voted, all-time, live.</li>
+        <li><strong>Votes</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
+        <li><strong>Taps</strong> are free hype — anyone can double-tap or mash the ⚡ button.</li>
+        <li><strong>$ per tap</strong> is each project&apos;s efficiency price: money in ÷ taps. Watch the candles.</li>
+        <li><strong>The OUTDOOR INDEX</strong> is the same ratio across every project — the whole wave&apos;s efficiency, trading like one asset.</li>
+      </ul>
+
+      <h2>The fine print</h2>
+      <p>
+        This is an experiment and entertainment, not an investment. Votes are
+        donations — final, non-refundable, and they buy exactly what the{" "}
+        <Link href="/how-it-works" className="text-primary underline">how it works</Link>{" "}
+        page says they buy. 18+.
+      </p>
+    </LegalPage>
+  );
+}
