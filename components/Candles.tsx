@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTheme } from "next-themes";
 import { Maximize2, Minimize2 } from "lucide-react";
 import type { Chart, KLineData } from "klinecharts";
@@ -279,7 +280,8 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
     const el = wrapRef.current;
     if (el?.requestFullscreen) {
       try {
-        await el.requestFullscreen();
+        // hide browser chrome where supported (Android)
+        await el.requestFullscreen({ navigationUI: "hide" });
         return;
       } catch {
         /* fall through to overlay */
@@ -323,11 +325,17 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
       </div>
     ) : null;
 
-  // Overlay fallback — only where element fullscreen doesn't exist (iOS).
-  // Carries .chart-fs so wheel events over it never page the feed behind.
+  // Overlay fallback — only where element fullscreen doesn't exist (iPhone
+  // Safari). Portaled to <body>: feed slides sit in content-visibility
+  // wrappers whose layout containment makes position:fixed size to the SLIDE
+  // box, not the viewport — outside the tree it's truly inset-0 full screen.
+  // Carries .chart-fs so wheel/touch events over it never page the feed.
   if (overlayFs) {
-    return (
-      <div className="chart-fs fixed inset-0 z-[120] flex flex-col gap-2 bg-background/95 p-3 backdrop-blur sm:p-6">
+    return createPortal(
+      <div
+        className="chart-fs fixed inset-0 z-[130] flex flex-col gap-2 bg-background/95 p-3 backdrop-blur sm:p-6"
+        style={{ height: "100dvh" }}
+      >
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
             <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
@@ -346,7 +354,8 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
           </button>
         </div>
         <div className="min-h-0 flex-1 rounded-2xl border">{chartNode}</div>
-      </div>
+      </div>,
+      document.body
     );
   }
 
