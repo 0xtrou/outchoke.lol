@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { blip } from "@/lib/sfx";
+import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 interface SearchResult {
@@ -152,9 +153,13 @@ export function SearchBox() {
                 i === sel ? "bg-primary/10" : "hover:bg-muted/40"
               )}
             >
-              <span className="text-xl" aria-hidden>
-                {r.emoji}
-              </span>
+              <Logo
+                projectId={r.id}
+                emoji={r.emoji}
+                alt={`${r.name} logo`}
+                className="h-8 w-8"
+                emojiClassName="text-xl leading-none"
+              />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
                   <span className="truncate text-sm font-black uppercase tracking-tight">{r.name}</span>

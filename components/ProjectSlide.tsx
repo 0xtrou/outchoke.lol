@@ -5,6 +5,7 @@ import { Share2 } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/ShareSheet";
+import { Logo } from "@/components/Logo";
 import { ExternalLink, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -103,10 +104,16 @@ export const ProjectSlide = memo(function ProjectSlide({
           aria-label={`${project.name} details and stats`}
         >
           <span
-            className="floaty select-none text-[clamp(3.2rem,10vh,6rem)] leading-none drop-shadow-2xl transition-transform group-active:scale-95"
-            aria-hidden
+            className="floaty block drop-shadow-2xl transition-transform group-active:scale-95"
+            aria-hidden={false}
           >
-            {project.emoji}
+            <Logo
+              projectId={project.id}
+              emoji={project.emoji}
+              alt={`${project.name} logo`}
+              className="h-[clamp(3.2rem,10vh,6rem)] w-[clamp(3.2rem,10vh,6rem)]"
+              emojiClassName="text-[clamp(3.2rem,10vh,6rem)]"
+            />
           </span>
           <span className="text-[clamp(2rem,6.5vh,4rem)] font-black uppercase leading-none tracking-tighter group-hover:underline group-hover:decoration-primary/60 group-hover:underline-offset-8">
             {project.name}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DetailsChart } from "@/components/DetailsChart";
 import { DetailsActions } from "@/components/DetailsActions";
+import { Logo } from "@/components/Logo";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
@@ -87,8 +88,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         {MEDALS[p.rank - 1] ?? null} rank #{p.rank} {p.house ? "· the house" : ""}
       </div>
 
-      <div className="text-8xl" aria-hidden>
-        {p.emoji}
+      <div>
+        <Logo
+          projectId={p.id}
+          emoji={p.emoji}
+          alt={`${p.name} logo`}
+          className="h-24 w-24 sm:h-28 sm:w-28"
+          emojiClassName="text-8xl leading-none"
+        />
       </div>
 
       <h1 className="text-5xl font-black uppercase tracking-tighter">{p.name}</h1>

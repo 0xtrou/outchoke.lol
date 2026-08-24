@@ -4,6 +4,7 @@ import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "r
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight, Gift, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
+import { Logo } from "@/components/Logo";
 import type { RankedProject } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -127,9 +128,13 @@ const LeaderboardRow = memo(function LeaderboardRow({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-base leading-none" aria-hidden>
-              {p.emoji}
-            </span>
+            <Logo
+              projectId={p.id}
+              emoji={p.emoji}
+              alt={`${p.name} logo`}
+              className="h-6 w-6"
+              emojiClassName="text-base leading-none"
+            />
             <span className="truncate text-[13px] font-black uppercase tracking-tight">
               {p.name}
             </span>
@@ -199,11 +204,14 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump: (p: R
             <span className={cn("mb-0.5", label === "1" ? "text-xl" : "text-base")} aria-hidden>
               {medal}
             </span>
-            <span
-              className={cn("mb-0.5 text-2xl leading-none transition-transform group-active:scale-75", label === "1" && "sm:text-3xl")}
-              aria-hidden
-            >
-              {p.emoji}
+            <span className="mb-0.5 block transition-transform group-active:scale-75">
+              <Logo
+                projectId={p.id}
+                emoji={p.emoji}
+                alt={`${p.name} logo`}
+                className={cn("h-9 w-9", label === "1" && "sm:h-11 sm:w-11")}
+                emojiClassName="text-2xl leading-none"
+              />
             </span>
             <span className="mb-0.5 max-w-full truncate text-[11px] font-black uppercase tracking-tight">
               {p.name}

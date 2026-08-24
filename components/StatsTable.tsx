@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { RankedProject } from "@/lib/types";
+import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 const PER_PAGE = 10;
@@ -41,7 +42,14 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
                     href={`/product/${p.id}/details`}
                     className="flex items-center gap-1.5 font-black uppercase hover:text-primary"
                   >
-                    <span aria-hidden>{p.emoji}</span> {p.name}
+                    <Logo
+                      projectId={p.id}
+                      emoji={p.emoji}
+                      alt={`${p.name} logo`}
+                      className="h-5 w-5"
+                      emojiClassName="text-sm leading-none"
+                    />{" "}
+                    {p.name}
                   </Link>
                 </td>
                 <td className="px-3 py-2.5 text-right font-black text-primary">{usd(p.usdCents)}</td>
