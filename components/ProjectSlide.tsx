@@ -184,7 +184,7 @@ export const ProjectSlide = memo(function ProjectSlide({
           {/* Chart ratio: ~15% of viewport height, clamped — smaller card
               share, scales fluidly with every screen. Short screens shrink
               harder so hero + CTAs always fit. */}
-          <div className="glass h-[clamp(110px,15vh,200px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(84px,12vh,130px)]">
+          <div className="glass h-[clamp(130px,19vh,240px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(96px,14vh,160px)]">
             {active ? (
               <Candles
                 projectId={project.house ? "system" : project.id}

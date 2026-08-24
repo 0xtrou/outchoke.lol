@@ -130,12 +130,12 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
             onClick={() => onViewChange(view === "feed" ? "ranks" : "feed")}
             aria-label={view === "feed" ? "show leaderboard" : "show feed"}
           >
-            {view === "feed" ? <LayoutGrid className="size-4" /> : <Radio className="size-4" />}
+            {view === "feed" ? <BarChart3 className="size-4" /> : <Radio className="size-4" />}
           </Button>
 
           <Button variant="outline" size="icon" className="hidden size-9 rounded-full lg:inline-flex" asChild>
             <Link href="/stats" aria-label="system stats">
-              <BarChart3 className="size-4" />
+              <LayoutGrid className="size-4" />
             </Link>
           </Button>
 
