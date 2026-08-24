@@ -128,8 +128,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </div>
 
-      <DetailsActions project={p} clicks={p.clicks} />
-
       </section>
 
       <section className="mx-auto mt-8 w-[min(96vw,1180px)]">
@@ -148,13 +146,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </p>
       )}
 
-      <Link
-        href={`/?ref=${p.id}`}
-        className="pump-pulse mt-4 rounded-full bg-primary px-10 py-3.5 text-base font-black uppercase tracking-tight text-primary-foreground"
-      >
-        pump {p.name} 💸
-      </Link>
-
       <div className="mt-8 rounded-2xl border border-border/60 p-4 text-left">
         <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           embed ur rank (backlink included)
@@ -163,6 +154,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           {`<a href="https://outdoor.lol/product/${p.id}/details"><img src="https://outdoor.lol/embed/${p.id}" alt="${p.name} rank on OUTDOOR.LOL" width="280" height="84"></a>`}
         </code>
       </div>
+
+      <DetailsActions project={p} />
 
       <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
         votes are donations. no refunds. 18+. experiment — no financial responsibility.{" "}
