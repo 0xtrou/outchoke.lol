@@ -29,7 +29,10 @@ export async function POST(req: Request) {
     if (!(await store.projectExists(body.projectId))) {
       return Response.json({ error: "unknown project" }, { status: 404 });
     }
-    await store.recordMetric(body.projectId, kind, n);
+    await store.recordMetric(body.projectId, kind, n, ip);
+    // SSE echo — engagement/view counters move live instead of waiting
+    // for a snapshot resync.
+    await store.publishMetric(body.projectId, kind, n).catch(() => {});
     return Response.json({ ok: true });
   } catch (err) {
     console.error("[metric]", err);

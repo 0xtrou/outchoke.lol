@@ -13,6 +13,8 @@ import { cmd, pipeline, redisEnabled } from "./redis";
 import { SEED, MAX_PROJECTS, DEMO_NAMES } from "./seed";
 import { makeEvent, parseEvent } from "./events";
 import { tierByAmountCents, TIERS } from "./tiers";
+import { appendReceipt, aggregateReceipts } from "./receipts";
+import { markCandlesDirty } from "./candlestore";
 import type { LiveEvent, Project, RankedProject, Totals } from "./types";
 
 const K = {
@@ -39,6 +41,7 @@ export interface CreditVoteArgs {
   forClient?: string;
   ref?: string; // affiliate: project id that referred this vote
   idempotencyKey: string; // polar checkout id (or demo id)
+  ip?: string; // recorded on the raw receipt when available
   demo?: boolean;
 }
 
@@ -231,7 +234,7 @@ export const store = {
       rows.push({
         id: ids[i],
         name: obj.name ?? ids[i],
-        domain: obj.domain ?? `${ids[i]}.lol`,
+        domain: obj.domain ?? ids[i],
         tagline: obj.tagline ?? "",
         emoji: obj.emoji ?? "📦",
         createdAt: Number(obj.createdAt ?? 0) || 0,
@@ -316,6 +319,20 @@ export const store = {
           })
         );
       }
+      if (!args.demo) {
+        await appendReceipt({
+          k: "vote",
+          id: args.idempotencyKey,
+          projectId: args.projectId,
+          tier: args.tier,
+          amountCents: args.amountCents,
+          name: args.name,
+          ref: args.ref,
+          ip: args.ip ?? "",
+          ts: Date.now(),
+        }).catch(() => {});
+        await markCandlesDirty(args.projectId);
+      }
       return { ok: true, from, to };
     }
 
@@ -326,7 +343,12 @@ export const store = {
 
     const refBatch: string[][] = [];
     if (args.ref && args.ref !== args.projectId) {
-      refBatch.push(["HINCRBY", K.totals(args.ref), "refCents", String(args.amountCents)]);
+      // Only credit affiliates that actually exist on the board — a junk ref
+      // must never create phantom totals keys.
+      const refIsReal = Number(await cmd(["SISMEMBER", K.ids, args.ref])) === 1;
+      if (refIsReal) {
+        refBatch.push(["HINCRBY", K.totals(args.ref), "refCents", String(args.amountCents)]);
+      }
     }
     const res = await pipeline([
       ["ZSCORE", K.rank, args.projectId],
@@ -359,16 +381,32 @@ export const store = {
         makeEvent({ type: "overtake", projectId: args.projectId, from: from0 + 1, to: to0 + 1 })
       );
     }
+    if (!args.demo) {
+      await appendReceipt({
+        k: "vote",
+        id: args.idempotencyKey,
+        projectId: args.projectId,
+        tier: args.tier,
+        amountCents: args.amountCents,
+        name: args.name,
+        ref: args.ref,
+        ip: args.ip ?? "",
+        ts: Date.now(),
+      }).catch(() => {});
+      await markCandlesDirty(args.projectId);
+    }
     return { ok: true, from: from0 ?? undefined, to: to0 ?? undefined };
   },
 
-  /** Free taps (⚡ double-tap hype). Counts always; event throttled to 1/s/project. */
   /** Passive + intent metrics: views (impressions/page loads), linkClicks
-   *  (outbound), pumpOpens (gift sheet). No SSE noise — totals sync via
-   *  snapshot resync. */
-  async recordMetric(projectId: string, kind: "view" | "link" | "pump", n = 1): Promise<void> {
+   *  (outbound), pumpOpens (gift sheet). Raw receipt + live counter; SSE
+   *  echo comes from publishMetric so counters move in real time. */
+  async recordMetric(projectId: string, kind: "view" | "link" | "pump", n = 1, ip = ""): Promise<void> {
     if (n < 1) return;
     const field = kind === "view" ? "views" : kind === "link" ? "linkClicks" : "pumpOpens";
+    if (ip) {
+      await appendReceipt({ k: "interaction", kind, projectId, ip, ts: Date.now(), n }).catch(() => {});
+    }
     if (!redisEnabled) {
       const t = mem.totals.get(projectId);
       if (!t) return;
@@ -378,8 +416,17 @@ export const store = {
     await pipeline([["HINCRBY", K.totals(projectId), field, String(n)]]);
   },
 
-  async addClicks(projectId: string, n: number, forceEvent = false): Promise<void> {
+  /** SSE echo for a recorded metric — live engagement counters. */
+  async publishMetric(projectId: string, kind: "view" | "link" | "pump", n: number): Promise<void> {
+    await pushEvent(makeEvent({ type: "metric", projectId, metricKind: kind, n }));
+  },
+
+  async addClicks(projectId: string, n: number, forceEvent = false, ip = ""): Promise<void> {
     const minute = Math.floor(Date.now() / 60000);
+    if (ip) {
+      await appendReceipt({ k: "interaction", kind: "choke", projectId, ip, ts: Date.now(), n }).catch(() => {});
+      await markCandlesDirty(projectId);
+    }
     if (!redisEnabled) {
       const t = mem.totals.get(projectId);
       if (!t) return;
@@ -528,6 +575,53 @@ export const store = {
     votes.sort((a, b) => a.t - b.t);
     taps.sort((a, b) => a.t - b.t);
     return { votes, taps };
+  },
+
+  /**
+   * Worker entry point: fold ALL raw receipts and reconcile the public
+   * totals. Final values = seed baseline + real receipts, so the $ counter
+   * is exactly what was paid ( Polar receipts ) on top of the house seed.
+   */
+  async reconcileFromReceipts(): Promise<{ receipts: number; projects: number; corrected: number }> {
+    return aggregateReceipts({
+      getProjectIds: async () => {
+        if (!redisEnabled) return [...mem.projects.keys()];
+        return ((await cmd(["SMEMBERS", K.ids])) as string[]) ?? [];
+      },
+      writeTotals: async (projectId, agg) => {
+        const seed = SEED.find((s) => s.project.id === projectId)?.totals;
+        const usd = (seed?.usdCents ?? 0) + agg.usdCents;
+        const votes = (seed?.votes ?? 0) + agg.votes;
+        const clicks = (seed?.clicks ?? 0) + agg.chokes;
+        if (!redisEnabled) {
+          const t = mem.totals.get(projectId);
+          if (!t) return false;
+          t.usdCents = usd;
+          t.votes = votes;
+          t.clicks = clicks;
+          t.views = agg.views;
+          t.linkClicks = agg.linkClicks;
+          t.pumpOpens = agg.pumpOpens;
+          t.refCents = agg.refCents;
+          return true;
+        }
+        await pipeline([
+          [
+            "HSET",
+            K.totals(projectId),
+            "usdCents", String(usd),
+            "votes", String(votes),
+            "clicks", String(clicks),
+            "views", String(agg.views),
+            "linkClicks", String(agg.linkClicks),
+            "pumpOpens", String(agg.pumpOpens),
+            "refCents", String(agg.refCents),
+          ],
+          ["ZADD", K.rank, String(usd), projectId],
+        ]);
+        return true;
+      },
+    });
   },
 
   async submitProject(input: SubmitInput): Promise<{ ok: boolean; error?: string; project?: Project }> {

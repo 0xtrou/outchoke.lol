@@ -84,12 +84,12 @@ export function App({
     setTicker((prev) => [entry, ...prev].slice(0, 12));
   }, []);
 
-  // Affiliate: ?ref=project.lol captured once, persisted, attached to checkouts.
+  // Affiliate: ?ref=project domain captured once, persisted, attached to checkouts.
   useEffect(() => {
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
-      if (ref && /^[a-z0-9][a-z0-9-]{0,30}\.lol$/.test(ref)) {
-        localStorage.setItem("outdoor-ref", ref);
+      if (ref && /^[a-z0-9][a-z0-9-]{0,61}(\.[a-z0-9][a-z0-9-]{0,61})+$/i.test(ref)) {
+        localStorage.setItem("outdoor-ref", ref.toLowerCase());
       }
     } catch {
       /* private mode */
@@ -174,7 +174,7 @@ export function App({
   useEffect(() => {
     try {
       const voted = new URLSearchParams(window.location.search).get("voted");
-      if (voted && /^[a-z0-9][a-z0-9-]{0,30}\.lol$/.test(voted)) {
+      if (voted && /^[a-z0-9][a-z0-9-]{0,61}(\.[a-z0-9][a-z0-9-]{0,61})+$/i.test(voted)) {
         setFocusId(voted);
         setView("feed");
         window.history.replaceState({}, "", "/");
@@ -252,6 +252,21 @@ export function App({
           tickChart("system"); // OUTDOOR INDEX ticks on any project's move
           break;
         }
+        case "metric": {
+          // views / link clicks / pump opens echo — engagement moves live
+          setBoard((prev) =>
+            prev.map((p) =>
+              p.id === e.projectId
+                ? {
+                    ...p,
+                    views: (p.views ?? 0) + (e.metricKind === "view" ? (e.n ?? 1) : 0),
+                    engagements: (p.engagements ?? 0) + (e.n ?? 1),
+                  }
+                : p
+            )
+          );
+          break;
+        }
         case "overtake": {
           const p = boardRef.current.find((x) => x.id === e.projectId);
           if (p) fxRef.current?.banner(`📈 ${p.name} → #${e.to}. it's happening.`);
@@ -297,6 +312,15 @@ export function App({
     () => board.find((p) => p.id === activeId) ?? null,
     [board, activeId]
   );
+
+  // System-wide stats for the topbar chips: all-time visits + the index.
+  const boardStats = useMemo(() => {
+    if (!board.length) return undefined;
+    const views = board.reduce((a, p) => a + (p.views ?? 0), 0);
+    const cents = board.reduce((a, p) => a + p.usdCents, 0);
+    const chokes = board.reduce((a, p) => a + p.clicks, 0);
+    return { totalViews: views, ppc: cents / Math.max(chokes, 1) / 100 };
+  }, [board]);
 
   const giftProject = useMemo(() => {
     const id = giftTarget ?? activeId;
@@ -361,6 +385,7 @@ export function App({
         viewers={live.viewers}
         connected={live.connected}
         view={view}
+        stats={boardStats}
         onViewChange={(v) => {
           // Real URLs: / and /ranks are separate, indexable pages.
           router.push(v === "feed" ? "/" : "/ranks");

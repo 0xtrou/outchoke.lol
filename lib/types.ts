@@ -38,6 +38,7 @@ export type LiveEventType =
   | "viewers"
   | "overtake"
   | "submit"
+  | "metric"
   | "hello";
 
 export interface LiveEvent {
@@ -49,6 +50,7 @@ export interface LiveEvent {
   amountCents?: number;
   name?: string; // voter handle (sanitized)
   n?: number; // click burst size
+  metricKind?: "view" | "link" | "pump";
   from?: number; // rank before
   to?: number; // rank after
   viewers?: number;

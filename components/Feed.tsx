@@ -245,13 +245,13 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
           🏕️
         </div>
         <h2 className="text-3xl font-black uppercase tracking-tighter sm:text-4xl">
-          ur .lol not on the board?
+          ur site not on the board?
         </h2>
         <p className="max-w-xs text-sm text-muted-foreground">
           the wave is undefeated. submit ur project. let the market decide.
         </p>
         <Button onClick={onSubmit} size="lg" className="rounded-full px-8 font-black uppercase">
-          <Plus className="size-5" /> submit ur .lol
+          <Plus className="size-5" /> submit ur site
         </Button>
         <p className="mt-6 max-w-sm text-[10px] leading-relaxed text-muted-foreground">
           votes are donations to the outdoor.lol survival fund. no refunds. no takebacks. 18+.

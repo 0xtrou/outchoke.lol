@@ -23,7 +23,10 @@ export async function POST(req: Request) {
 
   const domain = validDomain(body.domain);
   if (!domain) {
-    return Response.json({ error: "must be a real-looking *.lol domain" }, { status: 400 });
+    return Response.json(
+      { error: "must be a real root domain (e.g. yourapp.com — no subdomains, no www)" },
+      { status: 400 }
+    );
   }
   const name = sanitizeName(body.name).toUpperCase().slice(0, 16) || domain.split(".")[0].toUpperCase();
   const tagline = sanitizeTagline(body.tagline);

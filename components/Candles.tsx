@@ -53,7 +53,7 @@ function symbolIdentity(projectId: string, metric: string, tf: number) {
 
 async function fetchCandles(projectId: string, metric: string, tf: number): Promise<Candle[]> {
   const res = await fetch(
-    `/api/candles?project=${encodeURIComponent(projectId)}&metric=${metric}&tf=${tf}`,
+    `/api/ohlcv?project=${encodeURIComponent(projectId)}&metric=${metric}&tf=${tf}`,
     { cache: "no-store" }
   );
   if (!res.ok) return [];

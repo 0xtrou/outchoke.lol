@@ -96,6 +96,17 @@ Polar webhook ──credit──▶ Upstash Redis (totals + LPUSH event feed)
 
 Event timestamps are monotonic (`ms * 1024 + counter`) so cursors never miss same-millisecond events. Viewers = ZSET of heartbeats with 45s TTL.
 
+## receipts + worker (source of truth)
+
+Every dollar and every interaction lands in an **append-only raw receipt ledger** first (`rcpt:votes`, `rcpt:interactions`, IP stamped) — polar checkout receipts from the webhook path, choke/view/link/pump receipts with the caller's IP. The `/api/worker` (Vercel cron, every minute — `vercel.json`) then:
+
+1. **folds all receipts** and reconciles the public totals — final $ = seed baseline + exactly what was paid, so the counter can never drift from reality;
+2. **pre-builds the OHLCV cache** — every dirty symbol × timeframe (`$/choke` per project + the system index) is rebuilt into a 90s Redis cache, so chart reads are pure cache hits.
+
+`GET /api/ohlcv?project={id|system}&metric=ppc&tf={60|900|3600|86400}` is the standard OHLCV endpoint (`{timestamp,open,high,low,close,volume}`) — feeds klinecharts' data loader directly, serves cache-first, computes + backfills on miss. Live last-bar updates ride the SSE tick channel.
+
+Listings are **root-domain unique**: any domain is allowed (`.lol` no longer required), `www.`/subdomains are normalized down to the registrable root (`www.app.foo.co.uk` → `foo.co.uk`), and duplicates are rejected at submit.
+
 ## seo + backlink/affiliate flywheel
 
 - **Indexable project pages** `/project/{id}` — SSR + ISR (60s), JSON-LD ItemList, canonical, per-project OG titles ("OUTBIT — #2 on OUTDOOR.LOL"). Auto-listed in `/sitemap.xml`.

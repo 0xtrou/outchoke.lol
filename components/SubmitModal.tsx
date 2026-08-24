@@ -89,7 +89,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
       <DialogContent className="rounded-3xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-black uppercase tracking-tight">
-            submit ur .lol 🏕️
+            submit ur site 🏕️
           </DialogTitle>
           <DialogDescription>
             auto-live on the board. no review. no mercy. 3/hour max.
@@ -106,13 +106,12 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
                 id="sub-domain"
                 value={domain}
                 onChange={(e) => {
-                  setDomain(e.target.value.toLowerCase().slice(0, 40));
+                  setDomain(e.target.value.toLowerCase().slice(0, 60));
                   setFetched(false);
                 }}
-                placeholder="godbless"
+                placeholder="godbless.lol — any domain works"
                 className="h-10 rounded-xl"
               />
-              <span className="text-sm font-black text-muted-foreground">.lol</span>
               <Button
                 variant="outline"
                 size="sm"
@@ -150,7 +149,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
               <div className="flex items-center gap-3">
                 <Logo
                   key={domain || "empty"}
-                  projectId={domain || "x.lol"}
+                  projectId={domain || "outdoor.lol"}
                   emoji={emoji}
                   alt="logo preview"
                   className="h-16 w-16 shrink-0"

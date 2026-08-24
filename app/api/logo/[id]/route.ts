@@ -1,5 +1,6 @@
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { normalizeDomain } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ const FETCH_TIMEOUT_MS = 4000;
 function domainFor(id: string): string | null {
   const seed = SEED.find((s) => s.project.id === id);
   if (seed) return seed.project.domain;
-  return /^[a-z0-9][a-z0-9-]{0,30}\.lol$/.test(id) ? id : null;
+  return normalizeDomain(id);
 }
 
 /**

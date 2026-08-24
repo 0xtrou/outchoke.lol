@@ -1,5 +1,58 @@
 /** Input sanitizers — applied server-side before anything touches storage. */
 
+// Any real-looking hostname: labels, any TLD, any depth.
+const HOST_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
+// Common public suffixes where the "root" is the last THREE labels. Small
+// curated list — enough for the long tail of submits without shipping a
+// full PSL.
+const MULTI_SUFFIXES = new Set([
+  "co.uk", "org.uk", "ac.uk", "gov.uk",
+  "com.au", "net.au", "org.au",
+  "co.nz", "org.nz",
+  "com.br", "com.mx", "com.ar",
+  "co.jp", "or.jp", "ne.jp",
+  "co.kr", "or.kr",
+  "com.cn", "net.cn", "org.cn",
+  "com.tr", "com.tw", "com.hk",
+  "co.za", "com.sg", "co.in", "com.pk", "com.ph", "com.vn",
+]);
+
+/** Extract the ROOT (registrable) domain: "www.app.foo.co.uk" → "foo.co.uk". */
+export function rootDomain(host: string): string | null {
+  const labels = host.split(".").filter(Boolean);
+  if (labels.length < 2) return null;
+  const last2 = labels.slice(-2).join(".");
+  if (labels.length >= 3 && MULTI_SUFFIXES.has(last2)) {
+    return labels.slice(-3).join(".");
+  }
+  return last2;
+}
+
+/**
+ * Normalize any user-supplied domain-ish string to a root domain, or null.
+ * Strips scheme/path/port/query, lowercases, drops "www.", reduces subdomains
+ * to the registrable root — the board lists ROOT domains only, uniquely.
+ */
+export function normalizeDomain(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const s = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^[a-z0-9_-]+@/, "") // mailto-ish junk
+    .replace(/\/.*$/, "")
+    .replace(/[:?].*$/, "")
+    .replace(/^www\./, "");
+  if (!HOST_RE.test(s)) return null;
+  return rootDomain(s);
+}
+
+/** Back-compat name: returns the normalized ROOT domain or null. */
+export function validDomain(raw: unknown): string | null {
+  return normalizeDomain(raw);
+}
+
 export function sanitizeName(raw: unknown): string {
   if (typeof raw !== "string") return "anon";
   const s = raw
@@ -9,13 +62,6 @@ export function sanitizeName(raw: unknown): string {
     .trim()
     .slice(0, 20);
   return s || "anon";
-}
-
-export function validDomain(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const s = raw.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  if (!/^[a-z0-9][a-z0-9-]{0,30}\.lol$/.test(s)) return null;
-  return s;
 }
 
 export function sanitizeTagline(raw: unknown): string {

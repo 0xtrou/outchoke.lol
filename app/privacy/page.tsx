@@ -40,9 +40,10 @@ export default function PrivacyPage() {
           ?ref= project that brought a visitor here, if any.
         </li>
         <li>
-          <strong>IP address</strong> — used transiently for rate limiting and abuse
-          prevention. Not used to profile you, not shared, not kept as a browsing
-          history.
+          <strong>IP address</strong> — every vote and choke receipt keeps the IP it came
+          from, in a raw server-side ledger used for abuse prevention, audit,
+          and rate limiting. Never shown publicly, never sold, never used to
+          profile you — but it is recorded.
         </li>
       </ul>
 

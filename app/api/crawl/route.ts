@@ -38,9 +38,9 @@ function firstMatch(html: string, patterns: RegExp[]): string | null {
 }
 
 /**
- * Crawler for the submit form: fetch https://{domain}.lol and extract the
+ * Crawler for the submit form: fetch https://{domain} and extract the
  * title / meta description / og:site_name so the user can confirm instead of
- * typing. Hardened: strict .lol domain validation (blocks SSRF vectors),
+ * typing. Hardened: root-domain validation only (blocks SSRF vectors),
  * HTTPS only, 5s timeout, 512KB cap, HTML content-type only.
  */
 export async function POST(req: Request) {
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   }
   const domain = validDomain(body.domain);
   if (!domain) {
-    return Response.json({ error: "must be a *.lol domain" }, { status: 400 });
+    return Response.json({ error: "must be a real root domain (e.g. yourapp.com)" }, { status: 400 });
   }
 
   try {
@@ -95,11 +95,11 @@ export async function POST(req: Request) {
       /<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']{1,400})["']/i,
     ]);
 
-    let rawName = siteName ?? title ?? domain.replace(/\.lol$/, "");
+    let rawName = siteName ?? title ?? domain.split(".")[0];
     rawName = decodeEntities(rawName);
     // site_name is often just the domain — reduce to the bare word.
-    if (rawName === domain || rawName.toLowerCase().endsWith(".lol")) {
-      rawName = rawName.replace(/\.lol$/i, "");
+    if (rawName.toLowerCase() === domain) {
+      rawName = domain.split(".")[0];
     }
     const name = rawName.slice(0, 24);
     const tagline = description ? decodeEntities(description).slice(0, 90) : "";

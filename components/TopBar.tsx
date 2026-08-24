@@ -16,9 +16,10 @@ interface TopBarProps {
   onViewChange: (v: "feed" | "ranks") => void;
   onSubmit: () => void;
   demo: boolean;
+  stats?: { totalViews: number; ppc: number }; // system-wide board stats
 }
 
-export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo }: TopBarProps) {
+export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo, stats }: TopBarProps) {
   const { theme, setTheme } = useTheme();
 
   return (
@@ -63,6 +64,33 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo 
         </nav>
 
         <div className="flex items-center gap-1.5">
+          {stats && (
+            <>
+              <div
+                className="glass hidden items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-black tabular-nums sm:flex"
+                title="all-time visitors across the wave"
+              >
+                <Eye className="size-3.5 text-muted-foreground" aria-hidden />
+                {stats.totalViews.toLocaleString("en-US")}
+                <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
+                  visits
+                </span>
+              </div>
+              <Link
+                href="/ranks"
+                className="glass flex items-center gap-1 rounded-full border border-primary/40 px-2.5 py-1 text-xs font-black tabular-nums"
+                title="OUTDOOR INDEX — system $ per choke"
+              >
+                <span className="text-[10px]" aria-hidden>
+                  📈
+                </span>
+                <span className="text-primary">${stats.ppc.toFixed(2)}</span>
+                <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
+                  /choke
+                </span>
+              </Link>
+            </>
+          )}
           <div className="glass flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold tabular-nums">
             <Eye className="size-3.5 text-muted-foreground" aria-hidden />
             {viewers.toLocaleString()}
@@ -131,10 +159,10 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo 
             size="sm"
             className="rounded-full font-black"
             onClick={onSubmit}
-            aria-label="submit a .lol"
+            aria-label="submit a site"
           >
             <Plus className="size-4" />
-            <span className="hidden sm:inline">.LOL</span>
+            <span className="hidden sm:inline">SITE</span>
           </Button>
         </div>
       </div>

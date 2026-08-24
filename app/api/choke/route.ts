@@ -128,7 +128,7 @@ export async function POST(req: Request) {
       );
     }
 
-    await store.addClicks(projectId, 1);
+    await store.addClicks(projectId, 1, false, ip);
     return Response.json(
       { ok: true, url: `https://${projectId}`, cooldown: COOLDOWN_SEC },
       { headers: { "Cache-Control": "no-store" } }
