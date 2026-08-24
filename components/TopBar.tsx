@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Eye, Sun, Moon, Plus, LayoutGrid, Radio, BarChart3, Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -19,8 +20,14 @@ interface TopBarProps {
   stats?: { totalViews: number; ppc: number }; // system-wide board stats
 }
 
+/**
+ * Mobile: no navbar — just logo, live viewer pill and the hamburger; every
+ * action (search, theme, submit, ranks/stats, legal) lives in the left
+ * drawer. Desktop (lg+) keeps the full inline bar.
+ */
 export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo, stats }: TopBarProps) {
   const { theme, setTheme } = useTheme();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 pt-safe">
@@ -64,10 +71,11 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
         </nav>
 
         <div className="flex items-center gap-1.5">
+          {/* system chips — desktop only, drawer has the rest on mobile */}
           {stats && (
             <>
               <div
-                className="glass hidden items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-black tabular-nums sm:flex"
+                className="glass hidden items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-black tabular-nums lg:flex"
                 title="all-time visitors across the wave"
               >
                 <Eye className="size-3.5 text-muted-foreground" aria-hidden />
@@ -78,7 +86,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
               </div>
               <Link
                 href="/ranks"
-                className="glass flex items-center gap-1 rounded-full border border-primary/40 px-2.5 py-1 text-xs font-black tabular-nums"
+                className="glass hidden items-center gap-1 rounded-full border border-primary/40 px-2.5 py-1 text-xs font-black tabular-nums lg:flex"
                 title="OUTCHOKE INDEX — system $ per choke"
               >
                 <span className="text-[10px]" aria-hidden>
@@ -91,6 +99,8 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
               </Link>
             </>
           )}
+
+          {/* live viewers — the one stat mobile keeps in the bar */}
           <div className="glass flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold tabular-nums">
             <Eye className="size-3.5 text-muted-foreground" aria-hidden />
             {viewers.toLocaleString()}
@@ -106,7 +116,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
           <Button
             variant="outline"
             size="icon"
-            className="size-9 rounded-full"
+            className="hidden size-9 rounded-full lg:inline-flex"
             onClick={() => window.dispatchEvent(new Event("outchoke-open-search"))}
             aria-label="search the board"
           >
@@ -116,14 +126,14 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
           <Button
             variant="outline"
             size="icon"
-            className="size-9 rounded-full"
+            className="hidden size-9 rounded-full lg:inline-flex"
             onClick={() => onViewChange(view === "feed" ? "ranks" : "feed")}
             aria-label={view === "feed" ? "show leaderboard" : "show feed"}
           >
             {view === "feed" ? <LayoutGrid className="size-4" /> : <Radio className="size-4" />}
           </Button>
 
-          <Button variant="outline" size="icon" className="size-9 rounded-full" asChild>
+          <Button variant="outline" size="icon" className="hidden size-9 rounded-full lg:inline-flex" asChild>
             <Link href="/stats" aria-label="system stats">
               <BarChart3 className="size-4" />
             </Link>
@@ -132,7 +142,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
           <Button
             variant="outline"
             size="icon"
-            className="size-9 rounded-full"
+            className="hidden size-9 rounded-full lg:inline-flex"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label="toggle theme"
           >
@@ -140,8 +150,18 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
             <Moon className="absolute size-4 rotate-90 scale-0 transition-transform dark:rotate-0 dark:scale-100" />
           </Button>
 
-          {/* mobile drawer */}
-          <Sheet>
+          <Button
+            size="sm"
+            className="hidden rounded-full font-black lg:inline-flex"
+            onClick={onSubmit}
+            aria-label="submit a site"
+          >
+            <Plus className="size-4" />
+            SITE
+          </Button>
+
+          {/* mobile drawer — the whole navbar lives here */}
+          <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="size-9 rounded-full lg:hidden" aria-label="menu">
                 <Menu className="size-4" />
@@ -151,19 +171,9 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
               <SheetHeader className="sr-only">
                 <SheetTitle>navigation</SheetTitle>
               </SheetHeader>
-              <DrawerNav />
+              <DrawerNav onAction={() => setDrawerOpen(false)} />
             </SheetContent>
           </Sheet>
-
-          <Button
-            size="sm"
-            className="rounded-full font-black"
-            onClick={onSubmit}
-            aria-label="submit a site"
-          >
-            <Plus className="size-4" />
-            <span className="hidden sm:inline">SITE</span>
-          </Button>
         </div>
       </div>
     </header>

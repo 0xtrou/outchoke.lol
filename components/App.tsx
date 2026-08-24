@@ -95,6 +95,13 @@ export function App({
     return () => window.removeEventListener("outchoke-terms-accepted", onAccepted);
   }, []);
 
+  // Mobile drawer's submit action → the same modal the topbar button opens.
+  useEffect(() => {
+    const open = () => setSubmitOpen(true);
+    window.addEventListener("outchoke-open-submit", open);
+    return () => window.removeEventListener("outchoke-open-submit", open);
+  }, []);
+
   // Client-side SEO sync: the active slide also owns the document head —
   // title, description, canonical, and all OG/Twitter tags update as the
   // user scrolls, matching the SSR metadata of /p/{id} exactly. (Crawlers

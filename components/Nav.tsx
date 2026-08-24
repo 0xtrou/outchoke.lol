@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flame, Trophy, BarChart3, CircleHelp, Workflow, FileText, Shield, AlertTriangle } from "lucide-react";
+import { useTheme } from "next-themes";
+import {
+  Flame, Trophy, BarChart3, CircleHelp, Workflow, FileText, Shield, AlertTriangle,
+  Search, Sun, Moon, Plus,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const NAV_LINKS = [
@@ -19,10 +23,19 @@ export const LEGAL_LINKS = [
   { href: "/disclaimer", label: "disclaimer", icon: AlertTriangle },
 ];
 
-/** Drawer content: logo, primary nav, fine print. Used by the mobile
- *  hamburger (left Sheet). */
-export function DrawerNav() {
+/**
+ * Drawer content: logo, quick actions, primary nav, fine print. Used by the
+ * mobile hamburger (left Sheet) — on mobile the whole navbar lives here.
+ */
+export function DrawerNav({ onAction }: { onAction?: () => void }) {
   const pathname = usePathname();
+  const { theme, setTheme } = useTheme();
+
+  const act = (fn: () => void) => () => {
+    fn();
+    onAction?.(); // close the drawer
+  };
+
   return (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2 px-1 py-2" aria-label="OUTCHOKE.LOL home">
@@ -35,13 +48,40 @@ export function DrawerNav() {
         </span>
       </Link>
 
-      <nav className="mt-4 space-y-1" aria-label="primary">
+      {/* quick actions — the navbar's job on mobile */}
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        <button
+          onClick={act(() => window.dispatchEvent(new Event("outchoke-open-search")))}
+          className="glass flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[9px] font-black uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Search className="size-4" />
+          search
+        </button>
+        <button
+          onClick={act(() => setTheme(theme === "dark" ? "light" : "dark"))}
+          className="glass flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[9px] font-black uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Sun className="size-4 rotate-0 scale-100 dark:hidden" />
+          <Moon className="hidden size-4 dark:block" />
+          theme
+        </button>
+        <button
+          onClick={act(() => window.dispatchEvent(new Event("outchoke-open-submit")))}
+          className="flex flex-col items-center gap-1 rounded-xl bg-primary px-2 py-2.5 text-[9px] font-black uppercase tracking-widest text-black transition-transform active:scale-95"
+        >
+          <Plus className="size-4" />
+          submit
+        </button>
+      </div>
+
+      <nav className="mt-5 space-y-1" aria-label="primary">
         {NAV_LINKS.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
           return (
             <Link
               key={href}
               href={href}
+              onClick={onAction}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-black uppercase tracking-wide transition-colors",
                 active
@@ -66,6 +106,7 @@ export function DrawerNav() {
             <Link
               key={href}
               href={href}
+              onClick={onAction}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wide transition-colors",
                 pathname === href ? "text-primary" : "text-muted-foreground/80 hover:text-foreground"
