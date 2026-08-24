@@ -204,7 +204,12 @@ export function App({
             resort(
               prev.map((p) =>
                 p.id === e.projectId
-                  ? { ...p, usdCents: p.usdCents + (e.amountCents ?? 0), votes: p.votes + 1 }
+                  ? {
+                      ...p,
+                      usdCents: p.usdCents + (e.amountCents ?? 0),
+                      votes: p.votes + 1,
+                      engagements: (p.engagements ?? 0) + 1,
+                    }
                   : p
               )
             )
@@ -229,7 +234,11 @@ export function App({
         }
         case "clicks": {
           setBoard((prev) =>
-            prev.map((p) => (p.id === e.projectId ? { ...p, clicks: p.clicks + (e.n ?? 1) } : p))
+            prev.map((p) =>
+              p.id === e.projectId
+                ? { ...p, clicks: p.clicks + (e.n ?? 1), engagements: (p.engagements ?? 0) + (e.n ?? 1) }
+                : p
+            )
           );
           pushTicker({
             id: e.id,
@@ -310,6 +319,16 @@ export function App({
     return board.find((p) => p.id === id) ?? null;
   }, [board, giftTarget, activeId]);
 
+  // Optimistic engagement bump for metrics that have no SSE echo
+  // (outbound link clicks, gift-sheet opens) — snapshot refetch reconciles.
+  const handleEngage = useCallback((projectId: string, delta = 1) => {
+    setBoard((prev) =>
+      prev.map((p) =>
+        p.id === projectId ? { ...p, engagements: (p.engagements ?? 0) + delta } : p
+      )
+    );
+  }, []);
+
   const handlePump = useCallback((p: RankedProject) => {
     setGiftTarget(p.id);
     setGiftOpen(true);
@@ -380,6 +399,7 @@ export function App({
             onActiveChange={setActiveId}
             onPump={handlePump}
             onSpark={handleSpark}
+            onEngage={handleEngage}
             onSubmit={() => setSubmitOpen(true)}
           />
         ) : (

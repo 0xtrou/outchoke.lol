@@ -13,6 +13,7 @@ interface FeedProps {
   onActiveChange: (id: string | null) => void;
   onPump: (p: RankedProject) => void;
   onSpark: (p: RankedProject, x: number, y: number, doubleTap: boolean) => void;
+  onEngage: (projectId: string, delta?: number) => void;
   onSubmit: () => void;
 }
 
@@ -24,7 +25,7 @@ interface FeedProps {
  * on load. Off-screen slides skip rendering entirely (content-visibility)
  * — the board can hit ~96 slides and scroll stays smooth.
  */
-export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSpark, onSubmit }: FeedProps) {
+export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSpark, onEngage, onSubmit }: FeedProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const didInitScroll = useRef(false);
@@ -282,7 +283,7 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
           data-slide-id={p.id}
           className="[content-visibility:auto] [contain-intrinsic-size:auto_100dvh]"
         >
-          <ProjectSlide project={p} active={activeId === p.id} onPump={onPump} onSpark={onSpark} />
+          <ProjectSlide project={p} active={activeId === p.id} onPump={onPump} onSpark={onSpark} onEngage={onEngage} />
         </div>
       ))}
 

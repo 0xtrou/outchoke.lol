@@ -28,6 +28,7 @@ interface ProjectSlideProps {
   active: boolean;
   onPump: (project: RankedProject) => void;
   onSpark: (project: RankedProject, x: number, y: number, doubleTap: boolean) => void;
+  onEngage: (projectId: string, delta?: number) => void;
 }
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -43,6 +44,7 @@ export const ProjectSlide = memo(function ProjectSlide({
   active,
   onPump,
   onSpark,
+  onEngage,
 }: ProjectSlideProps) {
   const lastTapRef = useRef(0);
   const [tf, setTf] = useState(900);
@@ -123,6 +125,7 @@ export const ProjectSlide = memo(function ProjectSlide({
                 body: JSON.stringify({ projectId: project.id, kind: "link" }),
                 keepalive: true,
               }).catch(() => {});
+              onEngage(project.id);
             }}
             className="glass mt-1 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
           >
@@ -203,6 +206,7 @@ export const ProjectSlide = memo(function ProjectSlide({
                 body: JSON.stringify({ projectId: project.id, kind: "pump" }),
                 keepalive: true,
               }).catch(() => {});
+              onEngage(project.id);
               onPump(project);
             }}
             className="pump-pulse h-13 flex-1 rounded-full px-6 text-base font-black uppercase tracking-tight"
