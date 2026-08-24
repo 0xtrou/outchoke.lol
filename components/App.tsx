@@ -104,6 +104,47 @@ export function App({
     return () => window.removeEventListener("outdoor-terms-accepted", onAccepted);
   }, []);
 
+  // Client-side SEO sync: the active slide also owns the document head —
+  // title, description, canonical, and all OG/Twitter tags update as the
+  // user scrolls, matching the SSR metadata of /p/{id} exactly. (Crawlers
+  // read the SSR layer; this fixes what the live user sees: tab title,
+  // bookmarks, share intents.)
+  useEffect(() => {
+    const setMeta = (sel: string, attr: string, value: string) => {
+      // Next hoists metadata into <body> after hydration — query the
+      // whole document, not document.head.
+      const el = document.querySelector(sel);
+      if (el) el.setAttribute(attr, value);
+    };
+    const base = window.location.origin;
+    const p = activeId ? board.find((x) => x.id === activeId) : null;
+
+    if (view === "ranks") {
+      document.title = "THE RANKS — every .lol site ranked by USD voted · OUTDOOR.LOL";
+      setMeta('meta[name="description"]', "content", "the live .lol leaderboard: who's #1, who's dethroning the house. ranked by real dollars.");
+      setMeta('link[rel="canonical"]', "href", `${base}/ranks`);
+      setMeta('meta[property="og:url"]', "content", `${base}/ranks`);
+      setMeta('meta[property="og:title"]', "content", "THE RANKS · OUTDOOR.LOL");
+      setMeta('meta[property="og:image"]', "content", `${base}/ranks/opengraph-image`);
+      return;
+    }
+
+    if (p) {
+      const usd = (p.usdCents / 100).toLocaleString("en-US");
+      const desc = `${p.name} (${p.domain}) is #${p.rank} on the .lol leaderboard with $${usd} voted. watch the pump live.`;
+      document.title = `${p.emoji} ${p.name} — #${p.rank} · $${usd} voted`;
+      setMeta('meta[name="description"]', "content", desc);
+      setMeta('link[rel="canonical"]', "href", `${base}/p/${p.id}`);
+      setMeta('meta[property="og:url"]', "content", `${base}/p/${p.id}`);
+      setMeta('meta[property="og:title"]', "content", `${p.name} — #${p.rank} on OUTDOOR.LOL`);
+      setMeta('meta[property="og:description"]', "content", desc);
+      setMeta('meta[property="og:image"]', "content", `${base}/product/${p.id}/details/opengraph-image`);
+      setMeta('meta[name="twitter:title"]', "content", `${p.name} — #${p.rank} on OUTDOOR.LOL`);
+      setMeta('meta[name="twitter:description"]', "content", desc);
+      setMeta('meta[name="twitter:image"]', "content", `${base}/product/${p.id}/details/opengraph-image`);
+    }
+  }, [activeId, view, board]);
+
   // TikTok-style URL sync: the active slide owns the address bar
   // (replaceState — scrolling must not spam browser history).
   useEffect(() => {
