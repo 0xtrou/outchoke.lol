@@ -68,7 +68,8 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
   propsRef.current = { projectId, metric, tf };
   const { resolvedTheme } = useTheme();
   const [tick, setTick] = useState(0);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [nativeFs, setNativeFs] = useState(false);
+  const [overlayFs, setOverlayFs] = useState(false); // iOS fallback
 
   // Scoped live ticks for this chart's project only.
   useEffect(() => subscribeChartTick(projectId, () => setTick((t) => t + 1)), [projectId]);
@@ -131,7 +132,7 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
       chartRef.current = null;
       if (kline && hostRef.current) kline.dispose(hostRef.current);
     };
-  }, [fullscreen]); // re-init when entering/leaving fullscreen (host re-parents)
+  }, [overlayFs]); // re-init only for the overlay fallback (host re-parents)
 
   // metric / timeframe change → new symbol identity reloads via the loader
   useEffect(() => {
@@ -202,7 +203,7 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
     const onInit = () => apply();
     window.addEventListener("outdoor-chart-init", onInit);
     return () => window.removeEventListener("outdoor-chart-init", onInit);
-  }, [resolvedTheme, fullscreen]);
+  }, [resolvedTheme, nativeFs, overlayFs]);
 
   // live nudge: refetch and push the last bar through subscribeBar
   useEffect(() => {
@@ -221,11 +222,19 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
     };
   }, [tick]);
 
-  // ESC exits fullscreen; lock background scroll while in it
+  // Native fullscreen tracking (browser handles ESC)
+  const wrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!fullscreen) return;
+    const onFsChange = () => setNativeFs(document.fullscreenElement === wrapRef.current);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  // Overlay fallback (iOS Safari has no element fullscreen): ESC + scroll lock
+  useEffect(() => {
+    if (!overlayFs) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFullscreen(false);
+      if (e.key === "Escape") setOverlayFs(false);
     };
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -234,11 +243,36 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [fullscreen]);
+  }, [overlayFs]);
 
-  const chartNode = <div ref={hostRef} className="h-full w-full" />;
+  const enterFullscreen = async () => {
+    const el = wrapRef.current;
+    if (el?.requestFullscreen) {
+      try {
+        await el.requestFullscreen();
+        return;
+      } catch {
+        /* fall through to overlay */
+      }
+    }
+    setOverlayFs(true);
+  };
 
-  if (fullscreen) {
+  const exitFullscreen = async () => {
+    if (document.fullscreenElement) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        /* ignore */
+      }
+    }
+    setOverlayFs(false);
+  };
+
+  const chartNode = <div ref={hostRef} className="fs-host h-full w-full" />;
+
+  // Overlay fallback — only where element fullscreen doesn't exist (iOS)
+  if (overlayFs) {
     return (
       <div className="fixed inset-0 z-[120] flex flex-col bg-background/95 p-3 backdrop-blur sm:p-6">
         <div className="mb-2 flex items-center justify-between gap-3">
@@ -250,7 +284,7 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
             {value && <span className="text-primary tabular-nums">{value}</span>}
           </div>
           <button
-            onClick={() => setFullscreen(false)}
+            onClick={exitFullscreen}
             className="glass rounded-full border p-2 hover:text-primary"
             aria-label="exit fullscreen"
           >
@@ -262,15 +296,26 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
     );
   }
 
+  // Native browser fullscreen lives on this container (see globals.css
+  // .chart-fs:fullscreen) — real fullscreen, ESC handled by the browser.
   return (
-    <div className="group relative h-full w-full">
+    <div ref={wrapRef} className="chart-fs group relative h-full w-full">
+      <div className="fs-bar">
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
+          <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
+          <span className="truncate">
+            {title ?? "OUTDOOR"} <span className="text-primary">· $/tap</span>
+          </span>
+          {value && <span className="text-primary tabular-nums">{value}</span>}
+        </div>
+      </div>
       {chartNode}
       <button
-        onClick={() => setFullscreen(true)}
+        onClick={nativeFs ? exitFullscreen : enterFullscreen}
         className="glass absolute right-10 top-2 z-10 rounded-lg border p-1.5 text-muted-foreground opacity-50 transition-opacity hover:text-primary hover:opacity-100 focus-visible:opacity-100"
-        aria-label="fullscreen chart"
+        aria-label={nativeFs ? "exit fullscreen" : "fullscreen chart"}
       >
-        <Maximize2 className="size-3.5" />
+        {nativeFs ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
       </button>
     </div>
   );

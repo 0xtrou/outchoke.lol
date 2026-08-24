@@ -125,6 +125,29 @@
   padding-top: max(env(safe-area-inset-top), 0.25rem);
 }
 
+/* ── Chart native fullscreen (browser Fullscreen API) ─────────────────── */
+.chart-fs:fullscreen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--background);
+  padding: 12px;
+}
+.chart-fs:fullscreen .fs-host {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+.chart-fs .fs-bar {
+  display: none;
+}
+.chart-fs:fullscreen .fs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 /* ── FX: particles (TikTok-live style) ───────────────────────────────── */
 .particle {
   position: absolute;

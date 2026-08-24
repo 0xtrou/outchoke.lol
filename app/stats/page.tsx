@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StatsTable } from "@/components/StatsTable";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
@@ -96,47 +97,7 @@ export default async function StatsPage() {
       </div>
 
       <h2 className="mt-10 text-lg font-black uppercase tracking-tight">every project</h2>
-      <div className="mt-3 overflow-x-auto rounded-2xl border border-border/60">
-        <table className="w-full min-w-[560px] text-left text-xs">
-          <thead>
-            <tr className="border-b border-border/60 text-[10px] uppercase tracking-widest text-muted-foreground">
-              <th className="px-3 py-2.5 font-black">#</th>
-              <th className="px-3 py-2.5 font-black">project</th>
-              <th className="px-3 py-2.5 text-right font-black">usd</th>
-              <th className="px-3 py-2.5 text-right font-black">votes</th>
-              <th className="px-3 py-2.5 text-right font-black">⚡ taps</th>
-              <th className="px-3 py-2.5 text-right font-black">👁 views</th>
-              <th className="px-3 py-2.5 text-right font-black">🫱 eng</th>
-              <th className="px-3 py-2.5 text-right font-black">$/tap</th>
-            </tr>
-          </thead>
-          <tbody className="tabular-nums">
-            {projects.map((p) => (
-              <tr key={p.id} className="border-b border-border/40 last:border-0">
-                <td className="px-3 py-2.5 font-black">{p.rank}</td>
-                <td className="px-3 py-2.5">
-                  <Link
-                    href={`/project/${p.id}`}
-                    className="flex items-center gap-1.5 font-black uppercase hover:text-primary"
-                  >
-                    <span aria-hidden>{p.emoji}</span> {p.name}
-                  </Link>
-                </td>
-                <td className="px-3 py-2.5 text-right font-black text-primary">{usd(p.usdCents)}</td>
-                <td className="px-3 py-2.5 text-right">{p.votes.toLocaleString("en-US")}</td>
-                <td className="px-3 py-2.5 text-right">{p.clicks.toLocaleString("en-US")}</td>
-                <td className="px-3 py-2.5 text-right">{(p.views ?? 0).toLocaleString("en-US")}</td>
-                <td className="px-3 py-2.5 text-right">
-                  {(p.engagements ?? 0).toLocaleString("en-US")}
-                </td>
-                <td className="px-3 py-2.5 text-right font-bold">
-                  ${(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <StatsTable projects={projects} />
 
       <p className="mt-8 text-[10px] leading-relaxed text-muted-foreground">
         engagements = taps + votes + outbound link clicks + gift-sheet opens. views = feed slide
