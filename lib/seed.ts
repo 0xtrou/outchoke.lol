@@ -13,11 +13,11 @@ export interface SeedEntry {
 export const SEED: SeedEntry[] = [
   {
     project: {
-      id: "outdoor.lol",
-      name: "OUTDOOR",
-      domain: "outdoor.lol",
+      id: "outchoke.lol",
+      name: "OUTCHOKE",
+      domain: "outchoke.lol",
       tagline: "the house. ranks the wave. dethrone us.",
-      emoji: "⛰️",
+      emoji: "🫳",
       createdAt: 0,
       house: true,
     },

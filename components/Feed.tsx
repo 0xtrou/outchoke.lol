@@ -295,7 +295,7 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
           <Plus className="size-5" /> submit ur site
         </Button>
         <p className="mt-6 max-w-sm text-[10px] leading-relaxed text-muted-foreground">
-          votes are donations to the outdoor.lol survival fund. no refunds. no takebacks. 18+.
+          votes are donations to the outchoke.lol survival fund. no refunds. no takebacks. 18+.
           not financial advice.{" "}
           <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
           <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}

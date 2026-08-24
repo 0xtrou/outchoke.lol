@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What OUTDOOR.LOL stores: an anonymous client id, optional handles, public vote records, and nothing about your payment.",
+    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public vote records, and nothing about your payment.",
   alternates: { canonical: "/privacy" },
 };
 

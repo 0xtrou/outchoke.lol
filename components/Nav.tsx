@@ -25,12 +25,12 @@ export function DrawerNav() {
   const pathname = usePathname();
   return (
     <div className="flex h-full flex-col">
-      <Link href="/" className="flex items-center gap-2 px-1 py-2" aria-label="OUTDOOR.LOL home">
+      <Link href="/" className="flex items-center gap-2 px-1 py-2" aria-label="OUTCHOKE.LOL home">
         <span className="text-3xl" aria-hidden>
-          ⛰️
+          🫳
         </span>
         <span className="text-lg font-black leading-none tracking-tighter">
-          OUTDOOR
+          OUTCHOKE
           <span className="text-primary">.LOL</span>
         </span>
       </Link>

@@ -34,7 +34,7 @@ export function DetailsChart({ projectId, name, ppc }: { projectId: string; name
         <div className="flex min-w-0 items-center gap-2 text-[11px] font-black uppercase tracking-widest">
           <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
           <span className="truncate">
-            OUTDOOR:<span className="text-primary">{name}</span> · $/CHOKE
+            OUTCHOKE:<span className="text-primary">{name}</span> · $/CHOKE
           </span>
         </div>
         <div className="flex items-center gap-3">

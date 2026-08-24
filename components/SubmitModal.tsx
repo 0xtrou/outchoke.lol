@@ -149,7 +149,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
               <div className="flex items-center gap-3">
                 <Logo
                   key={domain || "empty"}
-                  projectId={domain || "outdoor.lol"}
+                  projectId={domain || "outchoke.lol"}
                   emoji={emoji}
                   alt="logo preview"
                   className="h-16 w-16 shrink-0"

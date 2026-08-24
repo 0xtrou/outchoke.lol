@@ -4,7 +4,7 @@ import { SEED } from "@/lib/seed";
 
 export const runtime = "edge";
 export const revalidate = 60;
-export const alt = "rank on OUTDOOR.LOL";
+export const alt = "rank on OUTCHOKE.LOL";
 export const size = { width: 1200, height: 630 };
 
 export default async function ProjectOgImage({
@@ -55,7 +55,7 @@ export default async function ProjectOgImage({
           {"$"}{(usdCents / 100).toLocaleString("en-US")} voted
         </div>
         <div style={{ display: "flex", fontSize: 24, color: "#a1a1aa", fontWeight: 700, marginTop: 18 }}>
-          ⛰️ outdoor.lol — the .lol leaderboard
+          🫳 outchoke.lol — the .lol leaderboard
         </div>
       </div>
     ),

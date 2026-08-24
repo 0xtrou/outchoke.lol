@@ -29,13 +29,13 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
         <button
           onClick={() => onViewChange("feed")}
           className="flex items-center gap-1.5 text-left"
-          aria-label="OUTDOOR.LOL home"
+          aria-label="OUTCHOKE.LOL home"
         >
           <span className="text-2xl" aria-hidden>
-            ⛰️
+            🫳
           </span>
           <span className="hidden text-lg font-black tracking-tighter sm:inline">
-            OUTDOOR<span className="text-primary">.LOL</span>
+            OUTCHOKE<span className="text-primary">.LOL</span>
           </span>
           {demo && (
             <Badge variant="outline" className="border-hot/60 text-[10px] text-hot font-black">
@@ -79,7 +79,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
               <Link
                 href="/ranks"
                 className="glass flex items-center gap-1 rounded-full border border-primary/40 px-2.5 py-1 text-xs font-black tabular-nums"
-                title="OUTDOOR INDEX — system $ per choke"
+                title="OUTCHOKE INDEX — system $ per choke"
               >
                 <span className="text-[10px]" aria-hidden>
                   📈
@@ -107,7 +107,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
             variant="outline"
             size="icon"
             className="size-9 rounded-full"
-            onClick={() => window.dispatchEvent(new Event("outdoor-open-search"))}
+            onClick={() => window.dispatchEvent(new Event("outchoke-open-search"))}
             aria-label="search the board"
           >
             <Search className="size-4" />

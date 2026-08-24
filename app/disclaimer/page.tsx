@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "OUTDOOR.LOL is an experiment. No refunds, no returns, no responsibility for financial loss. Not financial advice.",
+    "OUTCHOKE.LOL is an experiment. No refunds, no returns, no responsibility for financial loss. Not financial advice.",
   alternates: { canonical: "/disclaimer" },
 };
 
@@ -13,7 +13,7 @@ export default function DisclaimerPage() {
     <LegalPage title="Disclaimer" emoji="⚠️">
       <h2>This is an experiment</h2>
       <p>
-        OUTDOOR.LOL is a novelty internet experiment built for entertainment. It is a
+        OUTCHOKE.LOL is a novelty internet experiment built for entertainment. It is a
         leaderboard that ranks .lol websites by how much money people voluntarily throw
         at them. It is not a business service, not an investment vehicle, and not a
         promise of anything.

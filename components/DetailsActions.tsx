@@ -21,7 +21,7 @@ export function DetailsActions({ project }: { project: RankedProject }) {
 
   useEffect(() => {
     try {
-      setClientId(localStorage.getItem("outdoor-client") ?? "");
+      setClientId(localStorage.getItem("outchoke-client") ?? "");
     } catch {
       /* private mode */
     }

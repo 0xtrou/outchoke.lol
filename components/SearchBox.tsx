@@ -51,10 +51,10 @@ export function SearchBox() {
     };
     const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("outdoor-open-search", onOpen);
+    window.addEventListener("outchoke-open-search", onOpen);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("outdoor-open-search", onOpen);
+      window.removeEventListener("outchoke-open-search", onOpen);
     };
   }, [close]);
 

@@ -1,4 +1,4 @@
-# ⛰️ OUTDOOR.LOL
+# 🫳 OUTCHOKE.LOL
 
 the leaderboard that ranks the .lol meme wave. vote with usd. watch it rank. money talks, .lol walks.
 
@@ -12,7 +12,7 @@ TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming
 - **the ranks** — live leaderboard, total-USD ordering, FLIP-animated row moves, "📈 just overtook" banners.
 - **live indicators** — SSE stream pushes votes, taps, overtakes, and viewer count in real time (auto-fallback to polling).
 - **submit ur .lol** — auto-live on the board (validated `*.lol` domain, rate-limited, 96-project cap).
-- **the house** — outdoor.lol seeds itself at $69.42. dethrone it.
+- **the house** — outchoke.lol seeds itself at $69.42. dethrone it.
 
 ## quick start (zero config)
 
@@ -70,7 +70,7 @@ vercel env add ...   # add every var from .env.example (production: no POLAR_API
 vercel --prod
 ```
 
-Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outdoor.lol`) — it drives canonicals, sitemap, robots, embed badges and the Polar success redirect. If unset, the app falls back to Vercel's automatic production URL, then `localhost` in dev.
+Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outchoke.lol`) — it drives canonicals, sitemap, robots, embed badges and the Polar success redirect. If unset, the app falls back to Vercel's automatic production URL, then `localhost` in dev.
 
 ## security model
 
@@ -109,11 +109,11 @@ Listings are **root-domain unique**: any domain is allowed (`.lol` no longer req
 
 ## seo + backlink/affiliate flywheel
 
-- **Indexable project pages** `/project/{id}` — SSR + ISR (60s), JSON-LD ItemList, canonical, per-project OG titles ("OUTBIT — #2 on OUTDOOR.LOL"). Auto-listed in `/sitemap.xml`.
+- **Indexable project pages** `/project/{id}` — SSR + ISR (60s), JSON-LD ItemList, canonical, per-project OG titles ("OUTBIT — #2 on OUTCHOKE.LOL"). Auto-listed in `/sitemap.xml`.
 - **Dofollow backlinks** — every board link passes real PageRank (`rel="noopener"` only) + referrer, on the home feed, ranks, and project pages.
-- **Embed badge** (the growth loop): `GET /embed/{id}` serves a cached SVG of a project's live rank + USD. Founders embed it on their site and get a backlink; outdoor.lol gets their traffic:
+- **Embed badge** (the growth loop): `GET /embed/{id}` serves a cached SVG of a project's live rank + USD. Founders embed it on their site and get a backlink; outchoke.lol gets their traffic:
   ```html
-  <a href="https://outdoor.lol/project/yourapp.lol"><img src="https://outdoor.lol/embed/yourapp.lol" alt="rank on OUTDOOR.LOL" width="280" height="84"></a>
+  <a href="https://outchoke.lol/project/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="280" height="84"></a>
   ```
 - **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; votes from referred visitors credit `🤝 $X referred` on the ranks board and project page. Referrer is validated against the board at checkout AND credit time.
 - Dynamic OG image (`/opengraph-image`, edge, 5-min cache) shows live totals for share previews. `robots.txt` blocks `/api/` only.
@@ -138,4 +138,4 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · 
 - [ ] Production flip: drop `POLAR_API_BASE`, swap in prod token/secret/products
 - [ ] Webhook endpoint re-created in the prod org, `checkout.*` events subscribed
 - [ ] Test purchase in production
-- [ ] Domain `outdoor.lol` attached in Vercel
+- [ ] Domain `outchoke.lol` attached in Vercel

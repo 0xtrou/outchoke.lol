@@ -7,10 +7,10 @@ import { TIER_PERKS } from "@/lib/tier-perks";
 export const metadata: Metadata = {
   title: "How it works — voting, choking, tiers, effects, metrics",
   description:
-    "Exactly what happens on OUTDOOR.LOL: pump with usd, choke with consequences, $/choke candles, the outdoor index, embeds and affiliate flow.",
+    "Exactly what happens on OUTCHOKE.LOL: pump with usd, choke with consequences, $/choke candles, the outchoke index, embeds and affiliate flow.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
-    title: "How OUTDOOR.LOL works",
+    title: "How OUTCHOKE.LOL works",
     description: "vote with usd. choke with honor. exactly what you get.",
     type: "website",
     images: [{ url: "/opengraph-image" }],
@@ -83,7 +83,7 @@ export default function HowItWorksPage() {
       <p>
         Every project trades at <strong>$ per choke</strong> = total USD voted ÷ total
         chokes. Votes push the price up; chokes drag it down. Real candles,
-        both directions — pump green, choke magenta. The <strong>OUTDOOR
+        both directions — pump green, choke magenta. The <strong>OUTCHOKE
         INDEX</strong> aggregates the whole wave into one system-wide
         efficiency price. Every chart goes fullscreen — hit the ⛶ button.
       </p>
@@ -100,7 +100,7 @@ export default function HowItWorksPage() {
       <p>
         Every project page has a copy-paste <strong>embed badge</strong> (live rank
         SVG + backlink) and an affiliate flow: link to{" "}
-        <code className="rounded bg-muted/60 px-1">outdoor.lol/?ref=yourapp.lol</code>{" "}
+        <code className="rounded bg-muted/60 px-1">outchoke.lol/?ref=yourapp.lol</code>{" "}
         and money voted by your visitors credits your{" "}
         <strong>🤝 referred $</strong> on the board. Details on any{" "}
         <Link href="/ranks" className="text-primary underline">project page</Link>.

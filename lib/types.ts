@@ -14,7 +14,7 @@ export interface Project {
   tagline: string;
   emoji: string;
   createdAt: number;
-  house?: boolean; // outdoor.lol itself
+  house?: boolean; // outchoke.lol itself
 }
 
 export interface Totals {

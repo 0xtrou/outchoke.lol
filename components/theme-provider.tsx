@@ -16,7 +16,7 @@ export function ThemeProvider({ children, ...props }: Props) {
       attribute="class"
       defaultTheme="dark"
       enableSystem
-      storageKey="outdoor-theme"
+      storageKey="outchoke-theme"
       disableTransitionOnChange
       {...props}
     >

@@ -4,7 +4,7 @@ import { SEED } from "@/lib/seed";
 
 export const runtime = "edge";
 export const revalidate = 60;
-export const alt = "OUTDOOR.LOL stats — the whole .lol wave in numbers";
+export const alt = "OUTCHOKE.LOL stats — the whole .lol wave in numbers";
 export const size = { width: 1200, height: 630 };
 
 export default async function StatsOgImage() {
@@ -36,7 +36,7 @@ export default async function StatsOgImage() {
         }}
       >
         <div style={{ display: "flex", fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>
-          ⛰️ STATS <span style={{ color: "#ccff00" }}>.LOL</span>
+          🫳 STATS <span style={{ color: "#ccff00" }}>.LOL</span>
         </div>
         <div style={{ display: "flex", fontSize: 64, fontWeight: 900, color: "#ccff00", marginTop: 22 }}>
           {"$"}{(totalCents / 100).toLocaleString("en-US")}

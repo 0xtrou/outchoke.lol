@@ -4,7 +4,7 @@ import { SEED } from "@/lib/seed";
 
 export const runtime = "edge";
 export const revalidate = 60;
-export const alt = "OUTDOOR.LOL — the .lol leaderboard";
+export const alt = "OUTCHOKE.LOL — the .lol leaderboard";
 export const size = { width: 1200, height: 630 };
 
 export default async function OgImage() {
@@ -33,9 +33,9 @@ export default async function OgImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 130 }}>⛰️</div>
+        <div style={{ display: "flex", fontSize: 130 }}>🫳</div>
         <div style={{ display: "flex", fontSize: 96, fontWeight: 900, letterSpacing: "-0.05em" }}>
-          OUTDOOR<span style={{ color: "#ccff00" }}>.LOL</span>
+          OUTCHOKE<span style={{ color: "#ccff00" }}>.LOL</span>
         </div>
         <div style={{ display: "flex", fontSize: 42, fontWeight: 800, color: "#ccff00", marginTop: 12 }}>
           ${(totalCents / 100).toLocaleString("en-US")} VOTED

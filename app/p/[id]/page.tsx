@@ -40,10 +40,10 @@ export async function generateMetadata({
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   return {
     title: `${p.emoji} ${p.name} — #${p.rank} · $${usd} voted`,
-    description: `watch ${p.name}'s pump on the OUTDOOR.LOL feed — live candles, live effects, live ranks.`,
+    description: `watch ${p.name}'s pump on the OUTCHOKE.LOL feed — live candles, live effects, live ranks.`,
     alternates: { canonical: `/p/${p.id}` },
     openGraph: {
-      title: `${p.name} — #${p.rank} on OUTDOOR.LOL`,
+      title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
       description: `$${usd} voted. live feed view with effects and candles.`,
       type: "video.other",
       url: `/p/${p.id}`,

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export const TERMS_VERSION = "2026-08-24";
-const KEY = "outdoor-terms-accepted";
+const KEY = "outchoke-terms-accepted";
 
 export function termsAccepted(): boolean {
   try {
@@ -30,7 +30,7 @@ export function TermsGate() {
     } catch {
       /* private mode — session-only gate */
     }
-    window.dispatchEvent(new Event("outdoor-terms-accepted"));
+    window.dispatchEvent(new Event("outchoke-terms-accepted"));
   }
 
   return (
@@ -46,7 +46,7 @@ export function TermsGate() {
             ⚠️
           </div>
           <h2 className="mt-2 text-xl font-black uppercase tracking-tighter">
-            before u enter the outdoors
+            before u enter the arena
           </h2>
           <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
             read + confirm to continue
@@ -108,7 +108,7 @@ export function TermsGate() {
           disabled={!checked}
           className="mt-4 h-12 w-full rounded-2xl text-base font-black uppercase"
         >
-          enter the outdoors ⛰️
+          enter the arena 🫳
         </Button>
       </div>
     </div>

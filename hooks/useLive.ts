@@ -14,10 +14,10 @@ export interface LiveApi {
 function getClientId(): string {
   if (typeof window === "undefined") return "";
   try {
-    let id = localStorage.getItem("outdoor-client");
+    let id = localStorage.getItem("outchoke-client");
     if (!id) {
       id = `c${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
-      localStorage.setItem("outdoor-client", id);
+      localStorage.setItem("outchoke-client", id);
     }
     return id;
   } catch {

@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       signal: ac.signal,
       redirect: "follow",
       headers: {
-        "User-Agent": "outdoor.lol-crawler/1.0 (+https://outdoor.lol)",
+        "User-Agent": "outchoke.lol-crawler/1.0 (+https://outchoke.lol)",
         Accept: "text/html,application/xhtml+xml",
       },
       cache: "no-store",

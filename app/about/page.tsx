@@ -3,12 +3,12 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal";
 
 export const metadata: Metadata = {
-  title: "About — what is OUTDOOR.LOL",
+  title: "About — what is OUTCHOKE.LOL",
   description:
-    "OUTDOOR.LOL ranks the .lol meme SaaS wave by real dollars. born from the outbid.lol clone dynasty. the house starts at $69.42 — dethrone it.",
+    "OUTCHOKE.LOL ranks the .lol meme SaaS wave by real dollars. born from the outbid.lol clone dynasty. the house starts at $69.42 — dethrone it.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About OUTDOOR.LOL — the .lol leaderboard",
+    title: "About OUTCHOKE.LOL — the .lol leaderboard",
     description: "the wave has a leaderboard. money talks, .lol walks.",
     type: "website",
     images: [{ url: "/opengraph-image" }],
@@ -21,7 +21,7 @@ export default function AboutPage() {
     <LegalPage title="About" emoji="🏔️">
       <h2>What this is</h2>
       <p>
-        OUTDOOR.LOL is a live leaderboard that ranks websites ending in{" "}
+        OUTCHOKE.LOL is a live leaderboard that ranks websites ending in{" "}
         <strong>.lol</strong> by one metric only: <strong>how many real dollars people
         voluntarily throw at them</strong>. No votes-per-IP, no upvote brigades, no
         engagement algorithms. Money talks. Everything walks.
@@ -37,14 +37,14 @@ export default function AboutPage() {
         extension. We call it the wave.
       </p>
       <p>
-        OUTDOOR.LOL is the wave&apos;s leaderboard: one feed where every .lol
+        OUTCHOKE.LOL is the wave&apos;s leaderboard: one feed where every .lol
         project fights for the top with actual money, live, with TikTok-style
         effects when the big tiers land.
       </p>
 
       <h2>The house</h2>
       <p>
-        outdoor.lol seeds itself at <strong>$69.42</strong> — rank #1 from day one.
+        outchoke.lol seeds itself at <strong>$69.42</strong> — rank #1 from day one.
         Every other project starts at $0. Dethroning the house is the whole game.
         The house does not vote back. Probably.
       </p>
@@ -55,7 +55,7 @@ export default function AboutPage() {
         <li><strong>Votes</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
         <li><strong>Chokes</strong> push a project&apos;s price DOWN — captcha, site visit, reload and a 30s cooldown. Nothing is free.</li>
         <li><strong>$ per choke</strong> is each project&apos;s efficiency price: money in ÷ chokes. Watch the candles.</li>
-        <li><strong>The OUTDOOR INDEX</strong> is the same ratio across every project — the whole wave&apos;s efficiency, trading like one asset.</li>
+        <li><strong>The OUTCHOKE INDEX</strong> is the same ratio across every project — the whole wave&apos;s efficiency, trading like one asset.</li>
       </ul>
 
       <h2>The fine print</h2>

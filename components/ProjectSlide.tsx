@@ -175,7 +175,7 @@ export const ProjectSlide = memo(function ProjectSlide({
         <div className="mt-3 w-full">
           <div className="mb-1 flex items-center justify-between px-1">
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              {project.house ? "📈 outdoor index — system $ per choke" : "💸 $ per choke — efficiency"}
+              {project.house ? "📈 outchoke index — system $ per choke" : "💸 $ per choke — efficiency"}
             </span>
             <span className="text-[10px] font-black tabular-nums text-primary">
               ${(usd / Math.max(project.clicks, 1)).toFixed(2)} now
@@ -189,7 +189,7 @@ export const ProjectSlide = memo(function ProjectSlide({
                 tf={tf}
                 tfs={TFS}
                 onTfChange={setTf}
-                title={project.house ? "OUTDOOR INDEX" : `${project.emoji} ${project.name}`}
+                title={project.house ? "OUTCHOKE INDEX" : `${project.emoji} ${project.name}`}
                 value={`$${(usd / Math.max(project.clicks, 1)).toFixed(2)}`}
               />
             ) : (

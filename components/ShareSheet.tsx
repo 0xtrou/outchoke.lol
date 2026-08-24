@@ -11,7 +11,7 @@ interface ShareSheetProps {
 
 function shareText(project: RankedProject): string {
   const usd = (project.usdCents / 100).toLocaleString("en-US");
-  return `${project.emoji} ${project.name} is #${project.rank} on OUTDOOR.LOL with $${usd} voted — the .lol leaderboard. money talks, .lol walks.`;
+  return `${project.emoji} ${project.name} is #${project.rank} on OUTCHOKE.LOL with $${usd} voted — the .lol leaderboard. money talks, .lol walks.`;
 }
 
 function shareUrl(project: RankedProject): string {
@@ -62,7 +62,7 @@ export function ShareSheet({ project, onClose }: ShareSheetProps) {
   async function nativeShare() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: `${project.name} on OUTDOOR.LOL`, text, url });
+        await navigator.share({ title: `${project.name} on OUTCHOKE.LOL`, text, url });
         onClose();
       } catch {
         /* dismissed */

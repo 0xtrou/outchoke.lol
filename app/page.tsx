@@ -22,7 +22,7 @@ export default async function Page() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "OUTDOOR.LOL — the .lol leaderboard",
+    name: "OUTCHOKE.LOL — the .lol leaderboard",
     description: `the .lol wave ranked by usd voted. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
     numberOfItems: projects.length,
     itemListElement: projects.slice(0, 10).map((p, i) => ({

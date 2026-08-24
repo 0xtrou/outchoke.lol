@@ -34,7 +34,7 @@ export default async function RanksOgImage() {
         }}
       >
         <div style={{ display: "flex", fontSize: 38, fontWeight: 900, letterSpacing: "-0.04em" }}>
-          ⛰️ THE RANKS <span style={{ color: "#ccff00" }}>.LOL</span>
+          🫳 THE RANKS <span style={{ color: "#ccff00" }}>.LOL</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 28, alignItems: "center" }}>
           {top.map((p, i) => (

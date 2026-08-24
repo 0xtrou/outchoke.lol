@@ -9,22 +9,22 @@ const baseUrl = SITE_URL;
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "OUTDOOR.LOL — the .lol leaderboard",
-    template: "%s · OUTDOOR.LOL",
+    default: "OUTCHOKE.LOL — the .lol leaderboard",
+    template: "%s · OUTCHOKE.LOL",
   },
   description:
     "the wave has a leaderboard now. vote with usd. watch it rank. money talks, .lol walks.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "OUTDOOR.LOL — the .lol leaderboard",
+    title: "OUTCHOKE.LOL — the .lol leaderboard",
     description: "vote with usd. watch it rank. money talks, .lol walks.",
     type: "website",
     url: baseUrl,
-    siteName: "OUTDOOR.LOL",
+    siteName: "OUTCHOKE.LOL",
   },
   twitter: {
     card: "summary_large_image",
-    title: "OUTDOOR.LOL — the .lol leaderboard",
+    title: "OUTCHOKE.LOL — the .lol leaderboard",
     description: "vote with usd. watch it rank. money talks, .lol walks.",
   },
   robots: { index: true, follow: true },
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
         url:
           "data:image/svg+xml," +
           encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="0.9em" font-size="90">⛰️</text></svg>`
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="0.9em" font-size="90">🫳</text></svg>`
           ),
       },
     ],
@@ -55,7 +55,7 @@ export const viewport: Viewport = {
 
 const themeInit = `
 try {
-  var t = localStorage.getItem("outdoor-theme");
+  var t = localStorage.getItem("outchoke-theme");
   if (!t || t === "system") {
     t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   }

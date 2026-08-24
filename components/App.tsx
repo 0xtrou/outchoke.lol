@@ -80,7 +80,7 @@ export function App({
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
       if (ref && /^[a-z0-9][a-z0-9-]{0,61}(\.[a-z0-9][a-z0-9-]{0,61})+$/i.test(ref)) {
-        localStorage.setItem("outdoor-ref", ref.toLowerCase());
+        localStorage.setItem("outchoke-ref", ref.toLowerCase());
       }
     } catch {
       /* private mode */
@@ -91,8 +91,8 @@ export function App({
   useEffect(() => {
     setGateOpen(!termsAccepted());
     const onAccepted = () => setGateOpen(false);
-    window.addEventListener("outdoor-terms-accepted", onAccepted);
-    return () => window.removeEventListener("outdoor-terms-accepted", onAccepted);
+    window.addEventListener("outchoke-terms-accepted", onAccepted);
+    return () => window.removeEventListener("outchoke-terms-accepted", onAccepted);
   }, []);
 
   // Client-side SEO sync: the active slide also owns the document head —
@@ -111,11 +111,11 @@ export function App({
     const p = activeId ? boardRef.current.find((x) => x.id === activeId) : null;
 
     if (view === "ranks") {
-      document.title = "THE RANKS — every .lol site ranked by USD voted · OUTDOOR.LOL";
+      document.title = "THE RANKS — every .lol site ranked by USD voted · OUTCHOKE.LOL";
       setMeta('meta[name="description"]', "content", "the live .lol leaderboard: who's #1, who's dethroning the house. ranked by real dollars.");
       setMeta('link[rel="canonical"]', "href", `${base}/ranks`);
       setMeta('meta[property="og:url"]', "content", `${base}/ranks`);
-      setMeta('meta[property="og:title"]', "content", "THE RANKS · OUTDOOR.LOL");
+      setMeta('meta[property="og:title"]', "content", "THE RANKS · OUTCHOKE.LOL");
       setMeta('meta[property="og:image"]', "content", `${base}/ranks/opengraph-image`);
       return;
     }
@@ -127,10 +127,10 @@ export function App({
       setMeta('meta[name="description"]', "content", desc);
       setMeta('link[rel="canonical"]', "href", `${base}/p/${p.id}`);
       setMeta('meta[property="og:url"]', "content", `${base}/p/${p.id}`);
-      setMeta('meta[property="og:title"]', "content", `${p.name} — #${p.rank} on OUTDOOR.LOL`);
+      setMeta('meta[property="og:title"]', "content", `${p.name} — #${p.rank} on OUTCHOKE.LOL`);
       setMeta('meta[property="og:description"]', "content", desc);
       setMeta('meta[property="og:image"]', "content", `${base}/product/${p.id}/details/opengraph-image`);
-      setMeta('meta[name="twitter:title"]', "content", `${p.name} — #${p.rank} on OUTDOOR.LOL`);
+      setMeta('meta[name="twitter:title"]', "content", `${p.name} — #${p.rank} on OUTCHOKE.LOL`);
       setMeta('meta[name="twitter:description"]', "content", desc);
       setMeta('meta[name="twitter:image"]', "content", `${base}/product/${p.id}/details/opengraph-image`);
     }
@@ -285,10 +285,10 @@ export function App({
     return (
       <main className="flex h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center">
         <div className="floaty text-7xl" aria-hidden>
-          ⛰️
+          🫳
         </div>
         <p className="animate-pulse text-sm font-black uppercase tracking-widest text-muted-foreground">
-          loading the outdoors…
+          loading the arena…
         </p>
         {slowLoad && (
           <>

@@ -35,18 +35,18 @@ export async function generateMetadata({
   if (!p) return { title: "not on the board" };
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   return {
-    title: `${p.name} (${p.domain}) — #${p.rank} on OUTDOOR.LOL`,
+    title: `${p.name} (${p.domain}) — #${p.rank} on OUTCHOKE.LOL`,
     description: `${p.name} is ranked #${p.rank} on the .lol leaderboard with $${usd} voted. money talks, .lol walks.`,
     alternates: { canonical: `/product/${p.id}/details` },
     openGraph: {
       title: `${p.name} — #${p.rank} · $${usd} voted`,
-      description: `ranked on OUTDOOR.LOL, the .lol leaderboard. dethrone the house.`,
+      description: `ranked on OUTCHOKE.LOL, the .lol leaderboard. dethrone the house.`,
       type: "profile",
       url: `/product/${p.id}/details`,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${p.name} — #${p.rank} on OUTDOOR.LOL`,
+      title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
       description: `$${usd} voted. the .lol leaderboard. money talks.`,
     },
   };
@@ -63,7 +63,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `${p.name} on OUTDOOR.LOL`,
+    name: `${p.name} on OUTCHOKE.LOL`,
     item: {
       "@type": "ListItem",
       position: p.rank,
@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 pt-14 sm:px-6">
 
       <Link href="/" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground">
-        ⛰️ outdoor<span className="text-primary">.lol</span> · back to the wave
+        🫳 outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
       <div className="rounded-full border border-border/60 px-3 py-1 text-xs font-black uppercase tracking-widest">
@@ -104,7 +104,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       {/* dofollow backlink — the whole point */}
       <a
-        href={`https://${p.domain}?ref=outdoor.lol`}
+        href={`https://${p.domain}?ref=outchoke.lol`}
         target="_blank"
         rel="noopener"
         className="glass rounded-full border px-4 py-1.5 text-sm font-bold text-primary hover:underline"
@@ -139,7 +139,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           embed ur rank (backlink included)
         </p>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTDOOR.LOL" width="280" height="84"></a>`}
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="280" height="84"></a>`}
         </code>
       </div>
 

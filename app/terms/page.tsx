@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "OUTDOOR.LOL terms: votes are non-refundable donations to an entertainment experiment. Exactly what a purchase gets you.",
+    "OUTCHOKE.LOL terms: votes are non-refundable donations to an entertainment experiment. Exactly what a purchase gets you.",
   alternates: { canonical: "/terms" },
 };
 
@@ -13,7 +13,7 @@ export default function TermsPage() {
     <LegalPage title="Terms" emoji="📜">
       <h2>1. What this is</h2>
       <p>
-        OUTDOOR.LOL (&quot;we&quot;, &quot;the house&quot;) is an internet experiment and
+        OUTCHOKE.LOL (&quot;we&quot;, &quot;the house&quot;) is an internet experiment and
         entertainment leaderboard that ranks websites ending in .lol by voluntary
         contributions. It is a joke that accepts money. By using the site or sending a
         payment, you accept these terms in full.
@@ -71,7 +71,7 @@ export default function TermsPage() {
 
       <h2>4. No financial responsibility</h2>
       <p>
-        OUTDOOR.LOL is not an investment, gambling, a lottery, a savings product, or
+        OUTCHOKE.LOL is not an investment, gambling, a lottery, a savings product, or
         financial advice of any kind. Nothing on this site creates any expectation of
         monetary return. We accept no responsibility or liability for any financial
         loss, direct or indirect, arising from money you choose to spend here. Spend

@@ -150,7 +150,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
 
       resizeObs = new ResizeObserver(() => c.resize());
       resizeObs.observe(host);
-      window.dispatchEvent(new Event("outdoor-chart-init"));
+      window.dispatchEvent(new Event("outchoke-chart-init"));
     })();
 
     return () => {
@@ -231,8 +231,8 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
     };
     apply();
     const onInit = () => apply();
-    window.addEventListener("outdoor-chart-init", onInit);
-    return () => window.removeEventListener("outdoor-chart-init", onInit);
+    window.addEventListener("outchoke-chart-init", onInit);
+    return () => window.removeEventListener("outchoke-chart-init", onInit);
   }, [resolvedTheme, nativeFs, overlayFs]);
 
   // live nudge: refetch and push the last bar through subscribeBar
@@ -332,7 +332,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
             <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
             <span className="truncate">
-              {title ?? "OUTDOOR"} <span className="text-primary">· $/choke</span>
+              {title ?? "OUTCHOKE"} <span className="text-primary">· $/choke</span>
             </span>
             {value && <span className="text-primary tabular-nums">{value}</span>}
           </div>
@@ -358,7 +358,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
         <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
           <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
           <span className="truncate">
-            {title ?? "OUTDOOR"} <span className="text-primary">· $/choke</span>
+            {title ?? "OUTCHOKE"} <span className="text-primary">· $/choke</span>
           </span>
           {value && <span className="text-primary tabular-nums">{value}</span>}
         </div>

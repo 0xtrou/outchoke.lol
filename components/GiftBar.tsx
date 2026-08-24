@@ -37,7 +37,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
     buzz(30);
     let ref = "";
     try {
-      ref = localStorage.getItem("outdoor-ref") ?? "";
+      ref = localStorage.getItem("outchoke-ref") ?? "";
     } catch {
       /* private mode */
     }
@@ -54,7 +54,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       if (data.demo) toast.info("DEMO MODE — simulating payment…");
       onOpenChange(false);
       try {
-        localStorage.setItem("outdoor-last-vote", project.id);
+        localStorage.setItem("outchoke-last-vote", project.id);
       } catch {
         /* private mode */
       }

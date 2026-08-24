@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
  *   → { symbol, interval, candles: [{ timestamp, open, high, low, close, volume }] }
  *
  * Serves the worker-pre-built cache first; computes + backfills on miss.
- * `project=system` = the OUTDOOR INDEX aggregate.
+ * `project=system` = the OUTCHOKE INDEX aggregate.
  */
 
 const TIMEFRAMES = new Set<number>(OHLCV_TFS);

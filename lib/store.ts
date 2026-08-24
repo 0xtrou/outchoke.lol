@@ -94,9 +94,9 @@ interface MemState {
   demoGeneratorStarted?: boolean;
 }
 
-const g = globalThis as unknown as { __outdoorMem?: MemState };
+const g = globalThis as unknown as { __outchokeMem?: MemState };
 
-const mem: MemState = (g.__outdoorMem ??= (() => {
+const mem: MemState = (g.__outchokeMem ??= (() => {
   const projects = new Map<string, Project>();
   const totals = new Map<string, Totals>();
   const feed: LiveEvent[] = [];
@@ -533,7 +533,7 @@ export const store = {
   },
 
   /**
-   * System-wide logs for the OUTDOOR INDEX: every project's votes and taps
+   * System-wide logs for the OUTCHOKE INDEX: every project's votes and taps
    * merged into two streams (for aggregate $-per-tap candles).
    */
   async readSystemLogs(): Promise<{ votes: { t: number; c: number }[]; taps: { t: number; c: number }[] }> {

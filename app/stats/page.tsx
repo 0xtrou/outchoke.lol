@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "system-wide metrics for the .lol leaderboard: total usd voted, votes, taps, views, engagements, $ per tap index, and every project's numbers.",
   alternates: { canonical: "/stats" },
   openGraph: {
-    title: "STATS · OUTDOOR.LOL",
+    title: "STATS · OUTCHOKE.LOL",
     description: "the whole wave in numbers. total usd, votes, chokes, views, engagements.",
     type: "website",
   },
@@ -66,7 +66,7 @@ export default async function StatsPage() {
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"
       >
-        ⛰️ outdoor<span className="text-primary">.lol</span> · back to the wave
+        🫳 outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
       <h1 className="mt-6 text-4xl font-black uppercase tracking-tighter sm:text-5xl">
@@ -86,7 +86,7 @@ export default async function StatsPage() {
           value={totalEngagements.toLocaleString("en-US")}
           sub="chokes + votes + links + pumps"
         />
-        <Stat label="$ per choke" value={`$${ppc.toFixed(2)}`} sub="outdoor index" />
+        <Stat label="$ per choke" value={`$${ppc.toFixed(2)}`} sub="outchoke index" />
         <Stat label="projects" value={String(projects.length)} sub="on the board" />
         <Stat label="referred $" value={usd(totalRefCents)} sub="affiliate flow" />
         <Stat

@@ -8,7 +8,7 @@ import { Logo } from "@/components/Logo";
 import type { RankedProject } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** OUTDOOR INDEX — aggregate $-per-choke across every project on the board. */
+/** OUTCHOKE INDEX — aggregate $-per-choke across every project on the board. */
 const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProject[] }) {
   const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
   const totalChokes = projects.reduce((a, p) => a + p.clicks, 0);
@@ -18,7 +18,7 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
     <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          📈 outdoor index — system $ per choke
+          📈 outchoke index — system $ per choke
         </span>
         <div className="flex items-center gap-2 text-[10px] font-black tabular-nums">
           <span className="text-primary">${ppc.toFixed(2)}</span>

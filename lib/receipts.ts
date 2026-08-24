@@ -44,9 +44,9 @@ const KEY_INTER = "rcpt:inter";
 const MEM_CAP = 5000;
 
 // Dev/demo fallback — shared globalThis singleton, same pattern as store.
-const g = globalThis as unknown as { __outdoorReceipts?: Receipt[] };
-const memReceipts: Receipt[] = (g.__outdoorReceipts ??= []);
-g.__outdoorReceipts = memReceipts;
+const g = globalThis as unknown as { __outchokeReceipts?: Receipt[] };
+const memReceipts: Receipt[] = (g.__outchokeReceipts ??= []);
+g.__outchokeReceipts = memReceipts;
 
 export async function appendReceipt(r: Receipt): Promise<void> {
   if (redisEnabled) {

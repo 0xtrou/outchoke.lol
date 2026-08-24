@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "the live .lol leaderboard: who's #1, who's dethroning the house, who's ngmi. ranked by real dollars. money talks, .lol walks.",
   alternates: { canonical: "/ranks" },
   openGraph: {
-    title: "THE RANKS · OUTDOOR.LOL",
+    title: "THE RANKS · OUTCHOKE.LOL",
     description: "every .lol site ranked by usd voted. live. brutal. hilarious.",
     type: "website",
   },
