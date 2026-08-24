@@ -149,6 +149,12 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }
       c.setSymbol(symbolIdentity(p0, m0, t0));
       c.setPeriod(periodFor(t0));
 
+      // Price-scale padding: without a top gap the y-range hugs the data
+      // min/max and wicks render at the exact canvas edge (visually tangling
+      // with anything near the top of the chart). This is the library's own
+      // knob for it — applies to every chart instance incl. fullscreen.
+      c.overrideYAxis({ gap: { top: 14, bottom: 6 } });
+
       resizeObs = new ResizeObserver(() => c.resize());
       resizeObs.observe(host);
       window.dispatchEvent(new Event("outchoke-chart-init"));

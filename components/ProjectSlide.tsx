@@ -169,20 +169,22 @@ export const ProjectSlide = memo(function ProjectSlide({
           </span>
         </div>
 
-        {/* $ per choke — the efficiency chart. Label + live price float as
-            chips INSIDE the glass panel (TradingView-style): candles render
-            to the very top of the plot, so any text above the box visually
-            tangled with the wicks. Chips sit over the chart, always legible. */}
+        {/* $ per choke — the efficiency chart. votes pump it up, chokes grind
+            it down: real candles with real direction, straight under the hero.
+            The house slide shows the system-wide index (it IS the system). */}
         <div className="mt-3 w-full">
-          <div className="glass relative h-[clamp(110px,15vh,200px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(84px,12vh,130px)]">
-            <div className="pointer-events-none absolute inset-x-1.5 top-1 z-[5] flex items-center justify-between gap-2">
-              <span className="glass rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-muted-foreground">
-                {project.house ? "📈 outchoke index" : "💸 $/choke"}
-              </span>
-              <span className="glass rounded-full px-2 py-0.5 text-[9px] font-black tabular-nums text-primary">
-                ${(usd / Math.max(project.clicks, 1)).toFixed(2)}
-              </span>
-            </div>
+          <div className="mb-1 flex items-center justify-between px-1">
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              {project.house ? "📈 outchoke index — system $ per choke" : "💸 $ per choke — efficiency"}
+            </span>
+            <span className="text-[10px] font-black tabular-nums text-primary">
+              ${(usd / Math.max(project.clicks, 1)).toFixed(2)} now
+            </span>
+          </div>
+          {/* Chart ratio: ~15% of viewport height, clamped — smaller card
+              share, scales fluidly with every screen. Short screens shrink
+              harder so hero + CTAs always fit. */}
+          <div className="glass h-[clamp(110px,15vh,200px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(84px,12vh,130px)]">
             {active ? (
               <Candles
                 projectId={project.house ? "system" : project.id}
