@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { SITE_URL } from "@/lib/site";
 import type { Project } from "@/lib/types";
 
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ?? "https://outdoor.lol";
+  const base = SITE_URL;
   let projects: Project[] = SEED.map((s) => s.project);
   try {
     await store.ensureInit();

@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ?? "https://outdoor.lol";
+  const base = SITE_URL;
   return {
     rules: {
       userAgent: "*",

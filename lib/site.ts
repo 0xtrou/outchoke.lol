@@ -1,0 +1,16 @@
+/**
+ * Canonical site origin — single source for SEO metadata, sitemap, robots,
+ * embed badges and share links. Resolution order:
+ *   1. NEXT_PUBLIC_APP_URL (set explicitly on Vercel)
+ *   2. VERCEL_PROJECT_PRODUCTION_URL (Vercel sets this automatically)
+ *   3. http://localhost:3000 (local dev)
+ * Never hardcodes the production domain, so a misconfigured deploy cannot
+ * emit canonicals pointing at a domain it isn't served from.
+ */
+export const SITE_URL = (() => {
+  const explicit = process.env.NEXT_PUBLIC_APP_URL;
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercel) return `https://${vercel.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  return "http://localhost:3000";
+})();

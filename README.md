@@ -34,9 +34,11 @@ UPSTASH_REDIS_REST_URL="https://xxx.upstash.io"
 UPSTASH_REDIS_REST_TOKEN="AXX..."
 ```
 
-### 2. Polar (payments)
+### 2. Polar (payments) — sandbox first, then production
 
-1. Create a Polar account → org → **Products**. Create 6 **one-time** products with these exact prices:
+Polar ships a fully separate sandbox at [sandbox.polar.sh](https://sandbox.polar.sh) (own org, products, tokens, webhook secrets). Test the whole flow there, then repeat in production and flip the four `POLAR_*` env values together.
+
+1. In the sandbox org → **Products**. Create 6 **one-time** products with these exact prices (must match `lib/tiers.ts`):
 
    | key | product | price |
    |-----|---------|-------|
@@ -48,24 +50,27 @@ UPSTASH_REDIS_REST_TOKEN="AXX..."
    | `whale` | WHALE | $500 |
 
 2. Settings → **Developers** → access token (`polar_at_...`).
-3. **Webhooks** → add endpoint `https://yourdomain.com/api/webhook/polar`, subscribe to `checkout.created` + `checkout.updated`. Copy the signing secret (`whsec_...`).
+3. **Webhooks** → add endpoint `https://your-deployment.vercel.app/api/webhook/polar`, subscribe to `checkout.created` + `checkout.updated`. Copy the signing secret (`whsec_...`).
 
 ```env
-POLAR_ACCESS_TOKEN="polar_at_..."
+POLAR_API_BASE="https://sandbox-api.polar.sh/v1"   # sandbox; leave unset for production
+POLAR_ACCESS_TOKEN="polar_at_..."                  # from the SAME environment
 POLAR_WEBHOOK_SECRET="whsec_..."
 POLAR_PRODUCTS='{"spice":"prod_...","fire":"prod_...","ice":"prod_...","moon":"prod_...","king":"prod_...","whale":"prod_..."}'
 ```
+
+See `.env.example` for the full annotated list.
 
 ### 3. Vercel
 
 ```bash
 npm i -g vercel
 vercel          # link project
-vercel env add ...   # add the 5 env vars above
+vercel env add ...   # add every var from .env.example (production: no POLAR_API_BASE)
 vercel --prod
 ```
 
-Optional: `NEXT_PUBLIC_APP_URL="https://outdoor.lol"` for canonical success URLs.
+Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outdoor.lol`) — it drives canonicals, sitemap, robots, embed badges and the Polar success redirect. If unset, the app falls back to Vercel's automatic production URL, then `localhost` in dev.
 
 ## security model
 
@@ -117,7 +122,9 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · 
 ## deploy checklist
 
 - [ ] Upstash env vars set (app runs shared-state, no more DEMO badge)
-- [ ] Polar products created with exact tier prices
-- [ ] Webhook endpoint + secret configured, `checkout.*` events subscribed
-- [ ] Test purchase: vote lands, effects fire, success page confirms
+- [ ] `NEXT_PUBLIC_APP_URL` set to the production origin
+- [ ] **Sandbox pass**: `POLAR_API_BASE=https://sandbox-api.polar.sh/v1` + sandbox token/secret/products — test purchase lands, effects fire, success page confirms, webhook logs clean
+- [ ] Production flip: drop `POLAR_API_BASE`, swap in prod token/secret/products
+- [ ] Webhook endpoint re-created in the prod org, `checkout.*` events subscribed
+- [ ] Test purchase in production
 - [ ] Domain `outdoor.lol` attached in Vercel

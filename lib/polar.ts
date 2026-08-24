@@ -9,7 +9,9 @@ import crypto from "node:crypto";
 import type { TierKey } from "./types";
 import { TIERS } from "./tiers";
 
-const API = "https://api.polar.sh/v1";
+// Polar REST base. Production is the default; sandbox testing only overrides
+// POLAR_API_BASE — tokens, products and webhook secrets are per-environment.
+const API = (process.env.POLAR_API_BASE ?? "https://api.polar.sh/v1").replace(/\/+$/, "");
 
 export const polarEnabled = Boolean(process.env.POLAR_ACCESS_TOKEN);
 

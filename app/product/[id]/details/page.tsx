@@ -6,6 +6,7 @@ import { DetailsActions } from "@/components/DetailsActions";
 import { Logo } from "@/components/Logo";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { SITE_URL } from "@/lib/site";
 import type { RankedProject } from "@/lib/types";
 
 export const revalidate = 15;
@@ -158,7 +159,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           embed ur rank (backlink included)
         </p>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="https://outdoor.lol/product/${p.id}/details"><img src="https://outdoor.lol/embed/${p.id}" alt="${p.name} rank on OUTDOOR.LOL" width="280" height="84"></a>`}
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTDOOR.LOL" width="280" height="84"></a>`}
         </code>
       </div>
 
