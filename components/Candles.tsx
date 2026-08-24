@@ -6,6 +6,7 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import type { Chart, KLineData } from "klinecharts";
 import type { Candle } from "@/lib/candles";
 import { subscribeChartTick } from "@/lib/chartTick";
+import { cn } from "@/lib/utils";
 
 interface CandlesProps {
   projectId: string;
@@ -13,6 +14,8 @@ interface CandlesProps {
   tf: number; // seconds
   title?: string; // fullscreen header
   value?: string; // current value chip
+  tfs?: Array<[string, number]>; // timeframe tabs shown in fullscreen
+  onTfChange?: (tf: number) => void;
 }
 
 /** Cached klinecharts module — enables synchronous dispose on remount
@@ -60,7 +63,7 @@ async function fetchCandles(projectId: string, metric: string, tf: number): Prom
  * via the per-project chart-tick store → subscribeBar callback. Fullscreen
  * mode (pro trading view) on every instance.
  */
-export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
+export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange }: CandlesProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<Chart | null>(null);
   const barCbRef = useRef<((d: KLineData) => void) | null>(null);
@@ -271,21 +274,45 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
 
   const chartNode = <div ref={hostRef} className="fs-host h-full w-full" />;
 
-  // Overlay fallback — only where element fullscreen doesn't exist (iOS)
+  // Timeframe tabs for the fullscreen headers. The inline chart keeps the
+  // parent's own tab row — these only render inside fullscreen (fs-bar is
+  // display:none unless :fullscreen; the overlay only exists when open).
+  const tfTabs =
+    tfs && onTfChange ? (
+      <div className="glass flex shrink-0 items-center gap-0.5 rounded-full border p-0.5">
+        {tfs.map(([label, val]) => (
+          <button
+            key={val}
+            onClick={() => onTfChange(val)}
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-black tabular-nums transition-colors",
+              tf === val ? "bg-primary text-black" : "text-muted-foreground hover:text-foreground"
+            )}
+            aria-pressed={tf === val}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    ) : null;
+
+  // Overlay fallback — only where element fullscreen doesn't exist (iOS).
+  // Carries .chart-fs so wheel events over it never page the feed behind.
   if (overlayFs) {
     return (
-      <div className="fixed inset-0 z-[120] flex flex-col bg-background/95 p-3 backdrop-blur sm:p-6">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2 text-sm font-black uppercase tracking-widest">
+      <div className="chart-fs fixed inset-0 z-[120] flex flex-col gap-2 bg-background/95 p-3 backdrop-blur sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
             <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
             <span className="truncate">
               {title ?? "OUTDOOR"} <span className="text-primary">· $/tap</span>
             </span>
             {value && <span className="text-primary tabular-nums">{value}</span>}
           </div>
+          {tfTabs}
           <button
             onClick={exitFullscreen}
-            className="glass rounded-full border p-2 hover:text-primary"
+            className="glass shrink-0 rounded-full border p-2 hover:text-primary"
             aria-label="exit fullscreen"
           >
             <Minimize2 className="size-4" />
@@ -308,15 +335,27 @@ export function Candles({ projectId, metric, tf, title, value }: CandlesProps) {
           </span>
           {value && <span className="text-primary tabular-nums">{value}</span>}
         </div>
+        {tfTabs}
+        {nativeFs && (
+          <button
+            onClick={exitFullscreen}
+            className="glass shrink-0 rounded-lg border p-1.5 text-muted-foreground hover:text-primary"
+            aria-label="exit fullscreen"
+          >
+            <Minimize2 className="size-4" />
+          </button>
+        )}
       </div>
       {chartNode}
-      <button
-        onClick={nativeFs ? exitFullscreen : enterFullscreen}
-        className="glass absolute right-10 top-2 z-10 rounded-lg border p-1.5 text-muted-foreground opacity-50 transition-opacity hover:text-primary hover:opacity-100 focus-visible:opacity-100"
-        aria-label={nativeFs ? "exit fullscreen" : "fullscreen chart"}
-      >
-        {nativeFs ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-      </button>
+      {!nativeFs && (
+        <button
+          onClick={enterFullscreen}
+          className="glass absolute right-10 top-2 z-10 rounded-lg border p-1.5 text-muted-foreground opacity-50 transition-opacity hover:text-primary hover:opacity-100 focus-visible:opacity-100"
+          aria-label="fullscreen chart"
+        >
+          <Maximize2 className="size-3.5" />
+        </button>
+      )}
     </div>
   );
 }

@@ -185,6 +185,8 @@ export const ProjectSlide = memo(function ProjectSlide({
                 projectId={project.house ? "system" : project.id}
                 metric="ppc"
                 tf={tf}
+                tfs={TFS}
+                onTfChange={setTf}
                 title={project.house ? "OUTDOOR INDEX" : `${project.emoji} ${project.name}`}
                 value={`$${(usd / Math.max(project.clicks, 1)).toFixed(2)}`}
               />
