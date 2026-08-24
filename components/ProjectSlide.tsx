@@ -181,7 +181,10 @@ export const ProjectSlide = memo(function ProjectSlide({
               ${(usd / Math.max(project.clicks, 1)).toFixed(2)} now
             </span>
           </div>
-          <div className="glass h-[clamp(140px,22vh,260px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(96px,16vh,150px)]">
+          {/* Chart ratio: ~15% of viewport height, clamped — smaller card
+              share, scales fluidly with every screen. Short screens shrink
+              harder so hero + CTAs always fit. */}
+          <div className="glass h-[clamp(110px,15vh,200px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(84px,12vh,130px)]">
             {active ? (
               <Candles
                 projectId={project.house ? "system" : project.id}
