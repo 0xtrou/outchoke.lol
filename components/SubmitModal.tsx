@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { blip } from "@/lib/sfx";
+import { Logo } from "@/components/Logo";
 
 const EMOJI_PICKS = ["📦", "🚀", "🔮", "🧠", "🐸", "🍌", "🛠️", "🎧", "🐙", "💀"];
 
@@ -145,8 +146,26 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-muted-foreground">emoji</Label>
-              <div className="flex flex-wrap gap-1">
+              <Label className="text-xs text-muted-foreground">logo</Label>
+              <div className="flex items-center gap-3">
+                <Logo
+                  key={domain || "empty"}
+                  projectId={domain || "x.lol"}
+                  emoji={emoji}
+                  alt="logo preview"
+                  className="h-16 w-16 shrink-0"
+                  emojiClassName="text-4xl"
+                />
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    live preview from the domain
+                  </p>
+                  <p className="text-[10px] text-muted-foreground/70">
+                    no favicon? the fallback emoji below ships instead
+                  </p>
+                </div>
+              </div>
+              <div className="mt-1 flex flex-wrap gap-1">
                 {EMOJI_PICKS.map((e) => (
                   <button
                     key={e}

@@ -132,8 +132,8 @@ const LeaderboardRow = memo(function LeaderboardRow({
               projectId={p.id}
               emoji={p.emoji}
               alt={`${p.name} logo`}
-              className="h-6 w-6"
-              emojiClassName="text-base leading-none"
+              className="h-[18px] w-[18px] shrink-0 rounded-[24%]"
+              emojiClassName="text-[13px] leading-none"
             />
             <span className="truncate text-[13px] font-black uppercase tracking-tight">
               {p.name}

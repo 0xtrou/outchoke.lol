@@ -21,13 +21,9 @@ function domainFor(id: string): string | null {
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  let domain: string | null = null;
-  try {
-    await store.ensureInit();
-    if (await store.projectExists(id)) domain = domainFor(id);
-  } catch {
-    domain = domainFor(id);
-  }
+  // Any pattern-valid .lol domain works — logos must preview in the submit
+  // form BEFORE the project exists on the board.
+  const domain = domainFor(id);
   if (!domain) return new Response("not found", { status: 404 });
 
   const sources = [
