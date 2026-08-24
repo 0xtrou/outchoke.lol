@@ -1,7 +1,8 @@
 "use client";
 
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Gift, Zap } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, ExternalLink, Gift, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { Logo } from "@/components/Logo";
 import type { RankedProject } from "@/lib/types";
@@ -88,7 +89,11 @@ const LeaderboardRow = memo(function LeaderboardRow({
           #{p.rank}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
+          <Link
+            href={`/product/${p.id}/details`}
+            className="flex min-w-0 items-center gap-1.5"
+            aria-label={`${p.name} details and stats`}
+          >
             <Logo
               projectId={p.id}
               emoji={p.emoji}
@@ -97,21 +102,30 @@ const LeaderboardRow = memo(function LeaderboardRow({
               style={{ width: 20, height: 20 }}
               emojiClassName="text-xs leading-none"
             />
-            <span className="truncate text-[13px] font-black uppercase tracking-tight">
+            <span className="truncate text-[13px] font-black uppercase tracking-tight hover:text-primary">
               {p.name}
             </span>
             {p.house && (
               <span className="shrink-0 text-[8px] font-black uppercase text-hot">house</span>
             )}
-          </div>
+          </Link>
           <div className="flex flex-wrap items-center gap-x-1.5 text-[9px] font-bold text-muted-foreground">
             <a
               href={`https://${p.domain}`}
               target="_blank"
               rel="noopener"
-              className="hover:text-foreground"
+              onClick={() => {
+                fetch("/api/metric", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ projectId: p.id, kind: "link" }),
+                  keepalive: true,
+                }).catch(() => {});
+              }}
+              className="inline-flex items-center gap-0.5 hover:text-foreground"
             >
               {p.domain}
+              <ExternalLink className="size-2.5" aria-hidden />
             </a>
             <span className="rounded-full border border-border/60 px-1.5 py-px">
               {zoneBadge(p.rank, total)}
