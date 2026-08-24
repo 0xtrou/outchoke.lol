@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { TopBar } from "@/components/TopBar";
 import { Feed } from "@/components/Feed";
 import { Leaderboard } from "@/components/Leaderboard";
@@ -66,6 +67,13 @@ export function App({
   const [snapshotVersion, setSnapshotVersion] = useState(0);
   const [gateOpen, setGateOpen] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(initialFocusId ?? null);
+  // Escape hatch: if the first snapshot never lands, offer a retry instead
+  // of spinning forever.
+  const [slowLoad, setSlowLoad] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlowLoad(true), 12_000);
+    return () => clearTimeout(t);
+  }, []);
 
   const clientIdRef = useRef("");
   const pendingClicks = useRef(new Map<string, number>());
@@ -281,13 +289,26 @@ export function App({
 
   if (live.snapshot === null) {
     return (
-      <main className="flex h-[100dvh] flex-col items-center justify-center gap-3">
+      <main className="flex h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center">
         <div className="floaty text-7xl" aria-hidden>
           ⛰️
         </div>
         <p className="animate-pulse text-sm font-black uppercase tracking-widest text-muted-foreground">
           loading the outdoors…
         </p>
+        {slowLoad && (
+          <>
+            <p className="mt-2 max-w-xs text-xs text-muted-foreground">
+              the wave is unreachable. check ur connection — or the server is napping.
+            </p>
+            <Button
+              onClick={() => window.location.reload()}
+              className="mt-3 rounded-full font-black uppercase"
+            >
+              try again
+            </Button>
+          </>
+        )}
       </main>
     );
   }

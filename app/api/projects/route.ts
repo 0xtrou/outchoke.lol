@@ -1,14 +1,17 @@
 import { store } from "@/lib/store";
 import { redisEnabled } from "@/lib/redis";
 import { polarEnabled } from "@/lib/polar";
+import { SEED } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
 
 // ── Burst protection (per serverless instance) ─────────────────────────────
 // Concurrent board reads are coalesced into one storage round-trip
 // (single-flight) and micro-cached for 3s. If storage throws we serve the
-// last-known-good board (fail-open) — a Redis blip must never 500 the board.
-// Across instances the CDN (s-maxage=10) absorbs the rest.
+// last-known-good board (fail-open) — and even on a cold failure we still
+// return the seed board instead of a 500, so the client can never get stuck
+// on the loading skeleton forever. Across instances the CDN (s-maxage=10)
+// absorbs the rest.
 // NOTE: worker threads don't exist on Vercel serverless — single-flight +
 // Upstash pipeline batching is the right concurrency tool here.
 const SNAPSHOT_TTL_MS = 3000;
@@ -22,9 +25,25 @@ interface BoardSnapshot {
 let snapshot: BoardSnapshot | null = null;
 let inflight: Promise<BoardSnapshot> | null = null;
 
+function seedBoard(reason: string): BoardSnapshot {
+  console.warn(`[projects] ${reason} — serving seed board`);
+  const projects = SEED.map((s, i) => ({
+    ...s.project,
+    ...s.totals,
+    engagements: s.totals.votes + s.totals.clicks,
+    rank: i + 1,
+  }));
+  return {
+    body: JSON.stringify({ projects, demo: true, demoPay: !polarEnabled, ts: Date.now() }),
+    cacheControl: "no-store",
+    at: Date.now(),
+  };
+}
+
 async function loadBoard(): Promise<BoardSnapshot> {
   await store.ensureInit();
   const projects = await store.listProjects();
+  if (!projects.length) return seedBoard("empty board");
   // Real storage: let the CDN absorb burst traffic (10s fresh, 30s stale).
   // Demo mode: always fresh (in-memory, single instance).
   const cacheControl = redisEnabled
@@ -68,6 +87,7 @@ export async function GET() {
       console.warn("[projects] storage unavailable — serving last-known-good board");
       return respond(snapshot);
     }
-    return Response.json({ error: "board unavailable" }, { status: 500 });
+    // Cold failure: seed board beats a 500 — the feed must always render.
+    return respond(seedBoard("storage unavailable"));
   }
 }

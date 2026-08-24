@@ -76,7 +76,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl pb-safe max-h-[92dvh] overflow-y-auto no-scrollbar">
+      <SheetContent side="bottom" className="rounded-t-3xl px-7 pb-safe pt-4 sm:px-10 max-h-[92dvh] overflow-y-auto no-scrollbar">
         <SheetHeader className="pb-0 text-left">
           <SheetTitle className="text-lg font-black tracking-tighter uppercase">
             pump{" "}

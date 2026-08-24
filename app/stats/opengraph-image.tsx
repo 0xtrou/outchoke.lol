@@ -1,0 +1,52 @@
+import { ImageResponse } from "next/og";
+import { store } from "@/lib/store";
+import { SEED } from "@/lib/seed";
+
+export const runtime = "edge";
+export const revalidate = 300;
+export const alt = "OUTDOOR.LOL stats — the whole .lol wave in numbers";
+export const size = { width: 1200, height: 630 };
+
+export default async function StatsOgImage() {
+  let projects = SEED.map((s, i) => ({ ...s.project, ...s.totals, rank: i + 1 }));
+  try {
+    await store.ensureInit();
+    const live = await store.listProjects();
+    if (live.length) projects = live;
+  } catch {
+    /* demo fallback */
+  }
+  const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
+  const totalTaps = projects.reduce((a, p) => a + p.clicks, 0);
+  const totalViews = projects.reduce((a, p) => a + (p.views ?? 0), 0);
+  const ppc = totalCents / Math.max(totalTaps, 1) / 100;
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "linear-gradient(135deg, #07070b 60%, #12210a 100%)",
+          color: "#f4f4f5",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>
+          ⛰️ STATS <span style={{ color: "#ccff00" }}>.LOL</span>
+        </div>
+        <div style={{ display: "flex", fontSize: 64, fontWeight: 900, color: "#ccff00", marginTop: 22 }}>
+          {"$"}{(totalCents / 100).toLocaleString("en-US")}
+        </div>
+        <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: "#a1a1aa", marginTop: 14 }}>
+          {projects.length} projects · {totalTaps.toLocaleString("en-US")} taps ·{" "}
+          {totalViews.toLocaleString("en-US")} views · ${ppc.toFixed(2)}/tap
+        </div>
+      </div>
+    ),
+    size
+  );
+}

@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SuccessClient } from "@/components/SuccessClient";
+
+export const metadata: Metadata = {
+  title: "counting ur bag…",
+  robots: { index: false }, // transient post-checkout page
+};
 
 export default function SuccessPage() {
   return (

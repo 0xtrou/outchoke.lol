@@ -53,6 +53,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const snapshotBusyRef = useRef(false);
   const snapshotAbortRef = useRef<AbortController | null>(null);
+  const snapshotRef = useRef<Snapshot | null>(null); // initial-load retry guard
   const seenIdsRef = useRef<Set<string>>(new Set());
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
@@ -69,6 +70,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
       if (!res.ok) return;
       const snap = (await res.json()) as Snapshot;
       setSnapshot(snap);
+      snapshotRef.current = snap;
       if (snap.ts * 1024 > cursorRef.current) cursorRef.current = snap.ts * 1024;
     } catch {
       /* offline — retry on next cycle */
@@ -184,6 +186,23 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
     refetch();
     connect();
 
+    // Initial-load retries: a transient API failure must never leave the app
+    // stuck on the loading skeleton — retry with backoff until first snapshot.
+    let cancelled = false;
+    let attempt = 0;
+    const retryInitial = () => {
+      setTimeout(
+        async () => {
+          if (cancelled || snapshotRef.current) return;
+          await refetch();
+          attempt += 1;
+          if (!cancelled && !snapshotRef.current && attempt < 8) retryInitial();
+        },
+        Math.min(800 * 2 ** attempt, 8000)
+      );
+    };
+    retryInitial();
+
     const resync = () => {
       if (document.visibilityState !== "visible") return;
       failuresRef.current = 0; // tab's back — reconnect eagerly
@@ -196,6 +215,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
     const resyncTimer = setInterval(resync, 45_000);
 
     return () => {
+      cancelled = true;
       document.removeEventListener("visibilitychange", resync);
       clearInterval(resyncTimer);
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);

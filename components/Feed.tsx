@@ -33,21 +33,52 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
   // anchoring + content-visibility estimation can park the feed at a random
   // slide (or the submit CTA) on load.
   useEffect(() => {
-    if (didInitScroll.current || projects.length === 0 || focusId) { didInitScroll.current = true; return; }
+    if (projects.length === 0) return; // slides not here yet — keep waiting, don't latch
+    if (didInitScroll.current) return;
+    if (focusId) { didInitScroll.current = true; return; } // focus jump owns placement
     didInitScroll.current = true;
     const root = containerRef.current;
     if (!root) return;
-    const prevSnap = root.style.scrollSnapType;
-    root.style.scrollSnapType = "none";
-    root.scrollTo({ top: 0, behavior: "auto" });
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        root.style.scrollSnapType = prevSnap;
-      })
-    );
-    const first = root.querySelector<HTMLElement>("[data-slide-id]");
-    if (first) onActiveChange(first.getAttribute("data-slide-id"));
-  }, [projects.length, onActiveChange]);
+    const goTop = () => {
+      const prevSnap = root.style.scrollSnapType;
+      root.style.scrollSnapType = "none";
+      root.scrollTo({ top: 0, behavior: "auto" });
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          root.style.scrollSnapType = prevSnap;
+        })
+      );
+      const first = root.querySelector<HTMLElement>("[data-slide-id]");
+      if (first) onActiveChange(first.getAttribute("data-slide-id"));
+    };
+    goTop();
+    // Chrome asynchronously restores scroll-container positions after load —
+    // sometimes seconds late in dev. Keep re-pinning to slide #1 on every
+    // foreign scroll until the user genuinely interacts (wheel/touch/key);
+    // their intent always wins after that.
+    let userTouched = false;
+    const onTouch = () => {
+      userTouched = true;
+    };
+    root.addEventListener("wheel", onTouch, { passive: true, once: true });
+    root.addEventListener("touchstart", onTouch, { passive: true, once: true });
+    window.addEventListener("keydown", onTouch, { once: true });
+    const onForeignScroll = () => {
+      if (!userTouched && root.scrollTop !== 0) goTop();
+    };
+    root.addEventListener("scroll", onForeignScroll, { passive: true });
+    const stopWatch = () => {
+      root.removeEventListener("scroll", onForeignScroll);
+      clearInterval(watchdog);
+    };
+    const watchdog = setInterval(() => {
+      if (userTouched) {
+        stopWatch();
+        return;
+      }
+      if (root.scrollTop !== 0) goTop();
+    }, 300);
+  }, [projects.length, onActiveChange, focusId]);
 
   // Returning voter lands on the project they just pumped. Index math +
   // scrollTo — scrollIntoView misplaces the offset with content-visibility

@@ -41,6 +41,12 @@ export async function generateMetadata({
       title: `${p.name} — #${p.rank} · $${usd} voted`,
       description: `ranked on OUTDOOR.LOL, the .lol leaderboard. dethrone the house.`,
       type: "profile",
+      url: `/product/${p.id}/details`,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${p.name} — #${p.rank} on OUTDOOR.LOL`,
+      description: `$${usd} voted. the .lol leaderboard. money talks.`,
     },
   };
 }
@@ -99,18 +105,26 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       {p.tagline ? <p className="text-sm text-muted-foreground">{p.tagline}</p> : null}
 
-      <div className="mt-2 flex items-baseline gap-4">
-        <div>
-          <div className="text-4xl font-black tabular-nums text-primary">${usd}</div>
-          <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            {p.votes} votes
-          </div>
+      <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+        <div className="rounded-2xl border border-border/60 p-3">
+          <div className="text-2xl font-black tabular-nums text-primary">${usd}</div>
+          <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">usd voted</div>
         </div>
-        <div>
-          <div className="text-4xl font-black tabular-nums">⚡{p.clicks.toLocaleString("en-US")}</div>
-          <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            taps
-          </div>
+        <div className="rounded-2xl border border-border/60 p-3">
+          <div className="text-2xl font-black tabular-nums">{p.votes.toLocaleString("en-US")}</div>
+          <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">votes</div>
+        </div>
+        <div className="rounded-2xl border border-border/60 p-3">
+          <div className="text-2xl font-black tabular-nums">⚡{p.clicks.toLocaleString("en-US")}</div>
+          <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">taps</div>
+        </div>
+        <div className="rounded-2xl border border-border/60 p-3">
+          <div className="text-2xl font-black tabular-nums">👁{(p.views ?? 0).toLocaleString("en-US")}</div>
+          <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">views</div>
+        </div>
+        <div className="rounded-2xl border border-border/60 p-3">
+          <div className="text-2xl font-black tabular-nums">🫱{(p.engagements ?? 0).toLocaleString("en-US")}</div>
+          <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">engagements</div>
         </div>
       </div>
 
