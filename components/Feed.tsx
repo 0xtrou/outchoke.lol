@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProjectSlide } from "@/components/ProjectSlide";
 import type { RankedProject } from "@/lib/types";
@@ -32,6 +32,25 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
   // Shared "the user is driving now" flag — releases the top-pinner and is
   // set by the first wheel/touch/key event (including the pager below).
   const userTouchedRef = useRef(false);
+
+  // Mobile swipe hint: liquid-glass chevron rail on the right edge. Gone at
+  // the first real interaction (or after 8s) — it teaches, then gets out.
+  const [showHint, setShowHint] = useState(true);
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    const hide = () => setShowHint(false);
+    const t = setTimeout(hide, 8000);
+    root.addEventListener("touchstart", hide, { passive: true, once: true });
+    root.addEventListener("wheel", hide, { passive: true, once: true });
+    window.addEventListener("keydown", hide, { once: true });
+    return () => {
+      clearTimeout(t);
+      root.removeEventListener("touchstart", hide);
+      root.removeEventListener("wheel", hide);
+      window.removeEventListener("keydown", hide);
+    };
+  }, []);
 
   // First paint lands on slide 0 (#1 project). Without this, scroll
   // anchoring + content-visibility estimation can park the feed at a random
@@ -302,6 +321,19 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
           <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
         </p>
       </section>
+
+      {/* mobile-only swipe affordance — teaches, then disappears */}
+      {showHint && (
+        <div
+          className="glass-hint pointer-events-none fixed right-3 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 px-1.5 py-2.5 sm:hidden"
+          role="presentation"
+          aria-hidden
+        >
+          <ChevronUp className="hint-up size-3.5 text-foreground/70" />
+          <span className="size-1 rounded-full bg-foreground/25" />
+          <ChevronDown className="hint-down size-3.5 text-foreground/70" />
+        </div>
+      )}
     </div>
   );
 }
