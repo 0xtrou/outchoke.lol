@@ -144,12 +144,13 @@ export function Candles({ projectId, metric, tf }: CandlesProps) {
       if (!chart) return;
       const fg = cssVar("--foreground");
       const muted = cssVar("--muted-foreground");
-      const border = cssVar("--border");
       const up = cssVar("--primary"); // acid green = pump
       const down = cssVar("--hot"); // degen magenta
       chart.setStyles({
         grid: {
-          horizontal: { show: true, color: border, style: "dashed", dashedValue: [2, 4] },
+          // Price ticks on $/tap scales are dense — horizontal gridlines
+          // turned into noise. Off entirely; crosshair carries the reading.
+          horizontal: { show: false },
           vertical: { show: false },
         },
         candle: {

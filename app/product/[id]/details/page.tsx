@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DetailsChart } from "@/components/DetailsChart";
+import { DetailsActions } from "@/components/DetailsActions";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
@@ -72,8 +74,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <main className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+    <main className="w-full pb-20 text-center">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 pt-14 sm:px-6">
 
       <Link href="/" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground">
         ⛰️ outdoor<span className="text-primary">.lol</span> · back to the wave
@@ -124,6 +128,20 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </div>
 
+      <DetailsActions project={p} clicks={p.clicks} />
+
+      </section>
+
+      <section className="mx-auto mt-8 w-[min(96vw,1180px)]">
+        <DetailsChart
+          projectId={p.id}
+          name={p.name}
+          ppc={`$${(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}`}
+        />
+      </section>
+
+      <section className="mx-auto mt-8 w-full max-w-2xl px-4 text-center sm:px-6">
+
       {(p.refCents ?? 0) > 0 && (
         <p className="text-xs font-bold text-muted-foreground">
           🤝 brought ${refUsd} of votes to the wave — top affiliate energy
@@ -152,6 +170,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
         <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
       </p>
+      </section>
     </main>
   );
 }
