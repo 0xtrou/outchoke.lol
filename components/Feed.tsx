@@ -81,43 +81,73 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
   // TikTok UX: one wheel gesture / arrow key = exactly ONE project. Native
   // wheel scrolling is replaced with discrete smooth paging; touch keeps
   // native snap physics (it already feels right).
+  //
+  // Trackpads emit a decaying momentum tail after the gesture — a fixed
+  // unlock timer let that tail accumulate and skip an extra slide. The lock
+  // now releases only when BOTH the wheel has been quiet AND the scroll has
+  // settled, and the accumulator resets between gestures / on direction
+  // changes.
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
     let acc = 0;
     let lock = false;
-    let unlockTimer: ReturnType<typeof setTimeout> | null = null;
+    let prevWheelAt = 0;
+    let lastWheelAt = 0;
+    let lastScrollAt = 0;
+    let poll: ReturnType<typeof setInterval> | null = null;
 
     const slideCount = () => root.querySelectorAll("[data-slide-id]").length;
     const current = () => Math.round(root.scrollTop / root.clientHeight);
+
+    const onScroll = () => {
+      lastScrollAt = Date.now();
+    };
+
+    const stopPoll = () => {
+      if (poll) {
+        clearInterval(poll);
+        poll = null;
+      }
+    };
+
+    const tryUnlock = () => {
+      if (!lock) return;
+      const now = Date.now();
+      if (now - lastWheelAt > 280 && now - lastScrollAt > 170) {
+        lock = false;
+        acc = 0;
+        root.style.scrollSnapType = "";
+        stopPoll();
+      }
+    };
 
     const go = (dir: 1 | -1) => {
       const last = slideCount() - 1;
       const next = Math.min(Math.max(current() + dir, 0), last);
       lock = true;
       acc = 0;
-      const prevSnap = root.style.scrollSnapType;
+      lastScrollAt = Date.now();
       root.style.scrollSnapType = "none";
       root.scrollTo({ top: next * root.clientHeight, behavior: "smooth" });
-      unlockTimer = setTimeout(() => {
-        root.style.scrollSnapType = prevSnap;
-        lock = false;
-      }, 450);
+      if (!poll) poll = setInterval(tryUnlock, 80);
     };
 
     const onWheel = (e: WheelEvent) => {
       userTouchedRef.current = true;
-      if (lock) {
-        e.preventDefault();
-        return;
+      const now = Date.now();
+      // a gap between wheel events = a new gesture; stale accumulation and
+      // reversed direction both reset so one flick can only ever page once.
+      if (now - prevWheelAt > 220 || (acc !== 0 && Math.sign(e.deltaY) !== Math.sign(acc))) {
+        acc = 0;
       }
+      prevWheelAt = now;
+      lastWheelAt = now;
+      e.preventDefault();
+      if (lock) return;
       acc += e.deltaY;
       if (Math.abs(acc) >= 60) {
-        e.preventDefault();
         go(acc > 0 ? 1 : -1);
-      } else if (Math.abs(e.deltaY) > 2) {
-        // small nudges shouldn't free-scroll the page either
-        e.preventDefault();
       }
     };
     const onKey = (e: KeyboardEvent) => {
@@ -129,11 +159,14 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
     };
 
     root.addEventListener("wheel", onWheel, { passive: false });
+    root.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
       root.removeEventListener("wheel", onWheel);
+      root.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
-      if (unlockTimer) clearTimeout(unlockTimer);
+      stopPoll();
+      root.style.scrollSnapType = "";
     };
   }, []);
 
