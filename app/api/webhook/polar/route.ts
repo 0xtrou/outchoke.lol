@@ -1,0 +1,92 @@
+import { store } from "@/lib/store";
+import { verifyWebhook, webhookSecretSet, tierForProduct } from "@/lib/polar";
+import { tierByKey } from "@/lib/tiers";
+import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+interface PolarCheckout {
+  id: string;
+  status: string;
+  amount?: number; // cents
+  product_id?: string;
+  metadata?: Record<string, string>;
+}
+
+/**
+ * The ONLY place money becomes votes. Every call is signature-verified
+ * (Standard Webhooks) and credited idempotently by checkout id, so Polar
+ * retries can never double-count. Client requests can never reach this
+ * state by design.
+ */
+export async function POST(req: Request) {
+  const rawBody = await req.text();
+
+  if (!webhookSecretSet) {
+    console.error("[webhook] POLAR_WEBHOOK_SECRET not configured");
+    return Response.json({ error: "not configured" }, { status: 500 });
+  }
+
+  const verified = verifyWebhook(rawBody, req.headers);
+  if (!verified.ok) {
+    console.warn("[webhook] rejected:", verified.error);
+    return Response.json({ error: verified.error }, { status: verified.status });
+  }
+
+  let envelope: { type?: string; data?: PolarCheckout };
+  try {
+    envelope = JSON.parse(rawBody);
+  } catch {
+    return Response.json({ error: "bad json" }, { status: 400 });
+  }
+
+  const type = envelope.type ?? "";
+  if (type !== "checkout.updated" && type !== "checkout.created") {
+    return Response.json({ ok: true, ignored: type });
+  }
+
+  const co = envelope.data;
+  if (!co?.id || co.status !== "succeeded") {
+    return Response.json({ ok: true, ignored: co?.status });
+  }
+
+  const projectId = co.metadata?.projectId ?? "";
+  if (!projectId || !(await store.projectExists(projectId))) {
+    // Unknown project: acknowledge so Polar stops retrying, but never credit.
+    console.warn("[webhook] unknown projectId:", projectId, "checkout:", co.id);
+    return Response.json({ ok: true, credited: false });
+  }
+
+  // Amount is taken from OUR tier config (server-written metadata / product
+  // mapping), never trusted from the request body alone. Polar product price
+  // must equal the tier amount by setup contract.
+  const tierKey = tierForProduct(co.product_id ?? "") ?? co.metadata?.tier ?? "";
+  const tier = tierByKey(tierKey);
+  const amountCents = tier
+    ? tier.amount * 100
+    : Number.isFinite(co.amount)
+      ? Math.max(1, Math.round(Number(co.amount)))
+      : 0;
+  if (!amountCents) {
+    console.warn("[webhook] no amount resolvable for checkout:", co.id);
+    return Response.json({ ok: true, credited: false });
+  }
+
+  try {
+    const result = await store.creditVote({
+      projectId,
+      amountCents,
+      tier: tier?.key ?? "spice",
+      name: sanitizeName(co.metadata?.name),
+      forClient: sanitizeClientId(co.metadata?.clientId),
+      ref: validDomain(co.metadata?.ref) ?? undefined,
+      idempotencyKey: co.id,
+    });
+    return Response.json({ ok: true, credited: result.ok, duplicate: result.duplicate ?? false });
+  } catch (err) {
+    console.error("[webhook] credit failed", err);
+    // 500 → Polar retries with the same checkout id; idempotency makes that safe.
+    return Response.json({ error: "credit failed" }, { status: 500 });
+  }
+}

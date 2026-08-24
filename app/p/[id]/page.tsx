@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { App } from "@/components/App";
+import { store } from "@/lib/store";
+import { SEED } from "@/lib/seed";
+import type { RankedProject } from "@/lib/types";
+
+export const revalidate = 60;
+export const dynamicParams = true;
+
+async function getRanked(id: string): Promise<RankedProject | null> {
+  try {
+    await store.ensureInit();
+    const all = await store.listProjects();
+    return all.find((p) => p.id === id) ?? null;
+  } catch {
+    const seed = SEED.find((s) => s.project.id === id);
+    if (!seed) return null;
+    return {
+      ...seed.project,
+      ...seed.totals,
+      engagements: seed.totals.votes + seed.totals.clicks,
+      rank: SEED.findIndex((s) => s.project.id === id) + 1,
+    };
+  }
+}
+
+/**
+ * The TikTok view of one product: the full feed, opened on this project's
+ * slide. This is the canonical share URL — every card has its own address.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const p = await getRanked(id);
+  if (!p) return { title: "not on the board" };
+  const usd = (p.usdCents / 100).toLocaleString("en-US");
+  return {
+    title: `${p.emoji} ${p.name} — #${p.rank} · $${usd} voted`,
+    description: `watch ${p.name}'s pump on the OUTDOOR.LOL feed — live candles, live effects, live ranks.`,
+    alternates: { canonical: `/p/${p.id}` },
+    openGraph: {
+      title: `${p.name} — #${p.rank} on OUTDOOR.LOL`,
+      description: `$${usd} voted. live feed view with effects and candles.`,
+      type: "video.other",
+      images: [{ url: `/product/${p.id}/details/opengraph-image` }],
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
+
+export default async function FeedProjectPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const p = await getRanked(id);
+  if (!p) notFound();
+  return <App initialView="feed" initialFocusId={p.id} />;
+}

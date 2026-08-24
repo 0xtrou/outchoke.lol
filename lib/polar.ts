@@ -1,0 +1,144 @@
+/**
+ * Polar (polar.sh) integration — raw fetch against the REST API, no SDK, so
+ * there are no version surprises. Checkout sessions are created server-side
+ * only; votes are credited exclusively from the signed webhook, never from
+ * client calls.
+ */
+
+import crypto from "node:crypto";
+import type { TierKey } from "./types";
+import { TIERS } from "./tiers";
+
+const API = "https://api.polar.sh/v1";
+
+export const polarEnabled = Boolean(process.env.POLAR_ACCESS_TOKEN);
+
+export const webhookSecretSet = Boolean(process.env.POLAR_WEBHOOK_SECRET);
+
+/** tier -> polar product id, from POLAR_PRODUCTS JSON env. */
+export const products: Partial<Record<TierKey, string>> = (() => {
+  const raw = process.env.POLAR_PRODUCTS;
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as Record<string, string>;
+    const out: Partial<Record<TierKey, string>> = {};
+    for (const t of TIERS) if (parsed[t.key]) out[t.key] = parsed[t.key];
+    return out;
+  } catch {
+    return {};
+  }
+})();
+
+export function tierForProduct(productId: string): TierKey | undefined {
+  for (const [tier, id] of Object.entries(products)) if (id === productId) return tier as TierKey;
+  return undefined;
+}
+
+export function originFrom(req: Request): string {
+  const envUrl = process.env.NEXT_PUBLIC_APP_URL;
+  if (envUrl) return envUrl.replace(/\/+$/, "");
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  const proto = req.headers.get("x-forwarded-proto") ?? "https";
+  if (host) return `${proto}://${host}`;
+  return new URL(req.url).origin;
+}
+
+export interface CheckoutArgs {
+  tier: TierKey;
+  projectId: string;
+  name?: string;
+  clientId?: string;
+  ref?: string;
+  origin: string;
+}
+
+export async function createCheckout(args: CheckoutArgs): Promise<{ url: string; id: string }> {
+  const res = await fetch(`${API}/checkouts/`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      product_id: products[args.tier],
+      // {checkout_id} is substituted by Polar on redirect.
+      success_url: `${args.origin}/success?co={checkout_id}`,
+      metadata: {
+        projectId: args.projectId,
+        tier: args.tier,
+        name: args.name ?? "",
+        clientId: args.clientId ?? "",
+        ref: args.ref ?? "",
+      },
+    }),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`polar checkout ${res.status}: ${body.slice(0, 300)}`);
+  }
+  const data = (await res.json()) as { id: string; url: string };
+  if (!data?.url) throw new Error("polar checkout: no url");
+  return { url: data.url, id: data.id };
+}
+
+// ── webhook verification (Standard Webhooks, svix-style) ─────────────────
+
+function candidateKeys(): Buffer[] {
+  const secret = process.env.POLAR_WEBHOOK_SECRET ?? "";
+  const keys: Buffer[] = [];
+  if (secret) {
+    keys.push(Buffer.from(secret, "utf8"));
+    const stripped = secret.replace(/^whsec_/, "");
+    if (stripped !== secret) {
+      try {
+        keys.push(Buffer.from(stripped, "base64"));
+      } catch {
+        /* not base64 — skip */
+      }
+    }
+  }
+  return keys;
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ab.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ab, bb);
+}
+
+/**
+ * Verify Standard Webhooks signature: v1 scheme over
+ * `${webhook-id}.${webhook-timestamp}.${rawBody}`, HMAC-SHA256, base64.
+ * Rejects stale timestamps (replay protection, ±5 min).
+ */
+export function verifyWebhook(
+  rawBody: string,
+  headers: Headers
+): { ok: true } | { ok: false; status: number; error: string } {
+  const id = headers.get("webhook-id");
+  const ts = headers.get("webhook-timestamp");
+  const sigHeader = headers.get("webhook-signature");
+  if (!id || !ts || !sigHeader) return { ok: false, status: 401, error: "missing headers" };
+
+  const age = Math.abs(Date.now() / 1000 - Number(ts));
+  if (!Number.isFinite(age) || age > 300) return { ok: false, status: 401, error: "stale timestamp" };
+
+  const payload = `${id}.${ts}.${rawBody}`;
+  const signatures = sigHeader
+    .split(" ")
+    .map((s) => s.trim())
+    .filter((s) => s.startsWith("v1,"))
+    .map((s) => s.slice(3));
+
+  if (!signatures.length) return { ok: false, status: 401, error: "no v1 signature" };
+
+  for (const key of candidateKeys()) {
+    const expected = crypto.createHmac("sha256", key).update(payload).digest("base64");
+    for (const provided of signatures) {
+      if (timingSafeEqualStr(provided, expected)) return { ok: true };
+    }
+  }
+  return { ok: false, status: 401, error: "bad signature" };
+}

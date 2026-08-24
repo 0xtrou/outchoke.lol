@@ -1,0 +1,177 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
+import { useLive } from "@/hooks/useLive";
+import { TIERS } from "@/lib/tiers";
+import { blipBig, buzz } from "@/lib/sfx";
+import type { LiveEvent } from "@/lib/types";
+
+/**
+ * Post-checkout landing. The webhook credits the vote; the SSE stream
+ * confirms it back (matched by checkout ref or client id). Until then the
+ * bag is "counting" — never trusted from the URL alone.
+ */
+export function SuccessClient() {
+  const params = useSearchParams();
+  const coRef = useRef(params.get("co") ?? "");
+  const [status, setStatus] = useState<"counting" | "counted" | "slow">("counting");
+  const [tierEmoji, setTierEmoji] = useState("💸");
+  const [amount, setAmount] = useState<number | null>(null);
+  const [votedFor, setVotedFor] = useState<{ id: string; name: string; emoji: string } | null>(null);
+  const fxRef = useRef<EffectsHandle>(null);
+  const clientIdRef = useRef("");
+  const doneRef = useRef(false);
+
+  const handleEvent = useCallback((e: LiveEvent) => {
+    if (doneRef.current || e.type !== "vote") return;
+    const mine =
+      (e.ref && e.ref === coRef.current) || (e.forClient && e.forClient === clientIdRef.current);
+    if (!mine) return;
+    doneRef.current = true;
+    const tier = TIERS.find((t) => t.key === e.tier);
+    setTierEmoji(tier?.emoji ?? "💸");
+    setAmount((e.amountCents ?? 0) / 100);
+    if (e.projectId) setVotedFor({ id: e.projectId, name: e.projectId, emoji: "⛰️" });
+    setStatus("counted");
+    fxRef.current?.gift(e.tier ?? "fire");
+    setTimeout(() => fxRef.current?.whale(), 900);
+    blipBig();
+    buzz([60, 80, 60, 80, 200]);
+  }, []);
+
+  const live = useLive(handleEvent);
+  clientIdRef.current = live.clientId;
+
+  // Resolve the voted project's display info from the board snapshot.
+  useEffect(() => {
+    const id = votedFor?.id;
+    if (!id || !live.snapshot) return;
+    const p = live.snapshot.projects.find((x) => x.id === id);
+    if (p) setVotedFor({ id, name: p.name, emoji: p.emoji });
+  }, [votedFor?.id, live.snapshot]);
+
+  // The credit may have landed before this page connected — replay the last
+  // minute of events once on mount.
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`/api/events?since=${(Date.now() - 90_000) * 1024}&clientId=${live.clientId}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = (await res.json()) as { events: LiveEvent[] };
+          for (const e of data.events) handleEvent(e);
+        }
+      } catch {
+        /* fine — sse will cover it */
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (!doneRef.current) setStatus("slow");
+    }, 90_000);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <main className="relative flex h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center">
+      {status === "counting" && (
+        <>
+          <div className="floaty text-8xl" aria-hidden>
+            🧾
+          </div>
+          <h1 className="text-3xl font-black uppercase tracking-tighter">
+            counting ur bag<span className="animate-pulse">…</span>
+          </h1>
+          <p className="max-w-xs text-sm text-muted-foreground">
+            the chain is confirming. this page updates itself the second ur vote hits the board.
+          </p>
+        </>
+      )}
+
+      {status === "counted" && (
+        <>
+          <div className="text-8xl" aria-hidden>
+            {tierEmoji}
+          </div>
+          <h1 className="text-glow text-4xl font-black uppercase tracking-tighter text-primary">
+            it&apos;s on the board
+          </h1>
+          {votedFor && (
+            <p className="flex items-center gap-2 text-lg font-black uppercase tracking-tight">
+              <span className="text-2xl" aria-hidden>
+                {votedFor.emoji}
+              </span>
+              {votedFor.name}
+            </p>
+          )}
+          {amount !== null && (
+            <p className="text-lg font-black tabular-nums">
+              ${amount.toLocaleString()} deployed. respect.
+            </p>
+          )}
+          <p className="max-w-xs text-sm text-muted-foreground">
+            watch the effects pop on the feed. u just moved the market.
+          </p>
+        </>
+      )}
+
+      {status === "slow" && (
+        <>
+          <div className="text-8xl" aria-hidden>
+            🐌
+          </div>
+          <h1 className="text-3xl font-black uppercase tracking-tighter">slow confirmation</h1>
+          <p className="max-w-xs text-sm text-muted-foreground">
+            payment providers get sleepy. ur vote credits the second the webhook lands — check the
+            board.
+          </p>
+        </>
+      )}
+
+      {votedFor ? (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <Button
+            size="lg"
+            className="rounded-full px-8 font-black uppercase"
+            onClick={() => (window.location.href = `/p/${encodeURIComponent(votedFor.id)}`)}
+          >
+            back to {votedFor.name} ⛰️
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            className="rounded-full px-6 font-black uppercase"
+            onClick={() => (window.location.href = "/ranks")}
+          >
+            the ranks 🏆
+          </Button>
+        </div>
+      ) : (
+        <Button
+          size="lg"
+          className="mt-4 rounded-full px-8 font-black uppercase"
+          onClick={() => (window.location.href = "/")}
+        >
+          back to the wave ⛰️
+        </Button>
+      )}
+
+      <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
+        what you paid for: the tier amount added to that project&apos;s public total &
+        rank, one live animation, and your handle on the feed. nothing else. no refunds.{" "}
+        <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
+        <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
+        <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
+      </p>
+
+      <EffectsLayer ref={fxRef} />
+    </main>
+  );
+}

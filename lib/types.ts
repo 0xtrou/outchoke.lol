@@ -1,0 +1,66 @@
+export type TierKey = "spice" | "fire" | "ice" | "moon" | "king" | "whale";
+
+export interface Tier {
+  key: TierKey;
+  emoji: string;
+  label: string;
+  amount: number; // whole USD
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  domain: string; // e.g. "outbit.lol" (no scheme)
+  tagline: string;
+  emoji: string;
+  createdAt: number;
+  house?: boolean; // outdoor.lol itself
+}
+
+export interface Totals {
+  usdCents: number;
+  votes: number;
+  clicks: number;
+  refCents?: number; // usd this project referred to others (affiliate)
+  views?: number; // slide impressions + project-page loads
+  linkClicks?: number; // outbound domain clicks
+  pumpOpens?: number; // gift sheet opens
+}
+
+export interface RankedProject extends Project, Totals {
+  rank: number; // 1-based, by usd desc then createdAt asc
+  engagements?: number; // votes + taps + link clicks + pump opens
+}
+
+export type LiveEventType =
+  | "vote"
+  | "clicks"
+  | "viewers"
+  | "overtake"
+  | "submit"
+  | "hello";
+
+export interface LiveEvent {
+  id: string;
+  ts: number;
+  type: LiveEventType;
+  projectId?: string;
+  tier?: TierKey;
+  amountCents?: number;
+  name?: string; // voter handle (sanitized)
+  n?: number; // click burst size
+  from?: number; // rank before
+  to?: number; // rank after
+  viewers?: number;
+  forClient?: string; // set when a vote should be confirmed to its buyer
+  ref?: string; // checkout id that produced this event
+  demo?: boolean;
+}
+
+export interface Snapshot {
+  projects: RankedProject[];
+  viewers: number;
+  demo: boolean; // storage running in-memory
+  demoPay: boolean; // payments simulated
+  ts: number;
+}

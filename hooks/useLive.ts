@@ -1,0 +1,211 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { LiveEvent, Snapshot } from "@/lib/types";
+
+export interface LiveApi {
+  snapshot: Snapshot | null;
+  viewers: number;
+  connected: boolean;
+  clientId: string;
+  refetch: () => Promise<void>;
+}
+
+function getClientId(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    let id = localStorage.getItem("outdoor-client");
+    if (!id) {
+      id = `c${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
+      localStorage.setItem("outdoor-client", id);
+    }
+    return id;
+  } catch {
+    return "c-anon";
+  }
+}
+
+const SSE_MAX_FAILURES = 4; // then fall back to polling
+const SEEN_EVENTS_MAX = 2000;
+
+/**
+ * Realtime layer: prefers SSE (`/api/stream`), degrades to polling
+ * (`/api/events`) after repeated failures. Reconnects with exponential
+ * backoff (1s → 15s), reconnects immediately when the tab becomes visible,
+ * never stacks polls or snapshot fetches, and dedupes event ids at the
+ * source so SSE/poll overlap can't double-apply anything. All event
+ * handling is delegated to the consumer via `onEvent`.
+ */
+export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [viewers, setViewers] = useState(0);
+  const [connected, setConnected] = useState(false);
+  const [clientId, setClientId] = useState("");
+
+  const cursorRef = useRef<number>(0);
+  const clientIdRef = useRef<string>("");
+  const esRef = useRef<EventSource | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollAbortRef = useRef<AbortController | null>(null);
+  const pollBusyRef = useRef(false);
+  const failuresRef = useRef(0);
+  const fallbackRef = useRef(false);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const snapshotBusyRef = useRef(false);
+  const snapshotAbortRef = useRef<AbortController | null>(null);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const onEventRef = useRef(onEvent);
+  onEventRef.current = onEvent;
+
+  const refetch = useCallback(async () => {
+    // Single in-flight snapshot fetch: visibility resync, 45s timer and
+    // post-submit resync can fire together — they share one request.
+    if (snapshotBusyRef.current) return;
+    snapshotBusyRef.current = true;
+    const ac = new AbortController();
+    snapshotAbortRef.current = ac;
+    try {
+      const res = await fetch("/api/projects", { cache: "no-store", signal: ac.signal });
+      if (!res.ok) return;
+      const snap = (await res.json()) as Snapshot;
+      setSnapshot(snap);
+      if (snap.ts * 1024 > cursorRef.current) cursorRef.current = snap.ts * 1024;
+    } catch {
+      /* offline — retry on next cycle */
+    } finally {
+      snapshotBusyRef.current = false;
+      snapshotAbortRef.current = null;
+    }
+  }, []);
+
+  const ingest = useCallback((events: LiveEvent[]) => {
+    const seen = seenIdsRef.current;
+    for (const e of events) {
+      if (seen.has(e.id)) continue; // SSE reconnects + polling can overlap
+      seen.add(e.id);
+      if (seen.size > SEEN_EVENTS_MAX) seen.clear();
+      if (e.type === "viewers") {
+        if (typeof e.viewers === "number") setViewers(e.viewers);
+        continue;
+      }
+      cursorRef.current = Math.max(cursorRef.current, e.ts);
+      onEventRef.current(e);
+    }
+  }, []);
+
+  const startPolling = useCallback(() => {
+    if (fallbackRef.current) return;
+    fallbackRef.current = true;
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    esRef.current?.close();
+    esRef.current = null;
+    setConnected(false);
+    const poll = async () => {
+      if (pollBusyRef.current) return; // never stack a slow poll on the next
+      pollBusyRef.current = true;
+      const ac = new AbortController();
+      pollAbortRef.current = ac;
+      try {
+        const res = await fetch(
+          `/api/events?since=${cursorRef.current}&clientId=${clientIdRef.current}`,
+          { cache: "no-store", signal: ac.signal }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { events: LiveEvent[]; viewers: number };
+          setConnected(true);
+          setViewers(data.viewers);
+          ingest(data.events);
+        }
+      } catch {
+        setConnected(false);
+      } finally {
+        pollBusyRef.current = false;
+        pollAbortRef.current = null;
+      }
+    };
+    poll();
+    pollRef.current = setInterval(poll, 1500);
+  }, [ingest]);
+
+  const connect = useCallback(() => {
+    if (fallbackRef.current || typeof window === "undefined") return;
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    esRef.current?.close();
+    const es = new EventSource(
+      `/api/stream?since=${cursorRef.current}&clientId=${clientIdRef.current}`
+    );
+    esRef.current = es;
+    es.onopen = () => {
+      failuresRef.current = 0;
+      setConnected(true);
+    };
+    es.onmessage = (msg) => {
+      try {
+        ingest([JSON.parse(msg.data) as LiveEvent]);
+      } catch {
+        /* skip malformed */
+      }
+    };
+    es.onerror = () => {
+      setConnected(false);
+      try {
+        es.close();
+      } catch {
+        /* already closed */
+      }
+      if (esRef.current === es) esRef.current = null;
+      if (fallbackRef.current) return;
+      // We drive reconnection ourselves: exponential backoff 1s → 15s,
+      // then polling fallback. (Normal 60s serverless cycle: one error,
+      // reconnect ~1s later, open resets the counter.)
+      failuresRef.current += 1;
+      if (failuresRef.current >= SSE_MAX_FAILURES) {
+        startPolling();
+        return;
+      }
+      const delay = Math.min(15_000, 1000 * 2 ** (failuresRef.current - 1));
+      reconnectTimerRef.current = setTimeout(() => {
+        reconnectTimerRef.current = null;
+        if (!fallbackRef.current) connect();
+      }, delay);
+    };
+  }, [ingest, startPolling]);
+
+  useEffect(() => {
+    clientIdRef.current = getClientId();
+    setClientId(clientIdRef.current);
+    cursorRef.current = Date.now() * 1024;
+    refetch();
+    connect();
+
+    const resync = () => {
+      if (document.visibilityState !== "visible") return;
+      failuresRef.current = 0; // tab's back — reconnect eagerly
+      refetch();
+      if (fallbackRef.current) return;
+      // null = waiting in backoff, CLOSED = gave up: reconnect now.
+      if (!esRef.current || esRef.current.readyState === EventSource.CLOSED) connect();
+    };
+    document.addEventListener("visibilitychange", resync);
+    const resyncTimer = setInterval(resync, 45_000);
+
+    return () => {
+      document.removeEventListener("visibilitychange", resync);
+      clearInterval(resyncTimer);
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+      esRef.current?.close();
+      if (pollRef.current) clearInterval(pollRef.current);
+      pollAbortRef.current?.abort();
+      snapshotAbortRef.current?.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { snapshot, viewers, connected, clientId, refetch };
+}

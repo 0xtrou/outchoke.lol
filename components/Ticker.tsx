@@ -1,0 +1,69 @@
+"use client";
+
+import { useMemo } from "react";
+import Link from "next/link";
+import type { RankedProject } from "@/lib/types";
+import type { TickerEntry } from "@/components/ActivityTicker";
+
+const MEDALS = ["🥇", "🥈", "🥉"];
+
+/**
+ * Stock-ticker strip under the top bar: the live leaderboard order plus
+ * streaming stats rolling past. Every item that maps to a product links to
+ * its details page. Money is always green — always profit here.
+ */
+export function Ticker({ board, activity }: { board: RankedProject[]; activity: TickerEntry[] }) {
+  const items = useMemo(() => {
+    const ranks = board.map((p) => ({
+      id: `r-${p.id}-${p.usdCents}-${p.rank}`,
+      label: `${MEDALS[p.rank - 1] ?? `#${p.rank}`} ${p.name}`,
+      amount: `$${(p.usdCents / 100).toLocaleString("en-US")}`,
+      projectId: p.id,
+    }));
+    const live = activity.slice(0, 8).map((a) => ({
+      id: a.id,
+      label: a.text,
+      amount: null as string | null,
+      projectId: a.projectId ?? null,
+    }));
+    return [...ranks, ...live];
+  }, [board, activity]);
+
+  if (!items.length) return null;
+
+  return (
+    <div
+      className="glass pointer-events-none fixed inset-x-0 top-[52px] z-40 overflow-hidden border-b border-border/40"
+      aria-label="live leaderboard ticker"
+    >
+      <div className="marquee flex w-max items-center gap-5 py-1.5 text-[11px] font-black uppercase tracking-wider">
+        {[...items, ...items].map((it, i) => {
+          const inner = (
+            <>
+              <span className="text-foreground">
+                {it.label}{" "}
+                {it.amount ? <span className="text-primary text-glow">{it.amount}</span> : null}
+              </span>
+              <span className="text-primary/80" aria-hidden>
+                •
+              </span>
+            </>
+          );
+          return it.projectId ? (
+            <Link
+              key={`${it.id}-${i}`}
+              href={`/product/${it.projectId}/details`}
+              className="pointer-events-auto flex items-center gap-5 whitespace-nowrap underline-offset-4 hover:underline"
+            >
+              {inner}
+            </Link>
+          ) : (
+            <span key={`${it.id}-${i}`} className="flex items-center gap-5 whitespace-nowrap">
+              {inner}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

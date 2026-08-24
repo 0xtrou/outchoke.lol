@@ -1,0 +1,58 @@
+import { ImageResponse } from "next/og";
+import { store } from "@/lib/store";
+import { SEED } from "@/lib/seed";
+
+export const runtime = "edge";
+export const revalidate = 300;
+export const alt = "OUTDOOR.LOL — the .lol leaderboard";
+export const size = { width: 1200, height: 630 };
+
+export default async function OgImage() {
+  let totalCents = SEED.reduce((a, s) => a + s.totals.usdCents, 0);
+  let count = SEED.length;
+  try {
+    await store.ensureInit();
+    const projects = await store.listProjects();
+    totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
+    count = projects.length;
+  } catch {
+    /* demo fallback */
+  }
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "linear-gradient(135deg, #07070b 60%, #12210a 100%)",
+          color: "#f4f4f5",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <div style={{ display: "flex", fontSize: 130 }}>⛰️</div>
+        <div style={{ display: "flex", fontSize: 96, fontWeight: 900, letterSpacing: "-0.05em" }}>
+          OUTDOOR<span style={{ color: "#ccff00" }}>.LOL</span>
+        </div>
+        <div style={{ display: "flex", fontSize: 42, fontWeight: 800, color: "#ccff00", marginTop: 12 }}>
+          ${(totalCents / 100).toLocaleString("en-US")} VOTED
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 26,
+            fontWeight: 700,
+            color: "#a1a1aa",
+            marginTop: 10,
+          }}
+        >
+          the .lol leaderboard · {count} on the board · money talks
+        </div>
+      </div>
+    ),
+    size
+  );
+}

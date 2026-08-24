@@ -1,0 +1,147 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { store } from "@/lib/store";
+import { SEED } from "@/lib/seed";
+import type { RankedProject } from "@/lib/types";
+
+export const revalidate = 60;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return SEED.map((s) => ({ id: s.project.id }));
+}
+
+const MEDALS = ["🥇", "🥈", "🥉"];
+
+async function getRanked(id: string): Promise<RankedProject | null> {
+  try {
+    await store.ensureInit();
+    const all = await store.listProjects();
+    return all.find((p) => p.id === id) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const p = await getRanked(id);
+  if (!p) return { title: "not on the board" };
+  const usd = (p.usdCents / 100).toLocaleString("en-US");
+  return {
+    title: `${p.name} (${p.domain}) — #${p.rank} on OUTDOOR.LOL`,
+    description: `${p.name} is ranked #${p.rank} on the .lol leaderboard with $${usd} voted. money talks, .lol walks.`,
+    alternates: { canonical: `/product/${p.id}/details` },
+    openGraph: {
+      title: `${p.name} — #${p.rank} · $${usd} voted`,
+      description: `ranked on OUTDOOR.LOL, the .lol leaderboard. dethrone the house.`,
+      type: "profile",
+    },
+  };
+}
+
+export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const p = await getRanked(id);
+  if (!p) notFound();
+
+  const usd = (p.usdCents / 100).toLocaleString("en-US");
+  const refUsd = ((p.refCents ?? 0) / 100).toLocaleString("en-US");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${p.name} on OUTDOOR.LOL`,
+    item: {
+      "@type": "ListItem",
+      position: p.rank,
+      item: {
+        "@type": "WebSite",
+        name: p.name,
+        url: `https://${p.domain}`,
+        description: p.tagline,
+      },
+    },
+  };
+
+  return (
+    <main className="mx-auto flex min-h-[100dvh] w-full max-w-xl flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
+      <Link href="/" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground">
+        ⛰️ outdoor<span className="text-primary">.lol</span> · back to the wave
+      </Link>
+
+      <div className="rounded-full border border-border/60 px-3 py-1 text-xs font-black uppercase tracking-widest">
+        {MEDALS[p.rank - 1] ?? null} rank #{p.rank} {p.house ? "· the house" : ""}
+      </div>
+
+      <div className="text-8xl" aria-hidden>
+        {p.emoji}
+      </div>
+
+      <h1 className="text-5xl font-black uppercase tracking-tighter">{p.name}</h1>
+
+      {/* dofollow backlink — the whole point */}
+      <a
+        href={`https://${p.domain}?ref=outdoor.lol`}
+        target="_blank"
+        rel="noopener"
+        className="glass rounded-full border px-4 py-1.5 text-sm font-bold text-primary hover:underline"
+      >
+        {p.domain} ↗
+      </a>
+
+      {p.tagline ? <p className="text-sm text-muted-foreground">{p.tagline}</p> : null}
+
+      <div className="mt-2 flex items-baseline gap-4">
+        <div>
+          <div className="text-4xl font-black tabular-nums text-primary">${usd}</div>
+          <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            {p.votes} votes
+          </div>
+        </div>
+        <div>
+          <div className="text-4xl font-black tabular-nums">⚡{p.clicks.toLocaleString("en-US")}</div>
+          <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            taps
+          </div>
+        </div>
+      </div>
+
+      {(p.refCents ?? 0) > 0 && (
+        <p className="text-xs font-bold text-muted-foreground">
+          🤝 brought ${refUsd} of votes to the wave — top affiliate energy
+        </p>
+      )}
+
+      <Link
+        href={`/?ref=${p.id}`}
+        className="pump-pulse mt-4 rounded-full bg-primary px-10 py-3.5 text-base font-black uppercase tracking-tight text-primary-foreground"
+      >
+        pump {p.name} 💸
+      </Link>
+
+      <div className="mt-8 rounded-2xl border border-border/60 p-4 text-left">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          embed ur rank (backlink included)
+        </p>
+        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
+          {`<a href="https://outdoor.lol/product/${p.id}/details"><img src="https://outdoor.lol/embed/${p.id}" alt="${p.name} rank on OUTDOOR.LOL" width="280" height="84"></a>`}
+        </code>
+      </div>
+
+      <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
+        votes are donations. no refunds. 18+. experiment — no financial responsibility.{" "}
+        <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
+        <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
+        <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
+      </p>
+    </main>
+  );
+}

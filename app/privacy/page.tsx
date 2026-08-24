@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/legal";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "What OUTDOOR.LOL stores: an anonymous client id, optional handles, public vote records, and nothing about your payment.",
+  alternates: { canonical: "/privacy" },
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Privacy" emoji="🔒">
+      <h2>The short version</h2>
+      <p>
+        We store the minimum needed to run a live leaderboard. We never see your card
+        details — Polar handles the entire payment. We do not sell data, run ad
+        trackers, or embed third-party analytics.
+      </p>
+
+      <h2>What we store</h2>
+      <ul>
+        <li>
+          <strong>Anonymous client id</strong> — a random string generated in your
+          browser (localStorage) used to route live updates and confirm your own vote.
+          It is not tied to your identity.
+        </li>
+        <li>
+          <strong>Optional handle</strong> — if you type a name before voting, it is
+          stored with the vote and displayed publicly. Leave it blank to appear as
+          &quot;anon&quot;.
+        </li>
+        <li>
+          <strong>Public vote records</strong> — for every paid vote: the project, the
+          tier, the amount, and the time. These power the leaderboard and charts and
+          are visible to everyone. That is the point of the site.
+        </li>
+        <li>
+          <strong>Tap counts and referral source</strong> — anonymous counters, plus the
+          ?ref= project that brought a visitor here, if any.
+        </li>
+        <li>
+          <strong>IP address</strong> — used transiently for rate limiting and abuse
+          prevention. Not used to profile you, not shared, not kept as a browsing
+          history.
+        </li>
+      </ul>
+
+      <h2>What we never store</h2>
+      <ul>
+        <li>Card numbers, bank details, or full payment credentials — these go directly to Polar, never to us.</li>
+        <li>Passwords or accounts — the site has no login system.</li>
+        <li>Tracking cookies or advertising identifiers.</li>
+      </ul>
+
+      <h2>Third parties</h2>
+      <ul>
+        <li>
+          <strong>Polar (polar.sh)</strong> — merchant of record for payments. Processes
+          your payment and may store your email/receipt per their own privacy policy.
+        </li>
+        <li>
+          <strong>Vercel</strong> — hosting and edge CDN (request logs).
+        </li>
+        <li>
+          <strong>Upstash</strong> — managed Redis holding the leaderboard data
+          described above.
+        </li>
+      </ul>
+
+      <h2>Your controls</h2>
+      <ul>
+        <li>Clear localStorage (client id, theme, referral) at any time from your browser.</li>
+        <li>
+          Vote with a blank handle to stay anonymous; amounts and project totals remain
+          public by design — a public leaderboard cannot honor deletion of a project&apos;s
+          aggregated total without breaking the product.
+        </li>
+        <li>Contact us for anything else and we will do our best within the limits of a
+          public experiment.</li>
+      </ul>
+
+      <h2>Changes</h2>
+      <p>
+        If this policy changes materially, the updated date at the top changes with it.
+        Questions: open an issue or reach the operator of the deployment you are using.
+      </p>
+    </LegalPage>
+  );
+}

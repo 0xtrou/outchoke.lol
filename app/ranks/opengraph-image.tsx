@@ -1,0 +1,68 @@
+import { ImageResponse } from "next/og";
+import { store } from "@/lib/store";
+import { SEED } from "@/lib/seed";
+
+export const runtime = "edge";
+export const revalidate = 300;
+export const alt = "THE RANKS — the .lol leaderboard";
+export const size = { width: 1200, height: 630 };
+
+export default async function RanksOgImage() {
+  let projects = SEED.map((s, i) => ({ ...s.project, ...s.totals, rank: i + 1 }));
+  try {
+    await store.ensureInit();
+    const live = await store.listProjects();
+    if (live.length) projects = live;
+  } catch {
+    /* demo fallback */
+  }
+  const top = projects.slice(0, 5);
+  const medals = ["🥇", "🥈", "🥉", "4.", "5."];
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "linear-gradient(160deg, #07070b 55%, #12210a 100%)",
+          color: "#f4f4f5",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <div style={{ display: "flex", fontSize: 38, fontWeight: 900, letterSpacing: "-0.04em" }}>
+          ⛰️ THE RANKS <span style={{ color: "#ccff00" }}>.LOL</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 28, alignItems: "center" }}>
+          {top.map((p, i) => (
+            <div
+              key={p.id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+                marginTop: i === 0 ? 0 : 14,
+                fontSize: i === 0 ? 46 : 32,
+                fontWeight: 900,
+              }}
+            >
+              <span style={{ display: "flex", width: 60 }}>{medals[i]}</span>
+              <span style={{ display: "flex" }}>{p.emoji}</span>
+              <span style={{ display: "flex", letterSpacing: "-0.03em" }}>{p.name.toUpperCase()}</span>
+              <span style={{ display: "flex", color: "#ccff00" }}>
+                ${(p.usdCents / 100).toLocaleString("en-US")}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", marginTop: 30, fontSize: 22, color: "#a1a1aa", fontWeight: 700 }}>
+          ranked by usd voted · money talks, .lol walks
+        </div>
+      </div>
+    ),
+    size
+  );
+}

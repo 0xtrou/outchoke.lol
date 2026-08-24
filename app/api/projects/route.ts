@@ -1,0 +1,73 @@
+import { store } from "@/lib/store";
+import { redisEnabled } from "@/lib/redis";
+import { polarEnabled } from "@/lib/polar";
+
+export const dynamic = "force-dynamic";
+
+// ── Burst protection (per serverless instance) ─────────────────────────────
+// Concurrent board reads are coalesced into one storage round-trip
+// (single-flight) and micro-cached for 3s. If storage throws we serve the
+// last-known-good board (fail-open) — a Redis blip must never 500 the board.
+// Across instances the CDN (s-maxage=10) absorbs the rest.
+// NOTE: worker threads don't exist on Vercel serverless — single-flight +
+// Upstash pipeline batching is the right concurrency tool here.
+const SNAPSHOT_TTL_MS = 3000;
+
+interface BoardSnapshot {
+  body: string;
+  cacheControl: string;
+  at: number;
+}
+
+let snapshot: BoardSnapshot | null = null;
+let inflight: Promise<BoardSnapshot> | null = null;
+
+async function loadBoard(): Promise<BoardSnapshot> {
+  await store.ensureInit();
+  const projects = await store.listProjects();
+  // Real storage: let the CDN absorb burst traffic (10s fresh, 30s stale).
+  // Demo mode: always fresh (in-memory, single instance).
+  const cacheControl = redisEnabled
+    ? "public, s-maxage=10, stale-while-revalidate=30"
+    : "no-store";
+  return {
+    body: JSON.stringify({
+      projects,
+      demo: store.demo,
+      demoPay: !polarEnabled,
+      ts: Date.now(),
+    }),
+    cacheControl,
+    at: Date.now(),
+  };
+}
+
+function respond(s: BoardSnapshot): Response {
+  return new Response(s.body, {
+    headers: { "Content-Type": "application/json", "Cache-Control": s.cacheControl },
+  });
+}
+
+export async function GET() {
+  try {
+    if (snapshot && Date.now() - snapshot.at < SNAPSHOT_TTL_MS) return respond(snapshot);
+    if (!inflight) {
+      inflight = loadBoard()
+        .then((s) => {
+          snapshot = s;
+          return s;
+        })
+        .finally(() => {
+          inflight = null;
+        });
+    }
+    return respond(await inflight);
+  } catch (err) {
+    console.error("[projects]", err);
+    if (snapshot) {
+      console.warn("[projects] storage unavailable — serving last-known-good board");
+      return respond(snapshot);
+    }
+    return Response.json({ error: "board unavailable" }, { status: 500 });
+  }
+}
