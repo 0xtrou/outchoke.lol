@@ -16,6 +16,21 @@ export interface Candle {
   volume: number;
 }
 
+/**
+ * Forward-fill volume: buckets with no events (or choke-only buckets, which
+ * carry no USD) emit volume 0 — flat/missing bars in the volume pane. Carry
+ * the last known volume forward so the pane reads continuous. Leading zeros
+ * before the first real volume stay zero (there is nothing to carry).
+ */
+function fillVolume(candles: Candle[]): Candle[] {
+  let last = 0;
+  for (const c of candles) {
+    if (c.volume > 0) last = c.volume;
+    else if (last > 0) c.volume = last;
+  }
+  return candles;
+}
+
 export function buildCandles(points: { t: number; c: number }[], tfSec: number, max = 160): Candle[] {
   if (!points.length) return [];
   const tfMs = tfSec * 1000;
@@ -58,7 +73,7 @@ export function buildCandles(points: { t: number; c: number }[], tfSec: number, 
     });
   }
 
-  return candles;
+  return fillVolume(candles);
 }
 
 /**
@@ -112,5 +127,5 @@ export function buildRatioCandles(
     }
     out.push({ timestamp: bucket * tfMs, open, high, low, close: ratio(), volume });
   }
-  return out;
+  return fillVolume(out);
 }
