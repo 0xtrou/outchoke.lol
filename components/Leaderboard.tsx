@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ExternalLink, Gift, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Gift, Search, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { Logo } from "@/components/Logo";
 import type { RankedProject } from "@/lib/types";
@@ -25,6 +25,15 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
           <span className="text-muted-foreground">
             · ${(totalCents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} total
           </span>
+          {/* same search palette the navbar opens */}
+          <button
+            onClick={() => window.dispatchEvent(new Event("outchoke-open-search"))}
+            className="glass flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="search the board"
+          >
+            <Search className="size-3" />
+            search
+          </button>
         </div>
       </div>
       <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">
