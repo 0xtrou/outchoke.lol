@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Sun, Moon, Plus, LayoutGrid, Radio, BarChart3, Menu } from "lucide-react";
+import { Eye, Sun, Moon, Plus, LayoutGrid, Radio, BarChart3, Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
@@ -74,6 +74,16 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo 
               title={connected ? "live" : "reconnecting"}
             />
           </div>
+
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-9 rounded-full"
+            onClick={() => window.dispatchEvent(new Event("outdoor-open-search"))}
+            aria-label="search the board"
+          >
+            <Search className="size-4" />
+          </Button>
 
           <Button
             variant="outline"

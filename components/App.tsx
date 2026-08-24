@@ -13,6 +13,7 @@ import { GiftBar } from "@/components/GiftBar";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
 import { TermsGate, termsAccepted } from "@/components/TermsGate";
 import { Ticker } from "@/components/Ticker";
+import { SearchBox } from "@/components/SearchBox";
 import { useLive } from "@/hooks/useLive";
 import { TIERS } from "@/lib/tiers";
 import { blip, buzz } from "@/lib/sfx";
@@ -428,6 +429,8 @@ export function App({
       />
 
       <EffectsLayer ref={fxRef} />
+
+      <SearchBox />
 
       {gateOpen && <TermsGate />}
     </main>

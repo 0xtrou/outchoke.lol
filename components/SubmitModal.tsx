@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +30,32 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
   const [domain, setDomain] = useState("");
   const [tagline, setTagline] = useState("");
   const [loading, setLoading] = useState(false);
+  const [crawling, setCrawling] = useState(false);
+  const [fetched, setFetched] = useState(false);
+
+  // Crawler: fetch the site and prefill name + tagline for confirmation.
+  async function crawl() {
+    if (crawling || !domain.trim()) return;
+    setCrawling(true);
+    try {
+      const res = await fetch("/api/crawl", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domain }),
+      });
+      const data = (await res.json()) as { ok?: boolean; name?: string; tagline?: string; error?: string };
+      if (!res.ok || !data.ok) throw new Error(data.error ?? "crawl failed");
+      if (data.name) setName(data.name.slice(0, 16));
+      if (data.tagline) setTagline(data.tagline.slice(0, 80));
+      setFetched(true);
+      blip();
+      toast.success("fetched — confirm or edit before submitting.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "crawl failed");
+    } finally {
+      setCrawling(false);
+    }
+  }
 
   async function submit() {
     if (loading) return;
@@ -78,12 +104,31 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
               <Input
                 id="sub-domain"
                 value={domain}
-                onChange={(e) => setDomain(e.target.value.toLowerCase().slice(0, 40))}
+                onChange={(e) => {
+                  setDomain(e.target.value.toLowerCase().slice(0, 40));
+                  setFetched(false);
+                }}
                 placeholder="godbless"
                 className="h-10 rounded-xl"
               />
               <span className="text-sm font-black text-muted-foreground">.lol</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={crawl}
+                disabled={crawling || !domain.trim()}
+                className="h-10 shrink-0 rounded-xl font-black uppercase"
+                aria-label="fetch site info"
+              >
+                {crawling ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                fetch
+              </Button>
             </div>
+            {fetched && (
+              <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
+                ✨ fetched from the site — review + confirm below
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
