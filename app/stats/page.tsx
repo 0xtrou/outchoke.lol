@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/stats" },
   openGraph: {
     title: "STATS · OUTDOOR.LOL",
-    description: "the whole wave in numbers. total usd, votes, taps, views, engagements.",
+    description: "the whole wave in numbers. total usd, votes, chokes, views, engagements.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
@@ -79,14 +79,14 @@ export default async function StatsPage() {
       <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <Stat label="usd voted" value={usd(totalCents)} sub="all-time" />
         <Stat label="votes" value={totalVotes.toLocaleString("en-US")} sub="paid" />
-        <Stat label="taps" value={totalTaps.toLocaleString("en-US")} sub="⚡ hype" />
+        <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="🫳 price pressure" />
         <Stat label="views" value={totalViews.toLocaleString("en-US")} sub="impressions + page loads" />
         <Stat
           label="engagements"
           value={totalEngagements.toLocaleString("en-US")}
-          sub="taps + votes + links + pumps"
+          sub="chokes + votes + links + pumps"
         />
-        <Stat label="$ per tap" value={`$${ppc.toFixed(2)}`} sub="outdoor index" />
+        <Stat label="$ per choke" value={`$${ppc.toFixed(2)}`} sub="outdoor index" />
         <Stat label="projects" value={String(projects.length)} sub="on the board" />
         <Stat label="referred $" value={usd(totalRefCents)} sub="affiliate flow" />
         <Stat
@@ -100,7 +100,7 @@ export default async function StatsPage() {
       <StatsTable projects={projects} />
 
       <p className="mt-8 text-[10px] leading-relaxed text-muted-foreground">
-        engagements = taps + votes + outbound link clicks + gift-sheet opens. views = feed slide
+        engagements = chokes + votes + outbound link clicks + gift-sheet opens. views = feed slide
         impressions + project page loads. all numbers update live from the same pipeline that runs
         the board.{" "}
         <Link href="/terms" className="underline hover:text-foreground">terms</Link> ·{" "}

@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Share2, Zap } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { GiftBar } from "@/components/GiftBar";
-import { buzz } from "@/lib/sfx";
+import { ChokeModal } from "@/components/ChokeModal";
 import type { RankedProject } from "@/lib/types";
 
 /**
  * The feed's action row, verbatim, for the details page bottom:
- * [PUMP IT 💸] [⚡ tap] [share] — pump opens the real gift panel here too.
+ * [PUMP IT 💸] [🫳 choke] [share] — pump opens the real gift panel, choke
+ * runs the captcha → confirm → visit → reload toll.
  */
 export function DetailsActions({ project }: { project: RankedProject }) {
   const [shareOpen, setShareOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
+  const [chokeOpen, setChokeOpen] = useState(false);
   const [clientId, setClientId] = useState("");
 
   useEffect(() => {
@@ -24,16 +26,6 @@ export function DetailsActions({ project }: { project: RankedProject }) {
       /* private mode */
     }
   }, []);
-
-  function tap() {
-    buzz(20);
-    fetch("/api/click", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ projectId: project.id, n: 1 }),
-      keepalive: true,
-    }).catch(() => {});
-  }
 
   return (
     <>
@@ -54,15 +46,15 @@ export function DetailsActions({ project }: { project: RankedProject }) {
           pump it 💸
         </Button>
         <button
-          onPointerDown={tap}
+          onClick={() => setChokeOpen(true)}
           className="glass flex w-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-hot/60 bg-hot/15 transition-transform duration-75 active:scale-90"
-          aria-label={`tap hype for ${project.name}`}
+          aria-label={`choke ${project.name} — push its price down`}
         >
           <span className="text-2xl leading-none" aria-hidden>
-            ⚡
+            🫳
           </span>
           <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
-            tap
+            choke
           </span>
         </button>
         <button
@@ -78,6 +70,7 @@ export function DetailsActions({ project }: { project: RankedProject }) {
       </div>
 
       {shareOpen && <ShareSheet project={project} onClose={() => setShareOpen(false)} />}
+      <ChokeModal project={project} open={chokeOpen} onOpenChange={setChokeOpen} />
       <GiftBar project={project} clientId={clientId} open={giftOpen} onOpenChange={setGiftOpen} />
     </>
   );

@@ -1,42 +1,23 @@
 "use client";
 
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight, Gift, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { Logo } from "@/components/Logo";
 import type { RankedProject } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-// klinecharts only loads when the ranks page mounts its index chart.
-const Candles = dynamic(() => import("@/components/Candles").then((m) => m.Candles), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-      loading index…
-    </div>
-  ),
-});
-
-const TFS: Array<[string, number]> = [
-  ["1M", 60],
-  ["15M", 900],
-  ["1H", 3600],
-  ["1D", 86400],
-];
-
-/** OUTDOOR INDEX — aggregate $-per-tap across every project on the board. */
+/** OUTDOOR INDEX — aggregate $-per-choke across every project on the board. */
 const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProject[] }) {
-  const [tf, setTf] = useState(900);
   const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
-  const totalTaps = projects.reduce((a, p) => a + p.clicks, 0);
+  const totalChokes = projects.reduce((a, p) => a + p.clicks, 0);
   const totalVotes = projects.reduce((a, p) => a + p.votes, 0);
-  const ppc = totalCents / Math.max(totalTaps, 1) / 100;
+  const ppc = totalCents / Math.max(totalChokes, 1) / 100;
   return (
-    <div className="mb-2 shrink-0">
-      <div className="mb-1 flex items-center justify-between px-1">
+    <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          📈 outdoor index — system $ per tap
+          📈 outdoor index — system $ per choke
         </span>
         <div className="flex items-center gap-2 text-[10px] font-black tabular-nums">
           <span className="text-primary">${ppc.toFixed(2)}</span>
@@ -45,39 +26,11 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
           </span>
         </div>
       </div>
-      <div className="glass h-[clamp(110px,17vh,190px)] overflow-hidden rounded-2xl border border-primary/30">
-        <Candles
-          projectId="system"
-          metric="ppc"
-          tf={tf}
-          tfs={TFS}
-          onTfChange={setTf}
-          title="OUTDOOR INDEX"
-          value={`$${ppc.toFixed(2)}`}
-        />
-      </div>
-      <div className="mt-1 flex items-center justify-between">
-        <div className="glass flex rounded-full border p-0.5">
-          {TFS.map(([label, val]) => (
-            <button
-              key={val}
-              onClick={() => setTf(val)}
-              className={cn(
-                "rounded-full px-2 py-0.5 text-[9px] font-black tabular-nums transition-colors",
-                tf === val ? "bg-primary text-black" : "text-muted-foreground"
-              )}
-              aria-pressed={tf === val}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <span className="text-[9px] font-bold tabular-nums text-muted-foreground">
-          {totalVotes.toLocaleString("en-US")} votes ·{" "}
-          <Zap className="inline size-2 text-hot" aria-hidden />{" "}
-          {totalTaps.toLocaleString("en-US")} taps across the wave
-        </span>
-      </div>
+      <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">
+        {totalVotes.toLocaleString("en-US")} votes ·{" "}
+        <Zap className="inline size-2 text-hot" aria-hidden />{" "}
+        {totalChokes.toLocaleString("en-US")} chokes across the wave
+      </span>
     </div>
   );
 });
@@ -140,8 +93,9 @@ const LeaderboardRow = memo(function LeaderboardRow({
               projectId={p.id}
               emoji={p.emoji}
               alt={`${p.name} logo`}
-              className="h-[18px] w-[18px] shrink-0 rounded-[24%]"
-              emojiClassName="text-[13px] leading-none"
+              className="shrink-0"
+              style={{ width: 20, height: 20 }}
+              emojiClassName="text-xs leading-none"
             />
             <span className="truncate text-[13px] font-black uppercase tracking-tight">
               {p.name}

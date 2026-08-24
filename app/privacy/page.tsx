@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           are visible to everyone. That is the point of the site.
         </li>
         <li>
-          <strong>Tap counts and referral source</strong> — anonymous counters, plus the
+          <strong>Choke counts and referral source</strong> — anonymous counters, plus the
           ?ref= project that brought a visitor here, if any.
         </li>
         <li>

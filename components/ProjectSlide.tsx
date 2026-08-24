@@ -5,6 +5,7 @@ import { Share2 } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/ShareSheet";
+import { ChokeModal } from "@/components/ChokeModal";
 import { Logo } from "@/components/Logo";
 import { ExternalLink, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export const ProjectSlide = memo(function ProjectSlide({
   const lastTapRef = useRef(0);
   const [tf, setTf] = useState(900);
   const [shareOpen, setShareOpen] = useState(false);
+  const [chokeOpen, setChokeOpen] = useState(false);
 
   function handleTap(e: React.PointerEvent<HTMLDivElement>) {
     if ((e.target as HTMLElement).closest("button, a, input, [role=button]")) return;
@@ -152,7 +154,7 @@ export const ProjectSlide = memo(function ProjectSlide({
             <span aria-hidden>·</span>
             <span className="inline-flex items-center gap-1">
               <Zap className="size-3 text-hot" />
-              <CountUp value={project.clicks} /> taps
+              <CountUp value={project.clicks} /> chokes
             </span>
           </div>
         </div>
@@ -173,7 +175,7 @@ export const ProjectSlide = memo(function ProjectSlide({
         <div className="mt-3 w-full">
           <div className="mb-1 flex items-center justify-between px-1">
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              {project.house ? "📈 outdoor index — system $ per tap" : "💸 $ per tap — efficiency"}
+              {project.house ? "📈 outdoor index — system $ per choke" : "💸 $ per choke — efficiency"}
             </span>
             <span className="text-[10px] font-black tabular-nums text-primary">
               ${(usd / Math.max(project.clicks, 1)).toFixed(2)} now
@@ -236,14 +238,15 @@ export const ProjectSlide = memo(function ProjectSlide({
               const y = ((rect.top + rect.height / 2 - parent.top) / parent.height) * 100;
               onSpark(project, x, y, false);
             }}
+            onClick={() => setChokeOpen(true)}
             className="glass flex w-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-hot/60 bg-hot/15 transition-transform duration-75 active:scale-90"
-            aria-label={`tap hype for ${project.name}`}
+            aria-label={`choke ${project.name} — push its price down`}
           >
             <span className="text-2xl leading-none" aria-hidden>
-              ⚡
+              🫳
             </span>
             <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
-              tap
+              choke
             </span>
           </button>
           <button
@@ -260,6 +263,12 @@ export const ProjectSlide = memo(function ProjectSlide({
       </div>
 
       {shareOpen && <ShareSheet project={project} onClose={() => setShareOpen(false)} />}
+      <ChokeModal
+        project={project}
+        open={chokeOpen}
+        onOpenChange={setChokeOpen}
+        onEngage={onEngage}
+      />
     </section>
   );
 });

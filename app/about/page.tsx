@@ -53,8 +53,8 @@ export default function AboutPage() {
       <ul>
         <li><strong>Rank</strong> = total USD voted, all-time, live.</li>
         <li><strong>Votes</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
-        <li><strong>Taps</strong> are free hype — anyone can double-tap or mash the ⚡ button.</li>
-        <li><strong>$ per tap</strong> is each project&apos;s efficiency price: money in ÷ taps. Watch the candles.</li>
+        <li><strong>Chokes</strong> push a project&apos;s price DOWN — captcha, site visit, reload and a 30s cooldown. Nothing is free.</li>
+        <li><strong>$ per choke</strong> is each project&apos;s efficiency price: money in ÷ chokes. Watch the candles.</li>
         <li><strong>The OUTDOOR INDEX</strong> is the same ratio across every project — the whole wave&apos;s efficiency, trading like one asset.</li>
       </ul>
 

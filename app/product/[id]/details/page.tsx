@@ -123,8 +123,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">votes</div>
         </div>
         <div className="rounded-2xl border border-border/60 p-3">
-          <div className="text-2xl font-black tabular-nums">⚡{p.clicks.toLocaleString("en-US")}</div>
-          <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">taps</div>
+          <div className="text-2xl font-black tabular-nums">🫳{p.clicks.toLocaleString("en-US")}</div>
+          <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">chokes</div>
         </div>
         <div className="rounded-2xl border border-border/60 p-3">
           <div className="text-2xl font-black tabular-nums">👁{(p.views ?? 0).toLocaleString("en-US")}</div>

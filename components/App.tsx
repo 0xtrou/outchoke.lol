@@ -77,7 +77,6 @@ export function App({
   }, []);
 
   const clientIdRef = useRef("");
-  const pendingClicks = useRef(new Map<string, number>());
   const boardRef = useRef<RankedProject[]>([]);
   boardRef.current = board;
 
@@ -239,11 +238,12 @@ export function App({
               p.id === e.projectId
                 ? { ...p, clicks: p.clicks + (e.n ?? 1), engagements: (p.engagements ?? 0) + (e.n ?? 1) }
                 : p
-            )
+              )
           );
+          const n = e.n ?? 1;
           pushTicker({
             id: e.id,
-            text: `⚡ ${e.n ?? 1} taps on ${
+            text: `🫳 ${n} ${n === 1 ? "choke" : "chokes"} on ${
               boardRef.current.find((p) => p.id === e.projectId)?.name ?? "it"
             }`,
             projectId: e.projectId,
@@ -286,23 +286,6 @@ export function App({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapshotVersion]);
 
-  // Flush batched taps.
-  useEffect(() => {
-    const t = setInterval(() => {
-      if (pendingClicks.current.size === 0) return;
-      const batch = [...pendingClicks.current.entries()];
-      pendingClicks.current.clear();
-      for (const [projectId, n] of batch) {
-        fetch("/api/click", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ projectId, n }),
-        }).catch(() => {});
-      }
-    }, 1400);
-    return () => clearInterval(t);
-  }, []);
-
   const feedProjects = useMemo(() => {
     const byId = new Map(board.map((p) => [p.id, p]));
     const known = feedIds.map((id) => byId.get(id)).filter(Boolean) as RankedProject[];
@@ -335,18 +318,16 @@ export function App({
     setGiftOpen(true);
   }, []);
 
-  const handleSpark = useCallback(
-    (p: RankedProject, x: number, y: number, doubleTap: boolean) => {
-      if (doubleTap) {
-        fxRef.current?.burstAt(x, y, ["❤️", "❤️", "🔥"], 7, 30);
-        buzz(20);
-      } else {
-        fxRef.current?.burstAt(x, y, ["⚡"], 2, 22);
-      }
-      pendingClicks.current.set(p.id, (pendingClicks.current.get(p.id) ?? 0) + 1);
-    },
-    []
-  );
+  // Double-tap hearts / choke-button sparks are pure FX — chokes only land
+  // through the captcha'd /api/choke flow.
+  const handleSpark = useCallback((p: RankedProject, x: number, y: number, doubleTap: boolean) => {
+    if (doubleTap) {
+      fxRef.current?.burstAt(x, y, ["❤️", "❤️", "🔥"], 7, 30);
+      buzz(20);
+    } else {
+      fxRef.current?.burstAt(x, y, ["🫳"], 2, 22);
+    }
+  }, []);
 
   if (live.snapshot === null) {
     return (

@@ -42,8 +42,8 @@ export default async function StatsOgImage() {
           {"$"}{(totalCents / 100).toLocaleString("en-US")}
         </div>
         <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: "#a1a1aa", marginTop: 14 }}>
-          {projects.length} projects · {totalTaps.toLocaleString("en-US")} taps ·{" "}
-          {totalViews.toLocaleString("en-US")} views · ${ppc.toFixed(2)}/tap
+          {projects.length} projects · {totalTaps.toLocaleString("en-US")} chokes ·{" "}
+          {totalViews.toLocaleString("en-US")} views · ${ppc.toFixed(2)}/choke
         </div>
       </div>
     ),
