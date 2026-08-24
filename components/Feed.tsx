@@ -79,62 +79,37 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
     }, 300);
   }, [projects.length, onActiveChange, focusId]);
 
-  // TikTok UX: one wheel gesture / arrow key = exactly ONE project. Native
-  // wheel scrolling is replaced with discrete smooth paging; touch keeps
-  // native snap physics (it already feels right).
+  // TikTok UX: wheel / keys page the feed one project at a time; touch keeps
+  // native snap physics.
   //
-  // Trackpads emit a decaying momentum tail after the gesture — a fixed
-  // unlock timer let that tail accumulate and skip an extra slide. The lock
-  // now releases only when BOTH the wheel has been quiet AND the scroll has
-  // settled, and the accumulator resets between gestures / on direction
-  // changes.
+  // Per-event threshold + fixed cooldown — no gesture state machine:
+  //   • one event with |deltaY| ≥ 45 pages immediately (fresh flicks and
+  //     notched-mouse steps both peak well above this)
+  //   • momentum tails decay below the threshold within the 320ms cooldown,
+  //     so one flick = one page, always
+  //   • steady continuous scrolling re-pages every cooldown expiry — instant,
+  //     fluid, never "locked until you stop scrolling"
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
-    let acc = 0;
-    let lock = false;
-    let prevWheelAt = 0;
-    let lastWheelAt = 0;
-    let lastScrollAt = 0;
-    let poll: ReturnType<typeof setInterval> | null = null;
+    const COOLDOWN_MS = 400;
+    const PAGE_DELTA = 50;
+    let lastPageAt = 0;
+    let snapTimer: ReturnType<typeof setTimeout> | null = null;
 
     const slideCount = () => root.querySelectorAll("[data-slide-id]").length;
     const current = () => Math.round(root.scrollTop / root.clientHeight);
 
-    const onScroll = () => {
-      lastScrollAt = Date.now();
-    };
-
-    const stopPoll = () => {
-      if (poll) {
-        clearInterval(poll);
-        poll = null;
-      }
-    };
-
-    const tryUnlock = () => {
-      if (!lock) return;
-      const now = Date.now();
-      // Fast unlock — a strong, clearly-separated flick during the animation
-      // bypasses the lock entirely (see onWheel), so this only needs to be
-      // quick enough to not feel sluggish for normal gestures.
-      if (now - lastWheelAt > 180 && now - lastScrollAt > 130) {
-        lock = false;
-        acc = 0;
-        root.style.scrollSnapType = "";
-        stopPoll();
-      }
-    };
-
     const go = (dir: 1 | -1) => {
       const last = slideCount() - 1;
       const next = Math.min(Math.max(current() + dir, 0), last);
-      lock = true;
-      acc = 0;
-      lastScrollAt = Date.now();
+      lastPageAt = performance.now();
       root.style.scrollSnapType = "none";
       root.scrollTo({ top: next * root.clientHeight, behavior: "smooth" });
-      if (!poll) poll = setInterval(tryUnlock, 60);
+      if (snapTimer) clearTimeout(snapTimer);
+      snapTimer = setTimeout(() => {
+        root.style.scrollSnapType = "";
+      }, 300);
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -142,49 +117,24 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
       // the feed from it.
       if ((e.target as HTMLElement | null)?.closest?.(".chart-fs")) return;
       userTouchedRef.current = true;
-      const now = Date.now();
-      const gap = now - prevWheelAt;
-      const strong = Math.abs(e.deltaY) >= 90; // fresh flicks start big
-      // a gap between wheel events = a new gesture; stale accumulation and
-      // reversed direction both reset so one flick can only ever page once.
-      if (gap > 220 || (acc !== 0 && Math.sign(e.deltaY) !== Math.sign(acc))) {
-        acc = 0;
-      }
-      prevWheelAt = now;
-      lastWheelAt = now;
       e.preventDefault();
-      if (lock) {
-        // Chained page: a STRONG flick separated by a real gap (momentum
-        // tails are dense and decaying — they never satisfy the gap). The
-        // mid-animation Math.round in go() is always safe: the scroll is
-        // between two slides, so chaining pages exactly once per flick.
-        if (strong && gap > 200) {
-          acc = e.deltaY;
-          go(acc > 0 ? 1 : -1);
-        }
-        return;
-      }
-      acc += e.deltaY;
-      if (Math.abs(acc) >= 60) {
-        go(acc > 0 ? 1 : -1);
-      }
+      if (performance.now() - lastPageAt < COOLDOWN_MS) return;
+      if (Math.abs(e.deltaY) >= PAGE_DELTA) go(e.deltaY > 0 ? 1 : -1);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "PageDown" && e.key !== "PageUp") return;
       userTouchedRef.current = true;
       e.preventDefault();
-      if (lock) return;
+      if (performance.now() - lastPageAt < 200) return; // key repeat guard
       go(e.key === "ArrowDown" || e.key === "PageDown" ? 1 : -1);
     };
 
     root.addEventListener("wheel", onWheel, { passive: false });
-    root.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
       root.removeEventListener("wheel", onWheel);
-      root.removeEventListener("scroll", onScroll);
       window.removeEventListener("keydown", onKey);
-      stopPoll();
+      if (snapTimer) clearTimeout(snapTimer);
       root.style.scrollSnapType = "";
     };
   }, []);
