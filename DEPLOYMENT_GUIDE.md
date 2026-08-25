@@ -2,6 +2,8 @@
 
 Three modes, one codebase. No code changes between them — only env vars.
 
+> **Current prod state**: demo mode — no env vars set on Vercel yet. Follow Mode 1 below to go live.
+
 | mode | storage | payments | use |
 |---|---|---|---|
 | **demo** | in-memory (per instance) | simulated | local dev, zero-config preview |
@@ -14,6 +16,7 @@ Rules that never change, whichever mode you're in:
 - Chokes credit **only** through `/api/choke` with a one-time proof from `/api/choke/verify`, 30s/IP cooldown.
 - Reads fail open (last-known-good board beats a 500). Money stays fail-closed.
 - Sandbox and live Polar are **fully separate environments** — tokens, products, webhook secrets are NOT interchangeable. Flip all four `POLAR_*` values together.
+- Tokens/secrets live **only in Vercel env vars**, never in the repo.
 
 ---
 
@@ -30,6 +33,8 @@ No env vars required. What you get:
 - fake live activity generator (votes/chokes/views ticking every ~1.5–5s)
 - simulated payments: checkout returns `/success?co=demo_…` and the vote self-credits ~2.2s later
 - `DEMO` badge next to the logo
+
+All of the seeded board + fake activity flows through one service (`lib/seed.ts`) gated by **`SEED_GENERATOR`**: unset or `"true"` = on, exactly `"false"` = off — empty board, no fake ticks, real data only (SSR/OG/sitemap fallbacks go empty too). The ticker never runs once Redis is configured, regardless of the flag.
 
 Gotchas:
 
@@ -56,7 +61,7 @@ The `DEMO` badge disappears once both vars exist. All instances now share state.
 
 ### 1.2 Polar sandbox
 
-[sandbox.polar.sh](https://sandbox.polar.sh) is a complete parallel Polar: own org, products, tokens, webhook secrets. Do everything there first.
+[sandbox.polar.sh](https://sandbox.polar.sh) is a complete parallel Polar: own org, products, tokens, webhook secrets. Do everything there first. (Current sandbox org id: `e0058006-b0c8-4b09-8af2-c984ccba90bf`.)
 
 #### Products (must match `lib/tiers.ts` EXACTLY)
 
@@ -77,6 +82,12 @@ Prices are re-derived from this config at webhook time — a mismatched product 
 
 Settings → **Developers** → new access token (`polar_at_…`). Same environment as everything else in this step (sandbox).
 
+Required scopes for this app:
+
+- `checkouts:write` + `checkouts:read` — creating checkouts (`POST /v1/checkouts` takes a `product_price_id`)
+- `products:read` — fetching ids via `GET /v1/products`
+- `webhooks:read` + `webhooks:write` — only if you create the endpoint via API; receiving webhooks needs NO scope (the `whsec_` HMAC does the auth)
+
 #### Webhook
 
 Developers → **Webhooks** → add endpoint:
@@ -86,6 +97,8 @@ https://<your-deployment-domain>/api/webhook/polar
 ```
 
 Subscribe to **`checkout.created`** and **`checkout.updated`**. Copy the signing secret (`whsec_…`).
+
+Creating via API instead of UI: `POST /v1/webhooks/endpoints` (needs `webhooks:write`) — the response includes the `whsec_` secret **once**, save it immediately. A `403 insufficient_scope` there means the token was created without webhook scopes.
 
 Both event types matter: `created` fires early (some flows), `updated` carries the `status: "succeeded"` transition that actually credits. The handler ignores non-succeeded states idempotently.
 
@@ -98,11 +111,13 @@ vercel env add POLAR_WEBHOOK_SECRET production preview      # whsec_...
 vercel env add POLAR_PRODUCTS production preview            # see below
 ```
 
-`POLAR_PRODUCTS` maps tier keys to the product ids you just created:
+`POLAR_PRODUCTS` maps tier keys to **PRICE ids** (`prices[0].id` from each product object), NOT product ids — `POST /v1/checkouts` takes `product_price_id`:
 
 ```json
-{"spice":"prod_abc","fire":"prod_def","ice":"prod_ghi","moon":"prod_jkl","king":"prod_mno","whale":"prod_pqr"}
+{"spice":"price_abc","fire":"price_def","ice":"price_ghi","moon":"price_jkl","king":"price_mno","whale":"price_pqr"}
 ```
+
+Fetch them with the org token: `GET /v1/products`, take `prices[0].id` from each of the 6 products.
 
 And pin the site origin (drives webhook success redirect, canonicals, sitemap, embed badges):
 
@@ -163,7 +178,7 @@ vercel env rm POLAR_API_BASE production
 # Swap in live-org credentials:
 vercel env add POLAR_ACCESS_TOKEN production      # prod polar_at_...
 vercel env add POLAR_WEBHOOK_SECRET production    # prod whsec_...
-vercel env add POLAR_PRODUCTS production          # prod product ids
+vercel env add POLAR_PRODUCTS production          # prod price ids
 ```
 
 Unset `POLAR_API_BASE` == production API (`https://api.polar.sh/v1`). That asymmetry is deliberate — the footgun is leaving the sandbox base in place with live credentials.
@@ -209,10 +224,11 @@ One real purchase through the whole loop before announcing anything:
 | `UPSTASH_REDIS_REST_URL` | server | ✗ | ✓ | ✓ |
 | `UPSTASH_REDIS_REST_TOKEN` | server | ✗ | ✓ | ✓ |
 | `NEXT_PUBLIC_APP_URL` | client+server | optional | ✓ deployment origin | ✓ `https://outchoke.lol` |
+| `SEED_GENERATOR` | server | default on (`"false"` = off) | optional | leave unset/on — house board is brand content |
 | `POLAR_API_BASE` | server | ✗ | `https://sandbox-api.polar.sh/v1` | **unset** |
 | `POLAR_ACCESS_TOKEN` | server | ✗ | sandbox `polar_at_…` | live `polar_at_…` |
 | `POLAR_WEBHOOK_SECRET` | server | ✗ | sandbox `whsec_…` | live `whsec_…` |
-| `POLAR_PRODUCTS` | server | ✗ | sandbox product ids | live product ids |
+| `POLAR_PRODUCTS` | server | ✗ | sandbox **price ids** | live **price ids** |
 | `WORKER_SECRET` | server | optional | optional | recommended |
 
 Everything except `NEXT_PUBLIC_APP_URL` is server-only. The browser never talks to Polar (`connect-src 'self'`).
@@ -243,6 +259,8 @@ If something renders wrong for no reason after a deploy, do the `.next` wipe FIR
 |---|---|
 | `DEMO` badge on prod | `UPSTASH_*` env vars missing/misnamed on that environment scope |
 | payment succeeded, vote never landed | webhook secret/token/products from different environments; wrong endpoint URL; check `[webhook] rejected:` in logs |
+| `403 insufficient_scope` on `POST /v1/webhooks/endpoints` | access token created without `webhooks:read`/`webhooks:write` scopes — create a new token with the full scope set |
+| checkout creation 422s | empty-string metadata values — Polar rejects them; omit blank fields entirely |
 | success page stuck "counting…" >90s | webhook not configured/failing — page confirms only from the SSE stream, never trusts the URL |
 | charts blank on fresh deploy | normal on cold cache — first `/api/ohlcv` read computes on miss; cron/piggyback sweep warms it |
 | votes land, totals look wrong | run `POST /api/worker` (Bearer secret if set) — receipts ledger is the source of truth, fold reconciles everything |
