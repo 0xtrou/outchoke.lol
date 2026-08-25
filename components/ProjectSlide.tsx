@@ -95,7 +95,7 @@ export const ProjectSlide = memo(function ProjectSlide({
 
       <div className="absolute inset-0 -z-0" onPointerDown={handleTap} role="presentation" />
 
-      <div className="relative flex w-full max-w-md flex-col items-center gap-1 pointer-events-none [&_*]:pointer-events-auto">
+      <div className="relative flex w-full max-w-md flex-col items-center gap-3 pointer-events-none [&_*]:pointer-events-auto">
         <RankBadge rank={project.rank} house={project.house} />
         <div className="flex w-full items-center gap-3">
           <Link
@@ -111,17 +111,17 @@ export const ProjectSlide = memo(function ProjectSlide({
                 projectId={project.id}
                 emoji={project.emoji}
                 alt={`${project.name} logo`}
-                className="h-[clamp(3rem,9vh,4.75rem)] w-[clamp(3rem,9vh,4.75rem)]"
-                emojiClassName="text-[clamp(3rem,9vh,4.75rem)]"
+                className="h-[clamp(3rem,9vh,6.5rem)] w-[clamp(3rem,9vh,6.5rem)]"
+                emojiClassName="text-[clamp(3rem,9vh,6.5rem)]"
               />
             </span>
           </Link>
 
-          <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
             <Link
               href={`/product/${project.id}/details`}
               aria-label={`${project.name} details and stats`}
-              className="max-w-full truncate text-[clamp(1.4rem,4.75vh,2.6rem)] font-black uppercase leading-none tracking-tighter hover:underline hover:decoration-primary/60 hover:underline-offset-8"
+              className="mx-auto max-w-full truncate text-[clamp(1.4rem,4.75vh,2.6rem)] font-black uppercase leading-none tracking-tighter hover:underline hover:decoration-primary/60 hover:underline-offset-8"
             >
               {project.name}
             </Link>
@@ -148,7 +148,7 @@ export const ProjectSlide = memo(function ProjectSlide({
           </div>
         </div>
 
-        <div className="mt-2 flex items-stretch gap-2">
+        <div className="mt-5 flex items-stretch gap-2">
           <div className="flex min-w-[118px] flex-col items-start justify-center gap-1 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
             <div className="text-sm leading-none">💵</div>
             <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
@@ -196,7 +196,7 @@ export const ProjectSlide = memo(function ProjectSlide({
         {/* $ per choke — the efficiency chart. votes pump it up, chokes grind
             it down: real candles with real direction, straight under the hero.
             Always THIS project's own price history — no system aggregate. */}
-        <div className="mt-3 w-full">
+        <div className="mt-7 w-full">
           <div className="mb-1 flex items-center justify-between px-1">
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               💸 $ per choke — efficiency
