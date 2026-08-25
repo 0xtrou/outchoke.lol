@@ -8,10 +8,22 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+const MEDALS = ["🥇", "🥈", "🥉"];
+const COURT_TITLES = ["the king", "the queen", "the fool"];
+const RANK_THEME = [
+  { stroke: "#fbbf24", glow: "rgba(251,191,36,0.45)", fill: "rgba(251,191,36,0.14)", text: "#fde68a" },
+  { stroke: "#cbd5e1", glow: "rgba(203,213,225,0.35)", fill: "rgba(203,213,225,0.10)", text: "#e2e8f0" },
+  { stroke: "#f59e42", glow: "rgba(245,158,66,0.35)", fill: "rgba(245,158,66,0.12)", text: "#fed7aa" },
+];
+const PLEB_THEME = { stroke: "#ccff00", glow: "rgba(204,255,0,0.22)", fill: "rgba(204,255,0,0.06)", text: "#d9f99d" };
+
 /**
  * Embeddable rank badge (SVG) — the backlink flywheel. Founders drop this on
- * their site; it links back to their OUTCHOKE.LOL project page with a live
- * rank + USD. CDN-cached for burst traffic.
+ * their site; it links back to their OUTCHOKE.LOL project page. Metal rank
+ * pill + court title + live stats strip, matching the in-app podium badges.
+ * Pure inline SVG (no remote sub-resources) so it survives strict CSPs and
+ * email/GitHub proxying; SMIL shimmer runs wherever SVG animation does.
+ * CDN-cached for burst traffic.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -38,16 +50,77 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     });
   }
 
-  const usd = (p.usdCents / 100).toLocaleString("en-US");
-  const medal = ["🥇", "🥈", "🥉"][p.rank - 1] ?? "#";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="84" viewBox="0 0 280 84" role="img" aria-label="${esc(p.name)} is ranked #${p.rank} on OUTCHOKE.LOL">
-  <rect width="280" height="84" rx="12" fill="#0a0a0f"/>
-  <rect x="0.5" y="0.5" width="279" height="83" rx="12" fill="none" stroke="#ccff00" stroke-opacity="0.35"/>
-  <text x="16" y="34" font-size="18">${esc(p.emoji)}</text>
-  <text x="44" y="32" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#f4f4f5" letter-spacing="-0.02em">${esc(p.name.toUpperCase())}</text>
-  <text x="44" y="52" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#a1a1aa">${esc(p.domain)}</text>
-  <text x="264" y="44" text-anchor="end" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#ccff00">$${esc(usd)}</text>
-  <text x="264" y="62" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#a1a1aa">${esc(String(medal))} #${p.rank} on OUTCHOKE.LOL</text>
+  const usd = `$${(p.usdCents / 100).toLocaleString("en-US")}`;
+  const views = p.views ?? 0;
+  const links = p.linkClicks ?? 0;
+  const pumps = p.pumpOpens ?? 0;
+  const score = p.clicks * 3 + views + links + pumps;
+
+  const podium = p.rank >= 1 && p.rank <= 3;
+  const theme = podium ? RANK_THEME[p.rank - 1] : PLEB_THEME;
+  const medal = podium ? MEDALS[p.rank - 1] : "🏅";
+  const title = podium ? COURT_TITLES[p.rank - 1] : "the wave";
+  const mono = esc(p.name.charAt(0).toUpperCase());
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="110" viewBox="0 0 340 110" role="img" aria-label="${esc(p.name)} is ranked #${p.rank} on OUTCHOKE.LOL">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101016"/>
+      <stop offset="0.55" stop-color="#0a0a0f"/>
+      <stop offset="1" stop-color="#13131b"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="usd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8ff6a"/>
+      <stop offset="1" stop-color="#b8e000"/>
+    </linearGradient>
+    <filter id="softglow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="340" height="110" rx="16" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="339" height="109" rx="15.5" fill="none" stroke="${theme.stroke}" stroke-opacity="0.35"/>
+  <rect x="0.5" y="0.5" width="339" height="109" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>
+
+  <!-- moving sheen -->
+  <rect width="340" height="110" rx="16" fill="url(#sheen)"/>
+  <g opacity="0.5">
+    <rect x="-70" y="-20" width="52" height="150" fill="#ffffff" opacity="0.05" transform="skewX(-18)">
+      <animateTransform attributeName="transform" type="translate" values="-40 0; 420 0" dur="4.2s" begin="0.8s" repeatCount="indefinite" additive="sum"/>
+    </rect>
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 0" dur="4.2s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- monogram tile -->
+  <rect x="14" y="14" width="34" height="34" rx="9" fill="${theme.fill}" stroke="${theme.stroke}" stroke-opacity="0.45"/>
+  <text x="31" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="900" fill="${theme.text}">${mono}</text>
+
+  <!-- identity -->
+  <text x="58" y="29" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#fafafa" letter-spacing="-0.02em">${esc(p.name.toUpperCase())}</text>
+  <text x="58" y="44" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#8b8b94">${esc(p.domain)}</text>
+
+  <!-- rank pill -->
+  <rect x="238" y="14" width="88" height="34" rx="17" fill="${theme.fill}" stroke="${theme.stroke}" stroke-opacity="0.55" style="filter: drop-shadow(0 0 6px ${theme.glow})"/>
+  <text x="256" y="32" font-size="13">${medal}</text>
+  <text x="274" y="31" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="${theme.text}">#${p.rank}</text>
+  <text x="282" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="${theme.text}" fill-opacity="0.85">${esc(title)}</text>
+
+  <!-- usd -->
+  <text x="16" y="78" filter="url(#softglow)" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="url(#usd)" letter-spacing="-0.02em">${esc(usd)}</text>
+
+  <!-- stat strip -->
+  <text x="326" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#c7c7cf">⚡ ${p.votes.toLocaleString("en-US")} · 🫳 ${p.clicks.toLocaleString("en-US")} · 👁 ${views.toLocaleString("en-US")} · 🫱 ${score.toLocaleString("en-US")}</text>
+
+  <!-- footer -->
+  <line x1="14" y1="90" x2="326" y2="90" stroke="#ffffff" stroke-opacity="0.07"/>
+  <text x="14" y="103" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#8b8b94" letter-spacing="0.06em">🫳 OUTCHOKE<span fill="#ccff00">.LOL</span></text>
+  <text x="326" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#71717a">ranked by real dollars donated</text>
 </svg>`;
 
   return new Response(svg, {

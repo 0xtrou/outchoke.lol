@@ -40,10 +40,10 @@ export async function generateMetadata({
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   return {
     title: `${p.name} (${p.domain}) — #${p.rank} on OUTCHOKE.LOL`,
-    description: `${p.name} is ranked #${p.rank} on the internet's leaderboard with $${usd} voted. money talks, the rest walks.`,
+    description: `${p.name} is ranked #${p.rank} on the internet's leaderboard with $${usd} pumped. money talks, the rest walks.`,
     alternates: { canonical: `/product/${p.id}/details` },
     openGraph: {
-      title: `${p.name} — #${p.rank} · $${usd} voted`,
+      title: `${p.name} — #${p.rank} · $${usd} pumped`,
       description: `ranked on OUTCHOKE.LOL, the internet's leaderboard. dethrone the house.`,
       type: "profile",
       url: `/product/${p.id}/details`,
@@ -51,7 +51,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-      description: `$${usd} voted. the internet's leaderboard. money talks.`,
+      description: `$${usd} pumped. the internet's leaderboard. money talks.`,
     },
   };
 }
@@ -152,7 +152,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           embed ur rank (backlink included)
         </p>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="280" height="84"></a>`}
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="340" height="110"></a>`}
         </code>
       </div>
 
