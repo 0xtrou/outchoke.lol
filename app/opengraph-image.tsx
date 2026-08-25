@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 
-export const runtime = "edge";
+// node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
 export const alt = "OUTCHOKE.LOL — the .lol leaderboard";
 export const size = { width: 1200, height: 630 };
