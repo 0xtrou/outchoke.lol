@@ -30,7 +30,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
         /* transient — next tick retries */
       }
     };
-    const t = setInterval(poll, 12_000);
+    const t = setInterval(poll, 6_000);
     return () => {
       cancelled = true;
       clearInterval(t);
@@ -62,6 +62,14 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
       <div className="rounded-2xl border border-border/60 p-3">
         <div className="text-2xl font-black tabular-nums">🫱{(p.engagements ?? 0).toLocaleString("en-US")}</div>
         <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">engagements</div>
+      </div>
+      <div className="rounded-2xl border border-border/60 p-3">
+        <div className="text-2xl font-black tabular-nums">🔗{(p.linkClicks ?? 0).toLocaleString("en-US")}</div>
+        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">links</div>
+      </div>
+      <div className="rounded-2xl border border-border/60 p-3">
+        <div className="text-2xl font-black tabular-nums">⚡{(p.pumpOpens ?? 0).toLocaleString("en-US")}</div>
+        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">pumps</div>
       </div>
     </div>
   );

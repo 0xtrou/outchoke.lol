@@ -1,10 +1,12 @@
 import { TIERS } from "./tiers";
 import type { LiveEvent } from "./types";
 
-/** Only votes and chokes become bottom-left ticker rows — the same rule
- *  the board worker applies to live events. */
+/** Votes/chokes always; link+pump metrics add energy. Plain views stay
+ *  counter-only (volume too high for the feed). */
 export function isTickerEvent(e: LiveEvent): boolean {
-  return e.type === "vote" || e.type === "clicks";
+  if (e.type === "vote" || e.type === "clicks") return true;
+  if (e.type === "metric") return e.metricKind === "link" || e.metricKind === "pump";
+  return false;
 }
 
 export interface TickerEntryLike {
@@ -29,6 +31,16 @@ export function tickerEntryFrom(
         cents / 100
       ).toLocaleString("en-US")} on ${nameOf(e.projectId ?? "")}`,
       hot: cents >= 2500,
+      projectId: e.projectId ?? "",
+    };
+  }
+  if (e.type === "metric" && (e.metricKind === "link" || e.metricKind === "pump")) {
+    const icon = e.metricKind === "link" ? "🔗" : "⚡";
+    const verb = e.metricKind === "link" ? "clicked through to" : "is lining up a pump on";
+    return {
+      id: e.id,
+      text: `${icon} someone ${verb} ${nameOf(e.projectId ?? "")}`,
+      hot: false,
       projectId: e.projectId ?? "",
     };
   }

@@ -155,6 +155,8 @@ export const ProjectSlide = memo(function ProjectSlide({
           <span className="inline-flex items-center gap-1">
             👁 <CountUp value={project.views ?? 0} /> views
           </span>
+          <span className="inline-flex items-center gap-1">🔗 <CountUp value={project.linkClicks ?? 0} /> links</span>
+          <span className="inline-flex items-center gap-1">⚡ <CountUp value={project.pumpOpens ?? 0} /> pumps</span>
           <span aria-hidden>·</span>
           <span className="inline-flex items-center gap-1">
             🫱 <CountUp value={project.engagements ?? 0} /> engagements
