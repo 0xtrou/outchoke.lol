@@ -25,6 +25,26 @@ export async function countView(projectId: string, ip: string): Promise<void> {
   }
 }
 
+/** Search→click arrival: the search palette links carry `?src=search`, and
+ *  the /p/[id] render observes it server-side — same contract as views (no
+ *  client beacon exists to fake), one receipt per hashed IP+project/window. */
+export async function countSearchClick(projectId: string, ip: string): Promise<void> {
+  if (!projectId || !ip || ip === "unknown") return;
+  try {
+    const hash = ipHash(ip);
+    const windowBucket = Math.floor(Date.now() / (WINDOW_SEC * 1000));
+    await store.recordMetric(
+      projectId,
+      "search",
+      1,
+      hash,
+      `sc:${hash}:${projectId}:${windowBucket}`
+    );
+  } catch {
+    /* best-effort, same as views */
+  }
+}
+
 export function ipFromHeaders(h: Headers): string {
   const fwd = h.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();

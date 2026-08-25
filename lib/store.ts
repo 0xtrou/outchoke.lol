@@ -26,6 +26,7 @@ interface BoardRow {
   views: number | null;
   link_clicks: number | null;
   pump_opens: number | null;
+  searches: number | null;
   ref_cents: number | null;
   engagement_score: number | null;
   rank: number;
@@ -56,6 +57,7 @@ function toRanked(r: BoardRow): RankedProject {
     views: Number(r.views ?? 0),
     linkClicks,
     pumpOpens,
+    searches: Number(r.searches ?? 0),
     refCents: Number(r.ref_cents ?? 0),
     rank: Number(r.rank),
     engagements: votes + chokes + linkClicks + pumpOpens,

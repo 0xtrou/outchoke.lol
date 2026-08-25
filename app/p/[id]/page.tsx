@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { headers } from "next/headers";
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
-import { countView, ipFromHeaders } from "@/lib/views";
+import { countView, countSearchClick, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
 
@@ -58,13 +58,19 @@ export async function generateMetadata({
 
 export default async function FeedProjectPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
   const p = await getRanked(id);
   if (!p) notFound();
   const ip = ipFromHeaders(await headers());
   after(() => void countView(p.id, ip));
-  return <App initialView="feed" initialFocusId={p.id} />;
+  // Search→click arrival: search-palette links carry ?src=search. Observed
+  // server-side at render — same no-beacon contract as countView.
+  const sp = await searchParams;
+  if (sp.src === "search") after(() => void countSearchClick(p.id, ip));
+  return <App immersive initialView="feed" initialFocusId={p.id} />;
 }

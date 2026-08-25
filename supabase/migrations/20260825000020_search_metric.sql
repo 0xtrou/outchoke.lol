@@ -6,6 +6,9 @@
 
 alter table project_stats add column if not exists searches bigint default 0;
 
+-- return-type change (new `searches` column) requires a hard drop first
+drop function if exists public.board_v3(int);
+
 
 create or replace function public.agg_stats_job(p_limit bigint default 5000)
 returns json

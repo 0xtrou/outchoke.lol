@@ -53,7 +53,7 @@ export interface LiveEvent {
   amountCents?: number;
   name?: string; // voter handle (sanitized)
   n?: number; // click burst size
-  metricKind?: "view" | "link" | "pump";
+  metricKind?: "view" | "link" | "pump" | "search";
   from?: number; // rank before
   to?: number; // rank after
   viewers?: number;
