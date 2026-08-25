@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Hand, Menu } from "lucide-react";
+import { BarChart3, Hand, Menu } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -399,7 +399,7 @@ export function App({
               charts are just decoration.
             </p>
           </header>
-          <div className={cn("min-h-0 flex-1", immersive && "lg:pl-48")}>
+          <div className={cn("min-h-0 flex-1", immersive && "lg:pl-60")}>
             <Leaderboard projects={board} />
           </div>
         </div>
@@ -409,38 +409,51 @@ export function App({
 
   return (
     <main className="flex h-[100dvh] flex-col overflow-hidden">
-      {!immersive && (
-      <TopBar
-        viewers={live.viewers}
-        connected={live.connected}
-        view={view}
-        stats={engine.stats ?? undefined}
-        onViewChange={(v) => {
-          // Real URLs: / and /ranks are separate, indexable pages.
-          router.push(v === "feed" ? "/" : "/ranks");
-        }}
-        onSubmitted={() => setSnapshotVersion((v) => v + 1)}
-      />
+      {immersive ? (
+        /* TikTok chrome: the running text IS the top bar — fixed overlay,
+           nothing above it. Desktop nav lives in the left rail. */
+        <div className="fixed inset-x-0 top-0 z-[120]">
+          <Ticker board={board} activity={ticker} />
+        </div>
+      ) : (
+        <>
+          <TopBar
+            viewers={live.viewers}
+            connected={live.connected}
+            view={view}
+            stats={engine.stats ?? undefined}
+            belowTicker
+            onViewChange={(v) => {
+              // Real URLs: / and /ranks are separate, indexable pages.
+              router.push(v === "feed" ? "/" : "/ranks");
+            }}
+            onSubmitted={() => setSnapshotVersion((v) => v + 1)}
+          />
+          <Ticker board={board} activity={ticker} />
+        </>
       )}
 
       {immersive && (
         <>
           <NavRail />
 
-          {/* mobile floating chrome: logo left, menu right */}
-          <div className="fixed left-3 right-3 top-3 z-[120] flex items-center justify-between lg:hidden">
-            <Link href="/" className="glass flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-black">
-              <Hand className="size-3.5 text-primary" aria-hidden />
-              OUTCHOKE<span className="text-primary">.LOL</span>
+          {/* TikTok bottom tab bar (mobile) — navigation lives HERE,
+              never in a top strip; the running text owns the top. */}
+          <nav className="fixed inset-x-0 bottom-0 z-[120] flex items-stretch justify-around border-t border-white/10 bg-background/85 pb-[env(safe-area-inset-bottom)] text-[10px] font-black uppercase tracking-widest backdrop-blur-md lg:hidden">
+            <Link href="/" className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground">
+              <Hand className="size-4" aria-hidden /> wave
+            </Link>
+            <Link href="/ranks" className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground">
+              <BarChart3 className="size-4" aria-hidden /> ranks
             </Link>
             <button
               onClick={() => setMenuOpen(true)}
-              className="glass flex size-9 items-center justify-center rounded-full border"
+              className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground"
               aria-label="open menu"
             >
-              <Menu className="size-4" aria-hidden />
+              <Menu className="size-4" aria-hidden /> more
             </button>
-          </div>
+          </nav>
 
           {menuOpen && (
             <div className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm lg:hidden" role="dialog" aria-modal="true">
@@ -455,8 +468,6 @@ export function App({
           )}
         </>
       )}
-
-      <Ticker board={board} activity={ticker} />
 
       {/* Home = TikTok vertical snap feed (/) · Ranks = fixed no-scroll page (/ranks). */}
       <div className="min-h-0 flex-1">

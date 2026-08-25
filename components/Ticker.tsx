@@ -43,12 +43,12 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
 
   return (
     <div
-      className="ticker-host glass pointer-events-none fixed inset-x-0 top-[52px] z-40 overflow-hidden border-b border-border/40"
+      className="ticker-host glass pointer-events-none fixed inset-x-0 top-0 z-[55] h-7 overflow-hidden border-b border-border/40"
       data-paused={paused}
       onTouchStart={onTouchStart}
       aria-label="live leaderboard ticker"
     >
-      <div className="marquee flex w-max items-center gap-5 py-1.5 text-[11px] font-black uppercase tracking-wider">
+      <div className="marquee flex w-max items-center gap-5 text-[11px] font-black uppercase tracking-wider">
         {[...items, ...items].map((it, i) => {
           // staggered wave so the strip breathes; activity items also pop in
           const delay = `${(i % 9) * 0.3}s`;

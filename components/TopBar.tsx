@@ -30,6 +30,8 @@ interface TopBarProps {
   stats?: { totalViews: number; ppc: number }; // system-wide board stats
   /** fired after a successful submit — lets App refresh its snapshot */
   onSubmitted?: () => void;
+  /** set when the fixed ticker strip (h-7) shares the top — shifts bar content below it */
+  belowTicker?: boolean;
 }
 
 /**
@@ -48,6 +50,7 @@ export function TopBar({
   onViewChange,
   stats,
   onSubmitted,
+  belowTicker = false,
 }: TopBarProps) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -71,7 +74,7 @@ export function TopBar({
     <>
       <header className="fixed inset-x-0 top-0 z-50 pt-safe">
         <div className="pointer-events-none absolute inset-0 h-24 bg-gradient-to-b from-background via-background/80 to-transparent" />
-        <div className="relative flex items-center justify-between gap-2 px-3 pt-2 sm:px-5">
+        <div className={`relative flex items-center justify-between gap-2 px-3 sm:px-5 ${belowTicker ? "pt-9" : "pt-2"}`}>
           <Link href="/" className="flex items-center gap-1.5 text-left" aria-label="OUTCHOKE.LOL home">
             <span className="text-2xl" aria-hidden>
               <Hand className="size-5 text-primary" aria-hidden />

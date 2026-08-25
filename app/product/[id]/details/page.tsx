@@ -123,10 +123,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       </section>
 
-      {/* chart (3/4) + live donators (1/4), equal height on desktop; stacked
-          on mobile with the chart first */}
-      <section className="mx-auto mt-8 grid w-full max-w-[1180px] items-stretch gap-5 px-4 sm:px-6 lg:grid-cols-4">
-        <div className="min-w-0 lg:col-span-3">
+      {/* chart (3/5) + live history/top-pumpers (2/5), one shared fixed panel
+          height so both columns match exactly; stacked on mobile, chart first */}
+      <section className="mx-auto mt-8 grid w-full max-w-[1180px] items-stretch gap-5 px-4 sm:px-6 lg:grid-cols-5">
+        <div className="chart-details-panel-h min-w-0 lg:col-span-3">
           <DetailsChart
             fill
             projectId={p.id}
@@ -134,7 +134,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             ppc={`$${(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}`}
           />
         </div>
-        <div className="min-h-0 lg:col-span-1">
+        <div className="chart-details-panel-h min-h-0 lg:col-span-2">
           <ProjectDonors projectId={p.id} />
         </div>
       </section>

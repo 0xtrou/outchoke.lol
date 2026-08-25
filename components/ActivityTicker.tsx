@@ -35,7 +35,7 @@ export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
   const visible = [...new Map(entries.map((e) => [e.id, e])).values()].slice(0, mobile ? 2 : 4);
   return (
     <div
-      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] left-3 z-40 flex w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 sm:bottom-28 sm:left-5"
+      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] left-3 z-40 flex w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 sm:bottom-28 sm:left-5 lg:left-[13.5rem]"
       aria-live="polite"
     >
       {visible.map((e) => (

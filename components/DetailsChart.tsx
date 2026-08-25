@@ -38,7 +38,12 @@ export function DetailsChart({
 }) {
   const [tf, setTf] = useState(900);
   return (
-    <div className={cn("relative", fill ? "w-full min-w-0" : "left-1/2 w-[min(96vw,1180px)] -translate-x-1/2")}>
+    <div
+      className={cn(
+        "relative flex h-full w-full min-w-0 flex-col",
+        fill ? "" : "chart-details-panel-h left-1/2 w-[min(96vw,1180px)] -translate-x-1/2"
+      )}
+    >
       {/* terminal header bar */}
       <div className="glass flex items-center justify-between gap-3 rounded-t-2xl border border-b-0 px-4 py-2">
         <div className="flex min-w-0 items-center gap-2 text-[11px] font-black uppercase tracking-widest">
@@ -66,7 +71,7 @@ export function DetailsChart({
           </div>
         </div>
       </div>
-      <div className="glass chart-details-h overflow-hidden rounded-b-2xl border">
+      <div className="glass min-h-0 flex-1 overflow-hidden rounded-b-2xl border">
         <Candles projectId={projectId} metric="ppc" tf={tf} tfs={TFS} onTfChange={setTf} title={name} value={ppc} yHeadroom={3} />
       </div>
     </div>

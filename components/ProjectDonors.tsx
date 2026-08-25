@@ -50,7 +50,7 @@ function Pager({
 }) {
   if (pages <= 1) return null;
   return (
-    <div className="mt-2 flex items-center justify-end gap-2 text-xs font-black">
+    <div className="mt-2 flex shrink-0 items-center justify-end gap-2 text-xs font-black">
       <button
         disabled={page <= 1}
         onClick={() => onPage(Math.max(1, page - 1))}
@@ -102,22 +102,22 @@ function HistoryTable({ projectId }: { projectId: string }) {
   }, [load]);
 
   return (
-    <div>
-      <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-background/60 text-[10px] uppercase tracking-widest text-muted-foreground">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-border/60">
+        <table className="w-full table-fixed text-left text-sm">
+          <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
               <th className="px-3 py-2">event</th>
-              <th className="hidden px-3 py-2 text-center sm:table-cell">tier</th>
-              <th className="px-3 py-2 text-right">amount</th>
-              <th className="px-3 py-2 text-right">when</th>
+              <th className="hidden w-14 px-3 py-2 text-center sm:table-cell">tier</th>
+              <th className="w-24 px-3 py-2 text-right">amount</th>
+              <th className="w-28 px-3 py-2 text-right">when</th>
             </tr>
           </thead>
           <tbody>
             {data.rows.map((r, i) =>
               r.kind === "choke" ? (
                 <tr key={`c-${r.ts}-${i}`} className="border-t border-border/40">
-                  <td className="px-3 py-2.5 font-bold">
+                  <td className="truncate px-3 py-2.5 font-bold">
                     <span className="text-hot">🫳 anon</span>{" "}
                     <span className="text-muted-foreground">choked it</span>
                   </td>
@@ -129,7 +129,7 @@ function HistoryTable({ projectId }: { projectId: string }) {
                 </tr>
               ) : (
                 <tr key={`v-${r.ts}-${i}`} className="border-t border-border/40">
-                  <td className="max-w-[200px] truncate px-3 py-2.5 font-bold">
+                  <td className="truncate px-3 py-2.5 font-bold">
                     <span className="text-primary">💸</span>{" "}
                     {r.dkey ? (
                       <Link href={`/u/${r.dkey}`} className="hover:text-primary">
@@ -194,16 +194,16 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
   }, [load]);
 
   return (
-    <div>
-      <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-background/60 text-[10px] uppercase tracking-widest text-muted-foreground">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-border/60">
+        <table className="w-full table-fixed text-left text-sm">
+          <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
-              <th className="px-3 py-2">#</th>
+              <th className="w-12 px-3 py-2">#</th>
               <th className="px-3 py-2">pumper</th>
-              <th className="hidden px-3 py-2 text-right sm:table-cell">pumps</th>
-              <th className="hidden px-3 py-2 text-center sm:table-cell">top tier</th>
-              <th className="px-3 py-2 text-right">pumped</th>
+              <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">pumps</th>
+              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">top tier</th>
+              <th className="w-28 px-3 py-2 text-right">pumped</th>
             </tr>
           </thead>
           <tbody>
@@ -212,7 +212,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
                 <td className="px-3 py-2.5 font-black tabular-nums">
                   {MEDALS[r.rank] ?? r.rank}
                 </td>
-                <td className="max-w-[160px] truncate px-3 py-2.5 font-bold">
+                <td className="truncate px-3 py-2.5 font-bold">
                   <Link href={`/u/${r.dkey}`} className="hover:text-primary">
                     {r.handle ? `${r.handle} (${r.display})` : r.display}
                   </Link>

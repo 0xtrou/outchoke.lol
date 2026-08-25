@@ -459,3 +459,8 @@
 @utility chart-details-h {
   height: max(300px, min(70vh, 60rem));
 }
+/* details page: TOTAL panel height (chart header + body) — shared by the
+   chart column and the history/top-pumpers column so they match exactly */
+@utility chart-details-panel-h {
+  height: max(340px, min(70vh, 60rem));
+}

@@ -8,6 +8,7 @@ import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { Logo } from "@/components/Logo";
 import { RankBadge } from "@/components/RankBadge";
+import { ProjectStage } from "@/components/ProjectStage";
 import { Button } from "@/components/ui/button";
 import { TIERS } from "@/lib/tiers";
 import { CountUp } from "@/components/CountUp";
@@ -76,6 +77,18 @@ export const ProjectSlide = memo(function ProjectSlide({
   }
 
   const usd = project.usdCents / 100;
+
+  if (immersive) {
+    return (
+      <ProjectStage
+        project={project}
+        active={active}
+        onPump={onPump}
+        onSpark={onSpark}
+        onEngage={onEngage}
+      />
+    );
+  }
 
   return (
     <section
