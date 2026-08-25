@@ -7,6 +7,7 @@ import { DetailsChart } from "@/components/DetailsChart";
 import { DetailsActions } from "@/components/DetailsActions";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
+import { ProjectDonors } from "@/components/ProjectDonors";
 import { SiteNav } from "@/components/SiteNav";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
@@ -122,6 +123,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       {p.tagline ? <p className="text-sm text-muted-foreground">{p.tagline}</p> : null}
 
       <LiveStats projectId={p.id} initial={p} />
+      <ProjectDonors projectId={p.id} />
 
       </section>
 

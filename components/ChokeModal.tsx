@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Skull } from "lucide-react";
 import { toast } from "sonner";
-import { watchChoke } from "@/lib/chokeWatch";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,8 +39,9 @@ type Stage = "quiz" | "confirm" | "sending";
 
 /**
  * CHOKE flow, in order: solve the server captcha → confirm you accept the
- * consequences → the choke lands, the victim's site opens in a new tab and
- * the app reloads. One choke per 30s per IP, enforced server-side.
+ * consequences → the choke lands and this tab is escorted straight onto the
+ * victim's site (server 302). Back-button returns to a live board.
+ * One choke per 30s per IP, enforced server-side.
  */
 export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModalProps) {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -95,13 +95,13 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   function choke() {
     if (!proof || stage !== "confirm") return;
     setStage("sending");
-    // Form POST → server validates, writes the receipt and 302s straight to
-    // the victim's site in a new tab. No client-side counting, no reload —
-    // the live feed lands the choke event within ~1s.
+    // Form POST in THIS tab → server validates, writes the receipt, then
+    // 302s straight onto the victim's site. One navigation = one guaranteed
+    // visit; no popup to block or lose. Coming back via Back restores the
+    // feed (bfcache) and the live board picks up where it left off.
     const form = document.createElement("form");
     form.method = "POST";
     form.action = "/api/choke";
-    form.target = "_blank";
     const add = (k: string, v: string) => {
       const input = document.createElement("input");
       input.type = "hidden";
@@ -116,23 +116,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     form.submit();
     form.remove();
 
-    // Confirmation comes from the live feed: our own clicks event carries
-    // forClient=clientId. Silence after 8s = it didn't land (cooldown race,
-    // stale proof). Either way the popup is already on the victim's site.
-    const clientId = getClientIdSafe();
-    let confirmed = false;
-    const unwatch = watchChoke(clientId, () => {
-      confirmed = true;
-      toast.success(`choked ${project.name}. price feels it. 🫳`);
-    });
-    setTimeout(() => {
-      unwatch();
-      if (!confirmed) toast.message("that choke didn't land — hands tired? solve again");
-    }, 8000);
-
     onEngage?.(project.id);
-    toast.info(`visiting ${project.name}… 🫳`);
-    setTimeout(() => onOpenChange(false), 900);
   }
 
   const busy = stage === "sending";
