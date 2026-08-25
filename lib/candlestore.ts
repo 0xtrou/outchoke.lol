@@ -1,12 +1,12 @@
 /**
- * OHLCV candles, Postgres edition. History comes from the receipts ledger
- * (chart_history RPC — real traffic only); computed candles memoize
- * per-instance with a short TTL. Reads fail open: on any error the last
- * good memo serves, then stale-while-error, never a 500.
+ * OHLCV candles — BI edition. Reads ONLY the chart_buckets projection
+ * (delta-folded every 5s by the pg_cron aggregator); the ledger is never
+ * scanned at read time. Assembly is O(buckets-in-view). Fail-open: on any
+ * error serve last-good memo, then stale, then empty — never a 500.
  */
 
 import { rpc } from "./supabase";
-import { buildCandles, buildRatioCandles, type Candle } from "./candles";
+import { buildRatioCandles, type Candle } from "./candles";
 
 export const OHLCV_TFS = [60, 900, 3600, 86400] as const;
 export type CandleMetric = "usd" | "taps" | "ppc";
@@ -26,16 +26,20 @@ function memoKey(project: string, metric: CandleMetric, tf: number): string {
   return `${project}:${metric}:${tf}`;
 }
 
-interface ChartHistory {
-  votes: { t: number; c: number }[];
-  taps: { t: number; n: number }[];
+interface BucketRow {
+  bucket: number;
+  s: number;
+  n: number;
 }
 
-async function fetchHistory(project: string): Promise<ChartHistory> {
-  if (project === "system") {
-    return rpc<ChartHistory>("chart_history_system");
-  }
-  return rpc<ChartHistory>("chart_history", { p_project: project });
+async function readBuckets(
+  project: string,
+  series: "usd" | "taps",
+  tf: number
+): Promise<BucketRow[]> {
+  return project === "system"
+    ? rpc<BucketRow[]>("chart_series_system", { p_series: series, p_tf: tf })
+    : rpc<BucketRow[]>("chart_series", { p_project: project, p_series: series, p_tf: tf });
 }
 
 export async function computeCandles(
@@ -43,10 +47,28 @@ export async function computeCandles(
   metric: CandleMetric,
   tf: number
 ): Promise<Candle[]> {
-  const { votes, taps } = await fetchHistory(project);
-  if (metric === "ppc") return buildRatioCandles(votes, taps.map((t) => ({ t: t.t, c: t.n })), tf);
-  if (metric === "usd") return buildCandles(votes, tf);
-  return buildCandles(taps.map((t) => ({ t: t.t, c: t.n })), tf);
+  if (metric === "ppc") {
+    // $/choke ratio walk over bucket-granular points — cumulative $ vs
+    // cumulative chokes, identical algorithm to the event-level original.
+    const [usd, taps] = await Promise.all([
+      readBuckets(project, "usd", tf),
+      readBuckets(project, "taps", tf),
+    ]);
+    return buildRatioCandles(
+      usd.map((b) => ({ t: b.bucket * 1000, c: b.s })),
+      taps.map((b) => ({ t: b.bucket * 1000, c: b.n })),
+      tf
+    );
+  }
+  const rows = await readBuckets(project, metric === "taps" ? "taps" : "usd", tf);
+  return rows.map((b) => ({
+    open: b.s / (metric === "usd" ? 100 : 1),
+    high: b.s / (metric === "usd" ? 100 : 1),
+    low: b.s / (metric === "usd" ? 100 : 1),
+    close: b.s / (metric === "usd" ? 100 : 1),
+    volume: b.n,
+    timestamp: b.bucket * 1000,
+  }));
 }
 
 export async function getCandles(

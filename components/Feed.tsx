@@ -27,14 +27,15 @@ interface FeedProps {
  */
 export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSpark, onEngage, onSubmit }: FeedProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const progressTrackRef = useRef<HTMLDivElement>(null);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const didInitScroll = useRef(false);
   // Shared "the user is driving now" flag — releases the top-pinner and is
   // set by the first wheel/touch/key event (including the pager below).
   const userTouchedRef = useRef(false);
 
-  // Mobile swipe hint: liquid-glass chevron rail on the right edge. Gone at
-  // the first real interaction (or after 8s) — it teaches, then gets out.
+  // Mobile swipe hint: chevrons ride the progress rail until first real
+  // interaction (or 8s) — they teach, then fade, the rail itself stays.
   const [showHint, setShowHint] = useState(true);
   useEffect(() => {
     const root = containerRef.current;
@@ -242,6 +243,9 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
 
     const compute = () => {
       raf = 0;
+      const max = root.scrollHeight - root.clientHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, root.scrollTop / max)) : 0;
+      progressTrackRef.current?.style.setProperty("--p", p.toFixed(4));
       const rootRect = root.getBoundingClientRect();
       const rootMid = rootRect.top + rootRect.height / 2;
       let best: string | null = null;
@@ -322,18 +326,38 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
         </p>
       </section>
 
-      {/* mobile-only swipe affordance — teaches, then disappears */}
-      {showHint && (
-        <div
-          className="glass-hint pointer-events-none fixed right-3 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 px-1.5 py-2.5 sm:hidden"
-          role="presentation"
-          aria-hidden
-        >
-          <ChevronUp className="hint-up size-3.5 text-foreground/70" />
-          <span className="size-1 rounded-full bg-foreground/25" />
-          <ChevronDown className="hint-down size-3.5 text-foreground/70" />
+      {/* liquid-glass scroll-progress rail — every viewport, always on.
+          Thumb rides --p (0..1) set from the rAF scroll loop; fixed works
+          here because this sits outside the content-visibility wrappers. */}
+      <div
+        className="glass-hint pointer-events-none fixed right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full border border-white/15 px-[5px] py-3 sm:right-3"
+        role="presentation"
+        aria-hidden
+      >
+        <ChevronUp
+          className={`size-3.5 text-foreground/70 transition-opacity duration-700 sm:hidden ${
+            showHint ? "hint-up opacity-70" : "opacity-0"
+          }`}
+        />
+        <div ref={progressTrackRef} className="relative h-24 w-[3px] rounded-full bg-white/15 sm:h-36">
+          <div
+            className="absolute left-1/2 h-7 w-[5px] -translate-x-1/2 rounded-full bg-primary shadow-[0_0_12px_color-mix(in_oklab,var(--primary)_65%,transparent)]"
+            style={{ top: "calc(var(--p, 0) * (100% - 1.75rem))" }}
+          />
         </div>
-      )}
+        <ChevronDown
+          className={`size-3.5 text-foreground/70 transition-opacity duration-700 sm:hidden ${
+            showHint ? "hint-down opacity-70" : "opacity-0"
+          }`}
+        />
+        {projects.length > 0 && (
+          <span className="text-[9px] font-bold leading-none tabular-nums text-foreground/60">
+            {Math.min(Math.max(projects.findIndex((p) => p.id === activeId) + 1, 1), projects.length)}
+            /
+            {projects.length}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

@@ -24,15 +24,18 @@ function useIsMobile() {
 
 /**
  * TikTok-live comment column: the newest move slides in at the BOTTOM and
- * older ones get pushed up (bottom-to-top flow, like chat). Mobile keeps it
- * tight — at most 3 rows; desktop 4.
+ * older ones get pushed up (bottom-to-top flow, like chat). Mobile pins it
+ * to the viewport's bottom edge (safe-area aware) with at most 2 rows;
+ * desktop floats it higher on the left with 4.
  */
 export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
   const mobile = useIsMobile();
-  const visible = entries.slice(0, mobile ? 3 : 4);
+  // live-worker batches and the history replay can deliver the same event id;
+  // dupe keys make React keep phantom rows past the cap — dedupe before slicing.
+  const visible = [...new Map(entries.map((e) => [e.id, e])).values()].slice(0, mobile ? 2 : 4);
   return (
     <div
-      className="pointer-events-none fixed bottom-24 left-3 z-40 flex w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 sm:bottom-28 sm:left-5"
+      className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+0.625rem)] left-3 z-40 flex w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 sm:bottom-28 sm:left-5"
       aria-live="polite"
     >
       {visible.map((e) => (

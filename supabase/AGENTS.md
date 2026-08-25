@@ -99,3 +99,18 @@ conflict). Cursor logic uses `seq >` only — never contiguity.
   incl. `ALTER DEFAULT PRIVILEGES`) or service_role gets `permission denied`.
 - PostgREST caches DDL briefly — a replaced function may serve stale shape
   for seconds right after push.
+
+## Aggregator (pg_cron, 5s)
+
+`agg_stats_job` + `agg_buckets_job` run every 5s inside the DB (scheduled via
+`cron.schedule`, see `cron.job`). Each job: own advisory lock, own cursor,
+single-transaction apply+checkpoint. `agg_run()` = both sequentially (manual).
+
+- Readers (`board()`, `chart_series*`) touch ONLY projections
+  (`project_stats`, `chart_buckets`) — never receipts.
+- Candle assembly is TS over bucket rows; ratio walk unchanged.
+- Recovery/rebuild: `SELECT checkpoint_set('<job>', 0);` then wait one tick.
+- Gotchas burned in: PL/pgSQL SELECT INTO no-row assigns NULL (always
+  scalar-coalesce the RESULT); plpgsql variable names collide with SQL table
+  aliases; PostgREST schema cache needs `NOTIFY pgrst,'reload schema'` when
+  DDL goes through the transaction pooler.
