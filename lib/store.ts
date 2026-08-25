@@ -10,9 +10,9 @@
  */
 
 import { cmd, pipeline, redisEnabled } from "./redis";
-import { SEED, MAX_PROJECTS, DEMO_NAMES } from "./seed";
+import { SEED, MAX_PROJECTS, startDemoGenerator } from "./seed";
 import { makeEvent, parseEvent } from "./events";
-import { tierByAmountCents, TIERS } from "./tiers";
+import { tierByAmountCents } from "./tiers";
 import { appendReceipt, aggregateReceipts } from "./receipts";
 import { markCandlesDirty } from "./candlestore";
 import type { LiveEvent, Project, RankedProject, Totals } from "./types";
@@ -114,52 +114,15 @@ const mem: MemState = (g.__outchokeMem ??= (() => {
   return { projects, totals, feed, processed, clickGates, viewers, voteLog, tapLog };
 })());
 
-function startDemoGenerator() {
+function startDemoGeneratorIfEnabled() {
   if (mem.demoGeneratorStarted || redisEnabled) return;
   mem.demoGeneratorStarted = true;
-  const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-  const tierWeights: string[] = [
-    "spice", "spice", "spice", "spice",
-    "fire", "fire", "fire",
-    "ice", "ice",
-    "moon", "moon",
-    "king",
-    "whale",
-  ];
-  const tick = () => {
-    try {
-      const ids = [...mem.projects.keys()];
-      if (ids.length) {
-        const projectId = pick(ids);
-        const roll = Math.random();
-        if (roll < 0.16) {
-          const n = 1 + Math.floor(Math.random() * 24);
-          store.recordMetric(projectId, "view", n).catch((e) => console.error("[demo] metric", e));
-          if (Math.random() < 0.3) store.recordMetric(projectId, "pump", 1).catch((e) => console.error("[demo] pump", e));
-        } else if (roll < 0.62) {
-          const n = 1 + Math.floor(Math.random() * 9);
-          store.addClicks(projectId, n, true).catch((e) => console.error("[demo] clicks", e));
-        } else {
-          const tierKey = pick(tierWeights);
-          const tier = TIERS.find((t) => t.key === tierKey)!;
-          store
-            .creditVote({
-              projectId,
-              amountCents: tier.amount * 100,
-              tier: tier.key,
-              name: pick(DEMO_NAMES),
-              idempotencyKey: `demo-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-              demo: true,
-            })
-            .catch((e) => console.error("[demo] vote", e));
-        }
-      }
-    } catch (err) {
-      console.error("[demo] tick died", err);
-    }
-    setTimeout(tick, 1400 + Math.random() * 3200);
-  };
-  setTimeout(tick, 2500);
+  startDemoGenerator({
+    projectIds: () => [...mem.projects.keys()],
+    recordMetric: (projectId, kind, n) => store.recordMetric(projectId, kind, n),
+    addClicks: (projectId, n, forceEvent) => store.addClicks(projectId, n, forceEvent),
+    creditVote: (args) => store.creditVote(args),
+  });
 }
 
 // ── store interface ──────────────────────────────────────────────────────
@@ -171,7 +134,7 @@ export const store = {
 
   async ensureInit(): Promise<void> {
     if (!redisEnabled) {
-      startDemoGenerator();
+      startDemoGeneratorIfEnabled();
       return;
     }
     const seeded = (await cmd(["GET", "seed:v"])) as string | null;

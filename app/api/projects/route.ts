@@ -2,7 +2,7 @@ import { store } from "@/lib/store";
 import { rebuildDirtyCandles } from "@/lib/candlestore";
 import { redisEnabled } from "@/lib/redis";
 import { polarEnabled } from "@/lib/polar";
-import { SEED } from "@/lib/seed";
+import { SEED, seedEnabled } from "@/lib/seed";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,7 @@ function sweepInBackground() {
 }
 
 function seedBoard(reason: string): BoardSnapshot {
-  console.warn(`[projects] ${reason} — serving seed board`);
+  console.warn(`[projects] ${reason} — serving ${seedEnabled ? "seed" : "empty (SEED_GENERATOR=false)"} board`);
   const projects = SEED.map((s, i) => ({
     ...s.project,
     ...s.totals,
