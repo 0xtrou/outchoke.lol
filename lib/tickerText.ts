@@ -27,7 +27,7 @@ export function tickerEntryFrom(
     const cents = e.amountCents ?? 0;
     return {
       id: e.id,
-      text: `${tier?.emoji ?? "💸"} ${e.donor ?? e.name ?? "anon"} dropped ${tier?.label ?? "VOTE"} $${(
+      text: `${tier?.emoji ?? "💸"} ${e.donor ?? e.name ?? "anon"} dropped ${tier?.label ?? "PUMP"} $${(
         cents / 100
       ).toLocaleString("en-US")} on ${nameOf(e.projectId ?? "")}`,
       hot: cents >= 2500,

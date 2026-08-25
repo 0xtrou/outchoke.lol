@@ -127,7 +127,7 @@ export function SuccessClient() {
             counting ur bag<span className="animate-pulse">…</span>
           </h1>
           <p className="max-w-xs text-sm text-muted-foreground">
-            this page updates itself the second ur vote hits the board.
+            this page updates itself the second ur pump hits the board.
           </p>
         </>
       )}
@@ -166,7 +166,7 @@ export function SuccessClient() {
           </div>
           <h1 className="text-3xl font-black uppercase tracking-tighter">slow confirmation</h1>
           <p className="max-w-xs text-sm text-muted-foreground">
-            payment providers get sleepy. ur vote credits the second the webhook lands — check the
+            payment providers get sleepy. ur pump credits the second the webhook lands — check the
             board.
           </p>
         </>

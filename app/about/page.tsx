@@ -23,7 +23,7 @@ export default function AboutPage() {
       <p>
         OUTCHOKE.LOL is a live leaderboard that ranks websites ending in{" "}
         the internet by one metric only: <strong>how many real dollars people
-        voluntarily throw at them</strong>. No votes-per-IP, no upvote brigades, no
+        voluntarily throw at them</strong>. No bot pumps, no upvote brigades, no
         engagement algorithms. Money talks. Everything walks.
       </p>
 
@@ -51,7 +51,7 @@ export default function AboutPage() {
 
       <h2>How ranking works</h2>
       <ul>
-        <li><strong>Rank</strong> = total USD voted, all-time, live.</li>
+        <li><strong>Rank</strong> = total USD pumped, all-time, live.</li>
         <li><strong>Votes</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
         <li><strong>Chokes</strong> push a project&apos;s price DOWN — captcha, site visit, reload and a 30s cooldown. Nothing is free.</li>
         <li><strong>$ per choke</strong> is each project&apos;s efficiency price: money in ÷ chokes. Watch the candles.</li>

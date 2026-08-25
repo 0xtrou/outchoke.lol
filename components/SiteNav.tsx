@@ -55,7 +55,7 @@ export function SiteNav() {
             {[
               { href: "/", label: "the wave" },
               { href: "/ranks", label: "the ranks" },
-              { href: "/u", label: "donor ranks" },
+              { href: "/u", label: "pumper ranks" },
               { href: "/about", label: "about" },
               { href: "/how-it-works", label: "how it works" },
             ].map((l) => (

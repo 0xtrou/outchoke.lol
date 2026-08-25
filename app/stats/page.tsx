@@ -11,11 +11,11 @@ export const revalidate = 15;
 export const metadata: Metadata = {
   title: "STATS — the whole .lol wave in numbers",
   description:
-    "system-wide metrics for the internet's leaderboard: total usd voted, votes, taps, views, engagements, $ per tap index, and every project's numbers.",
+    "system-wide metrics for the internet's leaderboard: total usd pumped, pumps, taps, views, engagements, $ per tap index, and every project's numbers.",
   alternates: { canonical: "/stats" },
   openGraph: {
     title: "STATS · OUTCHOKE.LOL",
-    description: "the whole wave in numbers. total usd, votes, chokes, views, engagements.",
+    description: "the whole wave in numbers. total usd, pumps, chokes, views, engagements.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
@@ -79,14 +79,14 @@ export default async function StatsPage() {
       </p>
 
       <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        <Stat label="usd voted" value={usd(totalCents)} sub="all-time" />
-        <Stat label="votes" value={totalVotes.toLocaleString("en-US")} sub="paid" />
+        <Stat label="usd pumped" value={usd(totalCents)} sub="all-time" />
+        <Stat label="pumps" value={totalVotes.toLocaleString("en-US")} sub="paid" />
         <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="✊ price pressure" />
         <Stat label="views" value={totalViews.toLocaleString("en-US")} sub="impressions + page loads" />
         <Stat
           label="engagements"
           value={totalEngagements.toLocaleString("en-US")}
-          sub="chokes + votes + links + pumps"
+          sub="chokes + pumps + links + opens"
         />
         <Stat label="$ per choke" value={`$${ppc.toFixed(2)}`} sub="outchoke index" />
         <Stat label="projects" value={String(projects.length)} sub="on the board" />

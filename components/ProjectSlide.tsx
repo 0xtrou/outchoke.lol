@@ -189,7 +189,7 @@ export const ProjectSlide = memo(function ProjectSlide({
           <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
             <span className="text-sm leading-none">{TIERS.find((t) => t.key === project.lastDonor?.tier)?.emoji ?? "💸"}</span>
             <span className="truncate text-muted-foreground">
-              last donor{" "}
+              last pumper{" "}
               <span className="text-foreground">{project.lastDonor.display}</span>{" "}
               dropped ${((project.lastDonor.amountCents ?? 0) / 100).toLocaleString("en-US")}
             </span>
@@ -199,7 +199,7 @@ export const ProjectSlide = memo(function ProjectSlide({
           </div>
         )}
 
-        {/* $ per choke — the efficiency chart. votes pump it up, chokes grind
+        {/* $ per choke — the efficiency chart. pumps push it up, chokes grind
             it down: real candles with real direction, straight under the hero.
             Always THIS project's own price history — no system aggregate. */}
         <div className="mt-7 w-full">

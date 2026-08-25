@@ -37,7 +37,7 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
         </div>
       </div>
       <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">
-        {totalVotes.toLocaleString("en-US")} votes ·{" "}
+        {totalVotes.toLocaleString("en-US")} pumps ·{" "}
         <Zap className="inline size-2 text-hot" aria-hidden />{" "}
         {totalChokes.toLocaleString("en-US")} chokes across the wave
       </span>
@@ -159,7 +159,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
             <CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
           </div>
           <div className="text-[9px] font-bold text-muted-foreground tabular-nums">
-            {p.votes}v · <Zap className="inline size-2 text-hot" aria-hidden />{" "}
+            {p.votes}p · <Zap className="inline size-2 text-hot" aria-hidden />{" "}
             {p.clicks.toLocaleString("en-US")}
             {gap > 0 && ` · -$${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
           </div>
@@ -376,7 +376,7 @@ export function Leaderboard({ projects, onPump, compact }: LeaderboardProps) {
       )}
 
       <p className="shrink-0 pb-1 pt-1.5 text-center text-[9px] leading-relaxed text-muted-foreground">
-        ranks = total usd voted. the house starts at $69.42 — dethrone it.
+        ranks = total usd pumped. the house starts at $69.42 — dethrone it.
       </p>
     </div>
   );

@@ -49,17 +49,17 @@ export function ProjectDonors({ projectId }: { projectId: string }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <h2 className="shrink-0 text-xs font-black uppercase tracking-widest text-muted-foreground">
-        top donators of this product
+        top pumpers of this product
       </h2>
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-2xl border border-border/60 no-scrollbar">
         <table className="w-full text-left text-sm">
           <thead className="bg-background/60 text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
               <th className="px-3 py-2">#</th>
-              <th className="px-3 py-2">donator</th>
-              <th className="hidden px-3 py-2 text-right sm:table-cell">votes</th>
+              <th className="px-3 py-2">pumper</th>
+              <th className="hidden px-3 py-2 text-right sm:table-cell">pumps</th>
               <th className="hidden px-3 py-2 text-center sm:table-cell">top tier</th>
-              <th className="px-3 py-2 text-right">voted</th>
+              <th className="px-3 py-2 text-right">pumped</th>
             </tr>
           </thead>
           <tbody>
@@ -86,7 +86,7 @@ export function ProjectDonors({ projectId }: { projectId: string }) {
             {!data.rows.length && (
               <tr>
                 <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
-                  no donators yet — the board is waiting
+                  no pumpers yet — the board is waiting
                 </td>
               </tr>
             )}

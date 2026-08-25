@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "DONOR RANKS — every product, one leaderboard",
   description:
-    "the people funding the wave: ranked by real dollars voted. truncated emails only, handles optional.",
+    "the people funding the wave: ranked by real dollars pumped. truncated emails only, handles optional.",
 };
 
 export default async function DonorRanksPage() {
@@ -23,7 +23,7 @@ export default async function DonorRanksPage() {
         donor ranks 🤝
       </h1>
       <p className="mt-1 text-center text-sm font-bold text-muted-foreground">
-        {donors.length} donators · ${raised.toLocaleString("en-US")} raised · emails always
+        {donors.length} pumpers · ${raised.toLocaleString("en-US")} raised · emails always
         truncated, never shown in full
       </p>
 
@@ -32,9 +32,9 @@ export default async function DonorRanksPage() {
           <thead className="bg-background/60 text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
               <th className="px-3 py-2.5">#</th>
-              <th className="px-3 py-2.5">donator</th>
-              <th className="px-3 py-2.5 text-right">voted</th>
-              <th className="hidden px-3 py-2.5 text-right sm:table-cell">votes</th>
+              <th className="px-3 py-2.5">pumper</th>
+              <th className="px-3 py-2.5 text-right">pumped</th>
+              <th className="hidden px-3 py-2.5 text-right sm:table-cell">pumps</th>
               <th className="hidden px-3 py-2.5 text-right sm:table-cell">last tier</th>
             </tr>
           </thead>
@@ -64,7 +64,7 @@ export default async function DonorRanksPage() {
             {!donors.length && (
               <tr>
                 <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
-                  no donations yet. be the first whale.
+                  no pumps yet. be the first whale.
                 </td>
               </tr>
             )}

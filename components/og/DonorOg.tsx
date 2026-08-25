@@ -68,7 +68,7 @@ export function DonorOg({ name, rank, totalUsd, votes, projectsBacked, lastTier 
             padding: "8px 22px",
           }}
         >
-          {rank ? `DONOR RANK #${rank}` : "DONATOR"}
+          {rank ? `PUMPER RANK #${rank}` : "PUMPER"}
         </div>
       </div>
 
@@ -82,11 +82,11 @@ export function DonorOg({ name, rank, totalUsd, votes, projectsBacked, lastTier 
         <span style={{ display: "flex", fontSize: 58, fontWeight: 900, color: LIME, letterSpacing: "-0.03em" }}>
           ${totalUsd.toLocaleString("en-US")}
         </span>
-        <span style={{ display: "flex", fontSize: 26, fontWeight: 800, color: "#d4d4d8" }}>voted</span>
+        <span style={{ display: "flex", fontSize: 26, fontWeight: 800, color: "#d4d4d8" }}>pumped</span>
       </div>
 
       <div style={{ display: "flex", gap: 14, width: "100%" }}>
-        <Tile icon="🗳️" value={votes.toLocaleString("en-US")} label="VOTES" />
+        <Tile icon="🚀" value={votes.toLocaleString("en-US")} label="PUMPS" />
         <Tile icon="🧩" value={projectsBacked.toLocaleString("en-US")} label="PRODUCTS BACKED" />
         <Tile icon="👑" value={(lastTier || "—").toUpperCase()} label="LAST TIER" />
       </div>

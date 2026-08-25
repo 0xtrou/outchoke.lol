@@ -16,10 +16,10 @@ export async function generateMetadata({
   const { key } = await params;
   const page = await store.donorPage(key).catch(() => null);
   const d = page?.donor;
-  const total = d ? `$${(d.totalCents / 100).toLocaleString("en-US")}` : "donator";
+  const total = d ? `$${(d.totalCents / 100).toLocaleString("en-US")}` : "pumper";
   return {
-    title: `${d?.handle || d?.display || "donator"} — ${total} voted on OUTCHOKE.LOL`,
-    description: `donor page: ${total} across ${page?.donations.length ?? 0} votes.`,
+    title: `${d?.handle || d?.display || "pumper"} — ${total} pumped on OUTCHOKE.LOL`,
+    description: `pumper page: ${total} across ${page?.donations.length ?? 0} pumps.`,
     robots: { index: false },
   };
 }
@@ -44,10 +44,10 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
         <h1 className="mt-2 break-all text-3xl font-black uppercase tracking-tighter">{name}</h1>
         <p className="mt-3 text-4xl font-black tabular-nums text-primary">
           ${(donor.totalCents / 100).toLocaleString("en-US")}{" "}
-          <span className="text-base font-bold text-muted-foreground">voted</span>
+          <span className="text-base font-bold text-muted-foreground">pumped</span>
         </p>
         <p className="mt-1 text-sm font-bold text-muted-foreground">
-          {donor.votes} votes · last tier {donor.lastTier.toUpperCase()} · last seen{" "}
+          {donor.votes} pumps · last tier {donor.lastTier.toUpperCase()} · last seen{" "}
           {new Date(donor.lastTs).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
         </p>
       </div>

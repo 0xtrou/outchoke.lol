@@ -38,7 +38,7 @@ export default async function OgImage() {
           OUTCHOKE<span style={{ color: "#ccff00" }}>.LOL</span>
         </div>
         <div style={{ display: "flex", fontSize: 42, fontWeight: 800, color: "#ccff00", marginTop: 12 }}>
-          ${(totalCents / 100).toLocaleString("en-US")} VOTED
+          ${(totalCents / 100).toLocaleString("en-US")} PUMPED
         </div>
         <div
           style={{

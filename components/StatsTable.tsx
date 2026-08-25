@@ -26,7 +26,7 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
               <th className="px-3 py-2.5 font-black">#</th>
               <th className="px-3 py-2.5 font-black">project</th>
               <th className="px-3 py-2.5 text-right font-black">usd</th>
-              <th className="px-3 py-2.5 text-right font-black">votes</th>
+              <th className="px-3 py-2.5 text-right font-black">pumps</th>
               <th className="px-3 py-2.5 text-right font-black">chokes</th>
               <th className="px-3 py-2.5 text-right font-black">👁 views</th>
               <th className="px-3 py-2.5 text-right font-black">eng</th>

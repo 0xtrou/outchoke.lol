@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const NAV_LINKS = [
   { href: "/", label: "the wave", icon: Flame },
   { href: "/ranks", label: "the ranks", icon: Trophy },
-  { href: "/u", label: "donor ranks", icon: HeartHandshake },
+  { href: "/u", label: "pumper ranks", icon: HeartHandshake },
   { href: "/stats", label: "stats", icon: BarChart3 },
   { href: "/about", label: "about", icon: CircleHelp },
   { href: "/how-it-works", label: "how it works", icon: Workflow },

@@ -50,7 +50,7 @@ export default function HowItWorksPage() {
         <li>✅ +$X added to that project&apos;s public total and rank — instantly, live for everyone</li>
         <li>✅ a one-time on-stream animation (🔥 bursts → full 🐋 whale takeover at $500)</li>
         <li>✅ your optional handle on the live ticker and activity feed</li>
-        <li>✅ the $/choke candle moves — votes pump it up, chokes drag it down</li>
+        <li>✅ the $/choke candle moves — more pumps push it up, chokes drag it down</li>
         <li>❌ nothing else. no equity, tokens, prizes, or refunds — it&apos;s a donation to a leaderboard</li>
       </ul>
 
@@ -82,7 +82,7 @@ export default function HowItWorksPage() {
       <h2>5. The charts</h2>
       <p>
         Every project carries a fun <strong>$ per choke</strong> number = total USD
-        voted ÷ total chokes. Votes push it up; chokes drag it down. Candles run
+        pumped ÷ total chokes. Pumps push it up; chokes drag it down. Candles run
         both directions — pump green, choke magenta. The <strong>OUTCHOKE
         INDEX</strong> aggregates the whole wave into one system-wide
         efficiency number. Every chart goes fullscreen — hit the ⛶ button.
@@ -98,9 +98,9 @@ export default function HowItWorksPage() {
       <h2>6. Metrics</h2>
       <ul>
         <li><strong>Views</strong> — project page loads (feed and details pages)</li>
-        <li><strong>Engagements</strong> — chokes + votes + outbound link clicks + gift-sheet opens</li>
+        <li><strong>Engagements</strong> — chokes + pumps + outbound link clicks + gift-sheet opens</li>
         <li><strong>Chokes</strong> — captcha-gated pressure, 30s cooldown per IP</li>
-        <li><strong>Referred $</strong> — money voted by visitors who arrived via a project&apos;s ?ref= link</li>
+        <li><strong>Referred $</strong> — money pumped by visitors who arrived via a project&apos;s ?ref= link</li>
       </ul>
 
       <h2>7. Founders: embeds + affiliate</h2>
@@ -108,7 +108,7 @@ export default function HowItWorksPage() {
         Every project page has a copy-paste <strong>embed badge</strong> (live rank
         SVG + backlink) and an affiliate flow: link to{" "}
         <code className="rounded bg-muted/60 px-1">outchoke.lol/?ref=yourapp.lol</code>{" "}
-        and money voted by your visitors credits your{" "}
+        and money pumped by your visitors credits your{" "}
         <strong>🤝 referred $</strong> on the board. Details on any{" "}
         <Link href="/ranks" className="text-primary underline">project page</Link>.
       </p>

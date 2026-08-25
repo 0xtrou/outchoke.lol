@@ -94,10 +94,10 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, stats
               <Link
                 href="/u"
                 className="glass hidden items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-black lg:flex"
-                title="donor ranks — the hands behind the wave"
+                title="pumper ranks — the hands behind the wave"
               >
                 <Handshake className="size-3.5" aria-hidden />
-                <span className="text-muted-foreground">donors</span>
+                <span className="text-muted-foreground">pumpers</span>
               </Link>
             </>
           )}
