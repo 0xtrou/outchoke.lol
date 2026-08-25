@@ -94,9 +94,12 @@ export function SearchBox() {
     (id: string) => {
       blip([660], 0.1, 0.04);
       close();
-      router.push(`/p/${id}`);
+      // ?src=search marks the arrival so /p/[id] can observe the
+      // search→click server-side (same no-beacon contract as views).
+      const searched = q.trim().length >= 2;
+      router.push(searched ? `/p/${id}?src=search` : `/p/${id}`);
     },
-    [close, router]
+    [close, q, router]
   );
 
   if (!open) return null;
