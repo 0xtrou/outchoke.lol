@@ -94,8 +94,9 @@ export function useBoardEngine(onDerived?: (out: WorkerOut) => void): BoardEngin
       workerDeadRef.current = true;
       workerRef.current = null;
       if (pendingSnapshotRef.current) {
+        const pending = pendingSnapshotRef.current;
         pendingSnapshotRef.current = null;
-        adoptOnMainThread(pendingSnapshotRef.current ?? []);
+        adoptOnMainThread(pending);
       }
     };
     setReady(true);

@@ -45,6 +45,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
   const cursorRef = useRef<number>(0);
   const clientIdRef = useRef<string>("");
   const esRef = useRef<EventSource | null>(null);
+  const connectRef = useRef<() => void>(() => {});
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollAbortRef = useRef<AbortController | null>(null);
   const pollBusyRef = useRef(false);
@@ -83,6 +84,13 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
   const ingest = useCallback((events: LiveEvent[]) => {
     const seen = seenIdsRef.current;
     for (const e of events) {
+      // Board-mutating events older than the cursor are already baked into
+      // the adopted snapshot — folding them again double-counts. Seen-id
+      // dedupe alone can't catch a pre-snapshot `since=0` backlog replay.
+      if (e.type !== "viewers") {
+        const numericId = Number(e.id);
+        if (Number.isFinite(numericId) && numericId <= cursorRef.current) continue;
+      }
       if (seen.has(e.id)) continue; // SSE reconnects + polling can overlap
       seen.add(e.id);
       if (seen.size > SEEN_EVENTS_MAX) seen.clear();
@@ -184,8 +192,18 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
     clientIdRef.current = getClientId();
     setClientId(clientIdRef.current);
     cursorRef.current = 0;
-    refetch();
-    connect();
+    // Bootstrap ordering matters: the stream's `since` cursor comes from the
+    // snapshot's lastEventId — open SSE only after the first snapshot (or
+    // after retries are exhausted) or the server replays history the
+    // snapshot already includes and the board double-counts it.
+    let bootConnected = false;
+    const bootConnect = () => {
+      if (bootConnected || fallbackRef.current) return;
+      bootConnected = true;
+      connect();
+    };
+    void refetch().then(bootConnect, bootConnect);
+    connectRef.current = bootConnect;
 
     // Initial-load retries: a transient API failure must never leave the app
     // stuck on the loading skeleton — retry with backoff until first snapshot.
@@ -197,6 +215,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
           if (cancelled || snapshotRef.current) return;
           await refetch();
           attempt += 1;
+          bootConnect();
           if (!cancelled && !snapshotRef.current && attempt < 8) retryInitial();
         },
         Math.min(800 * 2 ** attempt, 8000)
@@ -210,7 +229,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
       refetch();
       if (fallbackRef.current) return;
       // null = waiting in backoff, CLOSED = gave up: reconnect now.
-      if (!esRef.current || esRef.current.readyState === EventSource.CLOSED) connect();
+      if (!esRef.current || esRef.current.readyState === EventSource.CLOSED) connectRef.current();
     };
     document.addEventListener("visibilitychange", resync);
     const resyncTimer = setInterval(resync, 45_000);
