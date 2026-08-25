@@ -399,7 +399,7 @@ export function App({
               charts are just decoration.
             </p>
           </header>
-          <div className={cn("min-h-0 flex-1", immersive && "lg:pl-16")}>
+          <div className={cn("min-h-0 flex-1", immersive && "lg:pl-48")}>
             <Leaderboard projects={board} />
           </div>
         </div>
