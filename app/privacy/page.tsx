@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public vote records — and publicly available info only for user-submitted sites, with no liability for submission accuracy.",
+    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public pump records — and publicly available info only for user-submitted sites, with no liability for submission accuracy.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -22,29 +22,29 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>Anonymous client id</strong> — a random string generated in your
-          browser (localStorage) used to route live updates and confirm your own vote.
+          browser (localStorage) used to route live updates and confirm your own pump.
           It is not tied to your identity.
         </li>
         <li>
-          <strong>Optional handle</strong> — if you type a name before voting, it is
-          stored with the vote and displayed publicly. Leave it blank to appear as
+          <strong>Optional handle</strong> — if you type a name before pumping, it is
+          stored with the pump and displayed publicly. Leave it blank to appear as
           &quot;anon&quot;.
         </li>
         <li>
           <strong>If you donate: truncated email + one-way hash</strong> — Polar tells us
           the email attached to your checkout. We keep only (a) a one-way hash of it,
-          which becomes your private donor-page address, and (b) a truncated form like{" "}
+          which becomes your private pumper-page address, and (b) a truncated form like{" "}
           <strong>j***@gmail.com</strong>, shown on leaderboards and feeds. Your full
           email is never written to our database and never displayed. If you set a
           handle, that shows next to the truncated email instead.
         </li>
         <li>
-          <strong>Donor page data</strong> — your aggregated totals (amount voted, vote
+          <strong>Pumper page data</strong> — your aggregated totals (amount pumped, pump
           count, last tier, last donation time) and the list of projects you funded.
           Public by design, same as the board itself.
         </li>
         <li>
-          <strong>Public vote records</strong> — for every paid vote: the project, the
+          <strong>Public pump records</strong> — for every paid pump: the project, the
           tier, the amount, and the time. These power the leaderboard and charts and
           are visible to everyone. That is the point of the site.
         </li>
@@ -55,11 +55,11 @@ export default function PrivacyPage() {
         <li>
           <strong>Consent flags (on your device only)</strong> — whether you accepted the
           current terms version, or declined the consent dialog. A decline blocks the
-          arena on that device permanently: ranks page only, no voting, donating, or
+          arena on that device permanently: ranks page only, no pumping, donating, or
           submitting.
         </li>
         <li>
-          <strong>IP address</strong> — every vote and choke receipt keeps the IP it came
+          <strong>IP address</strong> — every pump and choke receipt keeps the IP it came
           from, in a raw server-side ledger used for abuse prevention, audit,
           and rate limiting. Never shown publicly, never sold, never used to
           profile you — but it is recorded.
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Stored preferences (theme, client id, referral) live only in your browser and can be removed like any site data.</li>
         <li>
-          Vote with a blank handle to stay anonymous; amounts and project totals remain
+          Pump with a blank handle to stay anonymous; amounts and project totals remain
           public by design — a public leaderboard cannot honor deletion of a project&apos;s
           aggregated total without breaking the product.
         </li>

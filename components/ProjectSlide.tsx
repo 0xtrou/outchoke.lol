@@ -247,6 +247,7 @@ export const ProjectSlide = memo(function ProjectSlide({
           </div>
         </div>
 
+        {!immersive && (
         <div className="mt-4 flex w-full max-w-xs items-stretch justify-center gap-2">
           <Button
             size="lg"

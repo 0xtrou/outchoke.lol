@@ -58,7 +58,7 @@ export default function DisclaimerPage() {
 
       <h2>No refunds</h2>
       <p>
-        All votes are final. No refunds, no chargebacks, no takebacks, no undo. The
+        All pumps are final. No refunds, no chargebacks, no takebacks, no undo. The
         tier price is what you pay; the number moving on a public leaderboard is what
         you get. Full details in the terms.
       </p>
@@ -66,14 +66,14 @@ export default function DisclaimerPage() {
       <h2>Not financial advice</h2>
       <p>
         Nothing here is financial, investment, trading, or gambling advice. Ranks,
-        charts, and vote effects are cosmetic entertainment.
+        charts, and pump effects are cosmetic entertainment.
       </p>
 
       <h2>If you decline consent</h2>
       <p>
         The consent dialog at first load is how you accept these rules. If you
         decline it instead, you are blocked from the arena permanently: the ranks
-        page remains visible read-only, but no voting, donating, submitting, or any
+        page remains visible read-only, but no pumping, donating, submitting, or any
         money feature will ever be available to you on this device. Declining is
         final and cannot be undone through the product.
       </p>

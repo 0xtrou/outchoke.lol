@@ -143,7 +143,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       {(p.refCents ?? 0) > 0 && (
         <p className="text-xs font-bold text-muted-foreground">
-          🤝 brought ${refUsd} of votes to the wave — top affiliate energy
+          🤝 brought ${refUsd} of pumps to the wave — top affiliate energy
         </p>
       )}
 

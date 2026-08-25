@@ -120,7 +120,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   <!-- footer -->
   <line x1="14" y1="90" x2="326" y2="90" stroke="#ffffff" stroke-opacity="0.07"/>
   <text x="14" y="103" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#8b8b94" letter-spacing="0.06em">🫳 OUTCHOKE<span fill="#ccff00">.LOL</span></text>
-  <text x="326" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#71717a">ranked by real dollars donated</text>
+  <text x="326" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#71717a">ranked by real dollars pumped</text>
 </svg>`;
 
   return new Response(svg, {

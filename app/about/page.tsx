@@ -46,13 +46,13 @@ export default function AboutPage() {
       <p>
         outchoke.lol seeds itself at <strong>$69.42</strong> — rank #1 from day one.
         Every other project starts at $0. Dethroning the house is the whole game.
-        The house does not vote back. Probably.
+        The house does not pump back. Probably.
       </p>
 
       <h2>How ranking works</h2>
       <ul>
         <li><strong>Rank</strong> = total USD pumped, all-time, live.</li>
-        <li><strong>Votes</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
+        <li><strong>Pumps</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
         <li><strong>Chokes</strong> push a project&apos;s price DOWN — captcha, site visit, reload and a 30s cooldown. Nothing is free.</li>
         <li><strong>$ per choke</strong> is each project&apos;s efficiency price: money in ÷ chokes. Watch the candles.</li>
         <li><strong>The OUTCHOKE INDEX</strong> is the same ratio across every project — the whole wave&apos;s efficiency, trading like one asset.</li>
@@ -60,7 +60,7 @@ export default function AboutPage() {
 
       <h2>The fine print</h2>
       <p>
-        This is an experiment and entertainment, not an investment. Votes are
+        This is an experiment and entertainment, not an investment. Pumps are
         donations — final, non-refundable, and they buy exactly what the{" "}
         <Link href="/how-it-works" className="text-primary underline">how it works</Link>{" "}
         page says they buy. 18+.

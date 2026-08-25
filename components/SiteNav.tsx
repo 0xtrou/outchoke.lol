@@ -19,7 +19,7 @@ const SubmitModal = dynamic(
 
 /**
  * Standalone-page navbar: same shell as TopBar but without live data
- * (viewers/index chips) — legal pages, about, stats, details, donor pages.
+ * (viewers/index chips) — legal pages, about, stats, details, pumper pages.
  * Declined devices get zero money surfaces: no submit button, no modal.
  */
 export function SiteNav() {

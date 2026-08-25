@@ -5,13 +5,13 @@ import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 
 export const metadata: Metadata = {
-  title: "How it works — voting, choking, tiers, effects, metrics",
+  title: "How it works — pumping, choking, tiers, effects, metrics",
   description:
     "Exactly what happens on OUTCHOKE.LOL: pump with usd, choke with consequences, $/choke candles, the outchoke index, embeds and affiliate flow.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How OUTCHOKE.LOL works",
-    description: "vote with usd. choke with honor. exactly what you get.",
+    description: "pump with usd. choke with honor. exactly what you get.",
     type: "website",
     images: [{ url: "/opengraph-image" }],
   },
@@ -121,7 +121,7 @@ export default function HowItWorksPage() {
         and <Link href="/disclaimer" className="text-primary underline">disclaimer</Link>.
         Accept — confirming you&apos;re 18+ and legally eligible — and you get the
         full arena. Decline, and you&apos;re blocked from the arena for good:
-        the ranks page stays visible read-only, but no voting, choking,
+        the ranks page stays visible read-only, but no pumping, choking,
         submitting, or any money feature will ever be available on that device.
         Payments themselves are 18+ only.
       </p>

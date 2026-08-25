@@ -448,6 +448,14 @@
     height: clamp(96px, 14vh, 160px);
   }
 }
+@utility chart-immersive-h {
+  height: max(280px, min(46vh, 540px));
+}
+@media (max-height: 700px) {
+  .chart-immersive-h {
+    height: clamp(220px, 30vh, 320px);
+  }
+}
 @utility chart-details-h {
   height: max(300px, min(70vh, 60rem));
 }

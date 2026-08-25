@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. Votes are non-refundable donations. You are financially responsible for your own actions.",
+    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. Pumps are non-refundable donations. You are financially responsible for your own actions.",
   alternates: { canonical: "/terms" },
 };
 
@@ -37,7 +37,7 @@ export default function TermsPage() {
         </li>
         <li>
           Donations are pooled solely to operate the experiment — hosting, payment
-          processing, and keeping the joke alive. No donor receives goods, services,
+          processing, and keeping the joke alive. No pumper receives goods, services,
           returns, or consideration beyond the cosmetic leaderboard effect described
           below.
         </li>
@@ -50,7 +50,7 @@ export default function TermsPage() {
 
       <h2>3. The payment flow — exactly what you get</h2>
       <p>
-        When you buy a &quot;vote&quot;, here is the entire transaction, step by step, with
+        When you buy a &quot;pump&quot;, here is the entire transaction, step by step, with
         nothing left out:
       </p>
       <ul>
@@ -67,7 +67,7 @@ export default function TermsPage() {
         <li>
           <strong>After payment succeeds, and only then</strong>, your chosen project&apos;s
           total on the leaderboard increases by the exact tier amount, displayed
-          publicly (e.g. $25.00). Ranking is by total USD donated; a higher total
+          publicly (e.g. $25.00). Ranking is by total USD pumped; a higher total
           means a higher rank.
         </li>
         <li>
@@ -75,15 +75,15 @@ export default function TermsPage() {
           <ul>
             <li>the tier amount added to that project&apos;s public total and rank;</li>
             <li>a one-time on-stream animation (emoji effects) visible to live viewers;</li>
-            <li>your optional public handle (e.g. &quot;anon&quot;) shown next to the vote in
+            <li>your optional public handle (e.g. &quot;anon&quot;) shown next to the pump in
               the live activity feed;</li>
-            <li>a confirmation on the success page once the vote is credited.</li>
+            <li>a confirmation on the success page once the pump is credited.</li>
           </ul>
         </li>
         <li>
           <strong>You do NOT receive:</strong> ownership, equity, tokens, credits,
           digital assets, securities, advertising rights of any contractual kind,
-          prizes, payouts, refunds, or any financial return whatsoever. A vote is a
+          prizes, payouts, refunds, or any financial return whatsoever. A pump is a
           donation that moves a number on a novelty leaderboard. That is the whole
           product.
         </li>
@@ -103,11 +103,11 @@ export default function TermsPage() {
 
       <h2>5. No refunds</h2>
       <p>
-        All payments are final and non-refundable. Votes are credited instantly by
+        All payments are final and non-refundable. Pumps are credited instantly by
         automated webhook and cannot be reversed, undone, or transferred — including in
         cases of typo, regret, rage, or &quot;I thought this was an investment&quot;. If
         a payment was charged but never credited due to a technical failure on our side,
-        contact us and we will credit the vote or, at our sole discretion, arrange a
+        contact us and we will credit the pump or, at our sole discretion, arrange a
         correction with Polar. This is the only exception.
       </p>
 
@@ -139,7 +139,7 @@ export default function TermsPage() {
         </li>
         <li>
           <strong>If you decline</strong>, you are blocked from the arena permanently:
-          you will see the ranks page only, with no voting, donating, submitting, or
+          you will see the ranks page only, with no pumping, donating, submitting, or
           any other money feature available to you. The decline is recorded on your
           device and is final — we do not offer, and will not offer, an in-product way
           to reverse it.

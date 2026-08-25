@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "DONOR RANKS — every product, one leaderboard",
+  title: "PUMPER RANKS — every product, one leaderboard",
   description:
     "the people funding the wave: ranked by real dollars pumped. truncated emails only, handles optional.",
 };
@@ -20,7 +20,7 @@ export default async function DonorRanksPage() {
     <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-24">
       <SiteNav />
       <h1 className="text-glow text-center text-3xl font-black uppercase tracking-tighter">
-        donor ranks 🤝
+        pumper ranks 🤝
       </h1>
       <p className="mt-1 text-center text-sm font-bold text-muted-foreground">
         {donors.length} pumpers · ${raised.toLocaleString("en-US")} raised · emails always
@@ -75,7 +75,7 @@ export default async function DonorRanksPage() {
       <p className="mt-4 text-center text-xs text-muted-foreground">
         want on this board?{" "}
         <Link href="/" className="font-bold text-primary underline">
-          vote with usd
+          pump with usd
         </Link>
       </p>
     </main>

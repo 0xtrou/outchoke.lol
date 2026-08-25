@@ -240,6 +240,18 @@ export const store = {
     }>("project_donors", { p_project: project, p_page: page, p_per: per });
   },
 
+  async projectHistory(project: string, page = 1, per = 10) {
+    return rpc<{
+      total: number;
+      pages: number;
+      page: number;
+      rows: {
+        kind: "vote" | "choke"; ts: number; handle: string;
+        donor: string; dkey: string; tier: string; amountCents: number;
+      }[];
+    }>("project_history", { p_project: project, p_page: page, p_per: per });
+  },
+
   async submitProject(input: SubmitInput): Promise<{ ok: boolean; error?: string }> {
     const out = await rpc<{ ok: boolean; error?: string }>("submit_project", {
       p_id: input.id,

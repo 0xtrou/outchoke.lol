@@ -39,7 +39,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
       <SiteNav />
       <div className="rounded-3xl border border-border/60 bg-background/40 p-6 text-center">
         <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          donor page
+          pumper page
         </div>
         <h1 className="mt-2 break-all text-3xl font-black uppercase tracking-tighter">{name}</h1>
         <p className="mt-3 text-4xl font-black tabular-nums text-primary">

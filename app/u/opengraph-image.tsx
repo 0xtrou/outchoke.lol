@@ -4,7 +4,7 @@ import { store } from "@/lib/store";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
-export const alt = "donor ranks on OUTCHOKE.LOL";
+export const alt = "pumper ranks on OUTCHOKE.LOL";
 export const size = DONOR_OG_SIZE;
 
 export default async function DonorRanksOgImage() {

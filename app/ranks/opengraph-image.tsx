@@ -59,7 +59,7 @@ export default async function RanksOgImage() {
           ))}
         </div>
         <div style={{ display: "flex", marginTop: 30, fontSize: 22, color: "#a1a1aa", fontWeight: 700 }}>
-          ranked by usd voted · money talks, the rest walks
+          ranked by usd pumped · money talks, the rest walks
         </div>
       </div>
     ),

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s · OUTCHOKE.LOL",
   },
   description:
-    "everything has a leaderboard now. vote with usd. watch it rank. money talks, the rest walks.",
+    "everything has a leaderboard now. pump with usd. watch it rank. money talks, the rest walks.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "OUTCHOKE.LOL — the internet's leaderboard",

@@ -67,7 +67,7 @@ export function SuccessClient() {
   const live = useLive(handleEvent);
   clientIdRef.current = live.clientId;
 
-  // Resolve the voted project's display info from the board snapshot.
+  // Resolve the pumped project's display info from the board snapshot.
   useEffect(() => {
     const id = votedFor?.id;
     if (!id || !live.snapshot) return;

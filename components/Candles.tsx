@@ -67,7 +67,7 @@ async function fetchCandles(projectId: string, metric: string, tf: number): Prom
 
 /**
  * TradingView-style candle chart (KLineCharts v10). "Price" = cumulative
- * metric, so every candle is the pump. Live votes/taps nudge the last bar
+ * metric, so every candle is the pump. Live pumps/taps nudge the last bar
  * via the per-project chart-tick store → subscribeBar callback. Fullscreen
  * mode (pro trading view) on every instance.
  */

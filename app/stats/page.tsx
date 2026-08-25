@@ -102,7 +102,7 @@ export default async function StatsPage() {
       <StatsTable projects={projects} />
 
       <p className="mt-8 text-[10px] leading-relaxed text-muted-foreground">
-        engagements = chokes + votes + outbound link clicks + gift-sheet opens. views = feed slide
+        engagements = chokes + pumps + outbound link clicks + gift-sheet opens. views = feed slide
         impressions + project page loads. all numbers update live from the same pipeline that runs
         the board.{" "}
         <Link href="/terms" className="underline hover:text-foreground">terms</Link> ·{" "}
