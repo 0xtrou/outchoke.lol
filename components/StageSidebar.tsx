@@ -4,30 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import {
-  BarChart3,
-  CircleHelp,
-  Eye,
-  Hand,
-  Moon,
-  Plus,
-  Search,
-  Sun,
-  TrendingUp,
-  Users,
-  Workflow,
-} from "lucide-react";
-import { NAV_LINKS } from "@/components/Nav";
+import { Eye, Hand, Moon, Plus, Search, Sun, TrendingUp } from "lucide-react";
 import { termsDeclined } from "@/components/TermsGate";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
   stats?: { totalViews: number; ppc: number };
+  mobile?: boolean;
+  onAction?: () => void;
 }
 
 /** The /p/ immersive nav — carries EVERYTHING the universal TopBar has,
  *  restructured as a sidebar. One nav, nothing duplicated. */
-export function StageSidebar({ stats }: StageSidebarProps) {
+export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarProps) {
   const pathname = usePathname();
   const [declined, setDeclined] = useState(true);
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
@@ -53,10 +42,13 @@ export function StageSidebar({ stats }: StageSidebarProps) {
   return (
     <nav
       aria-label="primary"
-      className="fixed inset-y-0 left-0 z-[120] hidden w-60 flex-col justify-between overflow-y-auto border-r border-border/60 bg-background/70 px-3 py-4 backdrop-blur-md lg:flex"
+      className={cn(
+        "flex flex-col justify-between overflow-y-auto border-border/60 bg-background/70 px-3 py-4 backdrop-blur-md",
+        mobile ? "h-full w-full" : "fixed inset-y-0 left-0 z-[120] hidden w-60 border-r lg:flex"
+      )}
     >
       <div>
-        <Link href="/" aria-label="OUTCHOKE.LOL home" className="mb-3 flex items-center gap-2 px-1">
+          <Link href="/" onClick={onAction} aria-label="OUTCHOKE.LOL home" className="mb-3 flex items-center gap-2 px-1">
           <Hand className="size-6 text-primary" />
           <span className="text-sm font-black leading-none tracking-tighter">
             OUTCHOKE<span className="text-primary">.LOL</span>
@@ -64,7 +56,10 @@ export function StageSidebar({ stats }: StageSidebarProps) {
         </Link>
 
         <button
-          onClick={() => window.dispatchEvent(new Event("outchoke-open-search"))}
+          onClick={() => {
+            window.dispatchEvent(new Event("outchoke-open-search"));
+            onAction?.();
+          }}
           className="mb-3 flex w-full items-center gap-2 rounded-full bg-muted/60 px-3 py-2 text-left text-xs font-bold text-muted-foreground transition-colors hover:bg-muted"
         >
           <Search className="size-3.5" aria-hidden />
@@ -124,6 +119,7 @@ export function StageSidebar({ stats }: StageSidebarProps) {
             <Link
               key={href}
               href={href}
+              onClick={onAction}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2 text-[11px] font-bold transition-colors",
                 pathname.startsWith(href)
@@ -138,7 +134,10 @@ export function StageSidebar({ stats }: StageSidebarProps) {
 
         {!declined && (
           <button
-            onClick={() => window.dispatchEvent(new Event("outchoke-open-submit"))}
+            onClick={() => {
+              window.dispatchEvent(new Event("outchoke-open-submit"));
+              onAction?.();
+            }}
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-3 py-2.5 text-xs font-black uppercase tracking-wider text-black transition-transform hover:scale-[1.02]"
           >
             <Plus className="size-4" aria-hidden />
@@ -147,7 +146,10 @@ export function StageSidebar({ stats }: StageSidebarProps) {
         )}
 
         <button
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          onClick={() => {
+            setTheme(theme === "dark" ? "light" : "dark");
+            onAction?.();
+          }}
           className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
         >
           {theme === "dark" ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}

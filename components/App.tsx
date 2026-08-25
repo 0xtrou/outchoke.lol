@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TopBar } from "@/components/TopBar";
 import { StageSidebar } from "@/components/StageSidebar";
-import { DrawerNav } from "@/components/Nav";
 import { Feed } from "@/components/Feed";
 import { Leaderboard } from "@/components/Leaderboard";
 import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
@@ -462,7 +461,11 @@ export function App({
                   <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">menu</span>
                   <button onClick={() => setMenuOpen(false)} className="text-xs font-bold text-muted-foreground">close ✕</button>
                 </div>
-                <DrawerNav onAction={() => setMenuOpen(false)} />
+                <StageSidebar
+                  stats={engine.stats ?? undefined}
+                  mobile
+                  onAction={() => setMenuOpen(false)}
+                />
               </div>
             </div>
           )}

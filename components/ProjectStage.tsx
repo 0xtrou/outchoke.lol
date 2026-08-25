@@ -9,6 +9,7 @@ import { RankBadge } from "@/components/RankBadge";
 import { Logo } from "@/components/Logo";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
+import { Button } from "@/components/ui/button";
 import { TIERS } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 import type { RankedProject } from "@/lib/types";
@@ -184,10 +185,9 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               </div>
             )}
           </div>
-        </div>
 
           {/* timeframe selector */}
-          <div className="glass mx-auto mb-2 mt-1 flex w-fit rounded-full border p-0.5">
+          <div className="glass mx-auto mb-2 mt-1 flex w-fit shrink-0 rounded-full border p-0.5">
             {TFS.map(([label, val]) => (
               <button
                 key={val}
@@ -202,15 +202,16 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="absolute -right-14 bottom-10 z-[300] flex w-40 flex-col items-stretch gap-2 max-sm:-right-2 max-sm:bottom-16 max-sm:right-2">
+      <div className="absolute -right-14 bottom-10 z-[300] flex w-40 flex-col items-stretch gap-2 max-sm:-right-2 max-sm:bottom-16 max-sm:right-2">
           <Button
             size="lg"
             onClick={() => {
               onEngage(project.id, 1, "pump");
               onPump(project);
             }}
-            className="pump-pulse h-13 rounded-full text-base font-black uppercase tracking-tight"
+            className="pump-pulse h-13 rounded-full border-2 border-primary bg-primary text-black shadow-lg shadow-primary/25 hover:bg-primary/90 dark:text-black text-base font-black uppercase tracking-tight"
           >
             pump it 💸
           </Button>
@@ -223,22 +224,21 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               onSpark(project, x, y, false);
             }}
             onClick={() => setChokeOpen(true)}
-            className="glass flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-hot/60 bg-hot/15 py-3 transition-transform duration-75 active:scale-95"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-hot bg-hot px-3 py-3 text-black shadow-lg shadow-hot/25 transition-transform duration-75 hover:bg-hot/90 active:scale-95"
             aria-label={`choke ${project.name} — push its price down`}
           >
-            <Hand className="size-5 text-hot" aria-hidden />
+            <Hand className="size-5" aria-hidden />
             <span className="text-xs font-black uppercase tracking-widest">choke</span>
           </button>
           <button
             onClick={() => setShareOpen(true)}
-            className="glass flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-primary/50 bg-primary/10 py-3 transition-transform duration-75 active:scale-95"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-primary bg-primary px-3 py-3 text-black shadow-lg shadow-primary/25 transition-transform hover:bg-primary/90 active:scale-95"
             aria-label={`share ${project.name}`}
           >
-            <Share2 className="size-5 text-primary" aria-hidden />
+            <Share2 className="size-5" aria-hidden />
             <span className="text-xs font-black uppercase tracking-widest">share</span>
           </button>
         </div>
-      </div>
 
       {shareOpen && <ShareSheet project={project} onClose={() => setShareOpen(false)} />}
       <ChokeModal project={project} open={chokeOpen} onOpenChange={setChokeOpen} onEngage={onEngage} />
