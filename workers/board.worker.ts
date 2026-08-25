@@ -37,8 +37,17 @@ interface FoldResult {
 
 let board: RankedProject[] = [];
 
+function score(p: RankedProject): number {
+  return (p.clicks ?? 0) * 3 + (p.views ?? 0) + (p.linkClicks ?? 0) + (p.pumpOpens ?? 0);
+}
+
+/** Mirrors board(): usd desc, weighted engagement desc, created asc. */
 function rankSort(a: RankedProject, b: RankedProject) {
-  return b.usdCents - a.usdCents || a.createdAt - b.createdAt;
+  return (
+    b.usdCents - a.usdCents ||
+    score(b) - score(a) ||
+    a.createdAt - b.createdAt
+  );
 }
 
 /** Identity-preserving re-rank: unchanged ranks keep object identity so
