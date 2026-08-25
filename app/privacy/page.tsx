@@ -40,6 +40,12 @@ export default function PrivacyPage() {
           ?ref= project that brought a visitor here, if any.
         </li>
         <li>
+          <strong>Consent flags (on your device only)</strong> — whether you accepted the
+          current terms version, or declined the consent dialog. A decline blocks the
+          arena on that device permanently: ranks page only, no voting, donating, or
+          submitting.
+        </li>
+        <li>
           <strong>IP address</strong> — every vote and choke receipt keeps the IP it came
           from, in a raw server-side ledger used for abuse prevention, audit,
           and rate limiting. Never shown publicly, never sold, never used to
@@ -71,7 +77,7 @@ export default function PrivacyPage() {
 
       <h2>Your controls</h2>
       <ul>
-        <li>Clear localStorage (client id, theme, referral) at any time from your browser.</li>
+        <li>Stored preferences (theme, client id, referral) live only in your browser and can be removed like any site data.</li>
         <li>
           Vote with a blank handle to stay anonymous; amounts and project totals remain
           public by design — a public leaderboard cannot honor deletion of a project&apos;s

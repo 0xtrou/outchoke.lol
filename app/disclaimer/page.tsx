@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "OUTCHOKE.LOL is an experiment. No refunds, no returns, no responsibility for financial loss. Not financial advice.",
+    "OUTCHOKE.LOL is an internet experiment, not a trading platform. All money is donation. Charts are toys. You are financially responsible for your own actions.",
   alternates: { canonical: "/disclaimer" },
 };
 
@@ -19,12 +19,41 @@ export default function DisclaimerPage() {
         promise of anything.
       </p>
 
-      <h2>No financial responsibility</h2>
+      <h2>Not a trading platform</h2>
       <p>
-        Every dollar spent here is a donation to keep a joke website running. We accept{" "}
-        <strong>no responsibility or liability for any financial loss</strong> — direct,
-        indirect, emotional, or inherited — resulting from money spent on this site. If
-        spending $500 on a whale emoji would hurt, do not spend $500 on a whale emoji.
+        This site is <strong>not a trading platform, exchange, brokerage, marketplace,
+        or investment product</strong>. There is nothing here to buy, sell, trade,
+        hold, withdraw, or redeem — no coins, no shares, no assets, no positions.
+        No market exists on this site and none can be created from it. If you
+        arrived expecting to trade something, you are in the wrong place: the only
+        thing that ever moves on OUTCHOKE.LOL is a donation number on a public joke
+        leaderboard.
+      </p>
+
+      <h2>Every dollar is a donation</h2>
+      <p>
+        Every dollar spent here is a voluntary donation to keep a joke website
+        running. Nothing of financial value is exchanged in return, ever.
+      </p>
+
+      <h2>The charts are toys</h2>
+      <p>
+        The candles, tickers, and chart-looking graphics are{" "}
+        <strong>decoration for fun</strong>, drawn from donation history. They are
+        not market data, they contain no bid/ask/spread/order book, and there is no
+        price discovery because there is no price. A candle going up means people
+        donated — nothing more. Nothing shown can be traded anywhere by anyone.
+      </p>
+
+      <h2>You are financially responsible for your actions</h2>
+      <p>
+        By using this site you consent to this plainly: <strong>you are 100%
+        financially responsible for your own actions here</strong>. Your decision to
+        spend, how much you spend, and why you spend it — all yours, all on you. We
+        accept <strong>no responsibility or liability for any financial loss</strong>{" "}
+        — direct, indirect, emotional, or inherited — resulting from money spent on
+        this site. If spending $500 on a whale emoji would hurt, do not spend $500
+        on a whale emoji.
       </p>
 
       <h2>No refunds</h2>
@@ -37,8 +66,16 @@ export default function DisclaimerPage() {
       <h2>Not financial advice</h2>
       <p>
         Nothing here is financial, investment, trading, or gambling advice. Ranks,
-        charts, and vote effects are cosmetic entertainment. A candle going up means
-        people donated — nothing more.
+        charts, and vote effects are cosmetic entertainment.
+      </p>
+
+      <h2>If you decline consent</h2>
+      <p>
+        The consent dialog at first load is how you accept these rules. If you
+        decline it instead, you are blocked from the arena permanently: the ranks
+        page remains visible read-only, but no voting, donating, submitting, or any
+        money feature will ever be available to you on this device. Declining is
+        final and cannot be undone through the product.
       </p>
 
       <h2>18+</h2>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const LEGAL_UPDATED = "2026-08-24";
+export const LEGAL_UPDATED = "2026-08-25";
 
 /** Shared shell for the legal pages. Same energy as the app, but the words
  *  are plain and binding — this is the page a payment dispute lands on. */

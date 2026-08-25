@@ -151,7 +151,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <DetailsActions project={p} />
 
       <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
-        votes are donations. no refunds. 18+. experiment — no financial responsibility.{" "}
+        internet experiment · not a trading platform · votes are donations — final,
+        no refunds · charts are toys · 18+ · u are financially responsible for ur
+        own actions.{" "}
         <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
         <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
         <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>

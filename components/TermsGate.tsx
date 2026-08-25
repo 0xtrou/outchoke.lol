@@ -123,10 +123,12 @@ export function TermsGate() {
           >
             {checked ? "✓" : ""}
           </span>
-          i read all three. this is an internet experiment, not a trading platform.
-          every dollar is a voluntary leaderboard donation — final, non-refundable.
-          charts are decoration for fun. i am 100% financially responsible for my own
-          actions.
+          i read + accept the terms of service, privacy policy &amp; disclaimer in
+          full. i confirm i am 18 or older and legally eligible to use this
+          platform. this is an internet experiment, not a trading platform. every
+          dollar is a voluntary leaderboard donation — final, non-refundable.
+          charts are decoration for fun. i am 100% financially responsible for my
+          own actions.
         </button>
 
         <Button

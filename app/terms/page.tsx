@@ -131,8 +131,11 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
-          <strong>If you accept</strong>, you get the full arena: feed, charts, votes,
-          chokes, and every money feature.
+          <strong>If you accept</strong>, you declare and confirm that you are at
+          least 18 years old, that you are legally eligible to use this platform
+          under the laws that apply to you, and that you accept every part of these
+          terms, the privacy policy, and the disclaimer. You get the full arena:
+          feed, charts, votes, chokes, and every money feature.
         </li>
         <li>
           <strong>If you decline</strong>, you are blocked from the arena permanently:

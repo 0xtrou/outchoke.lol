@@ -170,6 +170,14 @@ export function App({
     }
   }, [activeId, view]);
 
+  // Declined users: direct hits on feed URLs (/p/{id}) bounce to /ranks.
+  useEffect(() => {
+    if (!declined) return;
+    if (window.location.pathname.startsWith("/p/")) {
+      router.replace("/ranks");
+    }
+  }, [declined, router]);
+
   // Vote-flow tracking: returning from /success with ?voted=id scrolls the
   // feed straight to the project they just pumped — nobody gets lost.
   useEffect(() => {
