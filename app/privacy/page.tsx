@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public vote records, and nothing about your payment.",
+    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public vote records — and publicly available info only for user-submitted sites, with no liability for submission accuracy.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -31,6 +31,19 @@ export default function PrivacyPage() {
           &quot;anon&quot;.
         </li>
         <li>
+          <strong>If you donate: truncated email + one-way hash</strong> — Polar tells us
+          the email attached to your checkout. We keep only (a) a one-way hash of it,
+          which becomes your private donor-page address, and (b) a truncated form like{" "}
+          <strong>j***@gmail.com</strong>, shown on leaderboards and feeds. Your full
+          email is never written to our database and never displayed. If you set a
+          handle, that shows next to the truncated email instead.
+        </li>
+        <li>
+          <strong>Donor page data</strong> — your aggregated totals (amount voted, vote
+          count, last tier, last donation time) and the list of projects you funded.
+          Public by design, same as the board itself.
+        </li>
+        <li>
           <strong>Public vote records</strong> — for every paid vote: the project, the
           tier, the amount, and the time. These power the leaderboard and charts and
           are visible to everyone. That is the point of the site.
@@ -53,10 +66,40 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h2>Project submissions — public info only</h2>
+      <p>
+        Every project listed on this leaderboard enters it through a{" "}
+        <strong>voluntary user submission</strong>: the submitter provides the
+        domain (and optionally a name, tagline, or emoji), and we may read
+        publicly available information from that domain — such as its page title,
+        meta description, or favicon — to fill in the listing. We collect{" "}
+        <strong>publicly available information only</strong>. We never access
+        private pages, authenticated content, paywalled material, or anything a
+        site did not already publish openly to the entire internet.
+      </p>
+      <p>
+        <strong>
+          Legal declaration: all submitted project information is provided by
+          third-party submitters, not by us. We do not verify, edit for accuracy,
+          monitor continuously, or endorse any submission. We expressly disclaim
+          — and accept no liability whatsoever for — the accuracy, truthfulness,
+          completeness, legality, ownership, or fitness of any user-submitted
+          content, including the identity of the submitter and their right to
+          submit that domain.
+        </strong>{" "}
+        A listing is a pointer to something someone asked us to rank. It is not
+        our statement, our recommendation, or our claim about any site, person,
+        or product. If you believe a submission is false, infringing, or
+        unlawful, contact us: we may investigate and remove it at our sole
+        discretion, but we are under no obligation to pre-screen and no warranty
+        of removal is given.
+      </p>
+
       <h2>What we never store</h2>
       <ul>
         <li>Card numbers, bank details, or full payment credentials — these go directly to Polar, never to us.</li>
         <li>Passwords or accounts — the site has no login system.</li>
+        <li>Your full email address — we keep only the truncated display form and a one-way hash.</li>
         <li>Tracking cookies or advertising identifiers.</li>
       </ul>
 

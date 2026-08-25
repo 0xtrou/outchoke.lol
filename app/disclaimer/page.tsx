@@ -78,6 +78,26 @@ export default function DisclaimerPage() {
         final and cannot be undone through the product.
       </p>
 
+      <h2>User-submitted content</h2>
+      <p>
+        Every project on this board was put there by a third-party submitter, and
+        the listing details (name, domain, description) are either typed by that
+        submitter or read from the <strong>publicly available pages</strong> of
+        the submitted site — nothing private is ever collected.
+      </p>
+      <p>
+        <strong>
+          Serious legal declaration: we do not verify, fact-check, endorse, or
+          continuously monitor any user submission. We accept no liability
+          whatsoever for the accuracy, truthfulness, completeness, legality, or
+          ownership of submitted content, and we make no representation that any
+          listing describes its site correctly or that the submitter had any
+          right to submit it. Anyone acting on information in a listing does so
+          entirely at their own risk.
+        </strong>{" "}
+        Report a bad submission and we may remove it at our sole discretion.
+      </p>
+
       <h2>18+</h2>
       <p>
         Payments are restricted to adults (18+) only. By paying, you confirm you are an

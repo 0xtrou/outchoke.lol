@@ -156,11 +156,31 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>9. Submissions, embeds and backlinks</h2>
+      <h2>9. Submissions, embeds and backlinks — public info, zero accuracy liability</h2>
       <p>
         Submitting a project grants us permission to display its name, domain, and
-        public stats on the leaderboard. Embed badges and links are provided as-is; we
-        give no SEO guarantee or referral-performance guarantee of any kind.
+        public stats on the leaderboard. To build a listing we may read{" "}
+        <strong>publicly available information only</strong> from the submitted
+        domain (page title, meta description, favicon). We never access private,
+        authenticated, or paywalled content.
+      </p>
+      <p>
+        <strong>
+          Binding declaration: all project information on this site originates
+          from voluntary third-party submissions. We act as a passive host of
+          that data. We do not verify, warrant, or continuously monitor the
+          accuracy, truthfulness, completeness, legality, or ownership of any
+          submission, and we accept no liability whatsoever for any error in,
+          misrepresentation in, or consequence of relying on user-submitted
+          content.
+        </strong>{" "}
+        Anyone relying on a listing does so at their own risk. Claims of
+        inaccurate or infringing submissions may be sent to us; removal is at our
+        sole discretion and not guaranteed.
+      </p>
+      <p>
+        Embed badges and links are provided as-is; we give no SEO guarantee or
+        referral-performance guarantee of any kind.
       </p>
 
       <h2>10. Availability &amp; changes</h2>
