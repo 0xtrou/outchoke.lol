@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { ipHash } from "./ratelimit";
 import { store } from "./store";
 
 const WINDOW_SEC = 6 * 60 * 60;
@@ -11,14 +11,14 @@ const WINDOW_SEC = 6 * 60 * 60;
 export async function countView(projectId: string, ip: string): Promise<void> {
   if (!projectId || !ip || ip === "unknown") return;
   try {
-    const ipHash = createHash("sha256").update(`outchoke:${ip}`).digest("hex").slice(0, 24);
+    const hash = ipHash(ip);
     const windowBucket = Math.floor(Date.now() / (WINDOW_SEC * 1000));
     await store.recordMetric(
       projectId,
       "view",
       1,
-      ipHash,
-      `vw:${ipHash}:${projectId}:${windowBucket}`
+      hash,
+      `vw:${hash}:${projectId}:${windowBucket}`
     );
   } catch {
     /* views are best-effort — never break a render over them */
