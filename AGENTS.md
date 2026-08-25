@@ -1,0 +1,82 @@
+# AGENTS.md — OUTCHOKE.LOL
+
+Meta-leaderboard for the meme-SaaS wave: projects get listed (any root domain), users **PUMP** them with real USD (Polar) and **CHOKE** them down (captcha-gated counter-action). TikTok vertical feed, TikTok-live effects, live SSE everything, klinecharts $/choke candles. Degen lowercase copy everywhere — match the tone.
+
+- **Prod**: https://outchoke.vercel.app (Vercel project `outchoke`, owner `khangtd09s-projects`)
+- **Repo**: `git@github.com:0xtrou/outchoke.lol.git` (private), branch `main`
+- **Local dir**: `~/Workspace/Cabin/outdoor.lol` (folder kept the old name — filesystem only, don't rename casually)
+
+## Commands
+
+```bash
+bun run dev            # dev on :3000 (user's preference — NOT npm run dev)
+npm run build          # production build (turbopack)
+bunx tsc --noEmit      # typecheck gate — always run before commit
+vercel --prod --yes    # deploy (CLI logged in as khangtd09)
+```
+
+### Build/dev gotcha (recurring)
+`npm run build` while dev is running **clobbers the shared `.next`** → phantom "module not found" errors, dead HMR, silently stale CSS/JS. Fix pattern:
+```bash
+pkill -f "next dev"; pkill -f "next-server"; rm -rf .next
+# then either build or (nohup bun run dev >/tmp/outdoor-dev.log 2>&1 &)
+```
+If something renders wrong for no reason, do this FIRST before debugging.
+
+## Stack
+
+Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Upstash Redis REST (raw fetch pipeline, no SDK) · Polar (raw fetch, no SDK). Zero other runtime deps.
+
+## Architecture map
+
+| Area | Files |
+|---|---|
+| Store (dual-backend: Redis or in-memory demo) | `lib/store.ts` — `globalThis.__outdoorMem` singleton; demo generator (crash-proof tick) |
+| Raw receipts ledger (source of truth, IP-stamped) | `lib/receipts.ts` |
+| Worker: folds receipts → totals reconcile + prebuilds candle cache | `app/api/worker/route.ts`, `vercel.json` cron (daily 3am — Hobby limit; sweep also piggybacks `app/api/projects/route.ts` every 5min) |
+| OHLCV standard endpoint (klinecharts-native) | `app/api/ohlcv/route.ts`, cache/dirty in `lib/candlestore.ts`, builders in `lib/candles.ts` (volume forward-filled) |
+| Choke flow: captcha → verify → confirm → visit site → reload, 30s/IP cooldown | `app/api/choke/route.ts`, `app/api/choke/verify/route.ts`, `components/ChokeModal.tsx` |
+| Board engine (Web Worker — all fold/rank/ticker/stats compute off-thread) | `workers/board.worker.ts`, `hooks/useBoardEngine.ts` (main-thread fallback watchdog — a blocked worker must never blank the app) |
+| Realtime | `app/api/stream/route.ts` (SSE) + `app/api/events` fallback, `hooks/useLive.ts`, events in `lib/events.ts` (ts = ms*1024+counter) |
+| Payments | `lib/polar.ts` (checkout + Standard-Webhooks HMAC verify), `app/api/checkout`, `app/api/webhook/polar` |
+| Domains | `lib/validate.ts` — ANY TLD allowed, normalized to ROOT domain (`www.` stripped, multi-suffix list for co.uk etc.), unique per root at submit |
+| Site URL | `lib/site.ts` — `NEXT_PUBLIC_APP_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → localhost. No hardcoded prod domain. |
+| Logos | `app/api/logo/[id]` — s2 → DuckDuckGo ip3 → favicon.ico → brand-tile SVG (never 404s). Tile glass uses `lib`-side %-padding ON THE CHILD (parent-relative %-padding blew up small tiles — see gotchas). |
+
+UI: `components/App.tsx` (root client; SEO head sync effect, FX dispatch only), `Feed.tsx` (snap scroll + custom rAF-tween pager, mobile liquid-glass swipe hint), `ProjectSlide.tsx` (chart 19vh, yHeadroom 3), `Candles.tsx` (one chart component everywhere; fullscreen = native API + body-portaled overlay for iOS), `Leaderboard.tsx` (ranks page; IndexPanel stat strip + search pill), `TopBar.tsx` (mobile = logo + viewers + hamburger only; everything else lives in the left `Nav.tsx` drawer), `ActivityTicker.tsx` (bottom-left, bottom-to-top, 3 mobile/4 desktop), `Ticker.tsx` (top marquee, transform-only wave/money animations).
+
+## Security model — DO NOT TOUCH (fail-closed by design)
+
+- Votes credit **only** from `POST /api/webhook/polar`: Standard-Webhooks HMAC-SHA256 (dual `whsec_` key forms, timing-safe), ±5min replay window, SADD idempotency on checkout id, amounts re-derived from server tier config.
+- Chokes credit **only** through `/api/choke` with a one-time proof from `/api/choke/verify`; per-IP 30s cooldown (Redis SET NX).
+- CSP (prod only): `worker-src 'self' blob:` is REQUIRED (Next bundles workers as blob:) — removing it blanks the feed. `connect-src 'self'` — browser never talks to Polar.
+- Rate limits in `lib/ratelimit.ts` (Redis fixed-window, memory fallback).
+
+## Env / deploy state
+
+`.env.example` is accurate and annotated. Current prod state: **demo mode** — no env vars set on Vercel yet. Demo mode on serverless = **per-Lambda-instance in-memory state** → user actions/credits may not show across instances. The fix (not a code change) is:
+
+1. Upstash Redis (free) → `vercel env add UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` → shared state, everything live.
+2. Polar sandbox (sandbox.polar.sh): 6 one-time products $1/$3/$10/$25/$100/$500, access token, webhook endpoint `https://outchoke.vercel.app/api/webhook/polar` (events `checkout.created`+`checkout.updated`, copy `whsec_`) → `POLAR_API_BASE=https://sandbox-api.polar.sh/v1`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCTS` JSON map. Prod later: drop `POLAR_API_BASE`, swap the other three.
+3. `NEXT_PUBLIC_APP_URL=https://outchoke.lol` when the custom domain is attached.
+4. Optional `WORKER_SECRET` guards manual POST /api/worker.
+
+Vercel Hobby: crons limited to daily → vercel.json uses `0 3 * * *`; the /api/projects piggyback sweep keeps reconciliation fresh. On Pro, restore `* * * * *`.
+
+## Gotchas learned the hard way
+
+- **`content-visibility` ancestors make `position:fixed` relative to the slide box** — the iOS chart fullscreen overlay must stay portaled to `document.body`.
+- **Tailwind %-padding resolves against the parent's width** — never put `p-[x%]` on size-constrained tiles; pad the child (see `Logo`).
+- klinecharts v10: no `applyNewData` — `setDataLoader`; symbol must be a full identity `projectId:metric:tf` at init; dispose synchronously via cached module; `overrideYAxis({ gap, createRange })` is the knob for edge padding / headroom; no built-in fullscreen (native API + portal overlay).
+- Next hoists metadata into `<body>` after hydration — client SEO sync must `document.querySelector`, not `document.head`.
+- zsh doesn't word-split `$var` — `for f in $FILES` breaks sed sweeps; use a while-read loop.
+- Playwright MCP needs Chrome at `/Applications/Google Chrome.app` — not installed; use project-local `node_modules/playwright` scripts instead (QA scripts historically in `/tmp/qa/*.mjs`, chromium from `~/Library/Caches/ms-playwright`).
+- Mobile emulation QA: `newContext({ viewport, isMobile, hasTouch, colorScheme: "dark" })`; force iOS chart-overlay path with `addInitScript(() => { Element.prototype.requestFullscreen = undefined })`.
+- Prod demo mode quirk: `/api/stream` + `/api/events` call `store.ensureInit()` so each instance runs its own demo generator — keep that.
+
+## Conventions
+
+- Copy: lowercase degen ("money talks · .lol walks", "prove you have hands"), NO refunds/18+ disclaimers intact on legal pages. `🫳` is the brand glyph (was ⛰️ pre-rename).
+- Rebrand happened: outdoor.lol → outchoke.lol everywhere (storage keys `outchoke-*`, UA `outchoke.lol-crawler`).
+- Commit style: conventional-ish one-liners. Push after commit; user tests on the Vercel URL, so **deploy after meaningful changes** (`vercel --prod --yes`).
+- QA before shipping: `bunx tsc --noEmit`, then a playwright probe for anything visual; clean build (`rm -rf .next`) before deploys when dev was running.
