@@ -155,21 +155,6 @@ export function App({
     }
   }, [activeId, view]);
 
-  // Slide-impression views: dwell ≥2s on a slide = one view report. The
-  // server dedupes per IP+project (30min), so this can only ever add a
-  // genuinely fresh viewer to the wave counter.
-  useEffect(() => {
-    if (view !== "feed" || !activeId) return;
-    const t = setTimeout(() => {
-      void fetch("/api/view", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: activeId }),
-      }).catch(() => {});
-    }, 2000);
-    return () => clearTimeout(t);
-  }, [activeId, view]);
-
   // Vote-flow tracking: returning from /success with ?voted=id scrolls the
   // feed straight to the project they just pumped — nobody gets lost.
   useEffect(() => {
