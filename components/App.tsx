@@ -15,6 +15,7 @@ import { TermsGate, termsAccepted } from "@/components/TermsGate";
 import { Ticker } from "@/components/Ticker";
 import { SearchBox } from "@/components/SearchBox";
 import { useLive } from "@/hooks/useLive";
+import { emitChokeConfirmed } from "@/lib/chokeWatch";
 import { useBoardEngine } from "@/hooks/useBoardEngine";
 import { blip, buzz } from "@/lib/sfx";
 import { tickChart } from "@/lib/chartTick";
@@ -230,6 +231,9 @@ export function App({
   // back as one batched commit. Nothing heavy runs on the UI thread.
   const handleEvent = useCallback(
     (e: LiveEvent) => {
+      if (e.type === "clicks" && e.forClient) {
+        emitChokeConfirmed(e.forClient);
+      }
       if (e.type === "vote") {
         fxRef.current?.gift(e.tier ?? "spice");
         if (e.forClient && e.forClient === clientIdRef.current) {

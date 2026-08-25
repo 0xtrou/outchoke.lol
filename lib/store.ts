@@ -27,6 +27,7 @@ interface BoardRow {
   link_clicks: number | null;
   pump_opens: number | null;
   ref_cents: number | null;
+  engagement_score: number | null;
   rank: number;
 }
 
@@ -53,6 +54,7 @@ function toRanked(r: BoardRow): RankedProject {
     refCents: Number(r.ref_cents ?? 0),
     rank: Number(r.rank),
     engagements: votes + chokes + linkClicks + pumpOpens,
+    engagementScore: Number(r.engagement_score ?? 0),
   };
 }
 
@@ -180,13 +182,15 @@ export const store = {
     proof: string,
     projectId: string,
     ip: string,
-    cooldownSec: number
+    cooldownSec: number,
+    clientId = ""
   ): Promise<{ ok: boolean; code?: string; url?: string; retryAfter?: number }> {
     return rpc("choke_consume", {
       p_proof: proof,
       p_project: projectId,
       p_ip_hash: ipHash(ip),
       p_cooldown_sec: cooldownSec,
+      p_client_id: clientId,
     });
   },
 

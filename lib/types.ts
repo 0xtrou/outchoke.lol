@@ -29,7 +29,8 @@ export interface Totals {
 
 export interface RankedProject extends Project, Totals {
   rank: number; // 1-based, by usd desc then createdAt asc
-  engagements?: number; // votes + taps + link clicks + pump opens
+  engagements?: number; // votes + taps + link clicks + pump opens (display)
+  engagementScore?: number; // chokes*3 + views + links + pumps — rank tiebreak
 }
 
 export type LiveEventType =

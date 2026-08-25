@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Skull } from "lucide-react";
 import { toast } from "sonner";
+import { watchChoke } from "@/lib/chokeWatch";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +20,14 @@ interface ChokeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onEngage?: (projectId: string, delta?: number) => void;
+}
+
+function getClientIdSafe(): string {
+  try {
+    return localStorage.getItem("outchoke-client") ?? "";
+  } catch {
+    return "";
+  }
 }
 
 interface Quiz {
@@ -102,12 +111,28 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     };
     add("projectId", project.id);
     if (proof) add("proof", proof);
+    add("clientId", getClientIdSafe());
     document.body.appendChild(form);
     form.submit();
     form.remove();
+
+    // Confirmation comes from the live feed: our own clicks event carries
+    // forClient=clientId. Silence after 8s = it didn't land (cooldown race,
+    // stale proof). Either way the popup is already on the victim's site.
+    const clientId = getClientIdSafe();
+    let confirmed = false;
+    const unwatch = watchChoke(clientId, () => {
+      confirmed = true;
+      toast.success(`choked ${project.name}. price feels it. 🫳`);
+    });
+    setTimeout(() => {
+      unwatch();
+      if (!confirmed) toast.message("that choke didn't land — hands tired? solve again");
+    }, 8000);
+
     onEngage?.(project.id);
-    toast.success(`choked ${project.name}. visiting the victim… 🫳`);
-    setTimeout(() => onOpenChange(false), 600);
+    toast.info(`visiting ${project.name}… 🫳`);
+    setTimeout(() => onOpenChange(false), 900);
   }
 
   const busy = stage === "sending";

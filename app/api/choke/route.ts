@@ -1,5 +1,6 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
+import { sanitizeClientId } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
@@ -47,13 +48,14 @@ export async function GET(req: Request) {
 async function runChoke(
   projectId: string,
   proof: string,
-  ip: string
+  ip: string,
+  clientId: string
 ): Promise<ChokeOutcome> {
   if (!projectId || typeof projectId !== "string" || !proof || typeof proof !== "string") {
     return { ok: false, code: "broken", message: "bad body", status: 400 };
   }
 
-  const out = await store.consumeChoke(proof, projectId, ip, COOLDOWN_SEC);
+  const out = await store.consumeChoke(proof, projectId, ip, COOLDOWN_SEC, clientId);
   if (out.code === "tired") {
     return {
       ok: false,
@@ -74,6 +76,7 @@ export async function POST(req: Request) {
   const contentType = req.headers.get("content-type") ?? "";
   const isForm = contentType.includes("form");
   let projectId = "";
+  let clientId = "";
 
   try {
     let proof = "";
@@ -81,13 +84,15 @@ export async function POST(req: Request) {
       const fd = await req.formData();
       projectId = String(fd.get("projectId") ?? "");
       proof = String(fd.get("proof") ?? "");
+      clientId = sanitizeClientId(String(fd.get("clientId") ?? ""));
     } else {
-      const body = (await req.json().catch(() => ({}))) as { projectId?: string; proof?: string };
+      const body = (await req.json().catch(() => ({}))) as { projectId?: string; proof?: string; clientId?: string };
       projectId = body.projectId ?? "";
       proof = body.proof ?? "";
+      clientId = sanitizeClientId(body.clientId ?? "");
     }
 
-    const out = await runChoke(projectId, proof, ip);
+    const out = await runChoke(projectId, proof, ip, clientId);
 
     if (!isForm) {
       if (!out.ok) {
