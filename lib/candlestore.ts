@@ -56,7 +56,9 @@ export async function computeCandles(
     ]);
     return buildRatioCandles(
       usd.map((b) => ({ t: b.bucket * 1000, c: b.s })),
-      taps.map((b) => ({ t: b.bucket * 1000, c: b.n })),
+      // choke MASS lives in s (Σ payload.n); n is just receipt row count —
+      // bulk-n seed receipts made n ≠ s and silently broke the ratio.
+      taps.map((b) => ({ t: b.bucket * 1000, c: b.s })),
       tf
     );
   }
