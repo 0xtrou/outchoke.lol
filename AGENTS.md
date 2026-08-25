@@ -3,7 +3,14 @@
 Meta-leaderboard for the meme-SaaS wave: projects get listed (any root domain), users **PUMP** them with real USD (Polar) and **CHOKE** them down (captcha-gated counter-action). TikTok vertical feed, TikTok-live effects, live SSE everything, klinecharts $/choke candles. Degen lowercase copy everywhere — match the tone.
 
 - **Storage**: Supabase Postgres ONLY (`supabase/` — see supabase/AGENTS.md). No Redis, no demo mode. Day-one board = seed.sql rows; `purge_seeds()` before launch.
-- **Prod**: https://outchoke.vercel.app (Vercel project `outchoke`, owner `khangtd09s-projects`)
+- **Prod**: https://outchoke.vercel.app — canonical alias, manually pointed at the latest production deployment. Vercel project is named `outdoor.lol` (renamed from `outchoke`; owner `khangtd09s-projects`), so its auto subdomain is `outdoorlol.vercel.app` and every deploy re-aliases there automatically.
+- **Deploy gotcha — alias drift**: after any `vercel --prod`, re-point the brand alias or it keeps serving a stale build:
+  ```bash
+  vercel alias set "$(vercel ls | grep Production | head -1 | awk '{print $4}' | xargs basename 2>/dev/null || echo <deployment-url>)" outchoke.vercel.app
+  # simpler: copy the newest 'Production / Ready' deployment URL from `vercel ls`, then:
+  vercel alias set <newest-prod-deployment-url> outchoke.vercel.app
+  ```
+  `outchoke-khangtd09s-projects.vercel.app` was removed as redundant; `outdoorlol-git-main-*` stays (branch previews). `outchoke.lol` custom domain is NOT bound yet.
 - **Repo**: `git@github.com:0xtrou/outchoke.lol.git` (private), branch `main`
 - **Local dir**: `~/Workspace/Cabin/outdoor.lol` (folder kept the old name — filesystem only, don't rename casually)
 
