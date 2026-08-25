@@ -47,7 +47,7 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
 
 interface LeaderboardProps {
   projects: RankedProject[];
-  onPump: (p: RankedProject) => void;
+  onPump?: (p: RankedProject) => void;
   compact?: boolean; // right-rail panel on desktop
 }
 
@@ -66,7 +66,7 @@ interface RowProps {
   p: RankedProject;
   leaderCents: number;
   total: number;
-  onPump: (p: RankedProject) => void;
+  onPump?: (p: RankedProject) => void;
   registerRow: (id: string, el: HTMLElement | null) => void;
 }
 
@@ -148,19 +148,21 @@ const LeaderboardRow = memo(function LeaderboardRow({
             {gap > 0 && ` · -$${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
           </div>
         </div>
-        <button
-          onClick={() => onPump(p)}
-          className="shrink-0 rounded-full bg-primary p-2 text-black transition-transform active:scale-90"
-          aria-label={`pump ${p.name}`}
-        >
-          <Gift className="size-3.5" strokeWidth={2.5} />
-        </button>
+        {onPump && (
+          <button
+            onClick={() => onPump(p)}
+            className="shrink-0 rounded-full bg-primary p-2 text-black transition-transform active:scale-90"
+            aria-label={`pump ${p.name}`}
+          >
+            <Gift className="size-3.5" strokeWidth={2.5} />
+          </button>
+        )}
       </div>
     </li>
   );
 });
 
-function Podium({ projects, onPump }: { projects: RankedProject[]; onPump: (p: RankedProject) => void }) {
+function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: RankedProject) => void }) {
   const [first, second, third] = projects;
   if (!first) return null;
   const cols: Array<{ p?: RankedProject; height: string; medal: string; label: string }> = [
@@ -172,12 +174,13 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump: (p: R
     <div className="mb-2 flex shrink-0 items-end justify-center gap-2">
       {cols.map(({ p, height, medal, label }, i) =>
         p ? (
-          <button
-            key={p.id}
-            onClick={() => onPump(p)}
-            className="group flex w-1/3 max-w-36 flex-col items-center"
-            aria-label={`pump ${p.name}`}
-          >
+          onPump ? (
+            <button
+              key={p.id}
+              onClick={() => onPump(p)}
+              className="group flex w-1/3 max-w-36 flex-col items-center"
+              aria-label={`pump ${p.name}`}
+            >
             <span className={cn("mb-0.5", label === "1" ? "text-xl" : "text-base")} aria-hidden>
               {medal}
             </span>
@@ -205,7 +208,41 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump: (p: R
             >
               #{label}
             </div>
-          </button>
+            </button>
+          ) : (
+            <div
+              key={p.id}
+              className="group flex w-1/3 max-w-36 flex-col items-center"
+            >
+              <span className={cn("mb-0.5", label === "1" ? "text-xl" : "text-base")} aria-hidden>
+                {medal}
+              </span>
+              <span className="mb-0.5 block">
+                <Logo
+                  projectId={p.id}
+                  emoji={p.emoji}
+                  alt={`${p.name} logo`}
+                  className={cn("h-9 w-9", label === "1" && "sm:h-11 sm:w-11")}
+                  emojiClassName="text-2xl leading-none"
+                />
+              </span>
+              <span className="mb-0.5 max-w-full truncate text-[11px] font-black uppercase tracking-tight">
+                {p.name}
+              </span>
+              <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
+                <CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+              </span>
+              <div
+                className={cn(
+                  "flex w-full items-start justify-center rounded-t-xl border-x-2 border-t-2 pt-0.5 text-[9px] font-black text-muted-foreground",
+                  height,
+                  label === "1" ? "border-primary/70 bg-primary/15" : "border-border bg-muted/40"
+                )}
+              >
+                #{label}
+              </div>
+            </div>
+          )
         ) : (
           <div key={`empty-${i}`} className="w-1/3 max-w-36" />
         )

@@ -4,8 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export const TERMS_VERSION = "2026-08-24";
+export const TERMS_VERSION = "2026-08-25";
 const KEY = "outchoke-terms-accepted";
+// Declining is NOT version-scoped: once out, always out (until the user
+// clears site storage themselves). A terms bump must not re-harass people
+// who already said no.
+const DECLINED_KEY = "outchoke-terms-declined";
 
 export function termsAccepted(): boolean {
   try {
@@ -15,13 +19,24 @@ export function termsAccepted(): boolean {
   }
 }
 
+/** Hard-decline flag: the user cancelled the gate — they get the ranks page
+ *  only, never the arena, and the gate never re-shows for them. */
+export function termsDeclined(): boolean {
+  try {
+    return localStorage.getItem(DECLINED_KEY) === "1";
+  } catch {
+    return false; // storage broken — fail open to the normal flow
+  }
+}
+
 /**
  * First-load legal gate. The app stays mounted (SEO/SSR content intact),
- * the overlay just blocks interaction until the user confirms. Re-arms
- * whenever the legal version bumps.
+ * the overlay just blocks interaction until the user confirms — or declines.
+ * Decline = hard block: ranks-only mode, no escape hatch in the UI.
  */
 export function TermsGate() {
   const [checked, setChecked] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
 
   function accept() {
     if (!checked) return;
@@ -31,6 +46,15 @@ export function TermsGate() {
       /* private mode — session-only gate */
     }
     window.dispatchEvent(new Event("outchoke-terms-accepted"));
+  }
+
+  function decline() {
+    try {
+      localStorage.setItem(DECLINED_KEY, "1");
+    } catch {
+      /* private mode — can't persist; nothing to block */
+    }
+    window.dispatchEvent(new Event("outchoke-terms-declined"));
   }
 
   return (
@@ -60,7 +84,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              📜 terms — what a vote buys, no refunds
+              📜 terms — votes are donations. final. no refunds.
               <span aria-hidden>↗</span>
             </Link>
           </li>
@@ -80,7 +104,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              ⚠️ disclaimer — experiment, 18+, no financial responsibility
+              ⚠️ disclaimer — experiment, not trading, charts are toys
               <span aria-hidden>↗</span>
             </Link>
           </li>
@@ -99,8 +123,10 @@ export function TermsGate() {
           >
             {checked ? "✓" : ""}
           </span>
-          i read all three. i understand votes are donations — final, non-refundable,
-          and i get exactly what the terms describe. nothing else.
+          i read all three. this is an internet experiment, not a trading platform.
+          every dollar is a voluntary leaderboard donation — final, non-refundable.
+          charts are decoration for fun. i am 100% financially responsible for my own
+          actions.
         </button>
 
         <Button
@@ -110,6 +136,15 @@ export function TermsGate() {
         >
           enter the arena 🫳
         </Button>
+
+        <button
+          onClick={() => (confirmOut ? decline() : setConfirmOut(true))}
+          className="mt-3 w-full text-center text-xs font-bold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          {confirmOut
+            ? "u sure? declining locks u out of the arena permanently — ranks page only. click again to confirm."
+            : "nah, i'm out — show me the ranks only"}
+        </button>
       </div>
     </div>
   );

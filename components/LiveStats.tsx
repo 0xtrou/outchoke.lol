@@ -40,37 +40,27 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
   const usd = (p.usdCents / 100).toLocaleString("en-US");
 
   return (
-    <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-      <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums text-primary">
-          💵<CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
-        </div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">usd voted</div>
-      </div>
-      <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums">⚡{p.votes.toLocaleString("en-US")}</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">votes</div>
-      </div>
-      <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums">🫳{p.clicks.toLocaleString("en-US")}</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">chokes</div>
-      </div>
-      <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums">👁{(p.views ?? 0).toLocaleString("en-US")}</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">views</div>
-      </div>
-      <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums">🫱{(p.engagements ?? 0).toLocaleString("en-US")}</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">engagements</div>
-      </div>
-      <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums">🔗{(p.linkClicks ?? 0).toLocaleString("en-US")}</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">links</div>
-      </div>
-      <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums">⚡{(p.pumpOpens ?? 0).toLocaleString("en-US")}</div>
-        <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">pumps</div>
-      </div>
+    <div className="mt-2 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+        {[
+          { icon: "💵", label: "usd voted", value: p.usdCents / 100, fmt: (n: number) => `$${n.toLocaleString("en-US")}`, primary: true },
+          { icon: "⚡", label: "votes", value: p.votes },
+          { icon: "🫳", label: "chokes", value: p.clicks },
+          { icon: "👁️", label: "views", value: p.views ?? 0 },
+          { icon: "🔗", label: "links", value: p.linkClicks ?? 0 },
+          { icon: "🚀", label: "pumps", value: p.pumpOpens ?? 0 },
+          { icon: "🫱", label: "engagements", value: p.engagements ?? 0 },
+        ].map((t) => (
+          <div
+            key={t.label}
+            className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-border/60 p-3 text-center"
+          >
+            <div className="text-xl leading-none">{t.icon}</div>
+            <div className={`text-2xl font-black tabular-nums ${t.primary ? "text-primary" : ""}`}>
+              <CountUp value={t.value} format={t.fmt ?? ((n: number) => n.toLocaleString("en-US"))} />
+            </div>
+            <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</div>
+          </div>
+        ))}
     </div>
   );
 }

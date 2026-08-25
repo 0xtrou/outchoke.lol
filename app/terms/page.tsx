@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "OUTCHOKE.LOL terms: votes are non-refundable donations to an entertainment experiment. Exactly what a purchase gets you.",
+    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. Votes are non-refundable donations. You are financially responsible for your own actions.",
   alternates: { canonical: "/terms" },
 };
 
@@ -14,12 +14,41 @@ export default function TermsPage() {
       <h2>1. What this is</h2>
       <p>
         OUTCHOKE.LOL (&quot;we&quot;, &quot;the house&quot;) is an internet experiment and
-        entertainment leaderboard that ranks websites by voluntary
-        contributions. It is a joke that accepts money. By using the site or sending a
-        payment, you accept these terms in full.
+        entertainment leaderboard that ranks websites by voluntary donations. It is a
+        joke that accepts money — nothing more.
+      </p>
+      <p>
+        <strong>
+          OUTCHOKE.LOL is not a trading platform, exchange, brokerage, marketplace,
+          investment product, savings product, or gambling service.
+        </strong>{" "}
+        There is no asset of any kind here: nothing to buy, sell, trade, hold,
+        withdraw, or redeem. No market exists on this site and none can be created
+        from it. By using the site or sending a payment, you accept these terms in
+        full.
       </p>
 
-      <h2>2. The payment flow — exactly what you get</h2>
+      <h2>2. Every dollar is a donation</h2>
+      <ul>
+        <li>
+          All money paid to this site is a <strong>voluntary donation</strong> to an
+          entertainment experiment. It buys one thing and one thing only: your chosen
+          project&apos;s number on a public novelty leaderboard goes up.
+        </li>
+        <li>
+          Donations are pooled solely to operate the experiment — hosting, payment
+          processing, and keeping the joke alive. No donor receives goods, services,
+          returns, or consideration beyond the cosmetic leaderboard effect described
+          below.
+        </li>
+        <li>
+          If you cannot afford to lose the entire amount with zero expectation of
+          getting anything back, do not donate. That is the honest summary of this
+          whole document.
+        </li>
+      </ul>
+
+      <h2>3. The payment flow — exactly what you get</h2>
       <p>
         When you buy a &quot;vote&quot;, here is the entire transaction, step by step, with
         nothing left out:
@@ -38,7 +67,7 @@ export default function TermsPage() {
         <li>
           <strong>After payment succeeds, and only then</strong>, your chosen project&apos;s
           total on the leaderboard increases by the exact tier amount, displayed
-          publicly (e.g. $25.00). Ranking is by total USD contributed; a higher total
+          publicly (e.g. $25.00). Ranking is by total USD donated; a higher total
           means a higher rank.
         </li>
         <li>
@@ -53,13 +82,26 @@ export default function TermsPage() {
         </li>
         <li>
           <strong>You do NOT receive:</strong> ownership, equity, tokens, credits,
-          digital assets, advertising rights of any contractual kind, prizes, payouts,
-          refunds, or any financial return whatsoever. A vote is a donation that moves a
-          number on a novelty leaderboard. That is the whole product.
+          digital assets, securities, advertising rights of any contractual kind,
+          prizes, payouts, refunds, or any financial return whatsoever. A vote is a
+          donation that moves a number on a novelty leaderboard. That is the whole
+          product.
         </li>
       </ul>
 
-      <h2>3. No refunds</h2>
+      <h2>4. The charts are toys</h2>
+      <p>
+        All charts, candles, tickers, and price-looking graphics on this site are{" "}
+        <strong>
+          decorative entertainment generated from donation history
+        </strong>
+        . They are not market data. They show no bid, ask, spread, order book, or
+        liquidity. There is no price discovery because there is no price. Nothing
+        displayed can be bought, sold, shorted, or traded anywhere, by anyone, ever.
+        Any resemblance to a financial chart is the joke working as intended.
+      </p>
+
+      <h2>5. No refunds</h2>
       <p>
         All payments are final and non-refundable. Votes are credited instantly by
         automated webhook and cannot be reversed, undone, or transferred — including in
@@ -69,16 +111,39 @@ export default function TermsPage() {
         correction with Polar. This is the only exception.
       </p>
 
-      <h2>4. No financial responsibility</h2>
+      <h2>6. You are financially responsible for your actions</h2>
       <p>
-        OUTCHOKE.LOL is not an investment, gambling, a lottery, a savings product, or
-        financial advice of any kind. Nothing on this site creates any expectation of
-        monetary return. We accept no responsibility or liability for any financial
-        loss, direct or indirect, arising from money you choose to spend here. Spend
+        By making a payment you expressly consent to the following: you are acting of
+        your own free will, on your own judgment, with your own money; you understand
+        the money is a donation with zero expectation of return; and you accept{" "}
+        <strong>
+          full and sole financial responsibility for your decision to spend
+        </strong>
+        . We accept no responsibility or liability for any loss — direct, indirect,
+        emotional, or inherited — arising from money you choose to spend here. Spend
         only what you are fully willing to part with.
       </p>
 
-      <h2>5. Conduct</h2>
+      <h2>7. Consent gate &amp; declining</h2>
+      <p>
+        Your first visit shows a consent dialog linking these terms, the privacy
+        policy, and the disclaimer.
+      </p>
+      <ul>
+        <li>
+          <strong>If you accept</strong>, you get the full arena: feed, charts, votes,
+          chokes, and every money feature.
+        </li>
+        <li>
+          <strong>If you decline</strong>, you are blocked from the arena permanently:
+          you will see the ranks page only, with no voting, donating, submitting, or
+          any other money feature available to you. The decline is recorded on your
+          device and is final — we do not offer, and will not offer, an in-product way
+          to reverse it.
+        </li>
+      </ul>
+
+      <h2>8. Conduct</h2>
       <ul>
         <li>You must be at least 18 years old to make a payment.</li>
         <li>No illegal content, impersonation, or abuse of the submit/affiliate systems.</li>
@@ -88,14 +153,14 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>6. Submissions, embeds and backlinks</h2>
+      <h2>9. Submissions, embeds and backlinks</h2>
       <p>
         Submitting a project grants us permission to display its name, domain, and
         public stats on the leaderboard. Embed badges and links are provided as-is; we
         give no SEO guarantee or referral-performance guarantee of any kind.
       </p>
 
-      <h2>7. Availability &amp; changes</h2>
+      <h2>10. Availability &amp; changes</h2>
       <p>
         The service is provided &quot;as is&quot; and &quot;as available&quot;, with no
         warranty of uptime, persistence, or data retention. We may change these terms,

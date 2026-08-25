@@ -135,32 +135,35 @@ export const ProjectSlide = memo(function ProjectSlide({
           </a>
         </div>
 
-        <div className="mt-1 flex items-baseline gap-2.5">
-          <div className="text-glow text-4xl font-black tabular-nums leading-none text-primary sm:text-5xl">
-            <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
+        <div className="mt-2 flex items-stretch gap-2">
+          <div className="flex min-w-[118px] flex-col items-start justify-center gap-1 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
+            <div className="text-sm leading-none">💵</div>
+            <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
+              <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
+            </div>
+            <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">voted</div>
           </div>
-          <div className="flex items-center gap-2 text-[11px] font-bold text-muted-foreground">
-            <span>
-              <CountUp value={project.votes} /> votes
-            </span>
-            <span aria-hidden>·</span>
-            <span className="inline-flex items-center gap-1">
-              <Zap className="size-3 text-hot" />
-              <CountUp value={project.clicks} /> chokes
-            </span>
+          <div className="grid flex-1 grid-cols-3 gap-1.5">
+            {[
+              { icon: "⚡", label: "votes", value: project.votes },
+              { icon: "🫳", label: "chokes", value: project.clicks },
+              { icon: "👁️", label: "views", value: project.views ?? 0 },
+              { icon: "🔗", label: "links", value: project.linkClicks ?? 0 },
+              { icon: "🚀", label: "pumps", value: project.pumpOpens ?? 0 },
+              { icon: "🫱", label: "engagements", value: project.engagements ?? 0 },
+            ].map((t) => (
+              <div
+                key={t.label}
+                className="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-border/60 bg-background/40 px-1 py-2 text-center"
+              >
+                <div className="text-sm leading-none">{t.icon}</div>
+                <div className="text-sm font-black tabular-nums leading-tight">
+                  <CountUp value={t.value} />
+                </div>
+                <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</div>
+              </div>
+            ))}
           </div>
-        </div>
-
-        <div className="mt-0.5 flex items-center gap-2.5 text-[11px] font-bold text-muted-foreground tabular-nums">
-          <span className="inline-flex items-center gap-1">
-            👁 <CountUp value={project.views ?? 0} /> views
-          </span>
-          <span className="inline-flex items-center gap-1">🔗 <CountUp value={project.linkClicks ?? 0} /> links</span>
-          <span className="inline-flex items-center gap-1">⚡ <CountUp value={project.pumpOpens ?? 0} /> pumps</span>
-          <span aria-hidden>·</span>
-          <span className="inline-flex items-center gap-1">
-            🫱 <CountUp value={project.engagements ?? 0} /> engagements
-          </span>
         </div>
 
         {/* $ per choke — the efficiency chart. votes pump it up, chokes grind

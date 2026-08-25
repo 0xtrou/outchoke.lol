@@ -11,7 +11,7 @@ import { Leaderboard } from "@/components/Leaderboard";
 import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
 import { GiftBar } from "@/components/GiftBar";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
-import { TermsGate, termsAccepted } from "@/components/TermsGate";
+import { TermsGate, termsAccepted, termsDeclined } from "@/components/TermsGate";
 import { Ticker } from "@/components/Ticker";
 import { SearchBox } from "@/components/SearchBox";
 import { useLive } from "@/hooks/useLive";
@@ -47,6 +47,7 @@ export function App({
   const [ticker, setTicker] = useState<TickerEntry[]>([]);
   const [snapshotVersion, setSnapshotVersion] = useState(0);
   const [gateOpen, setGateOpen] = useState(false);
+  const [declined, setDeclined] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(initialFocusId ?? null);
   // Escape hatch: if the first snapshot never lands, offer a retry instead
   // of spinning forever.
@@ -88,12 +89,26 @@ export function App({
     }
   }, []);
 
-  // First-load legal gate.
+  // First-load legal gate. Declined users are hard-blocked: ranks-only view,
+  // no gate re-show, no arena — until they clear site storage themselves.
   useEffect(() => {
-    setGateOpen(!termsAccepted());
-    const onAccepted = () => setGateOpen(false);
+    const d = termsDeclined();
+    setDeclined(d);
+    setGateOpen(!d && !termsAccepted());
+    const onAccepted = () => {
+      setDeclined(false);
+      setGateOpen(false);
+    };
+    const onDeclined = () => {
+      setDeclined(true);
+      setGateOpen(false);
+    };
     window.addEventListener("outchoke-terms-accepted", onAccepted);
-    return () => window.removeEventListener("outchoke-terms-accepted", onAccepted);
+    window.addEventListener("outchoke-terms-declined", onDeclined);
+    return () => {
+      window.removeEventListener("outchoke-terms-accepted", onAccepted);
+      window.removeEventListener("outchoke-terms-declined", onDeclined);
+    };
   }, []);
 
   // Mobile drawer's submit action → the same modal the topbar button opens.
@@ -347,6 +362,32 @@ export function App({
             </Button>
           </>
         )}
+      </main>
+    );
+  }
+
+  // Declined users: ranks page only. No feed, no topbar actions, no gift
+  // bar, no submit, no choke — zero money surfaces. Live board data keeps
+  // flowing so the leaderboard itself stays real-time.
+  if (declined) {
+    return (
+      <main className="flex h-[100dvh] flex-col overflow-hidden">
+        <div className="mx-auto flex h-full w-full max-w-2xl flex-col p-3 pt-6 sm:p-4">
+          <header className="mb-3 shrink-0 rounded-2xl border border-border/60 bg-card/60 p-4 text-center backdrop-blur-sm">
+            <div className="text-3xl" aria-hidden>
+              🫳
+            </div>
+            <h1 className="mt-1 text-lg font-black uppercase tracking-tighter">the ranks</h1>
+            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+              u declined the arena — leaderboard only. this is an internet experiment,
+              not a trading platform. every dollar here is a voluntary donation and
+              charts are just decoration.
+            </p>
+          </header>
+          <div className="min-h-0 flex-1">
+            <Leaderboard projects={board} />
+          </div>
+        </div>
       </main>
     );
   }
