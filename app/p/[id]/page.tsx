@@ -72,5 +72,5 @@ export default async function FeedProjectPage({
   // server-side at render — same no-beacon contract as countView.
   const sp = await searchParams;
   if (sp.src === "search") after(() => void countSearchClick(p.id, ip));
-  return <App immersive initialView="feed" initialFocusId={p.id} />;
+  return <App initialView="feed" initialFocusId={p.id} />;
 }

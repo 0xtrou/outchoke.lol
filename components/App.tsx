@@ -1,15 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, Hand, Menu } from "lucide-react";
-import dynamic from "next/dynamic";
-import Link from "next/link";
+import { Hand } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { TopBar } from "@/components/TopBar";
-import { StageSidebar } from "@/components/StageSidebar";
+import { StageChrome } from "@/components/StageChrome";
 import { Feed } from "@/components/Feed";
 import { Leaderboard } from "@/components/Leaderboard";
 import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
@@ -17,7 +14,6 @@ import { GiftBar } from "@/components/GiftBar";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
 import { TermsGate, termsAccepted, termsDeclined } from "@/components/TermsGate";
 import { Ticker } from "@/components/Ticker";
-import { SearchBox } from "@/components/SearchBox";
 import { useLive } from "@/hooks/useLive";
 import { emitChokeConfirmed } from "@/lib/chokeWatch";
 import { useBoardEngine } from "@/hooks/useBoardEngine";
@@ -26,21 +22,12 @@ import { tickChart } from "@/lib/chartTick";
 import { isTickerEvent, tickerEntryFrom } from "@/lib/tickerText";
 import type { LiveEvent, RankedProject } from "@/lib/types";
 
-// Rarely-opened modal — keep its module (form, inputs, dialog) out of the
-// initial chunk. Loads on first open.
-const SubmitModal = dynamic(
-  () => import("@/components/SubmitModal").then((m) => m.SubmitModal),
-  { ssr: false }
-);
-
 export function App({
   initialView = "feed",
   initialFocusId,
-  immersive = false,
 }: {
   initialView?: "feed" | "ranks";
   initialFocusId?: string;
-  immersive?: boolean;
 }) {
   const router = useRouter();
   const fxRef = useRef<EffectsHandle>(null);
@@ -49,9 +36,7 @@ export function App({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftTarget, setGiftTarget] = useState<string | null>(null);
-  const [submitOpen, setSubmitOpen] = useState(false);
   const [ticker, setTicker] = useState<TickerEntry[]>([]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [snapshotVersion, setSnapshotVersion] = useState(0);
   const [gateOpen, setGateOpen] = useState(false);
   const [declined, setDeclined] = useState(false);
@@ -117,15 +102,6 @@ export function App({
       window.removeEventListener("outchoke-terms-declined", onDeclined);
     };
   }, []);
-
-  // Immersive chrome lives in-tree and needs its own listener; non-immersive
-  // screens get the modal + listener from TopBar itself.
-  useEffect(() => {
-    if (!immersive) return;
-    const open = () => setSubmitOpen(true);
-    window.addEventListener("outchoke-open-submit", open);
-    return () => window.removeEventListener("outchoke-open-submit", open);
-  }, [immersive]);
 
   // Client-side SEO sync: the active slide also owns the document head —
   // title, description, canonical, and all OG/Twitter tags update as the
@@ -398,7 +374,7 @@ export function App({
               charts are just decoration.
             </p>
           </header>
-          <div className={cn("min-h-0 flex-1", immersive && "lg:pl-60")}>
+          <div className="min-h-0 flex-1 lg:pl-60">
             <Leaderboard projects={board} />
           </div>
         </div>
@@ -408,75 +384,21 @@ export function App({
 
   return (
     <main className="flex h-[100dvh] flex-col overflow-hidden">
-      {immersive ? (
-        /* TikTok chrome: the running text IS the top bar — fixed overlay,
-           nothing above it. Desktop nav lives in the left rail. */
-        <div className="fixed inset-x-0 top-0 z-[120]">
-          <Ticker board={board} activity={ticker} />
-        </div>
-      ) : (
-        <>
-          <TopBar
-            viewers={live.viewers}
-            connected={live.connected}
-            view={view}
-            stats={engine.stats ?? undefined}
-            belowTicker
-            onViewChange={(v) => {
-              // Real URLs: / and /ranks are separate, indexable pages.
-              router.push(v === "feed" ? "/" : "/ranks");
-            }}
-            onSubmitted={() => setSnapshotVersion((v) => v + 1)}
-          />
-          <Ticker board={board} activity={ticker} />
-        </>
-      )}
+      {/* TikTok chrome: the running text IS the top bar — fixed overlay,
+          nothing above it. Desktop nav lives in the left rail. */}
+      <div className="fixed inset-x-0 top-0 z-[120]">
+        <Ticker board={board} activity={ticker} />
+      </div>
 
-      {immersive && (
-        <>
-          <StageSidebar stats={engine.stats ?? undefined} />
-
-          {/* TikTok bottom tab bar (mobile) — navigation lives HERE,
-              never in a top strip; the running text owns the top. */}
-          <nav className="fixed inset-x-0 bottom-0 z-[120] flex items-stretch justify-around border-t border-white/10 bg-background/85 pb-[env(safe-area-inset-bottom)] text-[10px] font-black uppercase tracking-widest backdrop-blur-md lg:hidden">
-            <Link href="/" className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground">
-              <Hand className="size-4" aria-hidden /> wave
-            </Link>
-            <Link href="/ranks" className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground">
-              <BarChart3 className="size-4" aria-hidden /> ranks
-            </Link>
-            <button
-              onClick={() => setMenuOpen(true)}
-              className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground"
-              aria-label="open menu"
-            >
-              <Menu className="size-4" aria-hidden /> more
-            </button>
-          </nav>
-
-          {menuOpen && (
-            <div className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm lg:hidden" role="dialog" aria-modal="true">
-              <div className="absolute inset-y-0 left-0 w-64 border-r border-border/60 bg-background p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">menu</span>
-                  <button onClick={() => setMenuOpen(false)} className="text-xs font-bold text-muted-foreground">close ✕</button>
-                </div>
-                <StageSidebar
-                  stats={engine.stats ?? undefined}
-                  mobile
-                  onAction={() => setMenuOpen(false)}
-                />
-              </div>
-            </div>
-          )}
-        </>
-      )}
+      <StageChrome
+        stats={engine.stats ?? undefined}
+        onSubmitted={() => setSnapshotVersion((v) => v + 1)}
+      />
 
       {/* Home = TikTok vertical snap feed (/) · Ranks = fixed no-scroll page (/ranks). */}
       <div className="min-h-0 flex-1">
         {view === "feed" ? (
           <Feed
-            immersive={immersive}
             projects={feedProjects}
             activeId={activeId}
             focusId={focusId}
@@ -504,17 +426,6 @@ export function App({
           if (!o) setGiftTarget(null);
         }}
       />
-
-      {immersive && (
-        <>
-          <SubmitModal
-            open={submitOpen}
-            onOpenChange={setSubmitOpen}
-            onSubmitted={() => setSnapshotVersion((v) => v + 1)}
-          />
-          <SearchBox />
-        </>
-      )}
 
       <EffectsLayer ref={fxRef} />
 

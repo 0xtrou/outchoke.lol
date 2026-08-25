@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SuccessClient } from "@/components/SuccessClient";
-import { TopBar } from "@/components/TopBar";
+import { StageChrome } from "@/components/StageChrome";
 
 export const metadata: Metadata = {
   title: "counting ur bag…",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function SuccessPage() {
   return (
     <>
-      <TopBar />
+      <StageChrome />
       <Suspense
         fallback={
           <main className="flex h-[100dvh] items-center justify-center">

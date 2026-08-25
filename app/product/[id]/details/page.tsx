@@ -8,7 +8,7 @@ import { DetailsActions } from "@/components/DetailsActions";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
-import { TopBar } from "@/components/TopBar";
+import { StageChrome } from "@/components/StageChrome";
 import { RankBadge } from "@/components/RankBadge";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
@@ -83,8 +83,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <main className="w-full pb-20 text-center">
-      <TopBar />
+    <main className="w-full pb-20 text-center lg:pl-60">
+      <StageChrome />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 pt-24 sm:px-6">

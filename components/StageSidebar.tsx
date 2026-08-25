@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { Eye, Hand, Moon, Plus, Search, Sun, TrendingUp } from "lucide-react";
+import {
+  BarChart3, BookOpen, CircleHelp, Eye, Flame, Hand, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy,
+} from "lucide-react";
 import { termsDeclined } from "@/components/TermsGate";
 import { cn } from "@/lib/utils";
 
@@ -14,8 +16,8 @@ interface StageSidebarProps {
   onAction?: () => void;
 }
 
-/** The /p/ immersive nav — carries EVERYTHING the universal TopBar has,
- *  restructured as a sidebar. One nav, nothing duplicated. */
+/** THE nav — one sidebar for the whole app: desktop left rail + mobile
+ *  more-sheet. Nothing duplicated anywhere else. */
 export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarProps) {
   const pathname = usePathname();
   const [declined, setDeclined] = useState(true);
@@ -26,12 +28,12 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
   }, []);
 
   const links = [
-    { href: "/", label: "for you", icon: "🌊" },
-    { href: "/ranks", label: "the ranks", icon: "🏆" },
-    { href: "/u", label: "pumpers", icon: "🤝" },
-    { href: "/stats", label: "stats", icon: "📊" },
-    { href: "/about", label: "about", icon: "ℹ️" },
-    { href: "/how-it-works", label: "how it works", icon: "📖" },
+    { href: "/", label: "for you", Icon: Flame },
+    { href: "/ranks", label: "the ranks", Icon: Trophy },
+    { href: "/u", label: "pumpers", Icon: Handshake },
+    { href: "/stats", label: "stats", Icon: BarChart3 },
+    { href: "/about", label: "about", Icon: CircleHelp },
+    { href: "/how-it-works", label: "how it works", Icon: BookOpen },
   ];
   const legal = [
     { href: "/terms", label: "terms" },
@@ -67,7 +69,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
         </button>
 
         <div className="flex flex-col gap-1">
-          {links.map(({ href, label, icon }) => {
+          {links.map(({ href, label, Icon }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
               <Link
@@ -80,14 +82,14 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
                     : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
                 )}
               >
-                <span className="size-5 text-center leading-5">{icon}</span>
+                <Icon className="size-4 shrink-0" aria-hidden />
                 {label}
               </Link>
             );
           })}
         </div>
 
-        {/* live system stats — same data the TopBar chips use */}
+        {/* live system stats */}
         {stats && (
           <div className="mt-4 flex flex-col gap-1.5">
             <Link

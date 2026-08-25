@@ -258,7 +258,7 @@ export const EffectsLayer = forwardRef<EffectsHandle>(function EffectsLayer(_, r
       {flashOn && <div className="flash" aria-hidden />}
       {bannerText && (
         <div
-          className="banner-pop fixed left-1/2 top-20 z-[85] -translate-x-1/2 rounded-full px-8 py-4 text-base font-black tracking-wide uppercase glass border-2 border-primary/50 shadow-[0_0_40px_-10px_var(--color-primary)] max-w-[92vw] text-center"
+          className="banner-pop fixed left-1/2 top-20 z-[9999] -translate-x-1/2 rounded-full px-8 py-4 text-base font-black tracking-wide uppercase glass border-2 border-primary/50 shadow-[0_0_40px_-10px_var(--color-primary)] max-w-[92vw] text-center"
           role="status"
         >
           {bannerText}

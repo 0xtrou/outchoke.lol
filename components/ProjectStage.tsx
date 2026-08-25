@@ -30,6 +30,9 @@ const TFS: Array<[string, number]> = [
   ["1D", 86400],
 ];
 
+const fmt = (n: number) =>
+  new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
 interface ProjectStageProps {
   project: RankedProject;
   active: boolean;
@@ -105,6 +108,9 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
+              <div className="mb-1">
+                <RankBadge rank={project.rank} house={project.house} />
+              </div>
               <Link
                 href={`/product/${project.id}/details`}
                 className="truncate text-2xl font-black uppercase tracking-tighter hover:underline hover:decoration-primary/60"
@@ -121,7 +127,6 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 {project.domain}
               </a>
             </div>
-            <RankBadge rank={project.rank} house={project.house} />
           </div>
 
           {/* money + score */}
@@ -202,43 +207,50 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             ))}
           </div>
         </div>
-      </div>
 
-      <div className="absolute -right-14 bottom-10 z-[300] flex w-40 flex-col items-stretch gap-2 max-sm:-right-2 max-sm:bottom-16 max-sm:right-2">
-          <Button
-            size="lg"
-            onClick={() => {
-              onEngage(project.id, 1, "pump");
-              onPump(project);
-            }}
-            className="pump-pulse h-13 rounded-full border-2 border-primary bg-primary text-black shadow-lg shadow-primary/25 hover:bg-primary/90 dark:text-black text-base font-black uppercase tracking-tight"
-          >
-            pump it 💸
-          </Button>
-          <button
-            onPointerDown={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const parent = e.currentTarget.closest("section")!.getBoundingClientRect();
-              const x = ((rect.left + rect.width / 2 - parent.left) / parent.width) * 100;
-              const y = ((rect.top + rect.height / 2 - parent.top) / parent.height) * 100;
-              onSpark(project, x, y, false);
-            }}
-            onClick={() => setChokeOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-hot bg-hot px-3 py-3 text-black shadow-lg shadow-hot/25 transition-transform duration-75 hover:bg-hot/90 active:scale-95"
-            aria-label={`choke ${project.name} — push its price down`}
-          >
-            <Hand className="size-5" aria-hidden />
-            <span className="text-xs font-black uppercase tracking-widest">choke</span>
-          </button>
-          <button
-            onClick={() => setShareOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-primary bg-primary px-3 py-3 text-black shadow-lg shadow-primary/25 transition-transform hover:bg-primary/90 active:scale-95"
-            aria-label={`share ${project.name}`}
-          >
-            <Share2 className="size-5" aria-hidden />
-            <span className="text-xs font-black uppercase tracking-widest">share</span>
-          </button>
+        {/* TikTok action rail — hugs the stage column's right edge */}
+        <div className="absolute -right-16 bottom-24 z-[300] flex flex-col items-center gap-4 max-sm:right-1 max-sm:bottom-28 max-sm:gap-3">
+          <div className="flex flex-col items-center gap-1">
+            <Button
+              onClick={() => {
+                onEngage(project.id, 1, "pump");
+                onPump(project);
+              }}
+              className="pump-pulse flex size-14 items-center justify-center rounded-full bg-primary p-0 text-2xl text-black shadow-lg shadow-primary/25 hover:bg-primary/90 max-sm:size-12"
+              aria-label={`pump ${project.name} with usd`}
+            >
+              💸
+            </Button>
+            <span className="text-[10px] font-black tabular-nums text-foreground/90 drop-shadow-md">{fmt(project.votes)}</span>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <button
+              onPointerDown={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const parent = e.currentTarget.closest("section")!.getBoundingClientRect();
+                const x = ((rect.left + rect.width / 2 - parent.left) / parent.width) * 100;
+                const y = ((rect.top + rect.height / 2 - parent.top) / parent.height) * 100;
+                onSpark(project, x, y, false);
+              }}
+              onClick={() => setChokeOpen(true)}
+              className="flex size-14 items-center justify-center rounded-full bg-hot text-black shadow-lg shadow-hot/25 transition-transform duration-75 hover:bg-hot/90 active:scale-90 max-sm:size-12"
+              aria-label={`choke ${project.name} — push its price down`}
+            >
+              <Hand className="size-6" aria-hidden />
+            </button>
+            <span className="text-[10px] font-black tabular-nums text-foreground/90 drop-shadow-md">{fmt(project.clicks)}</span>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <button
+              onClick={() => setShareOpen(true)}
+              className="glass flex size-14 items-center justify-center rounded-full border-2 border-primary/50 bg-primary/15 text-primary shadow-lg transition-transform duration-75 hover:bg-primary/25 active:scale-90 max-sm:size-12"
+              aria-label={`share ${project.name}`}
+            >
+              <Share2 className="size-6" aria-hidden />
+            </button>
+          </div>
         </div>
+      </div>
 
       {shareOpen && <ShareSheet project={project} onClose={() => setShareOpen(false)} />}
       <ChokeModal project={project} open={chokeOpen} onOpenChange={setChokeOpen} onEngage={onEngage} />

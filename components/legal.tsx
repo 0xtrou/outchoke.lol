@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TopBar } from "@/components/TopBar";
+import { StageChrome } from "@/components/StageChrome";
 
 export const LEGAL_UPDATED = "2026-08-25";
 
@@ -15,15 +15,9 @@ export function LegalPage({
   children: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 pb-20 pt-24 sm:px-8">
-      <TopBar />
-      <Link
-        href="/"
-        className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"
-      >
-        ✋ outchoke<span className="text-primary">.lol</span> · back to the wave
-      </Link>
-
+    <>
+      <StageChrome />
+      <main className="mx-auto w-full max-w-2xl px-5 pb-20 pt-24 sm:px-8 lg:pl-60">
       <h1 className="mt-6 flex items-center gap-3 text-4xl font-black uppercase tracking-tighter">
         <span aria-hidden>{emoji}</span> {title}
       </h1>
@@ -42,6 +36,7 @@ export function LegalPage({
         <span aria-hidden className="text-muted-foreground">·</span>
         <Link href="/disclaimer" className="text-muted-foreground hover:text-primary">disclaimer</Link>
       </nav>
-    </main>
+      </main>
+    </>
   );
 }
