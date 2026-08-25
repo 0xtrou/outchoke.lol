@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Check, X } from "lucide-react";
+import { Loader2, Check, X, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -66,19 +66,19 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl px-7 pb-safe pt-4 sm:px-10 max-h-[92dvh] overflow-y-auto no-scrollbar">
-        <SheetHeader className="pb-0 text-left">
-          <SheetTitle className="text-lg font-black tracking-tighter uppercase">
-            pump{" "}
-            <span className="text-primary">
-              {project?.emoji} {project?.name ?? "it"}
-            </span>
+      <SheetContent side="bottom" className="rounded-t-[1.75rem] border-white/10 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 sm:px-8 max-h-[92dvh] overflow-y-auto no-scrollbar">
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-foreground/30" aria-hidden />
+        <SheetHeader className="space-y-1 pb-0 text-left">
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">pump the wave</p>
+          <SheetTitle className="flex items-center gap-2.5 pt-0.5 text-2xl font-black uppercase tracking-tighter">
+            <span className="text-[1.7rem] leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">{project?.emoji ?? "🫳"}</span>
+            <span className="text-primary">{project?.name ?? "it"}</span>
           </SheetTitle>
         </SheetHeader>
 
         <div className="space-y-4 px-1">
-          {/* tier cards */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* tier cards — price is the hero, glass surfaces, honest labels */}
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {TIERS.map((t) => {
               const isSel = selected === t.key;
               return (
@@ -89,39 +89,41 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                     blip([520], 0.08, 0.04);
                   }}
                   className={cn(
-                    "relative flex flex-col items-center gap-0.5 rounded-2xl border-2 p-2.5 pt-3 transition-all active:scale-95",
+                    "group relative flex flex-col items-center gap-1.5 rounded-2xl p-3 pt-4 transition-all duration-200 active:scale-95",
                     isSel
-                      ? "border-primary bg-primary/15 scale-[1.04] shadow-[0_0_24px_-6px_var(--color-primary)]"
-                      : "border-border hover:border-muted-foreground/40"
+                      ? "bg-primary/12 ring-2 ring-primary shadow-[0_8px_32px_-8px_var(--color-primary)]"
+                      : "glass-hint border border-white/10 hover:-translate-y-0.5 hover:border-white/25"
                   )}
                   aria-pressed={isSel}
                 >
                   {isSel && (
-                    <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-black">
-                      <Check className="size-3" strokeWidth={3.5} />
+                    <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-black shadow-sm">
+                      <Check className="size-2.5" strokeWidth={4} />
                     </span>
                   )}
-                  <span className="text-3xl leading-none transition-transform group-active:scale-90" aria-hidden>
+                  <span
+                    className="text-[26px] leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110"
+                    aria-hidden
+                  >
                     {t.emoji}
                   </span>
-                  <span className="text-[10px] font-black tracking-wider">{t.label}</span>
-                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-black tabular-nums text-primary">
-                    ${t.amount}
-                  </span>
+                  <span className="text-base font-black tabular-nums leading-none">${t.amount}</span>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</span>
                 </button>
               );
             })}
           </div>
 
           {/* exactly what you get — no surprises, no fine print games */}
-          <div className="rounded-2xl border border-border/60 bg-card/50 p-3.5">
-            <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          <div className="glass rounded-2xl border border-white/10 p-4">
+            <p className="mb-3 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+              <ShieldCheck className="size-3.5 shrink-0 text-primary" />
               exactly what u get for ${tier.amount}
             </p>
-            <ul className="space-y-1.5 text-xs font-semibold">
+            <ul className="space-y-2 text-xs font-semibold leading-relaxed">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                +${tier.amount} added to {project?.name ?? "the project"}&apos;s public total & rank — instantly, live for everyone
+                +${tier.amount} added to {project?.name ?? "the project"}&apos;s public total &amp; rank — instantly, live for everyone
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
@@ -142,20 +144,23 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             <Label htmlFor="voter-name" className="text-xs text-muted-foreground">
               ur handle (optional — shows on the live feed)
             </Label>
-            <Input
-              id="voter-name"
-              value={name}
-              onChange={(e) => setName(e.target.value.slice(0, 20))}
-              placeholder="anon"
-              className="h-10 rounded-xl"
-              maxLength={20}
-            />
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground/60">@</span>
+              <Input
+                id="voter-name"
+                value={name}
+                onChange={(e) => setName(e.target.value.slice(0, 20))}
+                placeholder="anon"
+                className="h-11 rounded-xl border-border/60 bg-card/60 pl-8 focus-visible:ring-primary/50"
+                maxLength={20}
+              />
+            </div>
           </div>
 
           <Button
             onClick={send}
             disabled={loading || !project}
-            className="h-13 w-full rounded-2xl bg-gradient-to-r from-primary to-hot text-lg font-black tracking-tight uppercase py-3.5"
+            className="h-14 w-full rounded-2xl bg-gradient-to-r from-primary to-hot text-base font-black uppercase tracking-wide text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
             size="lg"
           >
             {loading ? (
