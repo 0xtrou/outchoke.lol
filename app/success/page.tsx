@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SuccessClient } from "@/components/SuccessClient";
+import { TopBar } from "@/components/TopBar";
 
 export const metadata: Metadata = {
   title: "counting ur bag…",
@@ -9,16 +10,19 @@ export const metadata: Metadata = {
 
 export default function SuccessPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="flex h-[100dvh] items-center justify-center">
-          <p className="animate-pulse text-sm font-black uppercase tracking-widest text-muted-foreground">
-            counting ur bag…
-          </p>
-        </main>
-      }
-    >
-      <SuccessClient />
-    </Suspense>
+    <>
+      <TopBar />
+      <Suspense
+        fallback={
+          <main className="flex h-[100dvh] items-center justify-center">
+            <p className="animate-pulse text-sm font-black uppercase tracking-widest text-muted-foreground">
+              counting ur bag…
+            </p>
+          </main>
+        }
+      >
+        <SuccessClient />
+      </Suspense>
+    </>
   );
 }

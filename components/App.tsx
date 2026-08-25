@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TopBar } from "@/components/TopBar";
-import { NavRail } from "@/components/NavRail";
+import { StageSidebar } from "@/components/StageSidebar";
 import { DrawerNav } from "@/components/Nav";
 import { Feed } from "@/components/Feed";
 import { Leaderboard } from "@/components/Leaderboard";
@@ -435,7 +435,7 @@ export function App({
 
       {immersive && (
         <>
-          <NavRail />
+          <StageSidebar stats={engine.stats ?? undefined} />
 
           {/* TikTok bottom tab bar (mobile) — navigation lives HERE,
               never in a top strip; the running text owns the top. */}

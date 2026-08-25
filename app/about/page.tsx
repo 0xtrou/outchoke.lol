@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal";
+import { TopBar } from "@/components/TopBar";
 
 export const metadata: Metadata = {
   title: "About — what is OUTCHOKE.LOL",

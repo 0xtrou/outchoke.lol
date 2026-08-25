@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal";
+import { TopBar } from "@/components/TopBar";
 
 export const metadata: Metadata = {
   title: "Disclaimer",

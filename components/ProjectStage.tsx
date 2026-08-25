@@ -186,54 +186,57 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
           </div>
         </div>
 
-        {/* ── CTAs hug the stage's right edge, lower third ── */}
-        <div className="absolute -right-16 bottom-10 z-[300] flex flex-col items-center gap-4 max-sm:bottom-16 max-sm:right-2">
-          <div className="flex flex-col items-center gap-1">
-            <button
-              onClick={() => {
-                onEngage(project.id, 1, "pump");
-                onPump(project);
-              }}
-              className="pump-pulse flex size-13 items-center justify-center rounded-full border-2 border-primary/50 bg-primary/15 shadow-lg shadow-primary/25 backdrop-blur-sm transition-transform active:scale-90"
-              aria-label={`pump ${project.name}`}
-            >
-              <Rocket className="size-6 text-primary" aria-hidden />
-            </button>
-            <span className="text-[11px] font-black tabular-nums text-white drop-shadow">
-              <CountUp value={project.pumpOpens ?? 0} />
-            </span>
+          {/* timeframe selector */}
+          <div className="glass mx-auto mb-2 mt-1 flex w-fit rounded-full border p-0.5">
+            {TFS.map(([label, val]) => (
+              <button
+                key={val}
+                onClick={() => setTf(val)}
+                className={cn(
+                  "rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider transition-colors",
+                  tf === val ? "bg-primary text-black" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+        </div>
 
-          <div className="flex flex-col items-center gap-1">
-            <button
-              onPointerDown={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                const parent = e.currentTarget.closest("section")!.getBoundingClientRect();
-                const x = ((rect.left + rect.width / 2 - parent.left) / parent.width) * 100;
-                const y = ((rect.top + rect.height / 2 - parent.top) / parent.height) * 100;
-                onSpark(project, x, y, false);
-              }}
-              onClick={() => setChokeOpen(true)}
-              className="flex size-13 items-center justify-center rounded-full border-2 border-hot/60 bg-hot/20 shadow-lg shadow-hot/25 backdrop-blur-sm transition-transform active:scale-90"
-              aria-label={`choke ${project.name}`}
-            >
-              <Hand className="size-6 text-hot" aria-hidden />
-            </button>
-            <span className="text-[11px] font-black tabular-nums text-white drop-shadow">
-              <CountUp value={project.clicks} />
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center gap-1">
-            <button
-              onClick={() => setShareOpen(true)}
-              className="flex size-13 items-center justify-center rounded-full border border-white/20 bg-black/30 shadow-lg backdrop-blur-sm transition-transform active:scale-90"
-              aria-label={`share ${project.name}`}
-            >
-              <Share2 className="size-5 text-white" aria-hidden />
-            </button>
-            <span className="text-[9px] font-black uppercase tracking-widest text-white/70">share</span>
-          </div>
+        <div className="absolute -right-14 bottom-10 z-[300] flex w-40 flex-col items-stretch gap-2 max-sm:-right-2 max-sm:bottom-16 max-sm:right-2">
+          <Button
+            size="lg"
+            onClick={() => {
+              onEngage(project.id, 1, "pump");
+              onPump(project);
+            }}
+            className="pump-pulse h-13 rounded-full text-base font-black uppercase tracking-tight"
+          >
+            pump it 💸
+          </Button>
+          <button
+            onPointerDown={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const parent = e.currentTarget.closest("section")!.getBoundingClientRect();
+              const x = ((rect.left + rect.width / 2 - parent.left) / parent.width) * 100;
+              const y = ((rect.top + rect.height / 2 - parent.top) / parent.height) * 100;
+              onSpark(project, x, y, false);
+            }}
+            onClick={() => setChokeOpen(true)}
+            className="glass flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-hot/60 bg-hot/15 py-3 transition-transform duration-75 active:scale-95"
+            aria-label={`choke ${project.name} — push its price down`}
+          >
+            <Hand className="size-5 text-hot" aria-hidden />
+            <span className="text-xs font-black uppercase tracking-widest">choke</span>
+          </button>
+          <button
+            onClick={() => setShareOpen(true)}
+            className="glass flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-primary/50 bg-primary/10 py-3 transition-transform duration-75 active:scale-95"
+            aria-label={`share ${project.name}`}
+          >
+            <Share2 className="size-5 text-primary" aria-hidden />
+            <span className="text-xs font-black uppercase tracking-widest">share</span>
+          </button>
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal";
 import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
+import { TopBar } from "@/components/TopBar";
 
 export const metadata: Metadata = {
   title: "How it works — pumping, choking, tiers, effects, metrics",

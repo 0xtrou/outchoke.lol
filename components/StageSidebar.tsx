@@ -1,0 +1,173 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
+import {
+  BarChart3,
+  CircleHelp,
+  Eye,
+  Hand,
+  Moon,
+  Plus,
+  Search,
+  Sun,
+  TrendingUp,
+  Users,
+  Workflow,
+} from "lucide-react";
+import { NAV_LINKS } from "@/components/Nav";
+import { termsDeclined } from "@/components/TermsGate";
+import { cn } from "@/lib/utils";
+
+interface StageSidebarProps {
+  stats?: { totalViews: number; ppc: number };
+}
+
+/** The /p/ immersive nav — carries EVERYTHING the universal TopBar has,
+ *  restructured as a sidebar. One nav, nothing duplicated. */
+export function StageSidebar({ stats }: StageSidebarProps) {
+  const pathname = usePathname();
+  const [declined, setDeclined] = useState(true);
+  const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
+
+  useEffect(() => {
+    setDeclined(termsDeclined());
+  }, []);
+
+  const links = [
+    { href: "/", label: "for you", icon: "🌊" },
+    { href: "/ranks", label: "the ranks", icon: "🏆" },
+    { href: "/u", label: "pumpers", icon: "🤝" },
+    { href: "/stats", label: "stats", icon: "📊" },
+    { href: "/about", label: "about", icon: "ℹ️" },
+    { href: "/how-it-works", label: "how it works", icon: "📖" },
+  ];
+  const legal = [
+    { href: "/terms", label: "terms" },
+    { href: "/privacy", label: "privacy" },
+    { href: "/disclaimer", label: "disclaimer" },
+  ];
+
+  return (
+    <nav
+      aria-label="primary"
+      className="fixed inset-y-0 left-0 z-[120] hidden w-60 flex-col justify-between overflow-y-auto border-r border-border/60 bg-background/70 px-3 py-4 backdrop-blur-md lg:flex"
+    >
+      <div>
+        <Link href="/" aria-label="OUTCHOKE.LOL home" className="mb-3 flex items-center gap-2 px-1">
+          <Hand className="size-6 text-primary" />
+          <span className="text-sm font-black leading-none tracking-tighter">
+            OUTCHOKE<span className="text-primary">.LOL</span>
+          </span>
+        </Link>
+
+        <button
+          onClick={() => window.dispatchEvent(new Event("outchoke-open-search"))}
+          className="mb-3 flex w-full items-center gap-2 rounded-full bg-muted/60 px-3 py-2 text-left text-xs font-bold text-muted-foreground transition-colors hover:bg-muted"
+        >
+          <Search className="size-3.5" aria-hidden />
+          search
+        </button>
+
+        <div className="flex flex-col gap-1">
+          {links.map(({ href, label, icon }) => {
+            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors",
+                  active
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+                )}
+              >
+                <span className="size-5 text-center leading-5">{icon}</span>
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* live system stats — same data the TopBar chips use */}
+        {stats && (
+          <div className="mt-4 flex flex-col gap-1.5">
+            <Link
+              href="/stats"
+              className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2 text-xs font-black tabular-nums transition-colors hover:bg-muted/60"
+            >
+              <span className="flex items-center gap-2">
+                <Eye className="size-3.5 text-muted-foreground" aria-hidden />
+                {stats.totalViews.toLocaleString("en-US")}
+              </span>
+              <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">visits</span>
+            </Link>
+            <Link
+              href="/stats"
+              className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2 text-xs font-black tabular-nums transition-colors hover:bg-muted/60"
+            >
+              <span className="flex items-center gap-2">
+                <TrendingUp className="size-3.5 text-primary" aria-hidden />${stats.ppc.toFixed(2)}
+              </span>
+              <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">/choke</span>
+            </Link>
+          </div>
+        )}
+      </div>
+
+      <div>
+        <div className="flex flex-col gap-1">
+          {legal.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "flex items-center gap-3 rounded-xl px-3 py-2 text-[11px] font-bold transition-colors",
+                pathname.startsWith(href)
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+              )}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+
+        {!declined && (
+          <button
+            onClick={() => window.dispatchEvent(new Event("outchoke-open-submit"))}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-3 py-2.5 text-xs font-black uppercase tracking-wider text-black transition-transform hover:scale-[1.02]"
+          >
+            <Plus className="size-4" aria-hidden />
+            site
+          </button>
+        )}
+
+        <button
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+        >
+          {theme === "dark" ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
+          {theme === "dark" ? "dark" : "light"}
+        </button>
+
+        <div className="mt-3 border-t border-border/40 px-1 pt-3 text-[9px] font-bold leading-relaxed text-muted-foreground">
+          © all rights reserved
+          <br />
+          built by{" "}
+          <a
+            href="https://x.com/_trou3"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground underline decoration-primary/60 hover:text-primary"
+          >
+            @_trou3
+          </a>
+        </div>
+      </div>
+    </nav>
+  );
+}
