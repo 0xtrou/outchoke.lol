@@ -1,24 +1,41 @@
 /**
- * OHLCV candle store — the chart-side worker pipeline. Writes (votes,
- * chokes) mark symbols dirty; the /api/worker pre-builds every dirty
- * symbol × timeframe into a short-lived Redis cache so chart reads are
- * pure cache hits. /api/ohlcv serves cache-first and computes on miss
- * (fail-open — a cache miss never 500s a chart).
+ * OHLCV candles, Postgres edition. History comes from the receipts ledger
+ * (chart_history RPC — real traffic only); computed candles memoize
+ * per-instance with a short TTL. Reads fail open: on any error the last
+ * good memo serves, then stale-while-error, never a 500.
  */
 
-import { cmd, pipeline, redisEnabled } from "./redis";
+import { rpc } from "./supabase";
 import { buildCandles, buildRatioCandles, type Candle } from "./candles";
-import { store } from "./store";
 
 export const OHLCV_TFS = [60, 900, 3600, 86400] as const;
 export type CandleMetric = "usd" | "taps" | "ppc";
 
-const DIRTY_KEY = "cx:dirty";
-const CACHE_TTL_SEC = 90;
-const MAX_TARGETS = 120;
+const MEMO_TTL_MS = 30_000;
+const STALE_MAX_MS = 10 * 60_000;
 
-function cacheKey(project: string, metric: CandleMetric, tf: number): string {
-  return `cx:${project}:${metric}:${tf}`;
+interface Memo {
+  at: number;
+  candles: Candle[];
+}
+
+const memo = new Map<string, Memo>();
+const inflight = new Map<string, Promise<Candle[]>>();
+
+function memoKey(project: string, metric: CandleMetric, tf: number): string {
+  return `${project}:${metric}:${tf}`;
+}
+
+interface ChartHistory {
+  votes: { t: number; c: number }[];
+  taps: { t: number; n: number }[];
+}
+
+async function fetchHistory(project: string): Promise<ChartHistory> {
+  if (project === "system") {
+    return rpc<ChartHistory>("chart_history_system");
+  }
+  return rpc<ChartHistory>("chart_history", { p_project: project });
 }
 
 export async function computeCandles(
@@ -26,83 +43,38 @@ export async function computeCandles(
   metric: CandleMetric,
   tf: number
 ): Promise<Candle[]> {
-  if (project === "system") {
-    const { votes, taps } = await store.readSystemLogs();
-    return buildRatioCandles(votes, taps, tf);
-  }
-  if (metric === "ppc") {
-    const [votes, taps] = await Promise.all([
-      store.readVoteLog(project),
-      store.readTapLog(project),
-    ]);
-    return buildRatioCandles(votes, taps, tf);
-  }
-  const points = metric === "taps" ? await store.readTapLog(project) : await store.readVoteLog(project);
-  const scaled = metric === "usd" ? points.map((p) => ({ ...p, c: p.c / 100 })) : points;
-  return buildCandles(scaled, tf);
+  const { votes, taps } = await fetchHistory(project);
+  if (metric === "ppc") return buildRatioCandles(votes, taps.map((t) => ({ t: t.t, c: t.n })), tf);
+  if (metric === "usd") return buildCandles(votes, tf);
+  return buildCandles(taps.map((t) => ({ t: t.t, c: t.n })), tf);
 }
 
-/** Vote/choke write path: flag the affected symbols for pre-build. */
-export async function markCandlesDirty(projectId: string): Promise<void> {
-  if (!redisEnabled) return;
-  await pipeline([
-    ["SADD", DIRTY_KEY, projectId, "system"],
-  ]).catch(() => {});
-}
-
-/** Cache-first read with compute-on-miss backfill. */
 export async function getCandles(
   project: string,
   metric: CandleMetric,
   tf: number
 ): Promise<Candle[]> {
-  if (redisEnabled) {
-    try {
-      const raw = (await cmd(["GET", cacheKey(project, metric, tf)])) as string | null;
-      if (raw) return JSON.parse(raw) as Candle[];
-    } catch {
-      /* fall through to compute */
-    }
-  }
-  const candles = await computeCandles(project, metric, tf);
-  if (redisEnabled) {
-    cmd(["SET", cacheKey(project, metric, tf), JSON.stringify(candles), "EX", String(CACHE_TTL_SEC)]).catch(
-      () => {}
-    );
-  }
-  return candles;
-}
+  const key = memoKey(project, metric, tf);
+  const hit = memo.get(key);
+  const now = Date.now();
+  if (hit && now - hit.at < MEMO_TTL_MS) return hit.candles;
 
-/**
- * Worker: rebuild every dirty symbol × timeframe into the cache. The board
- * only charts $/choke, so pre-build that; other metrics compute on demand.
- */
-export async function rebuildDirtyCandles(): Promise<{ rebuilt: number; targets: number }> {
-  if (!redisEnabled) return { rebuilt: 0, targets: 0 };
-  const dirty = ((await cmd(["SMEMBERS", DIRTY_KEY])) as string[]) ?? [];
-  if (!dirty.length) return { rebuilt: 0, targets: 0 };
-  const targets = dirty.slice(0, MAX_TARGETS);
-  await cmd(["DEL", DIRTY_KEY]).catch(() => {});
+  const pending = inflight.get(key);
+  if (pending) return pending;
 
-  let rebuilt = 0;
-  const batch: string[][] = [];
-  for (const target of targets) {
-    for (const tf of OHLCV_TFS) {
-      try {
-        const candles = await computeCandles(target, "ppc", tf);
-        batch.push([
-          "SET",
-          cacheKey(target, "ppc", tf),
-          JSON.stringify(candles),
-          "EX",
-          String(CACHE_TTL_SEC),
-        ]);
-        rebuilt += 1;
-      } catch {
-        /* one symbol failing must not kill the sweep */
-      }
-    }
-  }
-  if (batch.length) await pipeline(batch).catch(() => {});
-  return { rebuilt, targets: targets.length };
+  const job = computeCandles(project, metric, tf)
+    .then((candles) => {
+      memo.set(key, { at: Date.now(), candles });
+      return candles;
+    })
+    .catch((err) => {
+      console.error("[candles] compute failed", key, err);
+      if (hit && now - hit.at < STALE_MAX_MS) return hit.candles;
+      return [] as Candle[];
+    })
+    .finally(() => {
+      inflight.delete(key);
+    });
+  inflight.set(key, job);
+  return job;
 }

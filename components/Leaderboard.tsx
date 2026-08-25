@@ -120,17 +120,9 @@ const LeaderboardRow = memo(function LeaderboardRow({
           </Link>
           <div className="flex flex-wrap items-center gap-x-1.5 text-[9px] font-bold text-muted-foreground">
             <a
-              href={`https://${p.domain}`}
+              href={`/r/${p.id}`}
               target="_blank"
-              rel="noopener"
-              onClick={() => {
-                fetch("/api/metric", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ projectId: p.id, kind: "link" }),
-                  keepalive: true,
-                }).catch(() => {});
-              }}
+              rel="noopener nofollow sponsored"
               className="inline-flex items-center gap-0.5 hover:text-foreground"
             >
               {p.domain}

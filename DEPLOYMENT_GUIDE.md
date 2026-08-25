@@ -1,5 +1,9 @@
 # 🚀 OUTCHOKE.LOL — Deployment Guide
 
+> **⚠️ SUPERSEDED IN PART**: storage moved to Supabase Postgres (`supabase/AGENTS.md` is
+> the source of truth for all data architecture). The Upstash Redis sections below no longer
+> apply — no Redis exists anymore. Polar sandbox/prod flow + Vercel mechanics remain accurate.
+>
 Three modes, one codebase. No code changes between them — only env vars.
 
 > **Current prod state**: demo mode — no env vars set on Vercel yet. Follow Mode 1 below to go live.

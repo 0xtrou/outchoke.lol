@@ -1,5 +1,4 @@
 import { store } from "@/lib/store";
-import { redisEnabled } from "@/lib/redis";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { OHLCV_TFS, getCandles, type CandleMetric } from "@/lib/candlestore";
 
@@ -28,9 +27,7 @@ function respond(body: string): Response {
   return new Response(body, {
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": redisEnabled
-        ? "public, s-maxage=30, stale-while-revalidate=60"
-        : "no-store",
+      "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
     },
   });
 }

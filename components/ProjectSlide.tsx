@@ -124,18 +124,10 @@ export const ProjectSlide = memo(function ProjectSlide({
 
         <div className="flex items-center gap-2">
           <a
-            href={`https://${project.domain}`}
+            href={`/r/${project.id}`}
             target="_blank"
-            rel="noopener"
-            onClick={() => {
-              fetch("/api/metric", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ projectId: project.id, kind: "link" }),
-                keepalive: true,
-              }).catch(() => {});
-              onEngage(project.id);
-            }}
+            rel="noopener nofollow sponsored"
+            onClick={() => onEngage(project.id)}
             className="glass mt-1 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
           >
             {project.domain}
@@ -221,12 +213,6 @@ export const ProjectSlide = memo(function ProjectSlide({
           <Button
             size="lg"
             onClick={() => {
-              fetch("/api/metric", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ projectId: project.id, kind: "pump" }),
-                keepalive: true,
-              }).catch(() => {});
               onEngage(project.id);
               onPump(project);
             }}

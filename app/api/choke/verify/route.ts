@@ -1,28 +1,15 @@
-import { randomUUID } from "node:crypto";
+import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
-import { cmd, redisEnabled } from "@/lib/redis";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Step 2 of the choke flow: verify the captcha answer, issue a single-use
- * proof token (60s TTL). The credit call (POST /api/choke) accepts ONLY a
- * fresh proof — the riddle itself is consumed here, so a correct answer
- * can't be replayed and a wrong one burns the attempt.
+ * proof token. The challenge row is deleted in the same statement that
+ * validates it, so a correct answer can't be replayed and a wrong one
+ * burns the attempt. The credit call (POST /api/choke) accepts ONLY a
+ * fresh proof.
  */
-
-const PROOF_TTL_SEC = 60;
-
-const mem = ((globalThis as Record<string, unknown>).__chokeMem ?? {
-  challenges: new Map<string, { answer: number; exp: number }>(),
-  cooldown: new Map<string, number>(),
-  proofs: new Map<string, number>(),
-}) as {
-  challenges: Map<string, { answer: number; exp: number }>;
-  cooldown: Map<string, number>;
-  proofs: Map<string, number>;
-};
-(globalThis as Record<string, unknown>).__chokeMem = mem;
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -41,27 +28,17 @@ export async function POST(req: Request) {
     return Response.json({ error: "bad body" }, { status: 400 });
   }
 
-  let expected: number | null = null;
-  if (redisEnabled) {
-    expected = Number((await cmd(["GETDEL", `chokecap:${challengeId}`])) ?? null);
-  } else {
-    const c = mem.challenges.get(challengeId);
-    mem.challenges.delete(challengeId);
-    expected = c && c.exp > Date.now() ? c.answer : null;
+  try {
+    const proof = await store.verifyChallenge(challengeId, Math.round(answer));
+    if (!proof) {
+      return Response.json({ error: "wrong" }, { status: 400 });
+    }
+    return Response.json(
+      { proof },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("[choke/verify]", err);
+    return Response.json({ error: "verify failed" }, { status: 500 });
   }
-  if (expected === null || expected !== answer) {
-    return Response.json({ error: "wrong" }, { status: 400 });
-  }
-
-  const proof = randomUUID();
-  if (redisEnabled) {
-    await cmd(["SETEX", `chokeproof:${proof}`, String(PROOF_TTL_SEC), "1"]);
-  } else {
-    if (mem.proofs.size > 500) mem.proofs.clear();
-    mem.proofs.set(proof, Date.now() + PROOF_TTL_SEC * 1000);
-  }
-  return Response.json(
-    { proof },
-    { headers: { "Cache-Control": "no-store" } }
-  );
 }

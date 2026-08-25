@@ -85,37 +85,29 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
 
   function choke() {
     if (!proof || stage !== "confirm") return;
-    // pre-open the tab inside the click stack — popup blockers only allow
-    // window.open from a direct user gesture
-    const win = window.open("about:blank", "_blank");
     setStage("sending");
-    (async () => {
-      try {
-        const res = await fetch("/api/choke", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ projectId: project.id, proof }),
-        });
-        const data = (await res.json()) as { ok?: boolean; url?: string; error?: string };
-        if (!res.ok || !data.ok) {
-          win?.close();
-          toast.error(data.error ?? "choke failed");
-          void loadQuiz();
-          return;
-        }
-        // success: toll paid — visit the victim, then come back reloaded
-        const url = data.url ?? `https://${project.domain}`;
-        if (win) win.location.href = url;
-        else window.open(url, "_blank");
-        onEngage?.(project.id);
-        toast.success(`choked ${project.name}. price feels it. 🫳`);
-        setTimeout(() => window.location.reload(), 700);
-      } catch {
-        win?.close();
-        toast.error("network choked. try again");
-        void loadQuiz();
-      }
-    })();
+    // Form POST → server validates, writes the receipt and 302s straight to
+    // the victim's site in a new tab. No client-side counting, no reload —
+    // the live feed lands the choke event within ~1s.
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = "/api/choke";
+    form.target = "_blank";
+    const add = (k: string, v: string) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = k;
+      input.value = v;
+      form.appendChild(input);
+    };
+    add("projectId", project.id);
+    if (proof) add("proof", proof);
+    document.body.appendChild(form);
+    form.submit();
+    form.remove();
+    onEngage?.(project.id);
+    toast.success(`choked ${project.name}. visiting the victim… 🫳`);
+    setTimeout(() => onOpenChange(false), 600);
   }
 
   const busy = stage === "sending";
@@ -177,7 +169,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
             <ul className="space-y-1.5 rounded-2xl border border-border/60 p-4 text-[11px] font-bold text-muted-foreground">
               <li>🫳 their $/choke drops — the candles bleed</li>
               <li>🚪 you get escorted to their site (they get the visit — win win)</li>
-              <li>🔄 the app reloads. you re-enter the arena</li>
+              <li>🔄 board updates live. no reload needed</li>
               <li>⏳ 30s cooldown before your next choke, same IP</li>
             </ul>
             <div className="flex gap-2">
@@ -204,7 +196,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           <ul className="mt-1 space-y-1 text-[11px] font-bold text-muted-foreground">
             <li>🫳 their $/choke drops — the candles bleed</li>
             <li>🚪 you get escorted to their site (they get the visit — win win)</li>
-            <li>🔄 the app reloads. you re-enter the arena</li>
+            <li>🔄 board updates live. no reload needed</li>
             <li>⏳ 30s cooldown before your next choke, same IP</li>
           </ul>
         )}

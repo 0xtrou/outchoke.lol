@@ -2,6 +2,7 @@
 
 Meta-leaderboard for the meme-SaaS wave: projects get listed (any root domain), users **PUMP** them with real USD (Polar) and **CHOKE** them down (captcha-gated counter-action). TikTok vertical feed, TikTok-live effects, live SSE everything, klinecharts $/choke candles. Degen lowercase copy everywhere — match the tone.
 
+- **Storage**: Supabase Postgres ONLY (`supabase/` — see supabase/AGENTS.md). No Redis, no demo mode. Day-one board = seed.sql rows; `purge_seeds()` before launch.
 - **Prod**: https://outchoke.vercel.app (Vercel project `outchoke`, owner `khangtd09s-projects`)
 - **Repo**: `git@github.com:0xtrou/outchoke.lol.git` (private), branch `main`
 - **Local dir**: `~/Workspace/Cabin/outdoor.lol` (folder kept the old name — filesystem only, don't rename casually)

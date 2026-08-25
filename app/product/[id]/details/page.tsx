@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { headers } from "next/headers";
 import { DetailsChart } from "@/components/DetailsChart";
 import { DetailsActions } from "@/components/DetailsActions";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
 import { store } from "@/lib/store";
+import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
 import { SITE_URL } from "@/lib/site";
 import type { RankedProject } from "@/lib/types";
@@ -56,6 +59,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const p = await getRanked(id);
   if (!p) notFound();
+  const ip = ipFromHeaders(await headers());
+  after(() => void countView(p.id, ip));
 
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   const refUsd = ((p.refCents ?? 0) / 100).toLocaleString("en-US");

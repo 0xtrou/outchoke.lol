@@ -71,7 +71,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
       const snap = (await res.json()) as Snapshot;
       setSnapshot(snap);
       snapshotRef.current = snap;
-      if (snap.ts * 1024 > cursorRef.current) cursorRef.current = snap.ts * 1024;
+      if (snap.lastEventId > cursorRef.current) cursorRef.current = snap.lastEventId;
     } catch {
       /* offline — retry on next cycle */
     } finally {
@@ -90,7 +90,8 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
         if (typeof e.viewers === "number") setViewers(e.viewers);
         continue;
       }
-      cursorRef.current = Math.max(cursorRef.current, e.ts);
+      const numericId = Number(e.id);
+      if (Number.isFinite(numericId)) cursorRef.current = Math.max(cursorRef.current, numericId);
       onEventRef.current(e);
     }
   }, []);
@@ -182,7 +183,7 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
   useEffect(() => {
     clientIdRef.current = getClientId();
     setClientId(clientIdRef.current);
-    cursorRef.current = Date.now() * 1024;
+    cursorRef.current = 0;
     refetch();
     connect();
 

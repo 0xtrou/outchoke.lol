@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
+import { headers } from "next/headers";
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
+import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
 
@@ -61,5 +64,7 @@ export default async function FeedProjectPage({
   const { id } = await params;
   const p = await getRanked(id);
   if (!p) notFound();
+  const ip = ipFromHeaders(await headers());
+  after(() => void countView(p.id, ip));
   return <App initialView="feed" initialFocusId={p.id} />;
 }

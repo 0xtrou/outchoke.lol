@@ -32,15 +32,7 @@ export function DetailsActions({ project }: { project: RankedProject }) {
       <div className="mx-auto mt-4 flex w-full max-w-xs items-stretch justify-center gap-2">
         <Button
           size="lg"
-          onClick={() => {
-            fetch("/api/metric", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ projectId: project.id, kind: "pump" }),
-              keepalive: true,
-            }).catch(() => {});
-            setGiftOpen(true);
-          }}
+          onClick={() => setGiftOpen(true)}
           className="pump-pulse h-13 flex-1 rounded-full px-6 text-base font-black uppercase tracking-tight"
         >
           pump it 💸

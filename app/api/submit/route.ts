@@ -33,10 +33,9 @@ export async function POST(req: Request) {
   const emoji = validEmoji(body.emoji);
 
   try {
-    await store.ensureInit();
-    const result = await store.submitProject({ name, domain, tagline, emoji });
+    const result = await store.submitProject({ id: domain, name, tagline, emoji });
     if (!result.ok) return Response.json({ error: result.error }, { status: 409 });
-    return Response.json({ ok: true, project: result.project });
+    return Response.json({ ok: true });
   } catch (err) {
     console.error("[submit]", err);
     return Response.json({ error: "submit failed" }, { status: 500 });

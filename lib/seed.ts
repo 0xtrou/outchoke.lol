@@ -1,5 +1,4 @@
 import type { Project, Totals } from "./types";
-import { TIERS } from "./tiers";
 
 export interface SeedEntry {
   project: Project;
@@ -7,92 +6,9 @@ export interface SeedEntry {
 }
 
 /**
- * ── Unified seed service ──────────────────────────────────────────────────
- * Every piece of synthetic / seeded data flows through this module:
- *
- *  - `SEED` — the day-one board. Gated: empty when SEED_GENERATOR="false",
- *    which automatically sterilizes every consumer (store init, Redis
- *    ensureInit, reconcile baseline, SSR/OG/sitemap/logo/embed fallbacks,
- *    the projects-route fail-open board) with zero per-call-site checks.
- *  - `startDemoGenerator` — the fake live-activity ticker (votes/clicks/
- *    views). Also gated here; store just wires deps in.
- *
- * Gate semantics: `SEED_GENERATOR` unset or "true" → enabled (zero-config
- * demo stays alive); exactly "false" → disabled (real data only — empty
- * board until real submits/votes land).
- */
-export const seedEnabled = process.env.SEED_GENERATOR !== "false";
-
-/** Demo activity generator dependencies — structural, no import cycle. */
-export interface DemoGeneratorDeps {
-  projectIds(): string[];
-  recordMetric(projectId: string, kind: "view" | "link" | "pump", n: number): Promise<void>;
-  addClicks(projectId: string, n: number, forceEvent?: boolean): Promise<void>;
-  creditVote(args: {
-    projectId: string;
-    amountCents: number;
-    tier: string;
-    name?: string;
-    idempotencyKey: string;
-    demo?: boolean;
-  }): Promise<unknown>;
-}
-
-/**
- * Fake live-activity ticker. No-op when the seed gate is off;
- * idempotency is the caller's job.
- */
-export function startDemoGenerator(deps: DemoGeneratorDeps): void {
-  if (!seedEnabled) return;
-  const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-  const tierWeights: string[] = [
-    "spice", "spice", "spice", "spice",
-    "fire", "fire", "fire",
-    "ice", "ice",
-    "moon", "moon",
-    "king",
-    "whale",
-  ];
-  const tick = () => {
-    try {
-      const ids = deps.projectIds();
-      if (ids.length) {
-        const projectId = pick(ids);
-        const roll = Math.random();
-        if (roll < 0.16) {
-          const n = 1 + Math.floor(Math.random() * 24);
-          deps.recordMetric(projectId, "view", n).catch((e) => console.error("[demo] metric", e));
-          if (Math.random() < 0.3) deps.recordMetric(projectId, "pump", 1).catch((e) => console.error("[demo] pump", e));
-        } else if (roll < 0.62) {
-          const n = 1 + Math.floor(Math.random() * 9);
-          deps.addClicks(projectId, n, true).catch((e) => console.error("[demo] clicks", e));
-        } else {
-          const tierKey = pick(tierWeights);
-          const tier = TIERS.find((t) => t.key === tierKey)!;
-          deps
-            .creditVote({
-              projectId,
-              amountCents: tier.amount * 100,
-              tier: tier.key,
-              name: pick(DEMO_NAMES),
-              idempotencyKey: `demo-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-              demo: true,
-            })
-            .catch((e) => console.error("[demo] vote", e));
-        }
-      }
-    } catch (err) {
-      console.error("[demo] tick died", err);
-    }
-    setTimeout(tick, 1400 + Math.random() * 3200);
-  };
-  setTimeout(tick, 2500);
-}
-
-/**
- * Day-one board — the real .lol wave (outbid.lol is the OG that started it
- * all; the rest are its clone dynasty). The house seeds itself $69.42 —
- * dethroning it is the whole game.
+ * Static day-one board — mirrors supabase/seed.sql. Used ONLY as a
+ * render-time fallback when the board fetch fails (SSR metadata, OG
+ * images, sitemap). Not a data source: runtime truth is Postgres.
  */
 const RAW_SEED: SeedEntry[] = [
   {
@@ -286,20 +202,4 @@ const RAW_SEED: SeedEntry[] = [
 ];
 
 export const MAX_PROJECTS = 96;
-
-export const SEED: SeedEntry[] = seedEnabled ? RAW_SEED : [];
-
-export const DEMO_NAMES = [
-  "anon",
-  "gm ser",
-  "degen #4",
-  "0xcope",
-  "ratio machine",
-  "jensen's burner",
-  "just vibes",
-  "png enjoyer",
-  "ngmi king",
-  "the liquidity",
-  "certified bagholder",
-  "moon boy",
-];
+export const SEED: SeedEntry[] = RAW_SEED;

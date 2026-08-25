@@ -9,7 +9,7 @@ export const maxDuration = 60;
 
 // Adaptive cadence: poll fast while events flow, relax once the connection
 // has been quiet for a while. Idle connections (most of a launch-day crowd
-// most of the time) cut Redis read volume ~3x.
+// most of the time) cut database read volume ~3x.
 const ACTIVE_POLL_MS = 900;
 const IDLE_POLL_MS = 2500;
 const IDLE_AFTER_ROUNDS = 8; // ~7s without events → idle cadence
@@ -17,19 +17,15 @@ const VIEWER_MS = 10_000;
 const HEARTBEAT_MS = 15_000;
 
 /**
- * SSE stream: server polls the shared event feed (Redis in prod) and pushes
- * new events the moment they appear; client never misses anything thanks to
- * its `since` cursor on reconnect.
+ * SSE stream: server polls the events feed and pushes new rows the moment
+ * they appear; the client never misses anything thanks to its numeric
+ * `since` cursor (last event id) on reconnect.
  */
 export async function GET(req: Request) {
-  // Each serverless instance needs its own demo generator running (demo mode
-  // is in-memory per instance) — without this the stream instance serves an
-  // empty feed and the client never sees live activity.
-  await store.ensureInit();
   const url = new URL(req.url);
   const since = Number(url.searchParams.get("since") ?? 0);
   const clientId = sanitizeClientId(url.searchParams.get("clientId") ?? "");
-  let cursor = Number.isFinite(since) ? since : Date.now() * 1024;
+  let cursor = Number.isFinite(since) && since >= 0 ? since : 0;
 
   // Abortable sleep: client disconnects wake the loop immediately instead of
   // after the remainder of the poll interval.
@@ -80,7 +76,8 @@ export async function GET(req: Request) {
 
           const events = await store.readEvents(cursor);
           for (const e of events) {
-            cursor = Math.max(cursor, e.ts);
+            const numericId = Number(e.id);
+            if (Number.isFinite(numericId)) cursor = Math.max(cursor, numericId);
             send(`data: ${JSON.stringify(e)}\n\n`);
           }
           idleRounds = events.length ? 0 : idleRounds + 1;

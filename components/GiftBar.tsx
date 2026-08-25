@@ -47,11 +47,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ projectId: project.id, tier: selected, name, clientId, ref }),
       });
-      const data = (await res.json()) as { url?: string; error?: string; demo?: boolean };
+      const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
         throw new Error(data.error ?? "checkout failed");
       }
-      if (data.demo) toast.info("DEMO MODE — simulating payment…");
       onOpenChange(false);
       try {
         localStorage.setItem("outchoke-last-vote", project.id);

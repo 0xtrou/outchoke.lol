@@ -56,13 +56,11 @@ export interface LiveEvent {
   viewers?: number;
   forClient?: string; // set when a vote should be confirmed to its buyer
   ref?: string; // checkout id that produced this event
-  demo?: boolean;
 }
 
 export interface Snapshot {
   projects: RankedProject[];
   viewers: number;
-  demo: boolean; // storage running in-memory
-  demoPay: boolean; // payments simulated
+  lastEventId: number; // feed cursor — events are consumed by numeric id
   ts: number;
 }

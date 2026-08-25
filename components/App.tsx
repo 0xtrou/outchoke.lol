@@ -44,7 +44,6 @@ export function App({
   const [giftTarget, setGiftTarget] = useState<string | null>(null);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [ticker, setTicker] = useState<TickerEntry[]>([]);
-  const [demo, setDemo] = useState(false);
   const [snapshotVersion, setSnapshotVersion] = useState(0);
   const [gateOpen, setGateOpen] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(initialFocusId ?? null);
@@ -155,20 +154,6 @@ export function App({
     }
   }, [activeId, view]);
 
-  // View tracking: each slide activation counts one view per project per
-  // session (impressions), fire-and-forget.
-  const viewedRef = useRef(new Set<string>());
-  useEffect(() => {
-    if (!activeId || viewedRef.current.has(activeId)) return;
-    viewedRef.current.add(activeId);
-    fetch("/api/metric", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ projectId: activeId, kind: "view" }),
-      keepalive: true,
-    }).catch(() => {});
-  }, [activeId]);
-
   // Vote-flow tracking: returning from /success with ?voted=id scrolls the
   // feed straight to the project they just pumped — nobody gets lost.
   useEffect(() => {
@@ -177,6 +162,20 @@ export function App({
       if (voted && /^[a-z0-9][a-z0-9-]{0,61}(\.[a-z0-9][a-z0-9-]{0,61})+$/i.test(voted)) {
         setFocusId(voted);
         setView("feed");
+        window.history.replaceState({}, "", "/");
+        return;
+      }
+      // Choke form redirects land back here with ?choke=<code> on failure —
+      // the popup tab carries them; surface once and clean the URL.
+      const code = new URLSearchParams(window.location.search).get("choke");
+      if (code) {
+        const msgs: Record<string, string> = {
+          hands: "choke proof expired. solve the riddle again",
+          ghost: "that project left the board",
+          tired: "hands are tired — cooldown still running",
+          broken: "choke machine broke. try again",
+        };
+        toast.error(msgs[code] ?? "choke failed");
         window.history.replaceState({}, "", "/");
       }
     } catch {
@@ -254,7 +253,6 @@ export function App({
     if (!live.snapshot) return;
     engine.adoptSnapshot(live.snapshot.projects);
     setFeedIds(live.snapshot.projects.map((p) => p.id));
-    setDemo(live.snapshot.demo || live.snapshot.demoPay);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live.snapshot]);
 
@@ -361,7 +359,6 @@ export function App({
           router.push(v === "feed" ? "/" : "/ranks");
         }}
         onSubmit={() => setSubmitOpen(true)}
-        demo={demo}
       />
 
       <Ticker board={board} activity={ticker} />

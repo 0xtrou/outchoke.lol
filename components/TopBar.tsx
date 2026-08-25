@@ -16,7 +16,6 @@ interface TopBarProps {
   view: "feed" | "ranks";
   onViewChange: (v: "feed" | "ranks") => void;
   onSubmit: () => void;
-  demo: boolean;
   stats?: { totalViews: number; ppc: number }; // system-wide board stats
 }
 
@@ -25,7 +24,7 @@ interface TopBarProps {
  * action (search, theme, submit, ranks/stats, legal) lives in the left
  * drawer. Desktop (lg+) keeps the full inline bar.
  */
-export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo, stats }: TopBarProps) {
+export function TopBar({ viewers, connected, view, onViewChange, onSubmit, stats }: TopBarProps) {
   const { theme, setTheme } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -44,12 +43,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, demo,
           <span className="hidden text-lg font-black tracking-tighter sm:inline">
             OUTCHOKE<span className="text-primary">.LOL</span>
           </span>
-          {demo && (
-            <Badge variant="outline" className="border-hot/60 text-[10px] text-hot font-black">
-              DEMO
-            </Badge>
-          )}
-        </button>
+                  </button>
 
         {/* desktop inline links */}
         <nav className="hidden items-center gap-1 lg:flex" aria-label="primary">

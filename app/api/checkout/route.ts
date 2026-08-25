@@ -1,5 +1,5 @@
 import { store } from "@/lib/store";
-import { rateLimit, clientIp } from "@/lib/ratelimit";
+import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { createCheckout, originFrom, polarEnabled, products } from "@/lib/polar";
 import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
 import { tierByKey } from "@/lib/tiers";
@@ -42,23 +42,10 @@ export async function POST(req: Request) {
     const origin = originFrom(req);
 
     if (!polarEnabled) {
-      // Demo mode: simulate the paid webhook after a short delay.
-      const demoId = `demo_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-      setTimeout(() => {
-        store
-          .creditVote({
-            projectId: body.projectId!,
-            amountCents: tier.amount * 100,
-            tier: tier.key,
-            name,
-            forClient: clientId,
-            ref: ref || undefined,
-            idempotencyKey: demoId,
-            demo: true,
-          })
-          .catch((e) => console.error("[demo-credit]", e));
-      }, 2200);
-      return Response.json({ url: `${origin}/success?co=${demoId}`, demo: true });
+      return Response.json(
+        { error: "payments not configured" },
+        { status: 503 }
+      );
     }
 
     if (!products[tier.key as TierKey]) {
@@ -75,6 +62,9 @@ export async function POST(req: Request) {
       ref: ref || undefined,
       origin,
     });
+    // pumpOpen := a real checkout session created (server-observed), not the
+    // client opening a sheet.
+    void store.recordMetric(body.projectId, "pump", 1, ipHash(ip)).catch(() => {});
     return Response.json({ url: co.url });
   } catch (err) {
     console.error("[checkout]", err);
