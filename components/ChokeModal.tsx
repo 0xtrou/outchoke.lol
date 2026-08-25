@@ -18,7 +18,7 @@ interface ChokeModalProps {
   project: RankedProject;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onEngage?: (projectId: string, delta?: number) => void;
+  onEngage?: (projectId: string, delta?: number, kind?: "view" | "link" | "pump") => void;
 }
 
 function getClientIdSafe(): string {
@@ -116,7 +116,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     form.submit();
     form.remove();
 
-    onEngage?.(project.id);
+    onEngage?.(project.id, 1, "link");
   }
 
   const busy = stage === "sending";

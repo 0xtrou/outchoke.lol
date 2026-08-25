@@ -13,7 +13,7 @@ interface FeedProps {
   onActiveChange: (id: string | null) => void;
   onPump: (p: RankedProject) => void;
   onSpark: (p: RankedProject, x: number, y: number, doubleTap: boolean) => void;
-  onEngage: (projectId: string, delta?: number) => void;
+  onEngage: (projectId: string, delta?: number, kind?: "view" | "link" | "pump") => void;
   onSubmit: () => void;
 }
 

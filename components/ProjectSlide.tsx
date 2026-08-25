@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useRef, useState } from "react";
-import { Share2, Zap, Hand, Eye, Link2, Rocket, Users, Banknote, ArrowUpRight, ExternalLink } from "lucide-react";
+import { Share2, Hand, Eye, Link2, Rocket, Gauge, Banknote, ArrowUpRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -30,7 +30,7 @@ interface ProjectSlideProps {
   active: boolean;
   onPump: (project: RankedProject) => void;
   onSpark: (project: RankedProject, x: number, y: number, doubleTap: boolean) => void;
-  onEngage: (projectId: string, delta?: number) => void;
+  onEngage: (projectId: string, delta?: number, kind?: "view" | "link" | "pump") => void;
 }
 
 const TFS: Array<[string, number]> = [
@@ -129,7 +129,7 @@ export const ProjectSlide = memo(function ProjectSlide({
                 href={`/r/${project.id}`}
                 target="_blank"
                 rel="noopener nofollow sponsored"
-                onClick={() => onEngage(project.id)}
+                onClick={() => onEngage(project.id, 1, "link")}
                 className="glass inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
               >
                 {project.domain}
@@ -153,16 +153,23 @@ export const ProjectSlide = memo(function ProjectSlide({
             <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
               <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
             </div>
-            <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">voted</div>
+            <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">pumped</div>
           </div>
           <div className="grid flex-1 grid-cols-3 gap-1.5">
             {[
-              { Icon: Zap, label: "votes", value: project.votes },
+              { Icon: Rocket, label: "pumps", value: project.votes },
               { Icon: Hand, label: "chokes", value: project.clicks },
               { Icon: Eye, label: "views", value: project.views ?? 0 },
               { Icon: Link2, label: "links", value: project.linkClicks ?? 0 },
-              { Icon: Rocket, label: "pumps", value: project.pumpOpens ?? 0 },
-              { Icon: Users, label: "engagements", value: project.engagements ?? 0 },
+              {
+                Icon: Gauge,
+                label: "score",
+                value:
+                  project.clicks * 3 +
+                  (project.views ?? 0) +
+                  (project.linkClicks ?? 0) +
+                  (project.pumpOpens ?? 0),
+              },
             ].map(({ Icon, label, value }) => (
               <div
                 key={label}
@@ -244,7 +251,7 @@ export const ProjectSlide = memo(function ProjectSlide({
           <Button
             size="lg"
             onClick={() => {
-              onEngage(project.id);
+              onEngage(project.id, 1, "pump");
               onPump(project);
             }}
             className="pump-pulse h-13 flex-1 rounded-full px-6 text-base font-black uppercase tracking-tight"

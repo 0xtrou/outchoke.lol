@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Eye, Hand, Link2, Rocket, Users, Zap } from "lucide-react";
+import { Banknote, Eye, Gauge, Hand, Link2, Rocket } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import { TIERS } from "@/lib/tiers";
@@ -42,12 +42,15 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
 
   const usd = p.usdCents / 100;
   const tiles = [
-    { Icon: Zap, label: "votes", value: p.votes },
+    { Icon: Rocket, label: "pumps", value: p.votes },
     { Icon: Hand, label: "chokes", value: p.clicks },
     { Icon: Eye, label: "views", value: p.views ?? 0 },
     { Icon: Link2, label: "links", value: p.linkClicks ?? 0 },
-    { Icon: Rocket, label: "pumps", value: p.pumpOpens ?? 0 },
-    { Icon: Users, label: "engagements", value: p.engagements ?? 0 },
+    {
+      Icon: Gauge,
+      label: "score",
+      value: p.clicks * 3 + (p.views ?? 0) + (p.linkClicks ?? 0) + (p.pumpOpens ?? 0),
+    },
   ];
 
   return (
@@ -58,7 +61,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
           <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
             <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
           </div>
-          <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">voted</div>
+          <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">pumped</div>
         </div>
         <div className="grid flex-1 grid-cols-3 gap-1.5">
           {tiles.map(({ Icon, label, value }) => (
@@ -82,7 +85,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
             {TIERS.find((t) => t.key === p.lastDonor?.tier)?.emoji ?? "💸"}
           </span>
           <span className="truncate text-muted-foreground">
-            last donor{" "}
+            last pumper{" "}
             <span className="text-foreground">{p.lastDonor.display}</span> dropped{" "}
             <span className="text-primary">
               ${(p.lastDonor.amountCents / 100).toLocaleString("en-US")}
