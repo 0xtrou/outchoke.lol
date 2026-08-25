@@ -2,6 +2,8 @@ import { cn } from "@/lib/utils";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
+const COURT_TITLES = ["the king", "the queen", "the fool"];
+
 const RANK_STYLES = [
   "border-amber-400/70 bg-gradient-to-br from-amber-400/55 via-amber-600/30 to-amber-300/45 text-amber-200 [--medal-glow-color:rgba(251,191,36,0.55)]",
   "border-slate-300/60 bg-gradient-to-br from-slate-200/45 via-slate-500/22 to-slate-100/38 text-slate-200 [--medal-glow-color:rgba(203,213,225,0.4)]",
@@ -25,6 +27,11 @@ export function RankBadge({ rank, house }: { rank: number; house?: boolean }) {
         {MEDALS[rank - 1] ?? ""}
       </span>
       #{rank}
+      {podium && (
+        <span className="font-serif text-[13px] font-bold normal-case italic tracking-normal opacity-90">
+          · {COURT_TITLES[rank - 1]}
+        </span>
+      )}
       {house ? <span className="text-hot">· the house</span> : null}
     </span>
   );
