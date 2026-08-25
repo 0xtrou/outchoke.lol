@@ -1,14 +1,13 @@
 "use client";
 
 import { memo, useRef, useState } from "react";
-import { Share2 } from "lucide-react";
+import { Share2, Zap, Hand, Eye, Link2, Rocket, Users, Banknote, ArrowUpRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { Logo } from "@/components/Logo";
 import { RankBadge } from "@/components/RankBadge";
-import { ArrowUpRight, ExternalLink, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TIERS } from "@/lib/tiers";
 import { CountUp } from "@/components/CountUp";
@@ -150,7 +149,7 @@ export const ProjectSlide = memo(function ProjectSlide({
 
         <div className="mt-5 flex items-stretch gap-2">
           <div className="flex min-w-[118px] flex-col items-start justify-center gap-1 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
-            <div className="text-sm leading-none">💵</div>
+            <Banknote className="size-3.5 text-muted-foreground" aria-hidden />
             <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
               <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
             </div>
@@ -158,22 +157,22 @@ export const ProjectSlide = memo(function ProjectSlide({
           </div>
           <div className="grid flex-1 grid-cols-3 gap-1.5">
             {[
-              { icon: "⚡", label: "votes", value: project.votes },
-              { icon: "🫳", label: "chokes", value: project.clicks },
-              { icon: "👁️", label: "views", value: project.views ?? 0 },
-              { icon: "🔗", label: "links", value: project.linkClicks ?? 0 },
-              { icon: "🚀", label: "pumps", value: project.pumpOpens ?? 0 },
-              { icon: "🫱", label: "engagements", value: project.engagements ?? 0 },
-            ].map((t) => (
+              { Icon: Zap, label: "votes", value: project.votes },
+              { Icon: Hand, label: "chokes", value: project.clicks },
+              { Icon: Eye, label: "views", value: project.views ?? 0 },
+              { Icon: Link2, label: "links", value: project.linkClicks ?? 0 },
+              { Icon: Rocket, label: "pumps", value: project.pumpOpens ?? 0 },
+              { Icon: Users, label: "engagements", value: project.engagements ?? 0 },
+            ].map(({ Icon, label, value }) => (
               <div
-                key={t.label}
+                key={label}
                 className="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-border/60 bg-background/40 px-1 py-2 text-center"
               >
-                <div className="text-sm leading-none">{t.icon}</div>
+                <Icon className="mb-0.5 size-3.5 text-muted-foreground" aria-hidden />
                 <div className="text-sm font-black tabular-nums leading-tight">
-                  <CountUp value={t.value} />
+                  <CountUp value={value} />
                 </div>
-                <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</div>
+                <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{label}</div>
               </div>
             ))}
           </div>
@@ -205,10 +204,10 @@ export const ProjectSlide = memo(function ProjectSlide({
               ${(usd / Math.max(project.clicks, 1)).toFixed(2)} now
             </span>
           </div>
-          {/* Chart ratio: grows with the viewport — 19vh floor keeps small
-              screens identical to before, climbs to 32vh / 30rem on big
-              monitors. Short screens shrink harder so hero + CTAs fit. */}
-          <div className="glass h-[clamp(130px,max(19vh,min(32vh,30rem)))] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(96px,14vh,160px)]">
+          {/* Chart ratio: grows with the viewport — 130px floor keeps small
+              screens sane, climbs to 32vh / 30rem on big monitors. Short
+              screens shrink harder so hero + CTAs always fit. */}
+          <div className="glass chart-feed-h overflow-hidden rounded-2xl border">
             {active ? (
               <Candles
                 projectId={project.id}
@@ -264,9 +263,7 @@ export const ProjectSlide = memo(function ProjectSlide({
             className="glass flex w-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-hot/60 bg-hot/15 transition-transform duration-75 active:scale-90"
             aria-label={`choke ${project.name} — push its price down`}
           >
-            <span className="text-2xl leading-none" aria-hidden>
-              🫳
-            </span>
+            <Hand className="size-6 text-hot" aria-hidden />
             <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
               choke
             </span>

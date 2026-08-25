@@ -176,7 +176,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
         ) : (
           <div className="mt-2 space-y-3">
             <ul className="space-y-1.5 rounded-2xl border border-border/60 p-4 text-[11px] font-bold text-muted-foreground">
-              <li>🫳 their $/choke drops — the candles bleed</li>
+              <li>✊ their $/choke drops — the candles bleed</li>
               <li>🚪 you get escorted to their site (they get the visit — win win)</li>
               <li>🔄 board updates live. no reload needed</li>
               <li>⏳ 30s cooldown before your next choke, same IP</li>
@@ -195,7 +195,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
                 disabled={busy}
                 className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground"
               >
-                {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it 🫳"}
+                {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it ✊"}
               </Button>
             </div>
           </div>
@@ -203,7 +203,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
 
         {stage !== "confirm" && (
           <ul className="mt-1 space-y-1 text-[11px] font-bold text-muted-foreground">
-            <li>🫳 their $/choke drops — the candles bleed</li>
+            <li>✊ their $/choke drops — the candles bleed</li>
             <li>🚪 you get escorted to their site (they get the visit — win win)</li>
             <li>🔄 board updates live. no reload needed</li>
             <li>⏳ 30s cooldown before your next choke, same IP</li>

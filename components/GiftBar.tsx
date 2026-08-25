@@ -71,7 +71,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         <SheetHeader className="space-y-1 pb-0 text-left">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">pump the wave</p>
           <SheetTitle className="flex items-center gap-2.5 pt-0.5 text-2xl font-black uppercase tracking-tighter">
-            <span className="text-[1.7rem] leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">{project?.emoji ?? "🫳"}</span>
+            <span className="text-[1.7rem] leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">{project?.emoji ?? "✊"}</span>
             <span className="text-primary">{project?.name ?? "it"}</span>
           </SheetTitle>
         </SheetHeader>

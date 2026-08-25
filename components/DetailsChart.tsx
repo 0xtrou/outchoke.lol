@@ -25,10 +25,20 @@ const TFS: Array<[string, number]> = [
  * $/tap efficiency chart — TradingView-style full-bleed panel that breaks
  * out of the page's prose column (screen-wide, capped for huge monitors).
  */
-export function DetailsChart({ projectId, name, ppc }: { projectId: string; name: string; ppc: string }) {
+export function DetailsChart({
+  projectId,
+  name,
+  ppc,
+  fill = false,
+}: {
+  projectId: string;
+  name: string;
+  ppc: string;
+  fill?: boolean;
+}) {
   const [tf, setTf] = useState(900);
   return (
-    <div className="relative left-1/2 w-[min(96vw,1180px)] -translate-x-1/2">
+    <div className={cn("relative", fill ? "w-full min-w-0" : "left-1/2 w-[min(96vw,1180px)] -translate-x-1/2")}>
       {/* terminal header bar */}
       <div className="glass flex items-center justify-between gap-3 rounded-t-2xl border border-b-0 px-4 py-2">
         <div className="flex min-w-0 items-center gap-2 text-[11px] font-black uppercase tracking-widest">
@@ -56,7 +66,7 @@ export function DetailsChart({ projectId, name, ppc }: { projectId: string; name
           </div>
         </div>
       </div>
-      <div className="glass h-[clamp(300px,max(52vh,min(70vh,60rem)))] overflow-hidden rounded-b-2xl border">
+      <div className="glass chart-details-h overflow-hidden rounded-b-2xl border">
         <Candles projectId={projectId} metric="ppc" tf={tf} tfs={TFS} onTfChange={setTf} title={name} value={ppc} yHeadroom={3} />
       </div>
     </div>

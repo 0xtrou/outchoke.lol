@@ -436,3 +436,18 @@
 .banner-pop {
   animation: banner-pop 4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Viewport-scaled chart heights — today's sizes are the FLOOR. Plain CSS
+   utilities because Tailwind v4 silently drops nested max()/min() arbitrary
+   values (h-[clamp(130px,max(19vh,min(32vh,30rem)))] never generated). */
+@utility chart-feed-h {
+  height: max(130px, min(32vh, 30rem));
+}
+@media (max-height: 700px) {
+  .chart-feed-h {
+    height: clamp(96px, 14vh, 160px);
+  }
+}
+@utility chart-details-h {
+  height: max(300px, min(70vh, 60rem));
+}

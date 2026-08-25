@@ -136,7 +136,7 @@ export function TermsGate() {
           disabled={!checked}
           className="mt-4 h-12 w-full rounded-2xl text-base font-black uppercase"
         >
-          enter the arena 🫳
+          enter the arena ✊
         </Button>
 
         <button

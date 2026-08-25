@@ -17,7 +17,7 @@ const RAW_SEED: SeedEntry[] = [
       name: "OUTCHOKE",
       domain: "outchoke.lol",
       tagline: "the house. ranks the wave. dethrone us.",
-      emoji: "🫳",
+      emoji: "✊",
       createdAt: 0,
       house: true,
     },

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ExternalLink, Gift, Search, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
@@ -52,6 +52,22 @@ interface LeaderboardProps {
 }
 
 const PER_PAGE = 6;
+
+/** Rows per page grow with the viewport — the panel is viewport-fit, so a
+ * big monitor fits (and should show) far more ranks than a phone. */
+function usePerPage(): number {
+  const [n, setN] = useState(PER_PAGE);
+  useEffect(() => {
+    const calc = () => {
+      const h = window.innerHeight;
+      setN(h >= 1200 ? 14 : h >= 1000 ? 10 : h >= 800 ? 8 : PER_PAGE);
+    };
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
+  return n;
+}
 
 function zoneBadge(rank: number, total: number): string {
   if (rank === 1) return "🏆 the final boss";
@@ -267,12 +283,13 @@ export function Leaderboard({ projects, onPump, compact }: LeaderboardProps) {
     else rowRefs.current.delete(id);
   }, []);
 
+  const perPage = usePerPage();
   const rest = useMemo(() => projects.slice(3), [projects]);
-  const pages = Math.max(1, Math.ceil(rest.length / PER_PAGE));
+  const pages = Math.max(1, Math.ceil(rest.length / perPage));
   const safePage = Math.min(page, pages - 1);
   const pageRows = useMemo(
-    () => rest.slice(safePage * PER_PAGE, safePage * PER_PAGE + PER_PAGE),
-    [rest, safePage]
+    () => rest.slice(safePage * perPage, safePage * perPage + perPage),
+    [rest, safePage, perPage]
   );
 
   useLayoutEffect(() => {

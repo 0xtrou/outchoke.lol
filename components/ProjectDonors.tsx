@@ -47,11 +47,11 @@ export function ProjectDonors({ projectId }: { projectId: string }) {
   }, [load]);
 
   return (
-    <div className="mt-8">
-      <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+    <div className="flex h-full min-h-0 flex-col">
+      <h2 className="shrink-0 text-xs font-black uppercase tracking-widest text-muted-foreground">
         top donators of this product
       </h2>
-      <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-2xl border border-border/60 no-scrollbar">
         <table className="w-full text-left text-sm">
           <thead className="bg-background/60 text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>

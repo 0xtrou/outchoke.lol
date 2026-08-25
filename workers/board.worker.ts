@@ -133,15 +133,19 @@ function fold(events: LiveEvent[]): FoldResult {
       }
       case "metric": {
         const n = e.n ?? 1;
-        // engagements = chokes + votes + link clicks + pump opens — views
-        // count toward views only, never toward engagement.
-        const isView = e.metricKind === "view";
+        // views count toward views only; links/pumps feed their own counters
+        // and every non-view feeds engagement. Score itself is derived at
+        // render from clicks*3 + views + links + pumps — same formula as the
+        // rank tiebreak, so tile and ranking can never disagree.
+        const kind = e.metricKind;
         board = board.map((p) =>
           p.id === e.projectId
             ? {
                 ...p,
-                views: (p.views ?? 0) + (isView ? n : 0),
-                engagements: (p.engagements ?? 0) + (isView ? 0 : n),
+                views: (p.views ?? 0) + (kind === "view" ? n : 0),
+                linkClicks: (p.linkClicks ?? 0) + (kind === "link" ? n : 0),
+                pumpOpens: (p.pumpOpens ?? 0) + (kind === "pump" ? n : 0),
+                engagements: (p.engagements ?? 0) + (kind === "view" ? 0 : n),
               }
             : p
         );

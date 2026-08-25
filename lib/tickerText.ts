@@ -48,7 +48,7 @@ export function tickerEntryFrom(
     const n = e.n ?? 1;
     return {
       id: e.id,
-      text: `🫳 ${n} ${n === 1 ? "choke" : "chokes"} on ${nameOf(e.projectId ?? "")}`,
+      text: `✊ ${n} ${n === 1 ? "choke" : "chokes"} on ${nameOf(e.projectId ?? "")}`,
       hot: false,
       projectId: e.projectId ?? "",
     };

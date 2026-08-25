@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, Sun, Moon, Plus, LayoutGrid, Radio, BarChart3, Menu, Search } from "lucide-react";
+import { Eye, Sun, Moon, Plus, LayoutGrid, Radio, BarChart3, Menu, Search, Handshake, Hand} from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, stats
           aria-label="OUTCHOKE.LOL home"
         >
           <span className="text-2xl" aria-hidden>
-            🫳
+            <Hand className="size-5 text-primary" aria-hidden />
           </span>
           <span className="hidden text-lg font-black tracking-tighter sm:inline">
             OUTCHOKE<span className="text-primary">.LOL</span>
@@ -96,9 +96,7 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, stats
                 className="glass hidden items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-black lg:flex"
                 title="donor ranks — the hands behind the wave"
               >
-                <span className="text-[10px]" aria-hidden>
-                  🫱
-                </span>
+                <Handshake className="size-3.5" aria-hidden />
                 <span className="text-muted-foreground">donors</span>
               </Link>
             </>

@@ -42,7 +42,7 @@ export function SuccessClient() {
     doneRef.current = true;
     setTierEmoji(TIERS.find((t) => t.key === tier)?.emoji ?? "💸");
     setAmount(cents / 100);
-    if (projectId) setVotedFor({ id: projectId, name: projectId, emoji: "🫳" });
+    if (projectId) setVotedFor({ id: projectId, name: projectId, emoji: "✊" });
     setStatus("counted");
     fxRef.current?.gift((tier as TierKey) || "fire");
     setTimeout(() => fxRef.current?.whale(), 900);
@@ -179,7 +179,7 @@ export function SuccessClient() {
             className="rounded-full px-8 font-black uppercase"
             onClick={() => (window.location.href = `/p/${encodeURIComponent(votedFor.id)}`)}
           >
-            back to {votedFor.name} 🫳
+            back to {votedFor.name} ✊
           </Button>
           <Button
             size="lg"
@@ -196,7 +196,7 @@ export function SuccessClient() {
           className="mt-4 rounded-full px-8 font-black uppercase"
           onClick={() => (window.location.href = "/")}
         >
-          back to the wave 🫳
+          back to the wave ✊
         </Button>
       )}
 

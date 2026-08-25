@@ -43,7 +43,7 @@ export function SiteNav() {
         <div className="relative flex items-center justify-between gap-2 px-3 pt-2 sm:px-5">
           <Link href="/" className="flex items-center gap-1.5 text-left" aria-label="OUTCHOKE.LOL home">
             <span className="text-2xl" aria-hidden>
-              🫳
+              ✋
             </span>
             <span className="hidden text-lg font-black tracking-tighter sm:inline">
               OUTCHOKE<span className="text-primary">.LOL</span>

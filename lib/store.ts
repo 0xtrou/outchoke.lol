@@ -246,7 +246,7 @@ export const store = {
       p_name: input.name,
       p_domain: input.id,
       p_tagline: input.tagline ?? "",
-      p_emoji: input.emoji || "🫳",
+      p_emoji: input.emoji || "✊",
       p_max: MAX_PROJECTS,
     });
     return out;

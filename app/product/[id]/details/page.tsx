@@ -90,7 +90,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 pt-24 sm:px-6">
 
       <Link href="/" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground">
-        🫳 outchoke<span className="text-primary">.lol</span> · back to the wave
+        ✋ outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
       <RankBadge rank={p.rank} house={p.house} />
@@ -120,16 +120,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       {p.tagline ? <p className="text-sm text-muted-foreground">{p.tagline}</p> : null}
 
       <LiveStats projectId={p.id} initial={p} />
-      <ProjectDonors projectId={p.id} />
 
       </section>
 
-      <section className="mx-auto mt-8 w-full max-w-[1180px] px-4 sm:px-6">
-        <DetailsChart
-          projectId={p.id}
-          name={p.name}
-          ppc={`$${(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}`}
-        />
+      {/* chart (3/4) + live donators (1/4), equal height on desktop; stacked
+          on mobile with the chart first */}
+      <section className="mx-auto mt-8 grid w-full max-w-[1180px] items-stretch gap-5 px-4 sm:px-6 lg:grid-cols-4">
+        <div className="min-w-0 lg:col-span-3">
+          <DetailsChart
+            fill
+            projectId={p.id}
+            name={p.name}
+            ppc={`$${(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}`}
+          />
+        </div>
+        <div className="min-h-0 lg:col-span-1">
+          <ProjectDonors projectId={p.id} />
+        </div>
       </section>
 
       <section className="mx-auto mt-8 w-full max-w-2xl px-4 text-center sm:px-6">

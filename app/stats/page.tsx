@@ -68,7 +68,7 @@ export default async function StatsPage() {
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"
       >
-        🫳 outchoke<span className="text-primary">.lol</span> · back to the wave
+        ✋ outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
       <h1 className="mt-6 text-4xl font-black uppercase tracking-tighter sm:text-5xl">
@@ -81,7 +81,7 @@ export default async function StatsPage() {
       <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <Stat label="usd voted" value={usd(totalCents)} sub="all-time" />
         <Stat label="votes" value={totalVotes.toLocaleString("en-US")} sub="paid" />
-        <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="🫳 price pressure" />
+        <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="✊ price pressure" />
         <Stat label="views" value={totalViews.toLocaleString("en-US")} sub="impressions + page loads" />
         <Stat
           label="engagements"

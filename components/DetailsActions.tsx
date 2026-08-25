@@ -69,7 +69,7 @@ export function DetailsActions({ project }: { project: RankedProject }) {
           aria-label={`choke ${project.name} — push its price down`}
         >
           <span className="text-2xl leading-none" aria-hidden>
-            🫳
+            ✊
           </span>
           <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
             choke

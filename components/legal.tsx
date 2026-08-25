@@ -21,7 +21,7 @@ export function LegalPage({
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"
       >
-        🫳 outchoke<span className="text-primary">.lol</span> · back to the wave
+        ✋ outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
       <h1 className="mt-6 flex items-center gap-3 text-4xl font-black uppercase tracking-tighter">

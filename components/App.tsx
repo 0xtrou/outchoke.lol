@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Hand } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -318,7 +319,7 @@ export function App({
   // Optimistic engagement bump for metrics that have no SSE echo
   // (outbound link clicks, gift-sheet opens) — snapshot refetch reconciles.
   const handleEngage = useCallback(
-    (projectId: string, delta = 1) => {
+    (projectId: string, delta = 1, kind?: "view" | "link" | "pump") => {
       engine.pushEvents([
         {
           id: `opt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -326,6 +327,7 @@ export function App({
           type: "metric",
           projectId,
           n: delta,
+          metricKind: kind,
         },
       ]);
     },
@@ -344,16 +346,14 @@ export function App({
       fxRef.current?.burstAt(x, y, ["❤️", "❤️", "🔥"], 7, 30);
       buzz(20);
     } else {
-      fxRef.current?.burstAt(x, y, ["🫳"], 2, 22);
+      fxRef.current?.burstAt(x, y, ["✊"], 2, 22);
     }
   }, []);
 
   if (live.snapshot === null) {
     return (
       <main className="flex h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center">
-        <div className="floaty text-7xl" aria-hidden>
-          🫳
-        </div>
+        <Hand className="floaty size-14 text-primary" aria-hidden />
         <p className="animate-pulse text-sm font-black uppercase tracking-widest text-muted-foreground">
           loading the arena…
         </p>
@@ -382,9 +382,7 @@ export function App({
       <main className="flex h-[100dvh] flex-col overflow-hidden">
         <div className="mx-auto flex h-full w-full max-w-2xl flex-col p-3 pt-6 sm:p-4">
           <header className="mb-3 shrink-0 rounded-2xl border border-border/60 bg-card/60 p-4 text-center backdrop-blur-sm">
-            <div className="text-3xl" aria-hidden>
-              🫳
-            </div>
+            <Hand className="size-8 text-primary" aria-hidden />
             <h1 className="mt-1 text-lg font-black uppercase tracking-tighter">the ranks</h1>
             <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
               u declined the arena — leaderboard only. this is an internet experiment,

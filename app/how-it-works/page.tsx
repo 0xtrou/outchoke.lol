@@ -54,7 +54,7 @@ export default function HowItWorksPage() {
         <li>❌ nothing else. no equity, tokens, prizes, or refunds — it&apos;s a donation to a leaderboard</li>
       </ul>
 
-      <h2>4. 🫳 CHOKE — the dark art of pushing back</h2>
+      <h2>4. ✊ CHOKE — the dark art of pushing back</h2>
       <p>
         Think a project is overrated? Running on vibes and cope? <strong>CHOKE
         it.</strong> A choke drags their <strong>$ per choke DOWN</strong> —

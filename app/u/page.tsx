@@ -20,7 +20,7 @@ export default async function DonorRanksPage() {
     <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-24">
       <SiteNav />
       <h1 className="text-glow text-center text-3xl font-black uppercase tracking-tighter">
-        donor ranks 🫱
+        donor ranks 🤝
       </h1>
       <p className="mt-1 text-center text-sm font-bold text-muted-foreground">
         {donors.length} donators · ${raised.toLocaleString("en-US")} raised · emails always

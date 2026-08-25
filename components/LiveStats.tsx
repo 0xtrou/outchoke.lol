@@ -1,5 +1,7 @@
 "use client";
 
+import { Banknote, Eye, Hand, Link2, Rocket, Users, Zap } from "lucide-react";
+
 import { useEffect, useState } from "react";
 import { TIERS } from "@/lib/tiers";
 import { CountUp } from "@/components/CountUp";
@@ -39,35 +41,36 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
   }, [projectId]);
 
   const usd = p.usdCents / 100;
+  const tiles = [
+    { Icon: Zap, label: "votes", value: p.votes },
+    { Icon: Hand, label: "chokes", value: p.clicks },
+    { Icon: Eye, label: "views", value: p.views ?? 0 },
+    { Icon: Link2, label: "links", value: p.linkClicks ?? 0 },
+    { Icon: Rocket, label: "pumps", value: p.pumpOpens ?? 0 },
+    { Icon: Users, label: "engagements", value: p.engagements ?? 0 },
+  ];
 
   return (
     <div className="mt-2 w-full">
       <div className="flex items-stretch gap-2 text-left">
         <div className="flex min-w-[118px] flex-col items-start justify-center gap-1 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
-          <div className="text-sm leading-none">💵</div>
+          <Banknote className="mb-1 size-4 text-primary" aria-hidden />
           <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
             <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
           </div>
           <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">voted</div>
         </div>
         <div className="grid flex-1 grid-cols-3 gap-1.5">
-          {[
-            { icon: "⚡", label: "votes", value: p.votes },
-            { icon: "🫳", label: "chokes", value: p.clicks },
-            { icon: "👁️", label: "views", value: p.views ?? 0 },
-            { icon: "🔗", label: "links", value: p.linkClicks ?? 0 },
-            { icon: "🚀", label: "pumps", value: p.pumpOpens ?? 0 },
-            { icon: "🫱", label: "engagements", value: p.engagements ?? 0 },
-          ].map((t) => (
+          {tiles.map(({ Icon, label, value }) => (
             <div
-              key={t.label}
+              key={label}
               className="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-border/60 bg-background/40 px-1 py-2 text-center"
             >
-              <div className="text-sm leading-none">{t.icon}</div>
+              <Icon className="mb-0.5 size-3.5 text-muted-foreground" aria-hidden />
               <div className="text-sm font-black tabular-nums leading-tight">
-                <CountUp value={t.value} />
+                <CountUp value={value} />
               </div>
-              <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</div>
+              <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{label}</div>
             </div>
           ))}
         </div>

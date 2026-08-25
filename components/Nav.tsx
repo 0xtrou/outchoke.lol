@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
   Flame, Trophy, BarChart3, CircleHelp, Workflow, FileText, Shield, AlertTriangle, HeartHandshake,
-  Search, Sun, Moon, Plus,
+  Search, Sun, Moon, Plus, Hand,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -40,9 +40,7 @@ export function DrawerNav({ onAction }: { onAction?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <Link href="/" className="flex items-center gap-2 px-1 py-2" aria-label="OUTCHOKE.LOL home">
-        <span className="text-3xl" aria-hidden>
-          🫳
-        </span>
+        <Hand className="size-7 text-primary" aria-hidden />
         <span className="text-lg font-black leading-none tracking-tighter">
           OUTCHOKE
           <span className="text-primary">.LOL</span>
