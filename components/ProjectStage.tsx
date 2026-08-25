@@ -187,7 +187,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
         </div>
 
         {/* ── CTAs hug the stage's right edge, lower third ── */}
-        <div className="absolute -right-16 bottom-10 flex flex-col items-center gap-4 max-sm:bottom-16 max-sm:right-2">
+        <div className="absolute -right-16 bottom-10 z-[300] flex flex-col items-center gap-4 max-sm:bottom-16 max-sm:right-2">
           <div className="flex flex-col items-center gap-1">
             <button
               onClick={() => {

@@ -392,7 +392,7 @@
 }
 
 .marquee {
-  animation: marquee 22s linear infinite;
+  animation: marquee 36s linear infinite;
 }
 
 /* Marquee life: a gentle transform-only wave across the items + a money

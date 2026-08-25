@@ -135,7 +135,7 @@ export const ProjectSlide = memo(function ProjectSlide({
             <Link
               href={`/product/${project.id}/details`}
               aria-label={`${project.name} details and stats`}
-              className="mx-auto max-w-full truncate text-[clamp(1.4rem,4.75vh,2.6rem)] font-black uppercase leading-none tracking-tighter hover:underline hover:decoration-primary/60 hover:underline-offset-8"
+              className="max-w-full truncate text-[clamp(1.4rem,4.75vh,2.6rem)] font-black uppercase leading-none tracking-tighter hover:underline hover:decoration-primary/60 hover:underline-offset-8"
             >
               {project.name}
             </Link>
@@ -311,7 +311,7 @@ export const ProjectSlide = memo(function ProjectSlide({
         )}
 
         {immersive && active && (
-          <div className="fixed bottom-[clamp(5rem,13dvh,7.5rem)] right-3 z-40 flex flex-col items-center gap-4 sm:right-5 lg:right-8">
+          <div className="fixed bottom-[clamp(5rem,13dvh,7.5rem)] right-3 z-[300] flex flex-col items-center gap-4 sm:right-5 lg:right-8">
             <div className="flex flex-col items-center gap-1">
               <button
                 onClick={() => {

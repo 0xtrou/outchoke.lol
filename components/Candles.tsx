@@ -79,6 +79,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
   propsRef.current = { projectId, metric, tf, yHeadroom };
   const { resolvedTheme } = useTheme();
   const [tick, setTick] = useState(0);
+  const [empty, setEmpty] = useState(false);
   const [nativeFs, setNativeFs] = useState(false);
   const [overlayFs, setOverlayFs] = useState(false); // iOS fallback
   const centeredRef = useRef(false); // first-load centering latch, per view
@@ -115,6 +116,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
         getBars: async ({ callback }) => {
           const { projectId: p, metric: m, tf: t } = propsRef.current;
           const candles = await fetchCandles(p, m, t);
+          setEmpty(!candles.length);
           if (candles.length) {
             callback(candles.map((c) => ({ ...c })), { forward: false, backward: false });
             // Sparse first load: klinecharts anchors the bars to the right
@@ -203,6 +205,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
   // re-arm the latch so the new view centers too
   useEffect(() => {
     centeredRef.current = false;
+    setEmpty(false);
     const chart = chartRef.current;
     if (!chart) return;
     chart.setSymbol(symbolIdentity(projectId, metric, tf));
@@ -281,6 +284,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
       if (!barCbRef.current) return;
       const { projectId: p, metric: m, tf: t } = propsRef.current;
       const candles = await fetchCandles(p, m, t);
+      if (!cancelled) setEmpty(!candles.length);
       const last = candles[candles.length - 1];
       if (!cancelled && last && barCbRef.current) barCbRef.current({ ...last });
     })();
@@ -419,6 +423,13 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
         )}
       </div>
       {chartNode}
+      {empty && (
+        <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center">
+          <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+            No available data
+          </span>
+        </div>
+      )}
       {!nativeFs && (
         <button
           onClick={enterFullscreen}
