@@ -71,7 +71,13 @@ UI: `components/App.tsx` (root client; SEO head sync effect, FX dispatch only), 
 `.env.example` is accurate and annotated. Current prod state: **demo mode** — no env vars set on Vercel yet. Demo mode on serverless = **per-Lambda-instance in-memory state** → user actions/credits may not show across instances. The fix (not a code change) is:
 
 1. Upstash Redis (free) → `vercel env add UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` → shared state, everything live.
-2. Polar sandbox (sandbox.polar.sh): 6 one-time products $1/$3/$10/$25/$100/$500, access token, webhook endpoint `https://outchoke.vercel.app/api/webhook/polar` (events `checkout.created`+`checkout.updated`, copy `whsec_`) → `POLAR_API_BASE=https://sandbox-api.polar.sh/v1`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCTS` JSON map. Prod later: drop `POLAR_API_BASE`, swap the other three.
+2. **Polar sandbox** (sandbox.polar.sh — fully separate env from polar.sh; tokens/products/secrets NOT interchangeable):
+   - Org: `e0058006-b0c8-4b09-8af2-c984ccba90bf` (sandbox)
+   - Products: all 6 exist, one-time, exact tier prices — SPICE $1 / FIRE $3 / ICE $10 / MOON $25 / KING $100 / WHALE $500. IDs fetched via `GET /v1/products` with the org token; wired through `POLAR_PRODUCTS` env (`{"spice":"<id>",...}`).
+   - Access token scopes — this app needs: `checkouts:write` `checkouts:read` `products:read` `webhooks:read` `webhooks:write` (webhook scopes only for endpoint creation via API; receiving webhooks needs NO scope — `whsec_` HMAC does the auth). Full Polar scope list if going wide: benefits, checkout_links, checkouts, custom_fields, customer_meters, customer_portal, customer_seats, customer_sessions, customers, discounts, events, files, license_keys, members, meters, metrics, orders, organizations, products, refunds, subscriptions, webhooks — each `:read`/`:write`.
+   - Webhook endpoint: `https://outchoke.vercel.app/api/webhook/polar`, events `checkout.created` + `checkout.updated`. Creating via API: `POST /v1/webhooks/endpoints` (needs `webhooks:write`) — response includes the `whsec_` secret once.
+   - Env vars → `POLAR_API_BASE=https://sandbox-api.polar.sh/v1`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCTS`. Prod later: drop `POLAR_API_BASE`, swap the other three to prod-org values.
+   - **Tokens/secrets NEVER in the repo** — Vercel env only. `403 insufficient_scope` on `/v1/webhooks/endpoints` = token created without webhook scopes.
 3. `NEXT_PUBLIC_APP_URL=https://outchoke.lol` when the custom domain is attached.
 4. Optional `WORKER_SECRET` guards manual POST /api/worker.
 
