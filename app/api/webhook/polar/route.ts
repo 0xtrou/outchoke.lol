@@ -11,6 +11,7 @@ interface PolarCheckout {
   status: string;
   amount?: number; // cents
   product_id?: string;
+  product_price_id?: string; // POLAR_PRODUCTS maps tier → price id
   metadata?: Record<string, string>;
 }
 
@@ -61,7 +62,12 @@ export async function POST(req: Request) {
   // Amount is taken from OUR tier config (server-written metadata / product
   // mapping), never trusted from the request body alone. Polar product price
   // must equal the tier amount by setup contract.
-  const tierKey = tierForProduct(co.product_id ?? "") ?? co.metadata?.tier ?? "";
+  // map keys are PRICE ids — prefer the price id, fall back to our own checkout metadata
+  const tierKey =
+    tierForProduct(co.product_price_id ?? "") ??
+    tierForProduct(co.product_id ?? "") ??
+    co.metadata?.tier ??
+    "";
   const tier = tierByKey(tierKey);
   const amountCents = tier
     ? tier.amount * 100

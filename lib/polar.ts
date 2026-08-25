@@ -62,16 +62,21 @@ export async function createCheckout(args: CheckoutArgs): Promise<{ url: string;
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      product_id: products[args.tier],
+      // Polar checkouts reference a product's PRICE object, not the product
+      // itself — POLAR_PRODUCTS maps tier → price id.
+      product_price_id: products[args.tier],
       // {checkout_id} is substituted by Polar on redirect.
       success_url: `${args.origin}/success?co={checkout_id}`,
-      metadata: {
-        projectId: args.projectId,
-        tier: args.tier,
-        name: args.name ?? "",
-        clientId: args.clientId ?? "",
-        ref: args.ref ?? "",
-      },
+      // Polar validates metadata values as non-empty strings — omit blanks.
+      metadata: Object.fromEntries(
+        Object.entries({
+          projectId: args.projectId,
+          tier: args.tier,
+          name: args.name ?? "",
+          clientId: args.clientId ?? "",
+          ref: args.ref ?? "",
+        }).filter(([, v]) => v !== "")
+      ),
     }),
     cache: "no-store",
   });
