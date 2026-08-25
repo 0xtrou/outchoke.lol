@@ -7,9 +7,9 @@ import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { Logo } from "@/components/Logo";
+import { RankBadge } from "@/components/RankBadge";
 import { ArrowUpRight, ExternalLink, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { TIERS } from "@/lib/tiers";
 import { CountUp } from "@/components/CountUp";
 import type { RankedProject } from "@/lib/types";
@@ -34,7 +34,6 @@ interface ProjectSlideProps {
   onEngage: (projectId: string, delta?: number) => void;
 }
 
-const MEDALS = ["🥇", "🥈", "🥉"];
 const TFS: Array<[string, number]> = [
   ["1M", 60],
   ["15M", 900],
@@ -97,20 +96,8 @@ export const ProjectSlide = memo(function ProjectSlide({
       <div className="absolute inset-0 -z-0" onPointerDown={handleTap} role="presentation" />
 
       <div className="relative flex w-full max-w-md flex-col items-center gap-1 pointer-events-none [&_*]:pointer-events-auto">
-        <Badge
-          variant="outline"
-          className={cn(
-            "mb-1 gap-1 rounded-full px-3 py-1 text-xs font-black uppercase tracking-widest",
-            project.rank === 1
-              ? "border-primary/70 bg-primary/15 text-primary"
-              : "border-border/60"
-          )}
-        >
-          {MEDALS[project.rank - 1] ?? null}#{project.rank}
-          {project.house ? <span className="text-hot">· the house</span> : null}
-        </Badge>
-
-        <div className="flex w-full items-center gap-3 text-left">
+        <RankBadge rank={project.rank} house={project.house} />
+        <div className="flex w-full items-center gap-3">
           <Link
             href={`/product/${project.id}/details`}
             className="group shrink-0"
@@ -130,7 +117,7 @@ export const ProjectSlide = memo(function ProjectSlide({
             </span>
           </Link>
 
-          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+          <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
             <Link
               href={`/product/${project.id}/details`}
               aria-label={`${project.name} details and stats`}

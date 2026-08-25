@@ -9,6 +9,7 @@ import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
 import { SiteNav } from "@/components/SiteNav";
+import { RankBadge } from "@/components/RankBadge";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
@@ -17,8 +18,6 @@ import type { RankedProject } from "@/lib/types";
 
 export const revalidate = 15;
 export const dynamicParams = true;
-
-const MEDALS = ["🥇", "🥈", "🥉"];
 
 async function getRanked(id: string): Promise<RankedProject | null> {
   try {
@@ -94,9 +93,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         🫳 outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
-      <div className="rounded-full border border-border/60 px-3 py-1 text-xs font-black uppercase tracking-widest">
-        {MEDALS[p.rank - 1] ?? null} rank #{p.rank} {p.house ? "· the house" : ""}
-      </div>
+      <RankBadge rank={p.rank} house={p.house} />
 
       <div>
         <Logo
