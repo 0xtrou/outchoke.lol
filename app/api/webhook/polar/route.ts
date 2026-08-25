@@ -47,6 +47,16 @@ export async function POST(req: Request) {
     return Response.json({ error: verified.error }, { status: verified.status });
   }
 
+  // Delivery latency: Polar stamps dispatch time (Standard Webhooks
+  // `webhook-timestamp`). This delta is the TRUE webhook travel time —
+  // the number to check whenever a success page feels slow.
+  const whTs = Number(req.headers.get("webhook-timestamp"));
+  if (Number.isFinite(whTs) && whTs > 0) {
+    const lagSec = Math.round(Date.now() / 1000 - whTs);
+    if (lagSec > 5) console.warn(`[webhook] SLOW delivery: ${lagSec}s behind Polar dispatch`);
+    else console.log(`[webhook] delivery lag: ${lagSec}s`);
+  }
+
   let envelope: { type?: string; data?: PolarCheckout };
   try {
     envelope = JSON.parse(rawBody);
