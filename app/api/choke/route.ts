@@ -73,9 +73,9 @@ export async function POST(req: Request) {
   const ip = clientIp(req);
   const contentType = req.headers.get("content-type") ?? "";
   const isForm = contentType.includes("form");
+  let projectId = "";
 
   try {
-    let projectId = "";
     let proof = "";
     if (isForm) {
       const fd = await req.formData();
@@ -87,7 +87,6 @@ export async function POST(req: Request) {
       proof = body.proof ?? "";
     }
 
-    const origin = new URL(req.url).origin;
     const out = await runChoke(projectId, proof, ip);
 
     if (!isForm) {
@@ -103,15 +102,17 @@ export async function POST(req: Request) {
       );
     }
 
-    // Form mode: the visitor's browser follows us straight to the victim.
+    // Form mode: ALWAYS land on the victim's exact URL — success or
+    // cooldown/fail alike. The visitor asked to see the site; error
+    // feedback lives in the main tab's feed, not in a bounce.
     if (!out.ok) {
-      return Response.redirect(`${origin}/?choke=${out.code}`, 302);
+      return Response.redirect(`https://${projectId}`, 302);
     }
     return Response.redirect(out.url, 302);
   } catch (err) {
     console.error("[choke]", err);
-    if (isForm) {
-      return Response.redirect(`${new URL(req.url).origin}/?choke=broken`, 302);
+    if (isForm && typeof projectId === "string" && projectId) {
+      return Response.redirect(`https://${projectId}`, 302);
     }
     return Response.json({ error: "choke failed" }, { status: 500 });
   }

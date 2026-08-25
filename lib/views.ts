@@ -1,7 +1,7 @@
 import { ipHash } from "./ratelimit";
 import { store } from "./store";
 
-const WINDOW_SEC = 6 * 60 * 60;
+const WINDOW_SEC = 30 * 60; // repeats count again after 30min
 
 /**
  * Server-side observation: a detail-page render IS the view. No client

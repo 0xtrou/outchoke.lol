@@ -43,12 +43,12 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
     <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
       <div className="rounded-2xl border border-border/60 p-3">
         <div className="text-2xl font-black tabular-nums text-primary">
-          <CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+          💵<CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
         </div>
         <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">usd voted</div>
       </div>
       <div className="rounded-2xl border border-border/60 p-3">
-        <div className="text-2xl font-black tabular-nums">{p.votes.toLocaleString("en-US")}</div>
+        <div className="text-2xl font-black tabular-nums">⚡{p.votes.toLocaleString("en-US")}</div>
         <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">votes</div>
       </div>
       <div className="rounded-2xl border border-border/60 p-3">

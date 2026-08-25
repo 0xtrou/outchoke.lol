@@ -109,7 +109,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       {/* dofollow backlink — the whole point */}
       <a
-        href={`https://${p.domain}?ref=outchoke.lol`}
+        href={`/r/${p.id}`}
         target="_blank"
         rel="noopener"
         className="glass rounded-full border px-4 py-1.5 text-sm font-bold text-primary hover:underline"

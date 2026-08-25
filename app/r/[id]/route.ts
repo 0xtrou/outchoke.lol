@@ -6,7 +6,9 @@ export const dynamic = "force-dynamic";
 /**
  * Outbound transit: the browser must pass through here to leave, so the
  * click is observed server-side at the 302 — no client beacon involved.
- * Best-effort tier: per-IP throttle, no token ceremony.
+ * Best-effort tier: per-IP throttle, no token ceremony. A ?ref= query on
+ * the inbound link is re-appended to the target (target-site analytics),
+ * never treated as part of the project id.
  */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -31,5 +33,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   }
 
   void store.recordMetric(id, "link", 1, ipHash(ip)).catch(() => {});
-  return Response.redirect(`https://${id}`, 302);
+
+  const ref = new URL(req.url).searchParams.get("ref");
+  const suffix = ref && /^[A-Za-z0-9.-]{1,100}$/.test(ref) ? `?ref=${encodeURIComponent(ref)}` : "";
+  return Response.redirect(`https://${id}${suffix}`, 302);
 }
