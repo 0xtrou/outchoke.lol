@@ -29,6 +29,11 @@ interface BoardRow {
   ref_cents: number | null;
   engagement_score: number | null;
   rank: number;
+  ld_donor: string | null;
+  ld_handle: string | null;
+  ld_amount_cents: number | null;
+  ld_tier: string | null;
+  ld_ts: number | null;
 }
 
 function toRanked(r: BoardRow): RankedProject {
@@ -55,6 +60,15 @@ function toRanked(r: BoardRow): RankedProject {
     rank: Number(r.rank),
     engagements: votes + chokes + linkClicks + pumpOpens,
     engagementScore: Number(r.engagement_score ?? 0),
+    lastDonor: r.ld_donor
+      ? {
+          display: r.ld_donor,
+          handle: r.ld_handle ?? "",
+          amountCents: Number(r.ld_amount_cents ?? 0),
+          tier: r.ld_tier ?? "",
+          ts: Number(r.ld_ts ?? 0),
+        }
+      : null,
   };
 }
 
@@ -66,6 +80,8 @@ export interface CreditVoteArgs {
   forClient?: string;
   ref?: string;
   idempotencyKey: string;
+  donorKey?: string;
+  donorDisplay?: string;
 }
 
 export interface CreditResult {
@@ -87,7 +103,7 @@ export const store = {
   async ensureInit(): Promise<void> {},
 
   async listProjects(): Promise<RankedProject[]> {
-    const rows = await rpc<BoardRow[]>("board_top", { p_limit: MAX_PROJECTS });
+    const rows = await rpc<BoardRow[]>("board_v3", { p_limit: MAX_PROJECTS });
     return rows.map(toRanked);
   },
 
@@ -109,6 +125,8 @@ export const store = {
       p_name: args.name ?? "",
       p_ref: args.ref ?? "",
       p_client_id: args.forClient ?? "",
+    p_dkey: args.donorKey ?? "",
+    p_donor: args.donorDisplay ?? "",
     });
   },
 
@@ -192,6 +210,22 @@ export const store = {
       p_cooldown_sec: cooldownSec,
       p_client_id: clientId,
     });
+  },
+
+  async donorBoard(limit = 100) {
+    return rpc<
+      { rank: number; donor_key: string; display: string; handle: string; total_cents: number; votes: number; last_tier: string; last_ts: number }[]
+    >("donor_board", { p_limit: limit });
+  },
+
+  async donorPage(key: string) {
+    return rpc<{
+      donor: {
+        donorKey: string; display: string; handle: string;
+        totalCents: number; votes: number; lastTier: string; lastTs: number;
+      } | null;
+      donations: { projectId: string; amountCents: number; tier: string; name: string; ts: number }[];
+    }>("donor_page", { p_key: key });
   },
 
   async submitProject(input: SubmitInput): Promise<{ ok: boolean; error?: string }> {

@@ -1,0 +1,92 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { store } from "@/lib/store";
+import { TIERS } from "@/lib/tiers";
+import { SITE_URL } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ key: string }>;
+}): Promise<Metadata> {
+  const { key } = await params;
+  const page = await store.donorPage(key).catch(() => null);
+  const d = page?.donor;
+  const total = d ? `$${(d.totalCents / 100).toLocaleString("en-US")}` : "donator";
+  return {
+    title: `${d?.handle || d?.display || "donator"} — ${total} voted on OUTCHOKE.LOL`,
+    description: `donor page: ${total} across ${page?.donations.length ?? 0} votes.`,
+    robots: { index: false },
+  };
+}
+
+export default async function DonorPage({ params }: { params: Promise<{ key: string }> }) {
+  const { key } = await params;
+  if (!/^[a-f0-9]{8,64}$/i.test(key)) notFound();
+
+  const page = await store.donorPage(key).catch(() => null);
+  if (!page?.donor) notFound();
+
+  const { donor, donations } = page;
+  const name = donor.handle ? `${donor.handle} (${donor.display})` : donor.display;
+
+  return (
+    <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 py-8">
+      <div className="rounded-3xl border border-border/60 bg-background/40 p-6 text-center">
+        <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          donor page
+        </div>
+        <h1 className="mt-2 break-all text-3xl font-black uppercase tracking-tighter">{name}</h1>
+        <p className="mt-3 text-4xl font-black tabular-nums text-primary">
+          ${(donor.totalCents / 100).toLocaleString("en-US")}{" "}
+          <span className="text-base font-bold text-muted-foreground">voted</span>
+        </p>
+        <p className="mt-1 text-sm font-bold text-muted-foreground">
+          {donor.votes} votes · last tier {donor.lastTier.toUpperCase()} · last seen{" "}
+          {new Date(donor.lastTs).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+        </p>
+      </div>
+
+      <h2 className="mt-8 text-xs font-black uppercase tracking-widest text-muted-foreground">
+        products funded ({donations.length})
+      </h2>
+      <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
+        <table className="w-full text-left text-sm">
+          <tbody>
+            {donations.map((d, i) => {
+              const tier = TIERS.find((t) => t.key === d.tier);
+              return (
+                <tr key={`${d.projectId}-${d.ts}-${i}`} className="border-b border-border/40 last:border-0">
+                  <td className="px-3 py-2.5 text-lg">{tier?.emoji ?? "💸"}</td>
+                  <td className="px-3 py-2.5 font-bold">
+                    <Link href={`/p/${d.projectId}`} className="hover:text-primary">
+                      {d.projectId}
+                    </Link>
+                  </td>
+                  <td className="px-3 py-2.5 uppercase text-muted-foreground">{d.tier}</td>
+                  <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
+                    ${(d.amountCents / 100).toLocaleString("en-US")}
+                  </td>
+                </tr>
+              );
+            })}
+            {!donations.length && (
+              <tr>
+                <td colSpan={4} className="px-3 py-8 text-center text-muted-foreground">
+                  nothing here yet
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-6 text-center text-xs text-muted-foreground">
+        identity shown as handle and/or truncated email. full emails are never stored or shown.
+      </p>
+    </main>
+  );
+}

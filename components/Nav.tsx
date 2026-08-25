@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-  Flame, Trophy, BarChart3, CircleHelp, Workflow, FileText, Shield, AlertTriangle,
+  Flame, Trophy, BarChart3, CircleHelp, Workflow, FileText, Shield, AlertTriangle, HeartHandshake,
   Search, Sun, Moon, Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 export const NAV_LINKS = [
   { href: "/", label: "the wave", icon: Flame },
   { href: "/ranks", label: "the ranks", icon: Trophy },
+  { href: "/u", label: "donor ranks", icon: HeartHandshake },
   { href: "/stats", label: "stats", icon: BarChart3 },
   { href: "/about", label: "about", icon: CircleHelp },
   { href: "/how-it-works", label: "how it works", icon: Workflow },

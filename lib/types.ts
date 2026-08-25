@@ -31,6 +31,7 @@ export interface RankedProject extends Project, Totals {
   rank: number; // 1-based, by usd desc then createdAt asc
   engagements?: number; // votes + taps + link clicks + pump opens (display)
   engagementScore?: number; // chokes*3 + views + links + pumps — rank tiebreak
+  lastDonor?: { display: string; handle: string; amountCents: number; tier: string; ts: number } | null;
 }
 
 export type LiveEventType =
@@ -56,6 +57,7 @@ export interface LiveEvent {
   to?: number; // rank after
   viewers?: number;
   forClient?: string; // set when a vote should be confirmed to its buyer
+  donor?: string; // truncated-email/handle display — never a raw email
   ref?: string; // checkout id that produced this event
 }
 

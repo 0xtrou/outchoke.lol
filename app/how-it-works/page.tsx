@@ -81,16 +81,23 @@ export default function HowItWorksPage() {
 
       <h2>5. The charts</h2>
       <p>
-        Every project trades at <strong>$ per choke</strong> = total USD voted ÷ total
-        chokes. Votes push the price up; chokes drag it down. Real candles,
+        Every project carries a fun <strong>$ per choke</strong> number = total USD
+        voted ÷ total chokes. Votes push it up; chokes drag it down. Candles run
         both directions — pump green, choke magenta. The <strong>OUTCHOKE
         INDEX</strong> aggregates the whole wave into one system-wide
-        efficiency price. Every chart goes fullscreen — hit the ⛶ button.
+        efficiency number. Every chart goes fullscreen — hit the ⛶ button.
+      </p>
+      <p>
+        <strong>
+          To be crystal clear: these charts are decoration for fun. They are not
+          market data, nothing is being traded, and there is nothing to buy or
+          sell — a candle only shows donation history.
+        </strong>
       </p>
 
       <h2>6. Metrics</h2>
       <ul>
-        <li><strong>Views</strong> — feed impressions + project page loads</li>
+        <li><strong>Views</strong> — project page loads (feed and details pages)</li>
         <li><strong>Engagements</strong> — chokes + votes + outbound link clicks + gift-sheet opens</li>
         <li><strong>Chokes</strong> — captcha-gated pressure, 30s cooldown per IP</li>
         <li><strong>Referred $</strong> — money voted by visitors who arrived via a project&apos;s ?ref= link</li>
@@ -104,6 +111,19 @@ export default function HowItWorksPage() {
         and money voted by your visitors credits your{" "}
         <strong>🤝 referred $</strong> on the board. Details on any{" "}
         <Link href="/ranks" className="text-primary underline">project page</Link>.
+      </p>
+
+      <h2>8. The consent gate</h2>
+      <p>
+        Your first visit shows a consent dialog covering the{" "}
+        <Link href="/terms" className="text-primary underline">terms</Link>,{" "}
+        <Link href="/privacy" className="text-primary underline">privacy policy</Link>{" "}
+        and <Link href="/disclaimer" className="text-primary underline">disclaimer</Link>.
+        Accept — confirming you&apos;re 18+ and legally eligible — and you get the
+        full arena. Decline, and you&apos;re blocked from the arena for good:
+        the ranks page stays visible read-only, but no voting, choking,
+        submitting, or any money feature will ever be available on that device.
+        Payments themselves are 18+ only.
       </p>
     </LegalPage>
   );

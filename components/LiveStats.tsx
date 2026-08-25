@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TIERS } from "@/lib/tiers";
 import { CountUp } from "@/components/CountUp";
 import type { RankedProject } from "@/lib/types";
 
@@ -61,6 +62,24 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
             <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</div>
           </div>
         ))}
+
+      {p.lastDonor && (
+        <div className="col-span-full mt-1 flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2 text-[11px] font-bold">
+          <span className="text-base leading-none">
+            {TIERS.find((t) => t.key === p.lastDonor?.tier)?.emoji ?? "💸"}
+          </span>
+          <span className="truncate text-muted-foreground">
+            last donor{" "}
+            <span className="text-foreground">{p.lastDonor.display}</span> dropped{" "}
+            <span className="text-primary">
+              ${(p.lastDonor.amountCents / 100).toLocaleString("en-US")}
+            </span>
+          </span>
+          <span className="ml-auto shrink-0 text-muted-foreground">
+            {new Date(p.lastDonor.ts).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

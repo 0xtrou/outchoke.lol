@@ -10,6 +10,7 @@ import { Logo } from "@/components/Logo";
 import { ExternalLink, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { TIERS } from "@/lib/tiers";
 import { CountUp } from "@/components/CountUp";
 import type { RankedProject } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,16 @@ const TFS: Array<[string, number]> = [
   ["1H", 3600],
   ["1D", 86400],
 ];
+
+function timeAgo(ts: number): string {
+  const secs = Math.max(1, Math.round((Date.now() - ts) / 1000));
+  if (secs < 60) return `${secs}s ago`;
+  const mins = Math.round(secs / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.round(hrs / 24)}d ago`;
+}
 
 export const ProjectSlide = memo(function ProjectSlide({
   project,
@@ -165,6 +176,20 @@ export const ProjectSlide = memo(function ProjectSlide({
             ))}
           </div>
         </div>
+
+        {project.lastDonor && (
+          <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
+            <span className="text-sm leading-none">{TIERS.find((t) => t.key === project.lastDonor?.tier)?.emoji ?? "💸"}</span>
+            <span className="truncate text-muted-foreground">
+              last donor{" "}
+              <span className="text-foreground">{project.lastDonor.display}</span>{" "}
+              dropped ${((project.lastDonor.amountCents ?? 0) / 100).toLocaleString("en-US")}
+            </span>
+            <span className="ml-auto shrink-0 text-muted-foreground">
+              {timeAgo(project.lastDonor.ts)}
+            </span>
+          </div>
+        )}
 
         {/* $ per choke — the efficiency chart. votes pump it up, chokes grind
             it down: real candles with real direction, straight under the hero.

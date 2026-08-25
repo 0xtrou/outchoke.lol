@@ -1,0 +1,29 @@
+import { ImageResponse } from "next/og";
+import { DonorOg, DONOR_OG_SIZE } from "@/components/og/DonorOg";
+import { store } from "@/lib/store";
+
+// node runtime: revalidate is ignored on edge → image frozen at build time
+export const revalidate = 60;
+export const alt = "donator page on OUTCHOKE.LOL";
+export const size = DONOR_OG_SIZE;
+
+export default async function DonorOgImage({ params }: { params: Promise<{ key: string }> }) {
+  const { key } = await params;
+  const page = await store.donorPage(key).catch(() => null);
+  const d = page?.donor;
+  const name = d ? (d.handle ? `${d.handle} (${d.display})` : d.display) : key.slice(0, 12);
+  const backed = new Set((page?.donations ?? []).map((x) => x.projectId)).size;
+
+  return new ImageResponse(
+    (
+      <DonorOg
+        name={name}
+        totalUsd={(d?.totalCents ?? 0) / 100}
+        votes={d?.votes ?? 0}
+        projectsBacked={backed}
+        lastTier={d?.lastTier}
+      />
+    ),
+    size
+  );
+}

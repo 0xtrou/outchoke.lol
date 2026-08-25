@@ -2,6 +2,7 @@ import { store } from "@/lib/store";
 import { verifyWebhook, webhookSecretSet, tierForProduct } from "@/lib/polar";
 import { tierByKey } from "@/lib/tiers";
 import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
+import { donorKey, donorDisplay } from "@/lib/donor";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,6 +13,7 @@ interface PolarCheckout {
   amount?: number; // cents
   product_id?: string;
   product_price_id?: string; // POLAR_PRODUCTS maps tier → price id
+  customer_email?: string;
   metadata?: Record<string, string>;
 }
 
@@ -21,6 +23,16 @@ interface PolarCheckout {
  * retries can never double-count. Client requests can never reach this
  * state by design.
  */
+function donorKeyFor(co: PolarCheckout): string {
+  const email = co.customer_email?.trim().toLowerCase();
+  return email ? donorKey(email) : "";
+}
+
+function donorDisplayFor(co: PolarCheckout): string {
+  const email = co.customer_email?.trim() ?? "";
+  return email ? donorDisplay(sanitizeName(co.metadata?.name), email) : "";
+}
+
 export async function POST(req: Request) {
   const rawBody = await req.text();
 
@@ -87,6 +99,8 @@ export async function POST(req: Request) {
       name: sanitizeName(co.metadata?.name),
       forClient: sanitizeClientId(co.metadata?.clientId),
       ref: validDomain(co.metadata?.ref) ?? undefined,
+      donorKey: donorKeyFor(co),
+      donorDisplay: donorDisplayFor(co),
       idempotencyKey: co.id,
     });
     return Response.json({ ok: true, credited: result.ok, duplicate: result.duplicate ?? false });
