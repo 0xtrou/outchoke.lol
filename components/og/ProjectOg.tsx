@@ -54,6 +54,7 @@ export function ProjectOg({ project, totals, rank, onBoard }: ProjectOgProps) {
   const views = totals?.views ?? 0;
   const links = totals?.linkClicks ?? 0;
   const pumps = totals?.pumpOpens ?? 0;
+  const searches = totals?.searches ?? 0;
   const usd = (totals?.usdCents ?? 0) / 100;
   const score = chokes * 3 + views + links + pumps;
   const m = medal(rank);
@@ -123,6 +124,7 @@ export function ProjectOg({ project, totals, rank, onBoard }: ProjectOgProps) {
         <Tile icon="🚀" value={votes.toLocaleString("en-US")} label="PUMPS" />
         <Tile icon="🫳" value={chokes.toLocaleString("en-US")} label="CHOKES" />
         <Tile icon="👁️" value={views.toLocaleString("en-US")} label="VIEWS" />
+        <Tile icon="🔍" value={(searches ?? 0).toLocaleString("en-US")} label="SEARCHES" />
         <Tile icon="🔗" value={links.toLocaleString("en-US")} label="LINKS" />
         <Tile icon="🫱" value={score.toLocaleString("en-US")} label="SCORE" />
       </div>

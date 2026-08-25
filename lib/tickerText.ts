@@ -34,6 +34,14 @@ export function tickerEntryFrom(
       projectId: e.projectId ?? "",
     };
   }
+  if (e.type === "metric" && e.metricKind === "search") {
+    return {
+      id: e.id,
+      text: `🔍 someone searched their way to ${nameOf(e.projectId ?? "")}`,
+      hot: false,
+      projectId: e.projectId ?? "",
+    };
+  }
   if (e.type === "metric" && (e.metricKind === "link" || e.metricKind === "pump")) {
     const icon = e.metricKind === "link" ? "🔗" : "⚡";
     const verb = e.metricKind === "link" ? "clicked through to" : "is lining up a pump on";

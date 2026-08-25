@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Eye, Gauge, Hand, Link2, Rocket } from "lucide-react";
+import { Banknote, Eye, Gauge, Hand, Link2, Rocket, Search } from "lucide-react";
 
 import { useEffect, useState } from "react";
 import { TIERS } from "@/lib/tiers";
@@ -46,6 +46,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
     { Icon: Hand, label: "chokes", value: p.clicks },
     { Icon: Eye, label: "views", value: p.views ?? 0 },
     { Icon: Link2, label: "links", value: p.linkClicks ?? 0 },
+    { Icon: Search, label: "searches", value: p.searches ?? 0 },
     {
       Icon: Gauge,
       label: "score",

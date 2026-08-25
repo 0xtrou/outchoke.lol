@@ -115,7 +115,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   <text x="16" y="78" filter="url(#softglow)" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="url(#usd)" letter-spacing="-0.02em">${esc(usd)}</text>
 
   <!-- stat strip -->
-  <text x="326" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#c7c7cf">⚡ ${p.votes.toLocaleString("en-US")} · 🫳 ${p.clicks.toLocaleString("en-US")} · 👁 ${views.toLocaleString("en-US")} · 🫱 ${score.toLocaleString("en-US")}</text>
+  <text x="326" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#c7c7cf">🚀 ${p.votes.toLocaleString("en-US")} · 🫳 ${p.clicks.toLocaleString("en-US")} · 👁 ${views.toLocaleString("en-US")} · 🔍 ${(p.searches ?? 0).toLocaleString("en-US")} · 🫱 ${score.toLocaleString("en-US")}</text>
 
   <!-- footer -->
   <line x1="14" y1="90" x2="326" y2="90" stroke="#ffffff" stroke-opacity="0.07"/>

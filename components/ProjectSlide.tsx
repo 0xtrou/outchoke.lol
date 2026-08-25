@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useRef, useState } from "react";
-import { Share2, Hand, Eye, Link2, Rocket, Gauge, Banknote, ArrowUpRight, ExternalLink } from "lucide-react";
+import { Share2, Hand, Eye, Link2, Rocket, Gauge, Banknote, ArrowUpRight, ExternalLink, Search } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -163,6 +163,7 @@ export const ProjectSlide = memo(function ProjectSlide({
               { Icon: Hand, label: "chokes", value: project.clicks },
               { Icon: Eye, label: "views", value: project.views ?? 0 },
               { Icon: Link2, label: "links", value: project.linkClicks ?? 0 },
+              { Icon: Search, label: "searches", value: project.searches ?? 0 },
               {
                 Icon: Gauge,
                 label: "score",
@@ -188,7 +189,12 @@ export const ProjectSlide = memo(function ProjectSlide({
         </div>
 
         {project.lastDonor && (
-          <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
+          <div className={cn(
+            "flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-2.5 py-1.5 text-[10px] font-bold",
+            immersive
+              ? "absolute bottom-[clamp(1.25rem,4dvh,2.5rem)] left-4 z-30 max-w-[280px] backdrop-blur-md sm:left-6"
+              : "mt-1.5"
+          )}>
             <span className="text-sm leading-none">{TIERS.find((t) => t.key === project.lastDonor?.tier)?.emoji ?? "💸"}</span>
             <span className="truncate text-muted-foreground">
               last pumper{" "}
@@ -292,7 +298,7 @@ export const ProjectSlide = memo(function ProjectSlide({
         )}
 
         {immersive && active && (
-          <div className="absolute bottom-[clamp(5.5rem,14dvh,8rem)] right-4 z-30 flex flex-col items-center gap-4 sm:right-6 lg:right-8">
+          <div className="fixed bottom-[clamp(5rem,13dvh,7.5rem)] right-3 z-40 flex flex-col items-center gap-4 sm:right-5 lg:right-8">
             <div className="flex flex-col items-center gap-1">
               <button
                 onClick={() => {
