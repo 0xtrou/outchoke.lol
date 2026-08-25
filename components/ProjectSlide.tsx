@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { Logo } from "@/components/Logo";
-import { ExternalLink, Zap } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TIERS } from "@/lib/tiers";
@@ -110,40 +110,55 @@ export const ProjectSlide = memo(function ProjectSlide({
           {project.house ? <span className="text-hot">· the house</span> : null}
         </Badge>
 
-        {/* the card itself is a link to the project's own page */}
-        <Link
-          href={`/product/${project.id}/details`}
-          className="group flex flex-col items-center"
-          aria-label={`${project.name} details and stats`}
-        >
-          <span
-            className="floaty block drop-shadow-2xl transition-transform group-active:scale-95"
-            aria-hidden={false}
+        <div className="flex w-full items-center gap-3 text-left">
+          <Link
+            href={`/product/${project.id}/details`}
+            className="group shrink-0"
+            aria-label={`${project.name} details and stats`}
           >
-            <Logo
-              projectId={project.id}
-              emoji={project.emoji}
-              alt={`${project.name} logo`}
-              className="h-[clamp(3.2rem,10vh,6rem)] w-[clamp(3.2rem,10vh,6rem)]"
-              emojiClassName="text-[clamp(3.2rem,10vh,6rem)]"
-            />
-          </span>
-          <span className="text-[clamp(2rem,6.5vh,4rem)] font-black uppercase leading-none tracking-tighter group-hover:underline group-hover:decoration-primary/60 group-hover:underline-offset-8">
-            {project.name}
-          </span>
-        </Link>
+            <span
+              className="floaty block drop-shadow-2xl transition-transform group-active:scale-95"
+              aria-hidden={false}
+            >
+              <Logo
+                projectId={project.id}
+                emoji={project.emoji}
+                alt={`${project.name} logo`}
+                className="h-[clamp(3rem,9vh,4.75rem)] w-[clamp(3rem,9vh,4.75rem)]"
+                emojiClassName="text-[clamp(3rem,9vh,4.75rem)]"
+              />
+            </span>
+          </Link>
 
-        <div className="flex items-center gap-2">
-          <a
-            href={`/r/${project.id}`}
-            target="_blank"
-            rel="noopener nofollow sponsored"
-            onClick={() => onEngage(project.id)}
-            className="glass mt-1 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {project.domain}
-            <ExternalLink className="size-3" />
-          </a>
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+            <Link
+              href={`/product/${project.id}/details`}
+              aria-label={`${project.name} details and stats`}
+              className="max-w-full truncate text-[clamp(1.4rem,4.75vh,2.6rem)] font-black uppercase leading-none tracking-tighter hover:underline hover:decoration-primary/60 hover:underline-offset-8"
+            >
+              {project.name}
+            </Link>
+            <div className="flex max-w-full flex-wrap items-center gap-1.5">
+              <a
+                href={`/r/${project.id}`}
+                target="_blank"
+                rel="noopener nofollow sponsored"
+                onClick={() => onEngage(project.id)}
+                className="glass inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {project.domain}
+                <ExternalLink className="size-3" />
+              </a>
+              <Link
+                href={`/product/${project.id}/details`}
+                className="glass inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
+                aria-label={`${project.name} details page`}
+              >
+                {project.id}/details
+                <ArrowUpRight className="size-3" />
+              </Link>
+            </div>
+          </div>
         </div>
 
         <div className="mt-2 flex items-stretch gap-2">

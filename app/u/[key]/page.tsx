@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
 import { TIERS } from "@/lib/tiers";
@@ -34,7 +35,8 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
   const name = donor.handle ? `${donor.handle} (${donor.display})` : donor.display;
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 py-8">
+    <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-24">
+      <SiteNav />
       <div className="rounded-3xl border border-border/60 bg-background/40 p-6 text-center">
         <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           donor page

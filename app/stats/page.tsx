@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StatsTable } from "@/components/StatsTable";
+import { SiteNav } from "@/components/SiteNav";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
@@ -61,7 +62,8 @@ export default async function StatsPage() {
   const usd = (n: number) => `$${(n / 100).toLocaleString("en-US")}`;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 pb-20 pt-14 sm:px-6">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-20 pt-24 sm:px-6">
+      <SiteNav />
       <Link
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"

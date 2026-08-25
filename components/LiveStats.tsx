@@ -38,34 +38,44 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
     };
   }, [projectId]);
 
-  const usd = (p.usdCents / 100).toLocaleString("en-US");
+  const usd = p.usdCents / 100;
 
   return (
-    <div className="mt-2 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
-        {[
-          { icon: "💵", label: "usd voted", value: p.usdCents / 100, fmt: (n: number) => `$${n.toLocaleString("en-US")}`, primary: true },
-          { icon: "⚡", label: "votes", value: p.votes },
-          { icon: "🫳", label: "chokes", value: p.clicks },
-          { icon: "👁️", label: "views", value: p.views ?? 0 },
-          { icon: "🔗", label: "links", value: p.linkClicks ?? 0 },
-          { icon: "🚀", label: "pumps", value: p.pumpOpens ?? 0 },
-          { icon: "🫱", label: "engagements", value: p.engagements ?? 0 },
-        ].map((t) => (
-          <div
-            key={t.label}
-            className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-border/60 p-3 text-center"
-          >
-            <div className="text-xl leading-none">{t.icon}</div>
-            <div className={`text-2xl font-black tabular-nums ${t.primary ? "text-primary" : ""}`}>
-              <CountUp value={t.value} format={t.fmt ?? ((n: number) => n.toLocaleString("en-US"))} />
-            </div>
-            <div className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</div>
+    <div className="mt-2 w-full">
+      <div className="flex items-stretch gap-2 text-left">
+        <div className="flex min-w-[118px] flex-col items-start justify-center gap-1 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
+          <div className="text-sm leading-none">💵</div>
+          <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
+            <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
           </div>
-        ))}
+          <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">voted</div>
+        </div>
+        <div className="grid flex-1 grid-cols-3 gap-1.5">
+          {[
+            { icon: "⚡", label: "votes", value: p.votes },
+            { icon: "🫳", label: "chokes", value: p.clicks },
+            { icon: "👁️", label: "views", value: p.views ?? 0 },
+            { icon: "🔗", label: "links", value: p.linkClicks ?? 0 },
+            { icon: "🚀", label: "pumps", value: p.pumpOpens ?? 0 },
+            { icon: "🫱", label: "engagements", value: p.engagements ?? 0 },
+          ].map((t) => (
+            <div
+              key={t.label}
+              className="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-border/60 bg-background/40 px-1 py-2 text-center"
+            >
+              <div className="text-sm leading-none">{t.icon}</div>
+              <div className="text-sm font-black tabular-nums leading-tight">
+                <CountUp value={t.value} />
+              </div>
+              <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {p.lastDonor && (
-        <div className="col-span-full mt-1 flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-3 py-2 text-[11px] font-bold">
-          <span className="text-base leading-none">
+        <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
+          <span className="text-sm leading-none">
             {TIERS.find((t) => t.key === p.lastDonor?.tier)?.emoji ?? "💸"}
           </span>
           <span className="truncate text-muted-foreground">

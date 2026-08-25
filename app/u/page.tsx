@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
 import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 
@@ -16,7 +17,8 @@ export default async function DonorRanksPage() {
   const raised = donors.reduce((a, d) => a + d.total_cents, 0) / 100;
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 py-8">
+    <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-24">
+      <SiteNav />
       <h1 className="text-glow text-center text-3xl font-black uppercase tracking-tighter">
         donor ranks 🫱
       </h1>

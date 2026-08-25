@@ -7,6 +7,7 @@ import { DetailsChart } from "@/components/DetailsChart";
 import { DetailsActions } from "@/components/DetailsActions";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
+import { SiteNav } from "@/components/SiteNav";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
@@ -83,9 +84,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="w-full pb-20 text-center">
+      <SiteNav />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 pt-14 sm:px-6">
+      <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 pt-24 sm:px-6">
 
       <Link href="/" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground">
         🫳 outchoke<span className="text-primary">.lol</span> · back to the wave
