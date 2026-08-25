@@ -91,6 +91,16 @@ export function TopBar({ viewers, connected, view, onViewChange, onSubmit, stats
                   /choke
                 </span>
               </Link>
+              <Link
+                href="/u"
+                className="glass hidden items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-black lg:flex"
+                title="donor ranks — the hands behind the wave"
+              >
+                <span className="text-[10px]" aria-hidden>
+                  🫱
+                </span>
+                <span className="text-muted-foreground">donors</span>
+              </Link>
             </>
           )}
 

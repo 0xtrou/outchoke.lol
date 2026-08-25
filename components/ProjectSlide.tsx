@@ -205,10 +205,10 @@ export const ProjectSlide = memo(function ProjectSlide({
               ${(usd / Math.max(project.clicks, 1)).toFixed(2)} now
             </span>
           </div>
-          {/* Chart ratio: ~15% of viewport height, clamped — smaller card
-              share, scales fluidly with every screen. Short screens shrink
-              harder so hero + CTAs always fit. */}
-          <div className="glass h-[clamp(130px,19vh,240px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(96px,14vh,160px)]">
+          {/* Chart ratio: grows with the viewport — 19vh floor keeps small
+              screens identical to before, climbs to 32vh / 30rem on big
+              monitors. Short screens shrink harder so hero + CTAs fit. */}
+          <div className="glass h-[clamp(130px,max(19vh,min(32vh,30rem)))] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(96px,14vh,160px)]">
             {active ? (
               <Candles
                 projectId={project.id}

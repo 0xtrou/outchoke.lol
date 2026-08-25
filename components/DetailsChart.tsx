@@ -56,7 +56,7 @@ export function DetailsChart({ projectId, name, ppc }: { projectId: string; name
           </div>
         </div>
       </div>
-      <div className="glass h-[clamp(300px,52vh,560px)] overflow-hidden rounded-b-2xl border">
+      <div className="glass h-[clamp(300px,max(52vh,min(70vh,60rem)))] overflow-hidden rounded-b-2xl border">
         <Candles projectId={projectId} metric="ppc" tf={tf} tfs={TFS} onTfChange={setTf} title={name} value={ppc} yHeadroom={3} />
       </div>
     </div>
