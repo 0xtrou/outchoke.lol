@@ -105,7 +105,11 @@ Vercel Hobby: crons limited to daily → vercel.json uses `0 3 * * *`; the /api/
 
 ## Conventions
 
+- Language (2026-08-25): ONE money-in concept = **PUMP**. "votes"/"voted"/"donors"/"donators" wording is retired app-wide — user-facing copy says "$X pumped", "N pumps", "top pumpers", "pumper ranks" (`/u`), "last pumper". Legal pages keep the noun **"donation(s)"** on purpose: it carries the final/no-refunds stance.
+- The old gift-sheet-open stat has no standalone chip anymore (it rolls into engagements/score). If you add metrics, PUMPS means exactly one thing: paid volume in.
+- Internal identifiers keep legacy names ON PURPOSE — do not "fix" them: `receipts.kind='vote'`, `project_stats.votes/pumpOpens`, board fields `.votes/.clicks`, `donor_board`/`donorPage` RPCs, `lib/donor.ts`, `/api/project-donors`, `DonorOg`, `?voted=` success param, `outchoke-last-vote` storage key. The UI maps them to pump words at the edge.
 - Copy: lowercase degen ("money talks · .lol walks", "prove you have hands"), NO refunds/18+ disclaimers intact on legal pages. `🫳` is the brand glyph (was ⛰️ pre-rename).
+- Viewport scaling: today's sizes are FLOORS — charts/slide furniture grow with vh on bigger screens (`.chart-feed-h`, `.chart-details-h` in globals.css; plain CSS utilities because Tailwind v4 silently drops nested `max()/min()` arbitrary classes). Ranks rows/page scales with viewport height via `usePerPage`.
 - Rebrand happened: outdoor.lol → outchoke.lol everywhere (storage keys `outchoke-*`, UA `outchoke.lol-crawler`).
-- Commit style: conventional-ish one-liners. Push after commit; user tests on the Vercel URL, so **deploy after meaningful changes** (`vercel --prod --yes`).
+- Commit style: conventional-ish one-liners. Push after commit; user tests on the Vercel URL, so **deploy after meaningful changes** (`vercel --prod --yes`). ⚠️ multiple agents share this working tree — re-read files before editing, commit fast, never assume your last read is current.
 - QA before shipping: `bunx tsc --noEmit`, then a playwright probe for anything visual; clean build (`rm -rf .next`) before deploys when dev was running.
