@@ -151,6 +151,13 @@ export const store = {
     return rpc<number>("latest_event_id");
   },
 
+  /** Authoritative post-payment lookup — what did THIS checkout credit? */
+  async lookupCredit(
+    checkoutId: string
+  ): Promise<{ projectId: string; tier: string; amountCents: number; name: string } | null> {
+    return rpc("credit_lookup", { p_checkout_id: checkoutId });
+  },
+
   async newChallenge(): Promise<{
     challengeId: string;
     question: string;

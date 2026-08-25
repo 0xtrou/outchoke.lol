@@ -1,7 +1,7 @@
 # supabase/AGENTS.md
 
 Supabase Postgres is the **only** durable state for outchoke.lol. There is no
-Redis and no app-side demo mode — the day-one board lives in `seed.sql`, real
+app-side demo mode — the day-one board lives in `seed.sql`, real
 traffic lands in the same tables, and `purge_seeds()` is the launch switch.
 
 Project: `outchoke-ledger` (ref `ieculvxotregvwkirbqr`), org `outchoke`,

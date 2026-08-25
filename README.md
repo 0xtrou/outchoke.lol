@@ -11,28 +11,35 @@ TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming
 - **fomo effects** — every paid vote fires TikTok-live-style emoji effects scaled to the tier: 💎 rain, 🚀 shake, 👑 gold storm, 🐋 full-screen whale takeover.
 - **the ranks** — live leaderboard, total-USD ordering, FLIP-animated row moves, "📈 just overtook" banners.
 - **live indicators** — SSE stream pushes votes, taps, overtakes, and viewer count in real time (auto-fallback to polling).
-- **submit ur .lol** — auto-live on the board (validated `*.lol` domain, rate-limited, 96-project cap).
+- **submit ur .lol** — auto-live on the board (validated root domain, rate-limited, 96-project cap).
 - **the house** — outchoke.lol seeds itself at $69.42. dethrone it.
 
-## quick start (zero config)
+## quick start
 
 ```bash
 npm install
-npm run dev
 ```
 
-No env vars? **DEMO MODE**: in-memory storage, fake live activity, simulated payments. Everything works, nothing is real.
+The app needs one thing to be real: a Supabase project holding the ledger.
+
+```env
+SUPABASE_URL="https://your-project.supabase.co"
+SUPABASE_SERVICE_ROLE_KEY="eyJ..."
+```
+
+Then apply schema + day-one board:
+
+```bash
+cd supabase && supabase db push && supabase db query --linked --file seed.sql
+```
+
+See `supabase/AGENTS.md` for the full data contract.
 
 ## production setup
 
-### 1. Upstash Redis (storage + pub/sub feed)
+### 1. Supabase (all storage)
 
-Create a free DB at [upstash.com](https://upstash.com), copy the REST URL + token:
-
-```env
-UPSTASH_REDIS_REST_URL="https://xxx.upstash.io"
-UPSTASH_REDIS_REST_TOKEN="AXX..."
-```
+Create a project ([supabase.com](https://supabase.com)) → `supabase link --project-ref <ref>` → `supabase db push`. The migrations provision everything: append-only receipts ledger (source of truth), projects registry, events feed, choke captcha state, per-job aggregator checkpoints. Copy URL + service_role key into env.
 
 ### 2. Polar (payments) — sandbox first, then production
 
@@ -75,67 +82,70 @@ Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outchoke.lol`) — it drives 
 ## security model
 
 - **votes credit only from the webhook** — `POST /api/webhook/polar` verifies Standard Webhooks signatures (HMAC-SHA256, dual-key `whsec_` handling, timing-safe compare, ±5 min replay window). The client can never mark a vote paid.
-- **idempotent crediting** — every checkout id is SADD-ed into a processed set before crediting; Polar retries can't double-count (tested: replay → `duplicate:true`, no double credit).
+- **idempotent crediting** — the receipts table carries a unique index on the polar checkout id; Polar retries can't double-count (`credit_vote` returns `{duplicate:true}` on replay).
 - **prices live server-side** — checkout sends only `{projectId, tier}`; amounts come from your Polar products + `lib/tiers.ts`. Voted cents are re-derived from the tier config on webhook receipt, not trusted from payload metadata alone.
-- **rate limits** (Redis-backed fixed windows): checkout 10/min/IP, clicks 90/min/IP, submit 3/hour/IP. Click events throttle to ~1/s/project.
-- **input sanitization everywhere** — names/tags stripped to safe sets and length caps, domains must match `^[a-z0-9][a-z0-9-]{0,30}\.lol$`, emoji validated as pictographics, client ids restricted to `[A-Za-z0-9_-]`.
+- **rate limits** (Postgres-backed fixed windows): checkout 10/min/IP, clicks 90/min/IP, submit 3/hour/IP.
+- **input sanitization everywhere** — names/tags stripped to safe sets and length caps, domains normalized to the registrable root, emoji validated as pictographics, client ids restricted to `[A-Za-z0-9_-]`.
+- **RLS everywhere** — every table has row-level security with zero policies: anon/authenticated clients see nothing; only server code with the service key reads/writes.
 - **headers** — nosniff, DENY framing, referrer policy, permissions policy, and a CSP (prod) with `connect-src 'self'` — the browser never talks to Polar directly.
-- **secrets** — Redis + Polar credentials are server-only env vars; nothing sensitive ships to the client.
+- **secrets** — Supabase + Polar credentials are server-only env vars; nothing sensitive ships to the client.
 
 ## realtime architecture
 
 ```
-Polar webhook ──credit──▶ Upstash Redis (totals + LPUSH event feed)
-                                │
-                 /api/stream (SSE, Node runtime) polls feed ~1s per connection
-                                │
-        browser EventSource ◀───┘  (auto-reconnect w/ cursor → 0 missed events)
-                                │
-                 fallback: /api/events?since=… polling every 1.5s
+Polar webhook ──credit_vote()──▶ Postgres (receipts ledger + events feed)
+                                        │
+                         /api/stream (SSE, Node runtime)
+                         polls read_events(since=<last id>) ~1s per connection
+                                        │
+                 browser EventSource ◀───┘  (auto-reconnect w/ cursor → 0 missed events)
+                                        │
+                         fallback: /api/events?since=… polling every 1.5s
 ```
 
-Event timestamps are monotonic (`ms * 1024 + counter`) so cursors never miss same-millisecond events. Viewers = ZSET of heartbeats with 45s TTL.
+Event cursors are monotonic bigserial ids so reconnects never miss or replay. Viewers = heartbeats into a TTL'd presence table.
 
-## receipts + worker (source of truth)
+## the ledger (source of truth)
 
-Every dollar and every interaction lands in an **append-only raw receipt ledger** first (`rcpt:votes`, `rcpt:interactions`, IP stamped) — polar checkout receipts from the webhook path, choke/view/link/pump receipts with the caller's IP. The `/api/worker` (Vercel cron, every minute — `vercel.json`) then:
+Every dollar and every interaction lands in an **append-only receipts table** first — polar checkout receipts from the webhook path, choke/view/link/pump receipts with hashed IPs. Unique partial indexes make every write idempotent by natural key (checkout id, captcha proof, dedupe window).
 
-1. **folds all receipts** and reconciles the public totals — final $ = seed baseline + exactly what was paid, so the counter can never drift from reality;
-2. **pre-builds the OHLCV cache** — every dirty symbol × timeframe (`$/choke` per project + the system index) is rebuilt into a 90s Redis cache, so chart reads are pure cache hits.
+There is no reconciliation worker anymore: **counters don't exist as stored state** — the board is computed live from the ledger (`board()` RPC), so totals can never drift from what was actually paid. `/api/worker` (Vercel cron) is just a janitor expiring transient rows.
 
-`GET /api/ohlcv?project={id|system}&metric=ppc&tf={60|900|3600|86400}` is the standard OHLCV endpoint (`{timestamp,open,high,low,close,volume}`) — feeds klinecharts' data loader directly, serves cache-first, computes + backfills on miss. Live last-bar updates ride the SSE tick channel.
+`GET /api/ohlcv?project={id|system}&metric=ppc&tf={60|900|3600|86400}` is the standard OHLCV endpoint (`{timestamp,open,high,low,close,volume}`) — built from receipt history (`chart_history`), memoized briefly per instance, fail-open on errors. Live last-bar updates ride the SSE tick channel.
 
-Listings are **root-domain unique**: any domain is allowed (`.lol` no longer required), `www.`/subdomains are normalized down to the registrable root (`www.app.foo.co.uk` → `foo.co.uk`), and duplicates are rejected at submit.
+Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains are normalized down to the registrable root, duplicates rejected at submit.
 
 ## seo + backlink/affiliate flywheel
 
-- **Indexable project pages** `/project/{id}` — SSR + ISR (60s), JSON-LD ItemList, canonical, per-project OG titles ("OUTBIT — #2 on OUTCHOKE.LOL"). Auto-listed in `/sitemap.xml`.
-- **Dofollow backlinks** — every board link passes real PageRank (`rel="noopener"` only) + referrer, on the home feed, ranks, and project pages.
-- **Embed badge** (the growth loop): `GET /embed/{id}` serves a cached SVG of a project's live rank + USD. Founders embed it on their site and get a backlink; outchoke.lol gets their traffic:
+- **Indexable project pages** `/p/{id}` — SSR + ISR, JSON-LD, canonical, per-project OG titles. Auto-listed in `/sitemap.xml`.
+- **Outbound links transit the server** — `/r/{id}` 302 counts real click-throughs; choke confirmations 302 through the app too ("no transit, no count").
+- **Embed badge** (the growth loop): `GET /embed/{id}` serves a cached SVG of a project's live rank + USD:
   ```html
-  <a href="https://outchoke.lol/project/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="280" height="84"></a>
+  <a href="https://outchoke.lol/p/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="280" height="84"></a>
   ```
-- **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; votes from referred visitors credit `🤝 $X referred` on the ranks board and project page. Referrer is validated against the board at checkout AND credit time.
-- Dynamic OG image (`/opengraph-image`, edge, 5-min cache) shows live totals for share previews. `robots.txt` blocks `/api/` only.
+- **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; votes from referred visitors credit `🤝 $X referred` on the ranks board. Referrer is validated against the board at checkout AND credit time.
+- Dynamic OG images show live totals for share previews. `robots.txt` blocks `/api/` only.
 
 ## burst-traffic architecture (launch-day posture)
 
-- **CDN shield**: `/api/projects` s-maxage 10s + SWR 30s, `/api/candles` 30s/60s, embed 60s/10m, sitemap 1h, project pages ISR — the edge absorbs the stampede, origin sees a trickle.
-- **Single-flight + micro-cache** on projects/candles: concurrent bursts coalesce to one origin read (20 parallel requests → 1 Redis pipeline).
-- **Fail-open reads**: if Redis dies, routes serve the last-known-good board instead of 500s. Payments stay fail-closed (webhook signature + idempotency untouched).
-- **Adaptive SSE polling**: 900ms while events flow, 2500ms idle (~3× fewer Redis reads for idle connections), abortable sleeps, client exponential backoff + polling fallback.
+- **CDN shield**: `/api/projects` s-maxage 10s + SWR 30s, embed 60s/10m, sitemap 1h — the edge absorbs the stampede, origin sees a trickle.
+- **Single-flight + micro-cache** on projects/candles: concurrent bursts coalesce to one origin read.
+- **Fail-open reads**: if Postgres hiccups, routes serve the last-known-good board instead of 500s. Payments stay fail-closed (webhook signature + unique-index idempotency untouched).
+- **Adaptive SSE polling**: 900ms while events flow, 2500ms idle (~3× fewer reads for idle connections), abortable sleeps, client exponential backoff + polling fallback.
 - **Client perf**: per-project chart-tick subscriptions (no whole-feed rerenders per event), rAF-batched particle engine with device-class caps, `content-visibility` on off-screen slides, memoized slides/rows, klinecharts + modals code-split (~230kB chart lib only loads for the active slide).
 
 ## stack
 
-Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · Upstash Redis REST · Polar — zero other runtime deps.
+Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · Supabase Postgres (raw fetch, no SDKs) · Polar — zero other runtime deps.
 
 ## deploy checklist
 
-- [ ] Upstash env vars set (app runs shared-state, no more DEMO badge)
+- [ ] Supabase project linked, migrations pushed, seed applied (`supabase/AGENTS.md`)
+- [ ] `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set on Vercel
 - [ ] `NEXT_PUBLIC_APP_URL` set to the production origin
 - [ ] **Sandbox pass**: `POLAR_API_BASE=https://sandbox-api.polar.sh/v1` + sandbox token/secret/products — test purchase lands, effects fire, success page confirms, webhook logs clean
 - [ ] Production flip: drop `POLAR_API_BASE`, swap in prod token/secret/products
 - [ ] Webhook endpoint re-created in the prod org, `checkout.*` events subscribed
+- [ ] Before real launch: `SELECT purge_seeds();` strips the synthetic day-one board
 - [ ] Test purchase in production
 - [ ] Domain `outchoke.lol` attached in Vercel

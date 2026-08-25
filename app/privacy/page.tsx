@@ -64,7 +64,7 @@ export default function PrivacyPage() {
           <strong>Vercel</strong> — hosting and edge CDN (request logs).
         </li>
         <li>
-          <strong>Upstash</strong> — managed Redis holding the leaderboard data
+          <strong>Supabase</strong> — managed Postgres database hosting the leaderboard data
           described above.
         </li>
       </ul>

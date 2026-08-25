@@ -65,8 +65,9 @@ export async function createCheckout(args: CheckoutArgs): Promise<{ url: string;
       // Polar checkouts reference a product's PRICE object, not the product
       // itself — POLAR_PRODUCTS maps tier → price id.
       product_price_id: products[args.tier],
-      // {checkout_id} is substituted by Polar on redirect.
-      success_url: `${args.origin}/success?co={checkout_id}`,
+      // {CHECKOUT_ID} (uppercase!) is substituted by Polar on redirect —
+      // lowercase variants pass through literally.
+      success_url: `${args.origin}/success?co={CHECKOUT_ID}`,
       // Polar validates metadata values as non-empty strings — omit blanks.
       metadata: Object.fromEntries(
         Object.entries({

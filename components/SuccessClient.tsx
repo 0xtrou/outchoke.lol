@@ -6,14 +6,26 @@ import { Button } from "@/components/ui/button";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
 import { useLive } from "@/hooks/useLive";
 import { TIERS } from "@/lib/tiers";
+import type { TierKey } from "@/lib/types";
 import { blipBig, buzz } from "@/lib/sfx";
 import type { LiveEvent } from "@/lib/types";
 
 /**
- * Post-checkout landing. The webhook credits the vote; the SSE stream
- * confirms it back (matched by checkout ref or client id). Until then the
- * bag is "counting" — never trusted from the URL alone.
+ * Post-checkout landing. The webhook credits the vote; confirmation comes
+ * from TWO paths — the SSE feed (instant, matched by checkout ref or client
+ * id) and a DB lookup poll (`credit_lookup`, authoritative). The displayed
+ * amount ALWAYS comes from the ledger, never from the URL.
  */
+
+const POLL_MS = 2500;
+
+interface Credit {
+  projectId: string;
+  tier: string;
+  amountCents: number;
+  name: string;
+}
+
 export function SuccessClient() {
   const params = useSearchParams();
   const coRef = useRef(params.get("co") ?? "");
@@ -25,22 +37,32 @@ export function SuccessClient() {
   const clientIdRef = useRef("");
   const doneRef = useRef(false);
 
-  const handleEvent = useCallback((e: LiveEvent) => {
-    if (doneRef.current || e.type !== "vote") return;
-    const mine =
-      (e.ref && e.ref === coRef.current) || (e.forClient && e.forClient === clientIdRef.current);
-    if (!mine) return;
+  const confirm = useCallback((tier: string | undefined, cents: number, projectId?: string) => {
+    if (doneRef.current) return;
     doneRef.current = true;
-    const tier = TIERS.find((t) => t.key === e.tier);
-    setTierEmoji(tier?.emoji ?? "💸");
-    setAmount((e.amountCents ?? 0) / 100);
-    if (e.projectId) setVotedFor({ id: e.projectId, name: e.projectId, emoji: "🫳" });
+    setTierEmoji(TIERS.find((t) => t.key === tier)?.emoji ?? "💸");
+    setAmount(cents / 100);
+    if (projectId) setVotedFor({ id: projectId, name: projectId, emoji: "🫳" });
     setStatus("counted");
-    fxRef.current?.gift(e.tier ?? "fire");
+    fxRef.current?.gift((tier as TierKey) || "fire");
     setTimeout(() => fxRef.current?.whale(), 900);
     blipBig();
     buzz([60, 80, 60, 80, 200]);
   }, []);
+
+  // Path A: instant SSE echo. Identity matchers must be NON-EMPTY on both
+  // sides — an empty forClient once matched every vote in the feed and showed
+  // strangers' amounts.
+  const handleEvent = useCallback(
+    (e: LiveEvent) => {
+      if (doneRef.current || e.type !== "vote") return;
+      const byCo = Boolean(coRef.current) && e.ref === coRef.current;
+      const byClient = Boolean(clientIdRef.current) && e.forClient === clientIdRef.current;
+      if (!byCo && !byClient) return;
+      confirm(e.tier, e.amountCents ?? 0, e.projectId);
+    },
+    [confirm]
+  );
 
   const live = useLive(handleEvent);
   clientIdRef.current = live.clientId;
@@ -53,24 +75,39 @@ export function SuccessClient() {
     if (p) setVotedFor({ id, name: p.name, emoji: p.emoji });
   }, [votedFor?.id, live.snapshot]);
 
-  // The credit may have landed before this page connected — replay the last
-  // minute of events once on mount.
+  // Path B: authoritative ledger poll. Covers credits that landed before the
+  // page connected AND is the source of truth for the shown amount.
   useEffect(() => {
-    (async () => {
+    if (!coRef.current) return;
+    let cancelled = false;
+    const poll = async () => {
       try {
-        const res = await fetch(`/api/events?since=${(Date.now() - 90_000) * 1024}&clientId=${live.clientId}`, {
+        const res = await fetch(`/api/credit?co=${encodeURIComponent(coRef.current)}`, {
           cache: "no-store",
         });
-        if (res.ok) {
-          const data = (await res.json()) as { events: LiveEvent[] };
-          for (const e of data.events) handleEvent(e);
+        if (!res.ok) return;
+        const data = (await res.json()) as { credit: Credit | null };
+        if (data.credit && !doneRef.current) {
+          confirm(data.credit.tier, data.credit.amountCents, data.credit.projectId);
         }
       } catch {
-        /* fine — sse will cover it */
+        /* retry next tick */
       }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    };
+    poll().then(() => {
+      if (cancelled || doneRef.current) return;
+      const timer = setInterval(async () => {
+        if (cancelled || doneRef.current) {
+          clearInterval(timer);
+          return;
+        }
+        await poll();
+      }, POLL_MS);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [confirm]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -90,7 +127,7 @@ export function SuccessClient() {
             counting ur bag<span className="animate-pulse">…</span>
           </h1>
           <p className="max-w-xs text-sm text-muted-foreground">
-            the chain is confirming. this page updates itself the second ur vote hits the board.
+            this page updates itself the second ur vote hits the board.
           </p>
         </>
       )}
@@ -164,8 +201,8 @@ export function SuccessClient() {
       )}
 
       <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
-        what you paid for: the tier amount added to that project&apos;s public total &
-        rank, one live animation, and your handle on the feed. nothing else. no refunds.{" "}
+        what you paid for: the tier amount added to that project&apos;s public total &amp; rank,
+        one live animation, and your handle on the feed. nothing else. no refunds.{" "}
         <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
         <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
         <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
