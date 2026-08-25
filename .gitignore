@@ -12,3 +12,6 @@ next-env.d.ts
 .sisyphus/
 
 shot*.mjs
+
+prodchk*.mjs
+shot*.mjs
