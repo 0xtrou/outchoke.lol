@@ -87,7 +87,7 @@ export const store = {
   async ensureInit(): Promise<void> {},
 
   async listProjects(): Promise<RankedProject[]> {
-    const rows = await rpc<BoardRow[]>("board", { p_limit: MAX_PROJECTS });
+    const rows = await rpc<BoardRow[]>("board_top", { p_limit: MAX_PROJECTS });
     return rows.map(toRanked);
   },
 

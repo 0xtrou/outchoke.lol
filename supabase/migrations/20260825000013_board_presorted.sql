@@ -114,3 +114,20 @@ language sql stable set search_path = public as $$
     created_epoch, usd, votes, chokes, views, links, pumps, refc, es, rk
   from ranked order by rk asc limit p_limit;
 $$;
+
+
+-- Cache-proof alias: PostgREST instances can hold a stale plan for the old
+-- name indefinitely; a fresh name always resolves fresh.
+create or replace function public.board_top(p_limit int default 96)
+returns table (
+  id text, name text, domain text, tagline text, emoji text,
+  house boolean, is_seed boolean,
+  created_epoch bigint,
+  usd_cents bigint, votes bigint, chokes bigint, views bigint,
+  link_clicks bigint, pump_opens bigint, ref_cents bigint,
+  engagement_score bigint,
+  rank bigint
+)
+language sql stable set search_path = public as $$
+  select * from public.board(p_limit) order by rank asc;
+$$;

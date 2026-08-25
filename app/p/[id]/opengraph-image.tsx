@@ -1,0 +1,21 @@
+import { ImageResponse } from "next/og";
+import { ProjectOg, OG_SIZE } from "@/components/og/ProjectOg";
+import { loadOgData } from "@/lib/ogData";
+
+// node runtime: revalidate is ignored on edge → image frozen at build time
+export const revalidate = 60;
+export const alt = "rank + live stats on OUTCHOKE.LOL";
+export const size = OG_SIZE;
+
+export default async function FeedProjectOgImage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const { project, totals, rank, onBoard } = await loadOgData(id);
+  return new ImageResponse(
+    <ProjectOg project={project} totals={totals} rank={rank} onBoard={onBoard} />,
+    size
+  );
+}

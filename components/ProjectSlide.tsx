@@ -163,11 +163,11 @@ export const ProjectSlide = memo(function ProjectSlide({
 
         {/* $ per choke — the efficiency chart. votes pump it up, chokes grind
             it down: real candles with real direction, straight under the hero.
-            The house slide shows the system-wide index (it IS the system). */}
+            Always THIS project's own price history — no system aggregate. */}
         <div className="mt-3 w-full">
           <div className="mb-1 flex items-center justify-between px-1">
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              {project.house ? "📈 outchoke index — system $ per choke" : "💸 $ per choke — efficiency"}
+              💸 $ per choke — efficiency
             </span>
             <span className="text-[10px] font-black tabular-nums text-primary">
               ${(usd / Math.max(project.clicks, 1)).toFixed(2)} now
@@ -179,13 +179,13 @@ export const ProjectSlide = memo(function ProjectSlide({
           <div className="glass h-[clamp(130px,19vh,240px)] overflow-hidden rounded-2xl border [@media(max-height:700px)]:h-[clamp(96px,14vh,160px)]">
             {active ? (
               <Candles
-                projectId={project.house ? "system" : project.id}
+                projectId={project.id}
                 metric="ppc"
                 tf={tf}
                 yHeadroom={3}
                 tfs={TFS}
                 onTfChange={setTf}
-                title={project.house ? "OUTCHOKE INDEX" : `${project.emoji} ${project.name}`}
+                title={`${project.emoji} ${project.name}`}
                 value={`$${(usd / Math.max(project.clicks, 1)).toFixed(2)}`}
               />
             ) : (
