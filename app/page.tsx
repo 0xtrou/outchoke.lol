@@ -35,7 +35,7 @@ export default async function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <App initialView="feed" />
+      <App immersive initialView="feed" />
       {/* Crawlable internal links — the feed renders client-side, so this
           sr-only nav gives crawlers (and screen readers) the full board. */}
       <nav className="sr-only" aria-label="the board">
