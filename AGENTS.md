@@ -27,6 +27,20 @@ If something renders wrong for no reason, do this FIRST before debugging.
 
 Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Upstash Redis REST (raw fetch pipeline, no SDK) · Polar (raw fetch, no SDK). Zero other runtime deps.
 
+## Architecture principles (the WHY behind the map)
+
+1. **Dual-backend store, one interface.** Every `lib/store.ts` method has a Redis path (prod) and a `globalThis` in-memory path (zero-config demo/dev; the demo generator lives in the mem path only). Consequence: demo mode on Vercel = per-Lambda-instance state — actions may not show across instances. Any new state must implement BOTH paths or it silently breaks one mode.
+
+2. **Receipts are the source of truth; counters are a cache.** Writes = fast-path increment (instant UX) + append raw receipt (`rcpt:votes` / `rcpt:interactions`, IP-stamped). The worker folds ALL receipts and overwrites totals = seed baseline + receipts — the $ counter can never drift from what was actually paid; Polar retries/replays self-reconcile. Live path and worker converge on the same numbers by construction.
+
+3. **Write-through chart pipeline.** Vote/choke → `markCandlesDirty(project, "system")` → worker prebuilds every dirty symbol × timeframe into a 90s Redis cache → `/api/ohlcv` serves cache-first, compute-on-miss, fail-open stale. Chart reads never stampede origin during a burst; a miss can't 500 a chart. `buildRatioCandles` walks votes/chokes event-by-event (cumulative $/choke, two-direction candles, volume forward-filled).
+
+4. **Client main thread = FX + setState only.** SSE event → App fires gift/sound FX → pushes to the board Web Worker → worker batches 200ms, folds totals/rank/engagements/ticker/stats, one commit back (zero longtasks measured under live load; the rAF-tween scroll pager stays responsive). `useBoardEngine` has a main-thread fallback watchdog — a blocked worker (CSP) must never blank the feed.
+
+5. **Money and state never trust the client; reads always fail open.** Exactly two credit paths, both fail-closed: Polar webhook (HMAC + replay window + SADD idempotency + server-derived amounts) and choke (server captcha → one-time proof → SET-NX 30s/IP). Everything else (`/api/projects`, `/api/ohlcv`, logos) is fail-open: CDN micro-cache + single-flight + stale-on-error + seed fallback — a leaderboard serving 10s-old numbers beats one that 500s mid-stampede.
+
+Cross-cutting: **realtime fan-out = shared Redis list** (`feed`, capped 300) — SSE polls 900ms hot / 2.5s idle per connection; events carry monotonic `ts` (ms·1024+counter) cursors; client dedupes by event id so SSE/poll overlap can't double-apply. **Domains normalize to registrable root at every boundary** (submit/crawl/logo/ref/choke URL) — uniqueness enforced by key shape, not scattered checks.
+
 ## Architecture map
 
 | Area | Files |
