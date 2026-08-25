@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SiteNav } from "@/components/SiteNav";
+import { TopBar } from "@/components/TopBar";
 
 export const LEGAL_UPDATED = "2026-08-25";
 
@@ -16,7 +16,7 @@ export function LegalPage({
 }) {
   return (
     <main className="mx-auto w-full max-w-2xl px-5 pb-20 pt-24 sm:px-8">
-      <SiteNav />
+      <TopBar />
       <Link
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"

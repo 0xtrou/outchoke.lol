@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface Row {
+interface DonorRow {
   rank: number;
   dkey: string;
   display: string;
@@ -16,13 +17,159 @@ interface Row {
   lastTs: number;
 }
 
+interface HistoryRow {
+  kind: "vote" | "choke";
+  ts: number;
+  handle: string;
+  donor: string;
+  dkey: string;
+  tier: string;
+  amountCents: number;
+}
+
 const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
-/** Per-project donator leaderboard with pagination. Refreshes every 15s so
- *  fresh whales appear without a reload; identities arrive pre-truncated. */
-export function ProjectDonors({ projectId }: { projectId: string }) {
+function timeAgo(ts: number): string {
+  const secs = Math.max(1, Math.round((Date.now() - ts) / 1000));
+  if (secs < 60) return `${secs}s ago`;
+  const mins = Math.round(secs / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.round(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.round(hrs / 24)}d ago`;
+}
+
+function Pager({
+  page,
+  pages,
+  onPage,
+}: {
+  page: number;
+  pages: number;
+  onPage: (next: number) => void;
+}) {
+  if (pages <= 1) return null;
+  return (
+    <div className="mt-2 flex items-center justify-end gap-2 text-xs font-black">
+      <button
+        disabled={page <= 1}
+        onClick={() => onPage(Math.max(1, page - 1))}
+        className="flex items-center rounded-lg border border-border/60 px-2 py-1 disabled:opacity-30"
+      >
+        <ChevronLeft className="size-3" /> prev
+      </button>
+      <span className="tabular-nums text-muted-foreground">
+        {page}/{pages}
+      </span>
+      <button
+        disabled={page >= pages}
+        onClick={() => onPage(Math.min(pages, page + 1))}
+        className="flex items-center rounded-lg border border-border/60 px-2 py-1 disabled:opacity-30"
+      >
+        next <ChevronRight className="size-3" />
+      </button>
+    </div>
+  );
+}
+
+/** Live activity feed — every pump and choke as individual rows, newest
+ *  first. Pumps show identity (handle or truncated donor, linked to the
+ *  donor page when known); chokes are anonymous by design. */
+function HistoryTable({ projectId }: { projectId: string }) {
   const [page, setPage] = useState(1);
-  const [data, setData] = useState<{ total: number; pages: number; rows: Row[] }>({
+  const [data, setData] = useState<{ total: number; pages: number; rows: HistoryRow[] }>({
+    total: 0,
+    pages: 1,
+    rows: [],
+  });
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `/api/project-history?project=${encodeURIComponent(projectId)}&page=${page}`,
+        { cache: "no-store" }
+      );
+      if (res.ok) setData(await res.json());
+    } catch {
+      /* keep last slice */
+    }
+  }, [projectId, page]);
+
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 15_000);
+    return () => clearInterval(t);
+  }, [load]);
+
+  return (
+    <div>
+      <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-background/60 text-[10px] uppercase tracking-widest text-muted-foreground">
+            <tr>
+              <th className="px-3 py-2">event</th>
+              <th className="hidden px-3 py-2 text-center sm:table-cell">tier</th>
+              <th className="px-3 py-2 text-right">amount</th>
+              <th className="px-3 py-2 text-right">when</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((r, i) =>
+              r.kind === "choke" ? (
+                <tr key={`c-${r.ts}-${i}`} className="border-t border-border/40">
+                  <td className="px-3 py-2.5 font-bold">
+                    <span className="text-hot">🫳 anon</span>{" "}
+                    <span className="text-muted-foreground">choked it</span>
+                  </td>
+                  <td className="hidden px-3 py-2 text-center text-muted-foreground sm:table-cell">—</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">—</td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
+                    {timeAgo(r.ts)}
+                  </td>
+                </tr>
+              ) : (
+                <tr key={`v-${r.ts}-${i}`} className="border-t border-border/40">
+                  <td className="max-w-[200px] truncate px-3 py-2.5 font-bold">
+                    <span className="text-primary">💸</span>{" "}
+                    {r.dkey ? (
+                      <Link href={`/u/${r.dkey}`} className="hover:text-primary">
+                        {r.handle || r.donor || "anon"}
+                      </Link>
+                    ) : (
+                      (r.handle || r.donor || "anon")
+                    )}
+                    {" "}
+                    <span className="text-muted-foreground">pumped</span>
+                  </td>
+                  <td className="hidden px-3 py-2 text-center uppercase sm:table-cell">{r.tier}</td>
+                  <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
+                    ${(r.amountCents / 100).toLocaleString("en-US")}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
+                    {timeAgo(r.ts)}
+                  </td>
+                </tr>
+              )
+            )}
+            {!data.rows.length && (
+              <tr>
+                <td colSpan={4} className="px-3 py-6 text-center text-muted-foreground">
+                  no moves yet — be the first
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={page} pages={data.pages} onPage={setPage} />
+    </div>
+  );
+}
+
+/** All-time per-pump donator leaderboard. Identities arrive pre-truncated. */
+function TopPumpersTable({ projectId }: { projectId: string }) {
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<{ total: number; pages: number; rows: DonorRow[] }>({
     total: 0,
     pages: 1,
     rows: [],
@@ -47,11 +194,8 @@ export function ProjectDonors({ projectId }: { projectId: string }) {
   }, [load]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <h2 className="shrink-0 text-xs font-black uppercase tracking-widest text-muted-foreground">
-        top pumpers of this product
-      </h2>
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overflow-x-hidden rounded-2xl border border-border/60 no-scrollbar">
+    <div>
+      <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
         <table className="w-full text-left text-sm">
           <thead className="bg-background/60 text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
@@ -93,27 +237,45 @@ export function ProjectDonors({ projectId }: { projectId: string }) {
           </tbody>
         </table>
       </div>
+      <Pager page={page} pages={data.pages} onPage={setPage} />
+    </div>
+  );
+}
 
-      {data.pages > 1 && (
-        <div className="mt-2 flex items-center justify-end gap-2 text-xs font-black">
-          <button
-            disabled={page <= 1}
-            onClick={() => setPage((v) => Math.max(1, v - 1))}
-            className="flex items-center rounded-lg border border-border/60 px-2 py-1 disabled:opacity-30"
-          >
-            <ChevronLeft className="size-3" /> prev
-          </button>
-          <span className="tabular-nums text-muted-foreground">
-            {page}/{data.pages}
-          </span>
-          <button
-            disabled={page >= data.pages}
-            onClick={() => setPage((v) => Math.min(data.pages, v + 1))}
-            className="flex items-center rounded-lg border border-border/60 px-2 py-1 disabled:opacity-30"
-          >
-            next <ChevronRight className="size-3" />
-          </button>
+type Tab = "history" | "pumpers";
+
+/** Details-page tables: live pump+choke history feed + all-time top pumpers. */
+export function ProjectDonors({ projectId }: { projectId: string }) {
+  const [tab, setTab] = useState<Tab>("history");
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <div className="flex gap-1 rounded-full border border-border/60 p-0.5">
+          {(
+            [
+              ["history", "history"],
+              ["pumpers", "top pumpers"],
+            ] as Array<[Tab, string]>
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              aria-pressed={tab === key}
+              className={cn(
+                "rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest transition-colors",
+                tab === key ? "bg-primary text-black" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {label}
+            </button>
+          ))}
         </div>
+      </div>
+      {tab === "history" ? (
+        <HistoryTable projectId={projectId} />
+      ) : (
+        <TopPumpersTable projectId={projectId} />
       )}
     </div>
   );

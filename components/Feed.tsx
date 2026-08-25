@@ -8,6 +8,7 @@ import type { RankedProject } from "@/lib/types";
 
 interface FeedProps {
   projects: RankedProject[];
+  immersive?: boolean;
   activeId: string | null;
   focusId?: string | null;
   onActiveChange: (id: string | null) => void;
@@ -25,7 +26,8 @@ interface FeedProps {
  * on load. Off-screen slides skip rendering entirely (content-visibility)
  * — the board can hit ~96 slides and scroll stays smooth.
  */
-export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSpark, onEngage, onSubmit }: FeedProps) {
+export function Feed({
+  immersive = false, projects, activeId, focusId, onActiveChange, onPump, onSpark, onEngage, onSubmit }: FeedProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const progressTrackRef = useRef<HTMLDivElement>(null);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -300,7 +302,7 @@ export function Feed({ projects, activeId, focusId, onActiveChange, onPump, onSp
           data-slide-id={p.id}
           className="[content-visibility:auto] [contain-intrinsic-size:auto_100dvh]"
         >
-          <ProjectSlide project={p} active={activeId === p.id} onPump={onPump} onSpark={onSpark} onEngage={onEngage} />
+          <ProjectSlide project={p} active={activeId === p.id} onPump={onPump} onSpark={onSpark} onEngage={onEngage} immersive={immersive} />
         </div>
       ))}
 

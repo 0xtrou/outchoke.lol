@@ -134,7 +134,7 @@ export const store = {
    *  already consumed this event (view windows). */
   async recordMetric(
     projectId: string,
-    kind: "view" | "link" | "pump",
+    kind: "view" | "link" | "pump" | "search",
     n = 1,
     ipHash = "",
     dedupeKey = ""

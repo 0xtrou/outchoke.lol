@@ -1,12 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Hand } from "lucide-react";
+import { Hand, Menu } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { TopBar } from "@/components/TopBar";
+import { NavRail } from "@/components/NavRail";
+import { DrawerNav } from "@/components/Nav";
 import { Feed } from "@/components/Feed";
 import { Leaderboard } from "@/components/Leaderboard";
 import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
@@ -33,9 +37,11 @@ const SubmitModal = dynamic(
 export function App({
   initialView = "feed",
   initialFocusId,
+  immersive = false,
 }: {
   initialView?: "feed" | "ranks";
   initialFocusId?: string;
+  immersive?: boolean;
 }) {
   const router = useRouter();
   const fxRef = useRef<EffectsHandle>(null);
@@ -46,6 +52,7 @@ export function App({
   const [giftTarget, setGiftTarget] = useState<string | null>(null);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [ticker, setTicker] = useState<TickerEntry[]>([]);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [snapshotVersion, setSnapshotVersion] = useState(0);
   const [gateOpen, setGateOpen] = useState(false);
   const [declined, setDeclined] = useState(false);
@@ -112,12 +119,14 @@ export function App({
     };
   }, []);
 
-  // Mobile drawer's submit action → the same modal the topbar button opens.
+  // Immersive chrome lives in-tree and needs its own listener; non-immersive
+  // screens get the modal + listener from TopBar itself.
   useEffect(() => {
+    if (!immersive) return;
     const open = () => setSubmitOpen(true);
     window.addEventListener("outchoke-open-submit", open);
     return () => window.removeEventListener("outchoke-open-submit", open);
-  }, []);
+  }, [immersive]);
 
   // Client-side SEO sync: the active slide also owns the document head —
   // title, description, canonical, and all OG/Twitter tags update as the
@@ -390,7 +399,7 @@ export function App({
               charts are just decoration.
             </p>
           </header>
-          <div className="min-h-0 flex-1">
+          <div className={cn("min-h-0 flex-1", immersive && "lg:pl-16")}>
             <Leaderboard projects={board} />
           </div>
         </div>
@@ -400,6 +409,7 @@ export function App({
 
   return (
     <main className="flex h-[100dvh] flex-col overflow-hidden">
+      {!immersive && (
       <TopBar
         viewers={live.viewers}
         connected={live.connected}
@@ -409,8 +419,42 @@ export function App({
           // Real URLs: / and /ranks are separate, indexable pages.
           router.push(v === "feed" ? "/" : "/ranks");
         }}
-        onSubmit={() => setSubmitOpen(true)}
+        onSubmitted={() => setSnapshotVersion((v) => v + 1)}
       />
+      )}
+
+      {immersive && (
+        <>
+          <NavRail />
+
+          {/* mobile floating chrome: logo left, menu right */}
+          <div className="fixed left-3 right-3 top-3 z-[120] flex items-center justify-between lg:hidden">
+            <Link href="/" className="glass flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-black">
+              <Hand className="size-3.5 text-primary" aria-hidden />
+              OUTCHOKE<span className="text-primary">.LOL</span>
+            </Link>
+            <button
+              onClick={() => setMenuOpen(true)}
+              className="glass flex size-9 items-center justify-center rounded-full border"
+              aria-label="open menu"
+            >
+              <Menu className="size-4" aria-hidden />
+            </button>
+          </div>
+
+          {menuOpen && (
+            <div className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm lg:hidden" role="dialog" aria-modal="true">
+              <div className="absolute inset-y-0 left-0 w-64 border-r border-border/60 bg-background p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">menu</span>
+                  <button onClick={() => setMenuOpen(false)} className="text-xs font-bold text-muted-foreground">close ✕</button>
+                </div>
+                <DrawerNav onAction={() => setMenuOpen(false)} />
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       <Ticker board={board} activity={ticker} />
 
@@ -418,6 +462,7 @@ export function App({
       <div className="min-h-0 flex-1">
         {view === "feed" ? (
           <Feed
+            immersive={immersive}
             projects={feedProjects}
             activeId={activeId}
             focusId={focusId}
@@ -425,7 +470,7 @@ export function App({
             onPump={handlePump}
             onSpark={handleSpark}
             onEngage={handleEngage}
-            onSubmit={() => setSubmitOpen(true)}
+            onSubmit={() => window.dispatchEvent(new Event("outchoke-open-submit"))}
           />
         ) : (
           <div className="mx-auto h-full w-full max-w-2xl p-3 pt-20">
@@ -446,15 +491,18 @@ export function App({
         }}
       />
 
-      <SubmitModal
-        open={submitOpen}
-        onOpenChange={setSubmitOpen}
-        onSubmitted={() => setSnapshotVersion((v) => v + 1)}
-      />
+      {immersive && (
+        <>
+          <SubmitModal
+            open={submitOpen}
+            onOpenChange={setSubmitOpen}
+            onSubmitted={() => setSnapshotVersion((v) => v + 1)}
+          />
+          <SearchBox />
+        </>
+      )}
 
       <EffectsLayer ref={fxRef} />
-
-      <SearchBox />
 
       {gateOpen && <TermsGate />}
     </main>

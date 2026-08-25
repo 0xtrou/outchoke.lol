@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SiteNav } from "@/components/SiteNav";
+import { TopBar } from "@/components/TopBar";
 import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 
@@ -18,7 +18,7 @@ export default async function DonorRanksPage() {
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-24">
-      <SiteNav />
+      <TopBar />
       <h1 className="text-glow text-center text-3xl font-black uppercase tracking-tighter">
         pumper ranks 🤝
       </h1>

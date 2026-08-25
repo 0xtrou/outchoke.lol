@@ -26,6 +26,7 @@ const Candles = dynamic(() => import("@/components/Candles").then((m) => m.Candl
 });
 
 interface ProjectSlideProps {
+  immersive?: boolean;
   project: RankedProject;
   active: boolean;
   onPump: (project: RankedProject) => void;
@@ -56,6 +57,7 @@ export const ProjectSlide = memo(function ProjectSlide({
   onPump,
   onSpark,
   onEngage,
+  immersive = false,
 }: ProjectSlideProps) {
   const lastTapRef = useRef(0);
   const [tf, setTf] = useState(900);
@@ -287,6 +289,60 @@ export const ProjectSlide = memo(function ProjectSlide({
             </span>
           </button>
         </div>
+        )}
+
+        {immersive && active && (
+          <div className="absolute bottom-[clamp(5.5rem,14dvh,8rem)] right-4 z-30 flex flex-col items-center gap-4 sm:right-6 lg:right-8">
+            <div className="flex flex-col items-center gap-1">
+              <button
+                onClick={() => {
+                  onEngage(project.id, 1, "pump");
+                  onPump(project);
+                }}
+                className="pump-pulse flex size-14 items-center justify-center rounded-full border-2 border-primary/50 bg-primary/15 shadow-lg shadow-primary/20 transition-transform active:scale-90"
+                aria-label={`pump ${project.name}`}
+              >
+                <Rocket className="size-6 text-primary" aria-hidden />
+              </button>
+              <span className="text-[10px] font-black tabular-nums">
+                <CountUp value={project.pumpOpens ?? 0} />
+              </span>
+              <span className="-mt-1 text-[8px] font-black uppercase tracking-widest text-muted-foreground">pump</span>
+            </div>
+
+            <div className="flex flex-col items-center gap-1">
+              <button
+                onPointerDown={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const parent = e.currentTarget.closest("section")!.getBoundingClientRect();
+                  const x = ((rect.left + rect.width / 2 - parent.left) / parent.width) * 100;
+                  const y = ((rect.top + rect.height / 2 - parent.top) / parent.height) * 100;
+                  onSpark(project, x, y, false);
+                }}
+                onClick={() => setChokeOpen(true)}
+                className="flex size-14 items-center justify-center rounded-full border-2 border-hot/60 bg-hot/15 shadow-lg shadow-hot/20 transition-transform active:scale-90"
+                aria-label={`choke ${project.name} — push its price down`}
+              >
+                <Hand className="size-6 text-hot" aria-hidden />
+              </button>
+              <span className="text-[10px] font-black tabular-nums">
+                <CountUp value={project.clicks} />
+              </span>
+              <span className="-mt-1 text-[8px] font-black uppercase tracking-widest text-muted-foreground">choke</span>
+            </div>
+
+            <div className="flex flex-col items-center gap-1">
+              <button
+                onClick={() => setShareOpen(true)}
+                className="flex size-14 items-center justify-center rounded-full border border-border/60 bg-background/50 shadow-lg transition-transform active:scale-90"
+                aria-label={`share ${project.name}`}
+              >
+                <Share2 className="size-5" aria-hidden />
+              </button>
+              <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">share</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {shareOpen && <ShareSheet project={project} onClose={() => setShareOpen(false)} />}

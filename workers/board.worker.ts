@@ -133,10 +133,11 @@ function fold(events: LiveEvent[]): FoldResult {
       }
       case "metric": {
         const n = e.n ?? 1;
-        // views count toward views only; links/pumps feed their own counters
-        // and every non-view feeds engagement. Score itself is derived at
-        // render from clicks*3 + views + links + pumps — same formula as the
-        // rank tiebreak, so tile and ranking can never disagree.
+        // views/searches count toward their own tiles only; links/pumps feed
+        // their own counters and every non-view/non-search feeds engagement.
+        // Score itself is derived at render from clicks*3 + views + links +
+        // pumps — same formula as the rank tiebreak, so tile and ranking can
+        // never disagree. Searches are intent, not engagement.
         const kind = e.metricKind;
         board = board.map((p) =>
           p.id === e.projectId
@@ -145,7 +146,8 @@ function fold(events: LiveEvent[]): FoldResult {
                 views: (p.views ?? 0) + (kind === "view" ? n : 0),
                 linkClicks: (p.linkClicks ?? 0) + (kind === "link" ? n : 0),
                 pumpOpens: (p.pumpOpens ?? 0) + (kind === "pump" ? n : 0),
-                engagements: (p.engagements ?? 0) + (kind === "view" ? 0 : n),
+                searches: (p.searches ?? 0) + (kind === "search" ? n : 0),
+                engagements: (p.engagements ?? 0) + (kind === "view" || kind === "search" ? 0 : n),
               }
             : p
         );

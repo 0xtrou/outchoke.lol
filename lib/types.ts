@@ -25,6 +25,7 @@ export interface Totals {
   views?: number; // slide impressions + project-page loads
   linkClicks?: number; // outbound domain clicks
   pumpOpens?: number; // gift sheet opens
+  searches?: number; // search-result clicks (intent signal, not engagement)
 }
 
 export interface RankedProject extends Project, Totals {
