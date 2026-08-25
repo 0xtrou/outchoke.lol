@@ -11,7 +11,7 @@ interface ShareSheetProps {
 
 function shareText(project: RankedProject): string {
   const usd = (project.usdCents / 100).toLocaleString("en-US");
-  return `${project.emoji} ${project.name} is #${project.rank} on OUTCHOKE.LOL with $${usd} voted — the .lol leaderboard. money talks, .lol walks.`;
+  return `${project.emoji} ${project.name} is #${project.rank} on OUTCHOKE.LOL with $${usd} voted — the internet's leaderboard. money talks, the rest walks.`;
 }
 
 function shareUrl(project: RankedProject): string {

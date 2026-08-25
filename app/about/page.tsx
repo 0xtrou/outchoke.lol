@@ -5,11 +5,11 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "About — what is OUTCHOKE.LOL",
   description:
-    "OUTCHOKE.LOL ranks the .lol meme SaaS wave by real dollars. born from the outbid.lol clone dynasty. the house starts at $69.42 — dethrone it.",
+    "OUTCHOKE.LOL ranks every product on the internet by real dollars. born from the outbid.lol clone dynasty. the house starts at $69.42 — dethrone it.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About OUTCHOKE.LOL — the .lol leaderboard",
-    description: "the wave has a leaderboard. money talks, .lol walks.",
+    title: "About OUTCHOKE.LOL — the internet's leaderboard",
+    description: "the wave has a leaderboard. money talks, the rest walks.",
     type: "website",
     images: [{ url: "/opengraph-image" }],
   },
@@ -22,7 +22,7 @@ export default function AboutPage() {
       <h2>What this is</h2>
       <p>
         OUTCHOKE.LOL is a live leaderboard that ranks websites ending in{" "}
-        <strong>.lol</strong> by one metric only: <strong>how many real dollars people
+        the internet by one metric only: <strong>how many real dollars people
         voluntarily throw at them</strong>. No votes-per-IP, no upvote brigades, no
         engagement algorithms. Money talks. Everything walks.
       </p>

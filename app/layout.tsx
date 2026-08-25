@@ -9,23 +9,23 @@ const baseUrl = SITE_URL;
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
-    default: "OUTCHOKE.LOL — the .lol leaderboard",
+    default: "OUTCHOKE.LOL — the internet's leaderboard",
     template: "%s · OUTCHOKE.LOL",
   },
   description:
-    "the wave has a leaderboard now. vote with usd. watch it rank. money talks, .lol walks.",
+    "everything has a leaderboard now. vote with usd. watch it rank. money talks, the rest walks.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "OUTCHOKE.LOL — the .lol leaderboard",
-    description: "vote with usd. watch it rank. money talks, .lol walks.",
+    title: "OUTCHOKE.LOL — the internet's leaderboard",
+    description: "vote with usd. watch it rank. money talks, the rest walks.",
     type: "website",
     url: baseUrl,
     siteName: "OUTCHOKE.LOL",
   },
   twitter: {
     card: "summary_large_image",
-    title: "OUTCHOKE.LOL — the .lol leaderboard",
-    description: "vote with usd. watch it rank. money talks, .lol walks.",
+    title: "OUTCHOKE.LOL — the internet's leaderboard",
+    description: "vote with usd. watch it rank. money talks, the rest walks.",
   },
   robots: { index: true, follow: true },
   icons: {

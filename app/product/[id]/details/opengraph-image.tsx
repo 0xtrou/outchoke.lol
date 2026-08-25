@@ -121,7 +121,7 @@ export default async function ProjectOgImage({
         </div>
 
         <div style={{ display: "flex", fontSize: 24, color: ZINC, fontWeight: 700, marginTop: 26 }}>
-          🫳 outchoke.lol — the .lol leaderboard
+          🫳 outchoke.lol — the internet's leaderboard
         </div>
       </div>
     ),

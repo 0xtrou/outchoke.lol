@@ -120,7 +120,7 @@ export function App({
 
     if (view === "ranks") {
       document.title = "THE RANKS — every .lol site ranked by USD voted · OUTCHOKE.LOL";
-      setMeta('meta[name="description"]', "content", "the live .lol leaderboard: who's #1, who's dethroning the house. ranked by real dollars.");
+      setMeta('meta[name="description"]', "content", "the live leaderboard for anything with a url: who's #1, who's dethroning the house. ranked by real dollars.");
       setMeta('link[rel="canonical"]', "href", `${base}/ranks`);
       setMeta('meta[property="og:url"]', "content", `${base}/ranks`);
       setMeta('meta[property="og:title"]', "content", "THE RANKS · OUTCHOKE.LOL");
@@ -130,7 +130,7 @@ export function App({
 
     if (p) {
       const usd = (p.usdCents / 100).toLocaleString("en-US");
-      const desc = `${p.name} (${p.domain}) is #${p.rank} on the .lol leaderboard with $${usd} voted. watch the pump live.`;
+      const desc = `${p.name} (${p.domain}) is #${p.rank} on the internet's leaderboard with $${usd} voted. watch the pump live.`;
       document.title = `${p.emoji} ${p.name} — #${p.rank} · $${usd} voted`;
       setMeta('meta[name="description"]', "content", desc);
       setMeta('link[rel="canonical"]', "href", `${base}/p/${p.id}`);

@@ -120,7 +120,7 @@ export function DrawerNav({ onAction }: { onAction?: () => void }) {
       </div>
 
       <p className="mt-auto px-3 pb-2 text-[9px] font-black uppercase tracking-widest text-muted-foreground/50">
-        money talks · .lol walks
+        money talks · the rest walks
       </p>
     </div>
   );

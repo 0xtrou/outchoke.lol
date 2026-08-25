@@ -7,13 +7,13 @@ import type { RankedProject } from "@/lib/types";
 export const revalidate = 15;
 
 export const metadata: Metadata = {
-  title: "THE RANKS — every .lol site ranked by USD voted",
+  title: "THE RANKS — every product ranked by USD voted",
   description:
-    "the live .lol leaderboard: who's #1, who's dethroning the house, who's ngmi. ranked by real dollars. money talks, .lol walks.",
+    "the live leaderboard for anything with a url: who's #1, who's dethroning the house, who's ngmi. ranked by real dollars. money talks, the rest walks.",
   alternates: { canonical: "/ranks" },
   openGraph: {
     title: "THE RANKS · OUTCHOKE.LOL",
-    description: "every .lol site ranked by usd voted. live. brutal. hilarious.",
+    description: "every product ranked by usd voted. live. brutal. hilarious.",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
@@ -36,7 +36,7 @@ export default async function RanksPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "THE RANKS — the .lol leaderboard",
+    name: "THE RANKS — every product, one leaderboard",
     description: `every .lol site ranked by usd voted. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
     itemListElement: projects.slice(0, 30).map((p, i) => ({
       "@type": "ListItem",

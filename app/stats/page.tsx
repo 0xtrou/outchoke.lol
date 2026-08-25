@@ -10,7 +10,7 @@ export const revalidate = 15;
 export const metadata: Metadata = {
   title: "STATS — the whole .lol wave in numbers",
   description:
-    "system-wide metrics for the .lol leaderboard: total usd voted, votes, taps, views, engagements, $ per tap index, and every project's numbers.",
+    "system-wide metrics for the internet's leaderboard: total usd voted, votes, taps, views, engagements, $ per tap index, and every project's numbers.",
   alternates: { canonical: "/stats" },
   openGraph: {
     title: "STATS · OUTCHOKE.LOL",

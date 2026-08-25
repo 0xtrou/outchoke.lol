@@ -133,12 +133,15 @@ function fold(events: LiveEvent[]): FoldResult {
       }
       case "metric": {
         const n = e.n ?? 1;
+        // engagements = chokes + votes + link clicks + pump opens — views
+        // count toward views only, never toward engagement.
+        const isView = e.metricKind === "view";
         board = board.map((p) =>
           p.id === e.projectId
             ? {
                 ...p,
-                views: (p.views ?? 0) + (e.metricKind === "view" ? n : 0),
-                engagements: (p.engagements ?? 0) + n,
+                views: (p.views ?? 0) + (isView ? n : 0),
+                engagements: (p.engagements ?? 0) + (isView ? 0 : n),
               }
             : p
         );

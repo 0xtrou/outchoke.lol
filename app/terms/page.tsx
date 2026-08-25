@@ -14,7 +14,7 @@ export default function TermsPage() {
       <h2>1. What this is</h2>
       <p>
         OUTCHOKE.LOL (&quot;we&quot;, &quot;the house&quot;) is an internet experiment and
-        entertainment leaderboard that ranks websites ending in .lol by voluntary
+        entertainment leaderboard that ranks websites by voluntary
         contributions. It is a joke that accepts money. By using the site or sending a
         payment, you accept these terms in full.
       </p>

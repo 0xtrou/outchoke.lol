@@ -4,7 +4,7 @@ import { SEED } from "@/lib/seed";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
-export const alt = "THE RANKS — the .lol leaderboard";
+export const alt = "THE RANKS — every product, one leaderboard";
 export const size = { width: 1200, height: 630 };
 
 export default async function RanksOgImage() {
@@ -59,7 +59,7 @@ export default async function RanksOgImage() {
           ))}
         </div>
         <div style={{ display: "flex", marginTop: 30, fontSize: 22, color: "#a1a1aa", fontWeight: 700 }}>
-          ranked by usd voted · money talks, .lol walks
+          ranked by usd voted · money talks, the rest walks
         </div>
       </div>
     ),

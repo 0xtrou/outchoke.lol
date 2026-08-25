@@ -23,7 +23,7 @@ export default function HowItWorksPage() {
     <LegalPage title="How it works" emoji="⚙️">
       <h2>1. Pick a project</h2>
       <p>
-        Scroll the feed. Every card is one .lol project with its live totals,
+        Scroll the feed. Every card is one product with its live totals,
         views, engagements and its own <strong>$-per-choke candle chart</strong>.
         Every card is its own URL — share it straight from the share button.
       </p>

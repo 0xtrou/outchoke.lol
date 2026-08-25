@@ -14,7 +14,7 @@ export default function DisclaimerPage() {
       <h2>This is an experiment</h2>
       <p>
         OUTCHOKE.LOL is a novelty internet experiment built for entertainment. It is a
-        leaderboard that ranks .lol websites by how much money people voluntarily throw
+        leaderboard that ranks websites by how much money people voluntarily throw
         at them. It is not a business service, not an investment vehicle, and not a
         promise of anything.
       </p>

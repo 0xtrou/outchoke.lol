@@ -4,7 +4,7 @@ import { SEED } from "@/lib/seed";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
-export const alt = "OUTCHOKE.LOL — the .lol leaderboard";
+export const alt = "OUTCHOKE.LOL — the internet's leaderboard";
 export const size = { width: 1200, height: 630 };
 
 export default async function OgImage() {
@@ -49,7 +49,7 @@ export default async function OgImage() {
             marginTop: 10,
           }}
         >
-          the .lol leaderboard · {count} on the board · money talks
+          the internet's leaderboard · {count} on the board · money talks
         </div>
       </div>
     ),
