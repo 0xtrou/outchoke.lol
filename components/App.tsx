@@ -18,6 +18,7 @@ import { useLive } from "@/hooks/useLive";
 import { useBoardEngine } from "@/hooks/useBoardEngine";
 import { blip, buzz } from "@/lib/sfx";
 import { tickChart } from "@/lib/chartTick";
+import { isTickerEvent, tickerEntryFrom } from "@/lib/tickerText";
 import type { LiveEvent, RankedProject } from "@/lib/types";
 
 // Rarely-opened modal — keep its module (form, inputs, dialog) out of the
@@ -190,6 +191,40 @@ export function App({
     }, 8000);
     return () => clearInterval(t);
   }, []);
+
+  // Replay: the live cursor starts at load time, so history never arrives
+  // via SSE/poll — fetch it once and play the last 10 ticker-worthy items
+  // into the bottom-left column, staggered like a live burst. No overlap
+  // with live events is possible (they're strictly newer).
+  useEffect(() => {
+    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    (async () => {
+      try {
+        const res = await fetch("/api/events?since=0", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { events: LiveEvent[] };
+        const recent = data.events.filter(isTickerEvent).slice(-10);
+        const nameOf = (id: string) =>
+          boardRef.current.find((p) => p.id === id)?.name ?? id;
+        recent.forEach((e, i) => {
+          timers.push(
+            setTimeout(() => {
+              if (cancelled) return;
+              const entry = tickerEntryFrom(e, nameOf);
+              if (entry) pushTicker(entry);
+            }, 900 + i * 420)
+          );
+        });
+      } catch {
+        /* offline — live events will fill the ticker instead */
+      }
+    })();
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [pushTicker]);
 
   // Main thread does FX + sound ONLY — the board fold (totals, re-rank,
   // engagements, ticker text, stats) happens in the board worker and comes

@@ -8,7 +8,7 @@
  */
 
 import type { LiveEvent, RankedProject } from "../lib/types";
-import { TIERS } from "../lib/tiers";
+import { tickerEntryFrom } from "../lib/tickerText";
 
 export interface BoardStats {
   totalViews: number;
@@ -85,7 +85,6 @@ function fold(events: LiveEvent[]): FoldResult {
   for (const e of events) {
     switch (e.type) {
       case "vote": {
-        const tier = TIERS.find((t) => t.key === e.tier);
         const cents = e.amountCents ?? 0;
         board = board.map((p) =>
           p.id === e.projectId
@@ -99,14 +98,8 @@ function fold(events: LiveEvent[]): FoldResult {
         );
         board = resort(board);
         mutated = true;
-        ticker.push({
-          id: e.id,
-          text: `${tier?.emoji ?? "💸"} ${e.name ?? "anon"} dropped ${tier?.label ?? "VOTE"} $${(
-            cents / 100
-          ).toLocaleString("en-US")} on ${nameOf(e.projectId ?? "")}`,
-          hot: cents >= 2500,
-          projectId: e.projectId ?? "",
-        });
+        const entry = tickerEntryFrom(e, nameOf);
+        if (entry) ticker.push(entry);
         if (e.projectId) {
           chartTicks.add(e.projectId);
           chartTicks.add("system");
@@ -121,12 +114,8 @@ function fold(events: LiveEvent[]): FoldResult {
             : p
         );
         mutated = true;
-        ticker.push({
-          id: e.id,
-          text: `🫳 ${n} ${n === 1 ? "choke" : "chokes"} on ${nameOf(e.projectId ?? "")}`,
-          hot: false,
-          projectId: e.projectId ?? "",
-        });
+        const entry = tickerEntryFrom(e, nameOf);
+        if (entry) ticker.push(entry);
         if (e.projectId) {
           chartTicks.add(e.projectId);
           chartTicks.add("system");
