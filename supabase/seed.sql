@@ -1054,3 +1054,33 @@ insert into public.prompt_messages (kind, text) values
 ('choke',' the luster needed luster audits. auditing lusters.'),
 ('choke',' their sheen needed sheen approvals. denying sheens.')
 on conflict (text) do nothing;
+-- ── Pumper-rank layout seeds: 18 synthetic hands so /u has podium, rows
+--    and pagination to test against. Same lifecycle as every other seed:
+--    payload.seed='true', idempotent by payload->>'id', swept by
+--    purge_seeds() before launch. Spread across real projects on purpose —
+--    the donors projection folds whatever the receipts say.
+insert into public.receipts (kind, project_id, payload)
+select v.kind, v.project_id, v.payload
+from (values
+  ('vote','thefinalboss.lol', jsonb_build_object('seed',true,'id','seed:hands:01','amountCents',50000,'n',9,'tier','whale','dkey','seed:hands:01','donor','anon (g***@gmail.com)','name','gigaHands')),
+  ('vote','outrank.lol',      jsonb_build_object('seed',true,'id','seed:hands:02','amountCents',50000,'n',7,'tier','whale','dkey','seed:hands:02','donor','anon (l***@gmail.com)','name','liquidNoah')),
+  ('vote','topapp.lol',       jsonb_build_object('seed',true,'id','seed:hands:03','amountCents',10000,'n',5,'tier','king','dkey','seed:hands:03','donor','anon (c***@gmail.com)','name','copeLord')),
+  ('vote','biddirectory.lol', jsonb_build_object('seed',true,'id','seed:hands:04','amountCents',10000,'n',4,'tier','king','dkey','seed:hands:04','donor','anon (d***@gmail.com)','name','dexOrDie')),
+  ('vote','lolrouter.lol',    jsonb_build_object('seed',true,'id','seed:hands:05','amountCents',10000,'n',3,'tier','king','dkey','seed:hands:05','donor','anon (a***@gmail.com)','name','auntCarol420')),
+  ('vote','mapbid.lol',       jsonb_build_object('seed',true,'id','seed:hands:06','amountCents',2500,'n',3,'tier','moon','dkey','seed:hands:06','donor','anon (j***@gmail.com)','name','jeffFromAccounting')),
+  ('vote','bidwall.lol',      jsonb_build_object('seed',true,'id','seed:hands:07','amountCents',2500,'n',2,'tier','moon','dkey','seed:hands:07','donor','anon (m***@gmail.com)','name','midmaxxing')),
+  ('vote','lastspot.lol',     jsonb_build_object('seed',true,'id','seed:hands:08','amountCents',1000,'n',2,'tier','ice','dkey','seed:hands:08','donor','anon (r***@gmail.com)','name','rentMoneyEnjoyer')),
+  ('vote','outbit.lol',       jsonb_build_object('seed',true,'id','seed:hands:09','amountCents',1000,'n',2,'tier','ice','dkey','seed:hands:09','donor','anon (f***@gmail.com)','name','fomoFreddy')),
+  ('vote','outchoke.lol',     jsonb_build_object('seed',true,'id','seed:hands:10','amountCents',1000,'n',1,'tier','ice','dkey','seed:hands:10','donor','anon (t***@gmail.com)','name','chartGremlin')),
+  ('vote','outrank.lol',      jsonb_build_object('seed',true,'id','seed:hands:11','amountCents',300,'n',1,'tier','fire','dkey','seed:hands:11','donor','anon (b***@gmail.com)','name','bagHolderBob')),
+  ('vote','topapp.lol',       jsonb_build_object('seed',true,'id','seed:hands:12','amountCents',300,'n',1,'tier','fire','dkey','seed:hands:12','donor','anon (u***@gmail.com)','name','turboAutist')),
+  ('vote','biddirectory.lol', jsonb_build_object('seed',true,'id','seed:hands:13','amountCents',300,'n',1,'tier','fire','dkey','seed:hands:13','donor','anon (w***@gmail.com)','name','chillWhale39')),
+  ('vote','lolrouter.lol',    jsonb_build_object('seed',true,'id','seed:hands:14','amountCents',300,'n',1,'tier','fire','dkey','seed:hands:14','donor','anon (p***@gmail.com)','name','paperHandPete')),
+  ('vote','mapbid.lol',       jsonb_build_object('seed',true,'id','seed:hands:15','amountCents',100,'n',1,'tier','spice','dkey','seed:hands:15','donor','anon (s***@gmail.com)','name','degenDiane')),
+  ('vote','bidwall.lol',      jsonb_build_object('seed',true,'id','seed:hands:16','amountCents',100,'n',1,'tier','spice','dkey','seed:hands:16','donor','anon (y***@gmail.com)','name','yieldYak')),
+  ('vote','lastspot.lol',     jsonb_build_object('seed',true,'id','seed:hands:17','amountCents',100,'n',1,'tier','spice','dkey','seed:hands:17','donor','anon (e***@gmail.com)','name','sirDumpsALot')),
+  ('vote','outbit.lol',       jsonb_build_object('seed',true,'id','seed:hands:18','amountCents',100,'n',1,'tier','spice','dkey','seed:hands:18','donor','anon (n***@gmail.com)','name','wsbRefugee'))
+) as v(kind, project_id, payload)
+where not exists (
+  select 1 from public.receipts r where r.payload->>'id' = v.payload->>'id'
+);
