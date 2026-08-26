@@ -28,6 +28,29 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
+  // Reachability gate — a leaderboard of dead links is a dead leaderboard.
+  // ANY http response (even 403 bot-walls) proves the site exists; only
+  // DNS failures, refused connections and timeouts are rejected.
+  {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 4000);
+    try {
+      await fetch(`https://${domain}`, {
+        signal: ac.signal,
+        redirect: "follow",
+        headers: { "User-Agent": "outchoke.lol-crawler/1.0 (+https://outchoke.lol)" },
+        cache: "no-store",
+      });
+    } catch {
+      return Response.json(
+        { error: `${domain} isn't reachable over https — bring it online first` },
+        { status: 400 }
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   const name = sanitizeName(body.name).toUpperCase().slice(0, 16) || domain.split(".")[0].toUpperCase();
   const tagline = sanitizeTagline(body.tagline);
   const emoji = validEmoji(body.emoji);
