@@ -62,7 +62,9 @@ export function App({
   const engine = useBoardEngine((out) => {
     boardRef.current = out.board;
     if (out.ticker.length) {
-      setTicker((prev) => [...out.ticker.slice(0, 4), ...prev].slice(0, 12));
+      // fold() emits batches oldest→newest; ticker array is newest-first
+      // (index 0 renders at the bottom slot via flex-col-reverse).
+      setTicker((prev) => [...[...out.ticker].reverse(), ...prev].slice(0, 12));
     }
     for (const b of out.banners) fxRef.current?.banner(b.text);
     for (const id of out.chartTicks) tickChart(id);
@@ -202,38 +204,33 @@ export function App({
   }, []);
 
   // Replay: the live cursor starts at load time, so history never arrives
-  // via SSE/poll — fetch it once and play the last 10 ticker-worthy items
-  // into the bottom-left column, staggered like a live burst. No overlap
-  // with live events is possible (they're strictly newer).
+  // via SSE/poll — fetch it once and commit the last ticker-worthy items in
+  // ONE render, marked silent so the ticker-in animation plays on live
+  // events only. No overlap with live events is possible (strictly newer).
   useEffect(() => {
     let cancelled = false;
-    const timers: ReturnType<typeof setTimeout>[] = [];
     (async () => {
       try {
         const res = await fetch("/api/events?since=0", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok || cancelled) return;
         const data = (await res.json()) as { events: LiveEvent[] };
-        const recent = data.events.filter(isTickerEvent).slice(-10);
         const nameOf = (id: string) =>
           boardRef.current.find((p) => p.id === id)?.name ?? id;
-        recent.forEach((e, i) => {
-          timers.push(
-            setTimeout(() => {
-              if (cancelled) return;
-              const entry = tickerEntryFrom(e, nameOf);
-              if (entry) pushTicker(entry);
-            }, 900 + i * 420)
-          );
-        });
+        const entries: TickerEntry[] = [];
+        for (const e of data.events.filter(isTickerEvent).slice(-10)) {
+          const entry = tickerEntryFrom(e, nameOf);
+          if (entry) entries.push({ ...entry, silent: true });
+        }
+        if (cancelled || !entries.length) return;
+        setTicker((prev) => [...entries.reverse(), ...prev].slice(0, 12));
       } catch {
         /* offline — live events will fill the ticker instead */
       }
     })();
     return () => {
       cancelled = true;
-      timers.forEach(clearTimeout);
     };
-  }, [pushTicker]);
+  }, []);
 
   // Main thread does FX + sound ONLY — the board fold (totals, re-rank,
   // engagements, ticker text, stats) happens in the board worker and comes

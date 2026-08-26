@@ -8,6 +8,7 @@ export interface TickerEntry {
   text: string;
   hot?: boolean;
   projectId?: string; // makes the ticker entry link to the product's details
+  silent?: boolean; // history replay: render without the slide-in animation
 }
 
 function useIsMobile() {
@@ -42,7 +43,8 @@ export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
         <div
           key={e.id}
           className={cn(
-            "ticker-in glass w-fit max-w-full truncate rounded-full border px-3 py-1.5 text-xs font-semibold",
+            !e.silent && "ticker-in",
+            "glass w-fit max-w-full truncate rounded-full border px-3 py-1.5 text-xs font-semibold",
             e.hot ? "border-primary/50 text-primary" : "border-border/60 text-foreground/95"
           )}
         >
