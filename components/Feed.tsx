@@ -84,15 +84,18 @@ export function Feed({
   // TikTok UX: wheel / keys page the feed one project at a time; touch keeps
   // native snap physics.
   //
-  // Gesture state machine — one flick = one page, no matter how hard:
-  //   • wheel events group into GESTURES: a ≥150ms event-gap starts a new
-  //     one; a flick's momentum tail belongs to the gesture that spawned it
-  //     and is swallowed whole (this is what killed the double-jump — the
-  //     old fixed cooldown expired mid-tail and fired a second page)
-  //   • the first event of a gesture pages once
-  //   • inside one gesture, re-paging needs BOTH 600ms since the last page
-  //     AND widened event spacing (>60ms) — deliberate continued scrolling
-  //     keeps a fluid cadence, inertia never qualifies
+  // Gesture state machine — one flick = one page, no matter how hard,
+  // while free-spinning wheels and continuous scrolls keep paging:
+  //   • wheel events group into GESTURES: a ≥150ms event-gap starts a new one
+  //   • the first event of a gesture pages once and records the gesture's
+  //     peak |deltaY|
+  //   • a flick's momentum tail DECAYS below that peak, so the tail rule
+  //     "re-page only at ≥80% of the gesture peak" swallows it whole — this
+  //     is what killed the double-jump (the old fixed cooldown expired
+  //     mid-tail and fired a second page)
+  //   • steady input (free-spin wheel, firm continuous trackpad) holds its
+  //     delta near the peak, so it re-pages on a 400ms cadence — scrolling
+  //     never dead-ends
   //   • paging targets a committed slide index, never a mid-tween
   //     Math.round of scrollTop (which could round two slides forward);
   //     the index resyncs on native (touch) scrolling
@@ -105,14 +108,15 @@ export function Feed({
     const root = containerRef.current;
     if (!root) return;
     const GESTURE_GAP_MS = 150; // event silence that separates two gestures
-    const REPAGE_MS = 600;      // min time between pages inside one gesture
-    const REPAGE_GAP_MS = 80;   // min spacing between events for a re-page
+    const REPAGE_MS = 400;      // cadence between pages inside one gesture
+    const PEAK_RATIO = 0.8;     // re-page needs ≥80% of the gesture's peak delta
     const PAGE_DELTA = 50;
     const TWEEN_MS = 230;
     let lastEventAt = 0;
     let inGesture = false;
     let lastPageAt = 0;
     let gesturePageAt = 0;
+    let gesturePeak = 0;
     let committedIndex = 0;
     let snapTimer: ReturnType<typeof setTimeout> | null = null;
     let tweenRaf = 0;
@@ -187,14 +191,19 @@ export function Feed({
       const gap = now - lastEventAt;
       const firstOfGesture = gap > GESTURE_GAP_MS;
       lastEventAt = now;
-      if (firstOfGesture) inGesture = true;
+      if (firstOfGesture) {
+        inGesture = true;
+        gesturePeak = 0;
+      }
+      const delta = Math.abs(e.deltaY);
+      if (delta > gesturePeak) gesturePeak = delta;
 
       if (inGesture && !firstOfGesture) {
-        // momentum tail / continued scroll — only a slow deliberate roll
-        // (widened spacing + cadence elapsed) earns another page
-        if (now - gesturePageAt < REPAGE_MS || gap < REPAGE_GAP_MS) return;
+        // momentum tails decay below the gesture peak and never re-page;
+        // steady input holds ~peak and re-pages on the cadence
+        if (now - gesturePageAt < REPAGE_MS || delta < gesturePeak * PEAK_RATIO) return;
       }
-      if (Math.abs(e.deltaY) < PAGE_DELTA) return;
+      if (delta < PAGE_DELTA) return;
       gesturePageAt = now;
       go(e.deltaY > 0 ? 1 : -1);
     };
