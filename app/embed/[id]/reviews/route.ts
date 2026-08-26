@@ -55,11 +55,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   };
   const pageHref = (n: number) => `?page=${n}&per=${per}`;
 
-  const stars = (kind: string, tier: string) => {
-    const n =
-      kind === "vote"
-        ? ({ spice: 3, fire: 3, ice: 4, moon: 4, king: 5, whale: 5 } as Record<string, number>)[tier] ?? 4
-        : 1;
+  // Real user rating only — unrated receipts render no stars at all.
+  const stars = (rating?: number) => {
+    const n = Math.round(Number(rating ?? 0));
+    if (n < 1 || n > 5) return "";
     let out = `<span class="stars" aria-label="rated ${n} out of 5">`;
     for (let i = 1; i <= 5; i++) out += `<span class="st ${i <= n ? "on" : "off"}">★</span>`;
     return out + "</span>";
@@ -82,7 +81,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
         <span class="who">${who}</span>
         <span class="when">${ago(r.ts)}</span>
       </span>
-      ${stars(r.kind, r.tier)}
+      ${stars(r.rating)}
     </div>
     <blockquote>&ldquo;${esc(msg)}&rdquo;</blockquote>
     <div class="foot">
@@ -190,7 +189,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       <div class="t2">verified receipts · on outchoke.lol</div>
     </span>
   </div>
-  ${total > 0 ? `<span class="count">★ ${total.toLocaleString("en-US")} receipts</span>` : ""}
+  ${total > 0 ? `<span class="count">${total.toLocaleString("en-US")} receipts</span>` : ""}
 </header>
 ${cards ? `<div class="grid">${cards}
 </div>` : `<p class="empty">no receipts yet — be the first</p>`}

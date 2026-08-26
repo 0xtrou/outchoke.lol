@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if (!(await rateLimit("checkout", ip, 10, 60))) {
     return Response.json({ error: "too hot. wait a minute." }, { status: 429 });
   }
-  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string; security?: string; captchaId?: string; captchaAnswer?: string };
+  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string; rating?: number; security?: string; captchaId?: string; captchaAnswer?: string };
   try {
     body = await req.json();
   } catch {
@@ -57,6 +57,12 @@ export async function POST(req: Request) {
   if (!message) {
     return Response.json({ error: "drop a message first" }, { status: 400 });
   }
+  // Star rating: required, real user input only — clamped hard to 1..5.
+  const ratingNum = Math.round(Number(body.rating ?? 0));
+  const rating = ratingNum >= 1 && ratingNum <= 5 ? ratingNum : 0;
+  if (!rating) {
+    return Response.json({ error: "tap some stars first" }, { status: 400 });
+  }
   // Affiliate ref must look like a board domain; validated against the board
   // again at credit time.
   const ref = validDomain(body.ref) ?? "";
@@ -90,6 +96,7 @@ export async function POST(req: Request) {
       clientId,
       ref: ref || undefined,
       message,
+      rating,
       origin,
     });
     // pumpOpen := a real checkout session created (server-observed), not the

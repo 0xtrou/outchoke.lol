@@ -87,6 +87,7 @@ export interface CreditVoteArgs {
   donorKey?: string;
   donorDisplay?: string;
   message?: string;
+  rating?: number;
 }
 
 export interface CreditResult {
@@ -133,6 +134,7 @@ export const store = {
     p_dkey: args.donorKey ?? "",
     p_donor: args.donorDisplay ?? "",
     p_msg: args.message ?? "",
+    p_rating: args.rating ?? 0,
     });
   },
 
@@ -197,6 +199,7 @@ export const store = {
       dkey: string;
       msg: string;
       twHandle: string;
+      rating: number;
     } | null>("receipt_public", { p_kind: kind, p_rid: rid });
   },
 
@@ -257,7 +260,7 @@ export const store = {
     ip: string,
     cooldownSec: number,
     clientId = "",
-    opts: { msg?: string; twHandle?: string; twId?: string } = {}
+    opts: { msg?: string; twHandle?: string; twId?: string; rating?: number } = {}
   ): Promise<{ ok: boolean; code?: string; url?: string; retryAfter?: number }> {
     return rpc("choke_consume", {
       p_proof: proof,
@@ -268,6 +271,7 @@ export const store = {
       p_msg: opts.msg ?? "",
       p_tw_handle: opts.twHandle ?? "",
       p_tw_id: opts.twId ?? "",
+      p_rating: opts.rating ?? 0,
     });
   },
 
@@ -308,7 +312,7 @@ export const store = {
         rid?: number;
         kind: "vote" | "choke"; ts: number; handle: string;
         donor: string; dkey: string; tier: string; amountCents: number;
-        msg?: string; twHandle?: string;
+        msg?: string; twHandle?: string; rating?: number;
       }[];
     }>("project_history", { p_project: project, p_page: page, p_per: per });
   },

@@ -179,6 +179,10 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                     ] as const)
                   : ([["target", r.projectId]] as const)),
                 ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
+                // real user rating only — unrated receipts get no rating cell
+                ...(r.rating >= 1 && r.rating <= 5
+                  ? ([["rating", "★".repeat(r.rating) + "☆".repeat(5 - r.rating)]] as const)
+                  : []),
               ].map(([k, v]) => (
                 <div key={k} className="bg-background px-4 py-3">
                   <dt className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{k}</dt>

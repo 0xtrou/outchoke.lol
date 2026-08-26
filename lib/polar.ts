@@ -52,6 +52,7 @@ export interface CheckoutArgs {
   clientId?: string;
   ref?: string;
   message?: string;
+  rating?: number;
   origin: string;
 }
 
@@ -78,6 +79,7 @@ export async function createCheckout(args: CheckoutArgs): Promise<{ url: string;
           clientId: args.clientId ?? "",
           ref: args.ref ?? "",
           message: args.message ?? "",
+          rating: args.rating ? String(args.rating) : "",
         }).filter(([, v]) => v !== "")
       ),
     }),

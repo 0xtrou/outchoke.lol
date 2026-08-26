@@ -56,6 +56,11 @@ export async function GET(req: Request) {
   }
 }
 
+function sanitizeRating(raw: unknown): number {
+  const n = Math.round(Number(raw ?? 0));
+  return n >= 1 && n <= 5 ? n : 0;
+}
+
 async function runChoke(
   projectId: string,
   proof: string,
@@ -63,7 +68,8 @@ async function runChoke(
   clientId: string,
   msg: string,
   handle: string,
-  sub: string
+  sub: string,
+  rating: number
 ): Promise<ChokeOutcome> {
   if (!projectId || typeof projectId !== "string" || !proof || typeof proof !== "string") {
     return { ok: false, code: "broken", message: "bad body", status: 400 };
@@ -76,6 +82,7 @@ async function runChoke(
     msg,
     twHandle: handle,
     twId: sub,
+    rating,
   });
   if (out.code === "tired") {
     return {
@@ -100,6 +107,7 @@ export async function POST(req: Request) {
   let clientId = "";
   let msg = "";
   let proof = "";
+  let rating = 0;
 
   const session = sessionFromCookieHeader(req.headers.get("cookie"));
 
@@ -110,17 +118,20 @@ export async function POST(req: Request) {
       proof = String(fd.get("proof") ?? "");
       clientId = sanitizeClientId(String(fd.get("clientId") ?? ""));
       msg = sanitizeMsg(String(fd.get("msg") ?? ""));
+      rating = sanitizeRating(fd.get("rating"));
     } else {
       const body = (await req.json().catch(() => ({}))) as {
         projectId?: string;
         proof?: string;
         clientId?: string;
         msg?: string;
+        rating?: number;
       };
       projectId = body.projectId ?? "";
       proof = body.proof ?? "";
       clientId = sanitizeClientId(body.clientId ?? "");
       msg = sanitizeMsg(body.msg);
+      rating = sanitizeRating(body.rating);
     }
 
     if (!msg) {
@@ -128,6 +139,15 @@ export async function POST(req: Request) {
         ok: false,
         code: "nomsg",
         message: "drop a message first",
+        status: 400,
+      };
+      return finishChoke(isForm, projectId, out);
+    }
+    if (!rating) {
+      const out: ChokeOutcome = {
+        ok: false,
+        code: "norating",
+        message: "tap some stars first",
         status: 400,
       };
       return finishChoke(isForm, projectId, out);
@@ -149,7 +169,8 @@ export async function POST(req: Request) {
       clientId,
       msg,
       session.handle,
-      session.sub
+      session.sub,
+      rating
     );
     if (out.ok && proof) {
       after(async () => {

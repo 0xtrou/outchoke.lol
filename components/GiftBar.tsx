@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { MessageField } from "@/components/MessageField";
+import { StarPicker } from "@/components/StarPicker";
 import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 import type { Project, TierKey } from "@/lib/types";
@@ -30,6 +31,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [selected, setSelected] = useState<TierKey>("fire");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [rating, setRating] = useState(0);
   const [loading, setLoading] = useState(false);
   const [security, setSecurity] = useState("");
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
@@ -65,6 +67,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       toast.error("drop a message first 💬");
       return;
     }
+    if (!rating) {
+      toast.error("tap some stars first ⭐");
+      return;
+    }
     setLoading(true);
     blip();
     buzz(30);
@@ -85,6 +91,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           clientId,
           ref,
           message: message.trim(),
+          rating,
           ...(whaleGate ? { security, captchaId: captcha?.id, captchaAnswer } : {}),
         }),
       });
@@ -232,6 +239,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </div>
             </div>
           )}
+
+          <div className="space-y-1.5">
+            <StarPicker kind="pump" value={rating} onChange={setRating} />
+          </div>
 
           <div className="space-y-1.5">
             <MessageField

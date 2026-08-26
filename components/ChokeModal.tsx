@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { TwitterButton } from "@/components/TwitterButton";
 import { MessageField } from "@/components/MessageField";
+import { StarPicker } from "@/components/StarPicker";
 import { cn } from "@/lib/utils";
 import type { RankedProject } from "@/lib/types";
 
@@ -60,6 +61,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   const [proof, setProof] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
   const [msg, setMsg] = useState("");
+  const [rating, setRating] = useState(0);
   const [me, setMe] = useState<{ handle: string; avatar?: string | null } | null>(null);
 
   const loadQuiz = useCallback(async () => {
@@ -123,6 +125,10 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
       toast.error("drop a message first 💬");
       return;
     }
+    if (!rating) {
+      toast.error("tap some stars first ⭐");
+      return;
+    }
     setStage("sending");
     // Form POST in THIS tab → server validates session+proof+msg, writes the
     // receipt, then 302s straight onto the victim's site. One navigation =
@@ -143,6 +149,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     if (proof) add("proof", proof);
     add("clientId", getClientIdSafe());
     add("msg", msg.trim());
+    add("rating", String(rating));
     document.body.appendChild(form);
     form.submit();
     form.remove();
@@ -228,6 +235,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
         ) : (
           <div className="mt-2 space-y-3">
             {CONSEQUENCES}
+            <StarPicker kind="choke" value={rating} onChange={setRating} />
             <MessageField
               kind="choke"
               value={msg}
@@ -246,7 +254,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               </Button>
               <Button
                 onClick={choke}
-                disabled={busy || !msg.trim()}
+                disabled={busy || !msg.trim() || !rating}
                 className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground disabled:opacity-50"
               >
                 {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it ✊"}

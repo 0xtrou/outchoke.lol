@@ -115,6 +115,14 @@ export async function POST(req: Request) {
         .replace(/[\u0000-\u001f\u007f]/g, "")
         .trim()
         .slice(0, 160) || undefined,
+      // Rating rides metadata but is NOT enforced here: checkouts paid
+      // before the star-rating deploy carry none, and failing to credit a
+      // real payment over a missing star would be theft. The requirement
+      // lives at the checkout gate instead.
+      rating: (() => {
+        const n = Math.round(Number(co.metadata?.rating ?? 0));
+        return n >= 1 && n <= 5 ? n : undefined;
+      })(),
       donorKey: donorKeyFor(co),
       donorDisplay: donorDisplayFor(co),
       idempotencyKey: co.id,
