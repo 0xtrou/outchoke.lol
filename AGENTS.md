@@ -49,8 +49,7 @@ Cross-cutting: **realtime fan-out = the `events` table** — SSE polls `read_eve
 | Choke flow: X login → captcha → message+confirm → 302 to victim, 30s/IP cooldown | `app/api/choke/route.ts`, `app/api/choke/verify/route.ts`, `components/ChokeModal.tsx` |
 | Pump flow + required message | `components/GiftBar.tsx` + `MessageField.tsx` → `app/api/checkout` (msg in Polar metadata) → `app/api/webhook/polar` → `credit_vote(p_msg)` |
 | Receipt SEO pages (backlink flywheel) | `app/receipts/[kind]/[rid]/page.tsx`, lookup RPC `receipt_public` (whitelist-only), public id `rid = receipts.seq` |
-| Testimonial records | `components/ReceiptCards.tsx` (`ReceiptWall` on /details), fed by `/api/project-history` |
-| Embed widgets | `app/embed/[id]` (rank SVG), `app/embed/[id]/reviews` (iframe HTML), `app/embed/[id]/reviews.svg` (static twin); snippets on /details |
+| Embed widgets | `app/embed/[id]` (rank SVG), `app/embed/[id]/reviews` (premium iframe review widget — stars, verified pills, pagination, whole-card receipt links); snippets on /details |
 | OG share cards | `app/**/opengraph-image.tsx` routes → `components/og/{ProjectOg,ReceiptOg,DonorOg}.tsx`, fonts `lib/og-font.ts`, brand art `lib/brand-image.ts` |
 | Time deltas / receipt links | `lib/time.tsx` — `timeAgo/timeFull/<TimeStamp>` (hydration-safe) + `receiptHref(kind,rid)`; dayjs, moment-format output |
 | Randomize quote pools | `prompt_messages` table (500×2 in seed.sql), `get_random_prompt` RPC, `GET /api/messages?kind=` (fail-open, s-maxage 300) |

@@ -4,12 +4,11 @@ import { SITE_URL } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 /**
- * Iframe-target reviews widget: server-rendered receipt cards for one
- * project + a visible attribution backlink (the embed growth loop).
- * Every card hyperlinks its public receipt page (/receipts/pump|choke/:rid)
- * — dofollow, that's the flywheel. Paginates via ?page=N&per=M (legacy
- * ?limit= still honored); prev/next links preserve ?per=. Served as HTML;
- * safe to iframe anywhere.
+ * Iframe-target reviews widget styled like a SaaS product-review wall:
+ * header with project identity + verified-receipt count, star-rated cards,
+ * verified pills and whole-card dofollow links to /receipts/pump|choke/:rid.
+ * Paginates via ?page=N&per=M (legacy ?limit= honored); prev/next preserve
+ * ?per=. Safe to iframe anywhere.
  */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -22,6 +21,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   let rows: Awaited<ReturnType<typeof store.projectHistory>>["rows"] = [];
   let page = want;
   let pages = 1;
+  let total = 0;
   try {
     await store.ensureInit();
     const board = await store.listProjects();
@@ -31,6 +31,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const hist = await store.projectHistory(id, want, per).catch(() => null);
     rows = hist?.rows ?? [];
     pages = Math.max(1, hist?.pages ?? 1);
+    total = Math.max(0, hist?.total ?? 0);
     // The RPC offsets past the end instead of clamping — re-fetch the last real page.
     page = Math.min(want, pages);
     if (page !== want) {
@@ -54,26 +55,43 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   };
   const pageHref = (n: number) => `?page=${n}&per=${per}`;
 
+  const stars = (kind: string, tier: string) => {
+    const n =
+      kind === "vote"
+        ? ({ spice: 3, fire: 3, ice: 4, moon: 4, king: 5, whale: 5 } as Record<string, number>)[tier] ?? 4
+        : 1;
+    let out = `<span class="stars" aria-label="rated ${n} out of 5">`;
+    for (let i = 1; i <= 5; i++) out += `<span class="st ${i <= n ? "on" : "off"}">★</span>`;
+    return out + "</span>";
+  };
+
   const cards = rows
-    .map((r) => {
+    .map((r, i) => {
       const isPump = r.kind === "vote";
-      const who = r.twHandle
-        ? `@${esc(r.twHandle)}`
-        : esc(r.handle || r.donor || "anon");
+      const who = r.twHandle ? `@${esc(r.twHandle)}` : esc(r.handle || r.donor || "anon");
+      const initial = esc((r.handle || r.donor || "?").charAt(0).toUpperCase());
       const href = r.rid ? `${SITE_URL}/receipts/${isPump ? "pump" : "choke"}/${r.rid}` : null;
       const msg = r.msg || (isPump ? "money talks." : "hands were thrown.");
-      const meta = isPump
-        ? `pumped $${(r.amountCents / 100).toLocaleString("en-US")}`
-        : "choked it";
+      const pill = isPump
+        ? `verified pump · $${(r.amountCents / 100).toLocaleString("en-US")}`
+        : "verified choke";
       const inner = `
-  <blockquote>&ldquo;${esc(msg)}&rdquo;</blockquote>
-  <figcaption>
-    <span class="who">${who}</span>
-    <span class="meta">${meta} &middot; ${ago(r.ts)}</span>
-  </figcaption>`;
+    <div class="head">
+      <span class="ava ${isPump ? "pump" : "choke"}">${initial}</span>
+      <span class="idc">
+        <span class="who">${who}</span>
+        <span class="when">${ago(r.ts)}</span>
+      </span>
+      ${stars(r.kind, r.tier)}
+    </div>
+    <blockquote>&ldquo;${esc(msg)}&rdquo;</blockquote>
+    <div class="foot">
+      <span class="pill ${isPump ? "pump" : "choke"}"><i>✓</i> ${pill}</span>
+      ${href ? '<span class="more">read receipt ↗</span>' : ""}
+    </div>`;
       return href
-        ? `\n  <a class="card ${isPump ? "pump" : "choke"}" href="${href}" target="_blank" rel="noopener" title="view receipt">${inner}\n  </a>`
-        : `\n  <figure class="card ${isPump ? "pump" : "choke"}">${inner}\n  </figure>`;
+        ? `\n    <a class="card" data-kind="${isPump ? "pump" : "choke"}" style="--d:${i * 40}ms" href="${href}" target="_blank" rel="noopener" title="view receipt">${inner}\n    </a>`
+        : `\n    <figure class="card" data-kind="${isPump ? "pump" : "choke"}" style="--d:${i * 40}ms">${inner}\n    </figure>`;
     })
     .join("");
 
@@ -83,14 +101,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 <nav class="pager">
   ${
     page > 1
-      ? `<a href="${pageHref(page - 1)}" rel="prev">&larr; newer</a>`
-      : `<span class="dim">&larr; newer</span>`
+      ? `<a class="btn" href="${pageHref(page - 1)}" rel="prev">&larr; newer</a>`
+      : `<span class="btn off">&larr; newer</span>`
   }
-  <span class="pos">${page} / ${pages}</span>
+  <span class="pos">page ${page} of ${pages}</span>
   ${
     page < pages
-      ? `<a href="${pageHref(page + 1)}" rel="next">older &rarr;</a>`
-      : `<span class="dim">older &rarr;</span>`
+      ? `<a class="btn" href="${pageHref(page + 1)}" rel="next">older &rarr;</a>`
+      : `<span class="btn off">older &rarr;</span>`
   }
 </nav>`
       : "";
@@ -101,48 +119,83 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${esc(name)} receipts on OUTCHOKE.LOL</title>
+<title>${esc(name)} reviews on OUTCHOKE.LOL</title>
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: dark; --lime:#ccff00; --pink:#ff2e78; --ink:#0b0b10; --card:#13131a; --line:#23232e; --mut:#9b9ba6; }
   * { box-sizing: border-box; margin: 0; }
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    background: #0a0a0f; color: #f4f4f5;
-    padding: 14px; display: grid; gap: 10px;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    background:
+      radial-gradient(600px 200px at 50% -80px, rgba(204,255,0,.07), transparent 70%),
+      var(--ink);
+    color: #f4f4f5; padding: 18px;
   }
-  .card { border: 2px solid #26262e; border-radius: 14px; padding: 12px;
-          display: flex; flex-direction: column; gap: 8px;
-          text-decoration: none; color: inherit;
-          transition: transform .12s ease, border-color .12s ease; }
-  a.card:hover { transform: translateY(-2px); }
-  a.card.pump:hover { border-color: rgba(132,204,22,.7); }
-  a.card.choke:hover { border-color: rgba(248,113,113,.65); }
-  .card.pump { border-color: rgba(132,204,22,.35); background: rgba(132,204,22,.06); }
-  .card.choke { border-color: rgba(248,113,113,.3); background: rgba(248,113,113,.05); }
-  blockquote { font-size: 13px; font-weight: 700; line-height: 1.35; flex: 1; }
-  figcaption { display: flex; flex-direction: column; gap: 2px; }
-  .who { font-size: 11px; font-weight: 900; }
-  .who a { color: inherit; text-decoration: none; }
-  .meta { font-size: 9px; font-weight: 800; letter-spacing: .08em;
-          text-transform: uppercase; color: #9b9ba4; }
-  .pager { grid-column: 1 / -1; display: flex; justify-content: center;
-           align-items: center; gap: 16px; padding-top: 2px;
-           font-size: 11px; font-weight: 900; letter-spacing: .08em;
-           text-transform: uppercase; }
-  .pager a { color: #84cc22; text-decoration: none; }
-  .pager a:hover { text-decoration: underline; }
-  .pager .pos { color: #9b9ba4; font-weight: 800; letter-spacing: .12em; }
-  .pager .dim { color: #3d3d46; }
-  .brand { grid-column: 1 / -1; text-align: center; padding-top: 2px; }
-  .brand a { font-size: 10px; font-weight: 900; letter-spacing: .18em;
-             text-transform: uppercase; color: #84cc22; text-decoration: none; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px;
+         padding: 2px 2px 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; }
+  .mark { width:34px; height:34px; flex:none; display:flex; align-items:center; justify-content:center;
+          border-radius:10px; background:linear-gradient(135deg,rgba(204,255,0,.22),rgba(204,255,0,.06));
+          border:1px solid rgba(204,255,0,.35); font-weight:900; font-size:15px; color:#e8ff6a; }
+  .t1 { font-size:14px; font-weight:900; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .t2 { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin-top:2px; }
+  .count { flex:none; font-size:11px; font-weight:900; letter-spacing:.04em; color:#d9f99d;
+           background:rgba(204,255,0,.08); border:1px solid rgba(204,255,0,.28); padding:6px 12px; border-radius:999px; white-space:nowrap; }
+  .grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .card { display:flex; flex-direction:column; gap:10px; text-decoration:none; color:inherit;
+          background:linear-gradient(180deg,#15151d 0%,var(--card) 100%);
+          border:1px solid var(--line); border-radius:16px; padding:16px;
+          box-shadow:inset 0 1px 0 rgba(255,255,255,.03), 0 8px 24px rgba(0,0,0,.35);
+          opacity:0; transform:translateY(6px); animation:in .45s ease forwards; animation-delay:var(--d,0ms); }
+  @keyframes in { to { opacity:1; transform:none; } }
+  a.card { transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  a.card:hover { transform: translateY(-3px); border-color: rgba(204,255,0,.5);
+                 box-shadow: 0 12px 32px rgba(0,0,0,.5), 0 0 0 1px rgba(204,255,0,.18); }
+  .head { display:flex; align-items:center; gap:10px; }
+  .ava { width:36px; height:36px; flex:none; display:flex; align-items:center; justify-content:center;
+         border-radius:999px; font-size:14px; font-weight:900; color:#0b0b10; }
+  .ava.pump { background:linear-gradient(135deg,#e8ff6a,#84cc16); }
+  .ava.choke { background:linear-gradient(135deg,#ff7eb3,var(--pink)); }
+  .idc { min-width:0; flex:1; display:flex; flex-direction:column; gap:1px; }
+  .who { font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .when { font-size:10px; font-weight:700; color:var(--mut); }
+  .stars { display:flex; gap:1px; font-size:12px; line-height:1; flex:none; }
+  .st.on { color:#fbbf24; } .st.off { color:#33333d; }
+  blockquote { font-size:13.5px; font-weight:600; line-height:1.5; color:#e4e4ea; flex:1; }
+  .foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .pill { display:inline-flex; align-items:center; gap:5px; font-size:9.5px; font-weight:900;
+          letter-spacing:.09em; text-transform:uppercase; padding:5px 9px; border-radius:999px; }
+  .pill i { font-style:normal; font-size:10px; }
+  .pill.pump { color:#d9f99d; background:rgba(204,255,0,.07); border:1px solid rgba(204,255,0,.25); }
+  .pill.choke { color:#ffb1cd; background:rgba(255,46,120,.08); border:1px solid rgba(255,46,120,.3); }
+  .more { font-size:10px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); }
+  a.card:hover .more { color:var(--lime); }
+  .pager { display:flex; align-items:center; justify-content:center; gap:12px; padding:16px 0 2px; }
+  .btn { font-size:11px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:#e4e4ea;
+         text-decoration:none; background:#17171f; border:1px solid var(--line); border-radius:999px; padding:8px 14px; }
+  a.btn:hover { border-color:rgba(204,255,0,.5); color:var(--lime); }
+  .btn.off { opacity:.32; }
+  .pos { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); }
+  .brandfoot { text-align:center; padding-top:10px; }
+  .brandfoot a { font-size:10px; font-weight:900; letter-spacing:.18em; text-transform:uppercase;
+                 color:var(--lime); text-decoration:none; opacity:.85; }
+  .empty { text-align:center; font-size:13px; color:var(--mut); padding:48px 0; }
 </style>
 </head>
 <body>
-${cards || '<p style="grid-column:1/-1;text-align:center;font-size:12px;color:#9b9ba4">no receipts yet — be the first</p>'}
+<header class="top">
+  <div class="brand">
+    <span class="mark">${esc(name.charAt(0).toUpperCase())}</span>
+    <span>
+      <div class="t1">${esc(name)}</div>
+      <div class="t2">verified receipts · on outchoke.lol</div>
+    </span>
+  </div>
+  ${total > 0 ? `<span class="count">★ ${total.toLocaleString("en-US")} receipts</span>` : ""}
+</header>
+${cards ? `<div class="grid">${cards}
+</div>` : `<p class="empty">no receipts yet — be the first</p>`}
 ${pager}
-<p class="brand"><a href="${SITE_URL}/product/${encodeURIComponent(id)}/details" target="_blank" rel="noopener">live on outchoke.lol 🫳</a></p>
+<p class="brandfoot"><a href="${SITE_URL}/product/${encodeURIComponent(id)}/details" target="_blank" rel="noopener">live on outchoke.lol 🫳</a></p>
 <script>setTimeout(function(){location.reload()},20000)</script>
 </body>
 </html>`;

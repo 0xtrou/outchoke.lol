@@ -121,7 +121,7 @@ Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains ar
 - **Outbound links transit the server** — `/r/{id}` 302 counts real click-throughs; choke confirmations 302 through the app too ("no transit, no count").
 - **Embed badge** (the growth loop): `GET /embed/{id}` serves a cached SVG of a project's live rank + USD:
   ```html
-  <a href="https://outchoke.lol/p/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="340" height="110"></a>
+  <a href="https://outchoke.lol/p/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="460" height="110"></a>
   ```
 - **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; pumps from referred visitors credit `🤝 $X referred` on the ranks board. Referrer is validated against the board at checkout and credit time.
 - Dynamic OG images show live totals for share previews. `robots.txt` blocks `/api/` only.

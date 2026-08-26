@@ -88,8 +88,6 @@ curl -s  "$BASE/api/projects"            | head -c 200   # board loads
 curl -s  "$BASE/api/messages?kind=pump"  | head -c 120  # quote pool non-empty
 curl -s -o /dev/null -w '%{http_code}\n' "$BASE/receipts/pump/<REAL_RID>"   # 200
 curl -s -o /dev/null -w '%{http_code}\n' "$BASE/receipts/pump/99999999999"  # 404
-curl -s  "$BASE/embed/outchoke.lol/reviews.svg" | head -c 80                # svg
-curl -s  "$BASE/product/outchoke.lol/details" | grep -o 'receipt wall'      # wall mounted
 ```
 
 Then manually: open a slide → CHOKE → sign in with X → captcha → leave a message → confirm → you should land on the victim's site and see the new receipt under `/receipts/choke/…` with your @handle. For pumps: GiftBar requires a message before checkout; after paying, the success page shows "credited …" + a view-receipt link once the webhook lands.
@@ -110,5 +108,5 @@ supabase db query --linked --file /tmp/rid.sql
 ## 8. SEO / backlink flywheel notes
 
 - Receipt pages: SSR + ISR 300s, canonical + OG/twitter cards + JSON-LD breadcrumbs, dofollow link to `/product/:id/details`. robots.txt blocks `/api/` only — receipts are meant to be crawled.
-- Embed widgets (`/embed/:id/reviews` iframe, `/embed/:id/reviews.svg`) carry visible attribution backlinks — every embedder vouches for the board.
+- Embed widgets (`/embed/:id/reviews` iframe) carry visible attribution backlinks — every embedder vouches for the board.
 - Sitemap intentionally lists projects, not receipts (high volume); receipts get discovered via product-page history links.

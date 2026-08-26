@@ -8,7 +8,6 @@ import { DetailsActions } from "@/components/DetailsActions";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
-import { ReceiptWall } from "@/components/ReceiptCards";
 import { StageChrome } from "@/components/StageChrome";
 import { RankBadge } from "@/components/RankBadge";
 import { store } from "@/lib/store";
@@ -140,13 +139,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
-      <section className="mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6">
-        <h2 className="mb-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          receipt wall — what people say when money talks
-        </h2>
-        <ReceiptWall projectId={p.id} limit={6} />
-      </section>
-
       <section className="mx-auto mt-8 w-full max-w-3xl px-4 text-center sm:px-6">
 
       {(p.refCents ?? 0) > 0 && (
@@ -164,13 +156,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <img
             src={`/embed/${p.id}`}
             alt={`${p.name} rank on OUTCHOKE.LOL`}
-            width={340}
+            width={460}
             height={110}
             className="rounded-lg"
           />
         </div>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="340" height="110"></a>`}
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="110"></a>`}
         </code>
       </div>
 
@@ -182,28 +174,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <iframe
             src={`/embed/${p.id}/reviews`}
             title={`${p.name} receipts on OUTCHOKE.LOL`}
-            className="block h-[300px] w-full"
+            className="block h-[360px] w-full"
             loading="lazy"
           />
         </div>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
           {`<iframe src="${SITE_URL}/embed/${p.id}/reviews" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
-        </code>
-
-        <p className="mb-3 mt-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          static twin — same receipts as a plain img badge
-        </p>
-        <div className="mb-3 flex justify-center rounded-xl bg-muted/30 p-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/embed/${p.id}/reviews.svg`}
-            alt={`${p.name} latest receipts on OUTCHOKE.LOL`}
-            width={340}
-            height={130}
-          />
-        </div>
-        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}/reviews.svg" alt="${p.name} latest receipts on OUTCHOKE.LOL" width="340" height="130"></a>`}
         </code>
       </div>
 
