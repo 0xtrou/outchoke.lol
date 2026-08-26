@@ -32,6 +32,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [security, setSecurity] = useState("");
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
+  const [captchaNonce, setCaptchaNonce] = useState(0);
   const tier = TIERS.find((t) => t.key === selected)!;
   const whaleGate = tier.amount >= 100;
 
@@ -53,7 +54,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
     return () => {
       dead = true;
     };
-  }, [whaleGate, selected, open]);
+  }, [whaleGate, selected, open, captchaNonce]);
 
   async function send() {
     if (!project || loading) return;
@@ -82,7 +83,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
-        if (whaleGate) setCaptcha(null); // fresh question on retry
+        if (whaleGate) {
+          setCaptcha(null);
+          setCaptchaNonce((n) => n + 1); // re-run the fetch — fresh question
+        }
         throw new Error(data.error ?? "checkout failed");
       }
       onOpenChange(false);
@@ -196,9 +200,19 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               <div className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">quick human check</Label>
                 <div className="flex items-center gap-2">
-                  <span className="glass shrink-0 rounded-full border px-3 py-1.5 text-xs font-black tabular-nums">
-                    {captcha?.question ?? "loading…"}
-                  </span>
+                  {captcha ? (
+                    <span className="glass shrink-0 rounded-full border px-3 py-1.5 text-xs font-black tabular-nums">
+                      {captcha.question}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCaptchaNonce((n) => n + 1)}
+                      className="glass shrink-0 rounded-full border px-3 py-1.5 text-xs font-black text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      ↻ load a new check
+                    </button>
+                  )}
                   <Input
                     value={captchaAnswer}
                     onChange={(e) => setCaptchaAnswer(e.target.value)}
