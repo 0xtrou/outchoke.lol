@@ -18,15 +18,9 @@ export default async function DonorRanksPage() {
   return (
     <>
       <StageChrome />
-      <main className="page-shell">
-        <div className="content-wide flex flex-col pb-8 pt-24" style={{ minHeight: "100dvh" }}>
-          <h1 className="text-glow shrink-0 text-center text-3xl font-black uppercase tracking-tighter">
-            certified pumpers 🤝
-          </h1>
-          <p className="mt-1 shrink-0 text-center text-sm font-bold text-muted-foreground">
-            same board energy, human edition. hands get ranked too.
-          </p>
-          <div className="mt-4 min-h-0 flex-1">
+      <main className="page-shell flex h-[100dvh] flex-col overflow-hidden">
+        <div className="h-full">
+          <div className="mx-auto h-full w-full max-w-5xl px-4 pb-3 pt-20 sm:px-6">
             <PumperRanks donors={donors} />
           </div>
         </div>
