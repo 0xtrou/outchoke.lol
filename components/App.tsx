@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StageChrome } from "@/components/StageChrome";
+import { StageActionBar } from "@/components/StageActionBar";
 import { Feed } from "@/components/Feed";
 import { Leaderboard } from "@/components/Leaderboard";
 import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
@@ -416,6 +417,15 @@ export function App({
       </div>
 
       <ActivityTicker entries={ticker} />
+
+      {view === "feed" && activeProject && (
+        <StageActionBar
+          project={activeProject}
+          onPump={handlePump}
+          onSpark={handleSpark}
+          onEngage={handleEngage}
+        />
+      )}
 
       <GiftBar
         project={giftProject ?? activeProject}

@@ -80,7 +80,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
   return (
     <section
       className={cn(
-        "relative flex h-[100dvh] snap-start snap-always items-center justify-center overflow-hidden px-4 pb-[clamp(3.5rem,8dvh,5rem)] pt-[clamp(3.25rem,6dvh,4.5rem)] lg:pl-64",
+        "relative flex h-[100dvh] snap-start snap-always items-center justify-center overflow-hidden px-4 pb-[clamp(3.5rem,8dvh,5rem)] pt-[clamp(3.25rem,6dvh,4.5rem)] max-sm:pb-[calc(env(safe-area-inset-bottom)+6.5rem)] lg:pl-64",
         active ? "z-10" : "z-0"
       )}
       aria-label={project.name}
@@ -208,8 +208,9 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
           </div>
         </div>
 
-        {/* TikTok action rail — hugs the stage column's right edge */}
-        <div className="absolute -right-16 bottom-24 z-[300] flex flex-col items-center gap-4 max-sm:right-1 max-sm:bottom-28 max-sm:gap-3">
+        {/* TikTok action rail — hugs the stage column's right edge (desktop;
+            mobile gets the bottom action bar instead) */}
+        <div className="absolute -right-16 bottom-24 z-[300] hidden flex-col items-center gap-4 lg:flex">
           <div className="flex flex-col items-center gap-1">
             <Button
               onClick={() => {

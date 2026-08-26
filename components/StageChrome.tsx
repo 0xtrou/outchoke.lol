@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { BarChart3, Flame, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { StageSidebar } from "@/components/StageSidebar";
 import { SearchBox } from "@/components/SearchBox";
 
@@ -31,6 +30,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [liveStats, setLiveStats] = useState(stats);
+  const touchX = useRef(0);
 
   useEffect(() => {
     const open = () => setSubmitOpen(true);
@@ -70,27 +70,33 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
     <>
       <StageSidebar stats={liveStats} />
 
-      {/* TikTok bottom tab bar (mobile) — navigation lives HERE,
-          never in a top strip; the running text owns the top. */}
-      <nav className="fixed inset-x-0 bottom-0 z-[120] flex items-stretch justify-around border-t border-white/10 bg-background/85 pb-[env(safe-area-inset-bottom)] text-[10px] font-black uppercase tracking-widest backdrop-blur-md lg:hidden">
-        <Link href="/" className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground">
-          <Flame className="size-4" aria-hidden /> wave
-        </Link>
-        <Link href="/ranks" className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground">
-          <BarChart3 className="size-4" aria-hidden /> ranks
-        </Link>
-        <button
-          onClick={() => setMenuOpen(true)}
-          className="flex flex-col items-center gap-0.5 px-4 py-2 text-muted-foreground hover:text-foreground"
-          aria-label="open menu"
-        >
-          <Menu className="size-4" aria-hidden /> more
-        </button>
-      </nav>
+      {/* menu toggle — icon-only, rides the ticker row's left edge (mobile) */}
+      <button
+        onClick={() => setMenuOpen(true)}
+        aria-label="open menu"
+        className="fixed left-1 top-0 z-[130] flex h-7 w-9 items-center justify-center text-foreground/90 lg:hidden"
+      >
+        <Menu className="size-4" aria-hidden />
+      </button>
 
       {menuOpen && (
-        <div className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm lg:hidden" role="dialog" aria-modal="true">
-          <div className="absolute inset-y-0 left-0 w-64 border-r border-border/60 bg-background p-4">
+        <div
+          className="fixed inset-0 z-[200] bg-background/80 backdrop-blur-sm lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMenuOpen(false);
+          }}
+        >
+          <div
+            className="absolute inset-y-0 left-0 w-64 border-r border-border/60 bg-background p-4"
+            onTouchStart={(e) => {
+              touchX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (touchX.current - e.changedTouches[0].clientX > 60) setMenuOpen(false);
+            }}
+          >
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">menu</span>
               <button onClick={() => setMenuOpen(false)} className="text-xs font-bold text-muted-foreground">close ✕</button>
