@@ -62,7 +62,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const title = podium ? COURT_TITLES[p.rank - 1] : "the wave";
   const mono = esc(p.name.charAt(0).toUpperCase());
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="110" viewBox="0 0 340 110" role="img" aria-label="${esc(p.name)} is ranked #${p.rank} on OUTCHOKE.LOL">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="110" viewBox="0 0 460 110" role="img" aria-label="${esc(p.name)} is ranked #${p.rank} on OUTCHOKE.LOL">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#101016"/>
@@ -84,15 +84,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     </filter>
   </defs>
 
-  <rect width="340" height="110" rx="16" fill="url(#bg)"/>
-  <rect x="0.5" y="0.5" width="339" height="109" rx="15.5" fill="none" stroke="${theme.stroke}" stroke-opacity="0.35"/>
-  <rect x="0.5" y="0.5" width="339" height="109" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>
+  <rect width="460" height="110" rx="16" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="459" height="109" rx="15.5" fill="none" stroke="${theme.stroke}" stroke-opacity="0.35"/>
+  <rect x="0.5" y="0.5" width="459" height="109" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>
 
   <!-- moving sheen -->
-  <rect width="340" height="110" rx="16" fill="url(#sheen)"/>
+  <rect width="460" height="110" rx="16" fill="url(#sheen)"/>
   <g opacity="0.5">
     <rect x="-70" y="-20" width="52" height="150" fill="#ffffff" opacity="0.05" transform="skewX(-18)">
-      <animateTransform attributeName="transform" type="translate" values="-40 0; 420 0" dur="4.2s" begin="0.8s" repeatCount="indefinite" additive="sum"/>
+      <animateTransform attributeName="transform" type="translate" values="-40 0; 540 0" dur="4.2s" begin="0.8s" repeatCount="indefinite" additive="sum"/>
     </rect>
     <animateTransform attributeName="transform" type="translate" values="0 0; 0 0" dur="4.2s" repeatCount="indefinite"/>
   </g>
@@ -106,19 +106,19 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   <text x="58" y="44" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#8b8b94">${esc(p.domain)}</text>
 
   <!-- rank pill -->
-  <rect x="238" y="14" width="88" height="34" rx="17" fill="${theme.fill}" stroke="${theme.stroke}" stroke-opacity="0.55" style="filter: drop-shadow(0 0 6px ${theme.glow})"/>
-  <text x="256" y="32" font-size="13">${medal}</text>
-  <text x="274" y="31" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="${theme.text}">#${p.rank}</text>
-  <text x="282" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="${theme.text}" fill-opacity="0.85">${esc(title)}</text>
+  <rect x="358" y="14" width="88" height="34" rx="17" fill="${theme.fill}" stroke="${theme.stroke}" stroke-opacity="0.55" style="filter: drop-shadow(0 0 6px ${theme.glow})"/>
+  <text x="376" y="32" font-size="13">${medal}</text>
+  <text x="394" y="31" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="${theme.text}">#${p.rank}</text>
+  <text x="402" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="${theme.text}" fill-opacity="0.85">${esc(title)}</text>
 
   <!-- usd -->
   <text x="16" y="78" filter="url(#softglow)" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="url(#usd)" letter-spacing="-0.02em">${esc(usd)}</text>
 
   <!-- stat strip -->
-  <text x="326" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#c7c7cf">🚀 ${p.votes.toLocaleString("en-US")} · 🫳 ${p.clicks.toLocaleString("en-US")} · 👁 ${views.toLocaleString("en-US")} · 🔍 ${(p.searches ?? 0).toLocaleString("en-US")} · 🫱 ${score.toLocaleString("en-US")}</text>
+  <text x="446" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#c7c7cf">🚀 ${p.votes.toLocaleString("en-US")} · 🫳 ${p.clicks.toLocaleString("en-US")} · 👁 ${views.toLocaleString("en-US")} · 🔍 ${(p.searches ?? 0).toLocaleString("en-US")} · 🫱 ${score.toLocaleString("en-US")}</text>
 
   <!-- footer -->
-  <line x1="14" y1="90" x2="326" y2="90" stroke="#ffffff" stroke-opacity="0.07"/>
+  <line x1="14" y1="90" x2="446" y2="90" stroke="#ffffff" stroke-opacity="0.07"/>
   <g transform="translate(14,94.5) scale(0.42)" fill="none" stroke="#ccff00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/>
     <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/>
@@ -126,7 +126,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     <path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/>
   </g>
   <text x="27" y="103" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#8b8b94" letter-spacing="0.06em">OUTCHOKE<tspan fill="#ccff00">.LOL</tspan></text>
-  <text x="326" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#71717a">ranked by real dollars pumped</text>
+  <text x="446" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#71717a">ranked by real dollars pumped</text>
 </svg>`;
 
   return new Response(svg, {
