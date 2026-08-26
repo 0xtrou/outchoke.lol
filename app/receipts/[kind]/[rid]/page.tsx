@@ -1,0 +1,238 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { StageChrome } from "@/components/StageChrome";
+import { store } from "@/lib/store";
+import { TIERS } from "@/lib/tiers";
+import { SITE_URL } from "@/lib/site";
+import { TimeStamp } from "@/lib/time";
+
+export const revalidate = 300;
+
+const KINDS = new Set(["pump", "choke"]);
+
+function verb(kind: string): string {
+  return kind === "choke" ? "choked" : "pumped";
+}
+
+type Params = Promise<{ kind: string; rid: string }>;
+
+async function loadReceipt(params: Params) {
+  const { kind, rid } = await params;
+  if (!KINDS.has(kind) || !/^\d{1,12}$/.test(rid)) return null;
+  const num = Number(rid);
+  if (num < 1) return null;
+  return store.receiptPublic(kind as "pump" | "choke", num).catch(() => null);
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const r = await loadReceipt(params);
+  if (!r) return { title: "receipt not found — OUTCHOKE.LOL", robots: { index: false } };
+
+  const usd = `$${(r.amountCents / 100).toLocaleString("en-US")}`;
+  const who = r.twHandle ? `@${r.twHandle}` : r.name || r.donor || "anon";
+  const title =
+    r.kind === "vote"
+      ? `${who} ${verb(r.kind)} ${usd} on ${r.projectId} · receipt #${r.rid}`
+      : `${who} ${verb(r.kind)} ${r.projectId} · receipt #${r.rid}`;
+  const description = r.msg
+    ? `"${r.msg}" — ${title}`
+    : `on-chain-adjacent proof of work. ${title}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `${SITE_URL}/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}` },
+    openGraph: {
+      type: "article",
+      url: `${SITE_URL}/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}`,
+      title,
+      description,
+      siteName: "OUTCHOKE.LOL",
+      images: [{ url: `/product/${r.projectId}/details/opengraph-image` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`/product/${r.projectId}/details/opengraph-image`],
+    },
+  };
+}
+
+export default async function ReceiptPage({ params }: { params: Params }) {
+  const r = await loadReceipt(params);
+  if (!r) notFound();
+
+  const tier = TIERS.find((t) => t.key === r.tier);
+  const publicKind = r.kind === "vote" ? "pump" : "choke";
+  const who = r.twHandle ? `@${r.twHandle}` : "";
+  const identity =
+    r.twHandle
+      ? `@${r.twHandle}`
+      : r.dkey
+        ? r.name || r.donor || "anon"
+        : r.name || r.donor || "anon";
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        name: `receipt #${r.rid}`,
+        isPartOf: { "@type": "WebSite", name: "OUTCHOKE.LOL", url: SITE_URL },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "OUTCHOKE.LOL", item: SITE_URL },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: r.projectId,
+            item: `${SITE_URL}/product/${r.projectId}/details`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: `receipt #${r.rid}`,
+            item: `${SITE_URL}/receipts/${publicKind}/${r.rid}`,
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <StageChrome />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <main className="page-shell">
+        <div className="content-wide pb-10 pt-24">
+          <nav aria-label="breadcrumb" className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
+            <Link href="/" className="hover:text-foreground">outchoke</Link>
+            {" / "}
+            <Link href={`/product/${r.projectId}/details`} className="hover:text-foreground">{r.projectId}</Link>
+            {" / "}
+            <span className="text-foreground">receipt #{r.rid}</span>
+          </nav>
+
+          <article className="mt-4 overflow-hidden rounded-3xl border-2 border-border bg-background/60">
+            <header className="flex items-center gap-3 border-b border-border/60 px-6 py-5">
+              <span className="text-4xl leading-none" aria-hidden>
+                {r.kind === "vote" ? (tier?.emoji ?? "💸") : "🫳"}
+              </span>
+              <div className="min-w-0">
+                <h1 className="truncate text-xl font-black uppercase tracking-tighter sm:text-2xl">
+                  {identity !== "anon" && who ? (
+                    <a
+                      href={`https://x.com/${r.twHandle}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-primary"
+                    >
+                      @{r.twHandle}
+                    </a>
+                  ) : (
+                    identity
+                  )}{" "}
+                  {verb(r.kind)} it
+                </h1>
+                <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
+                  receipt #{r.rid} · <TimeStamp ts={r.ts} kind="both" />
+                </p>
+              </div>
+              <div className="ml-auto shrink-0 text-right">
+                {r.kind === "vote" && (
+                  <>
+                    <div className="text-2xl font-black tabular-nums text-primary sm:text-3xl">
+                      ${(r.amountCents / 100).toLocaleString("en-US")}
+                    </div>
+                    <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                      {tier?.label ?? r.tier}
+                    </div>
+                  </>
+                )}
+              </div>
+            </header>
+
+            {r.msg ? (
+              <blockquote className="border-b border-border/60 px-6 py-6">
+                <p className="break-words text-lg font-bold leading-snug sm:text-xl">“{r.msg}”</p>
+                <footer className="mt-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  — the message that hit the ledger
+                </footer>
+              </blockquote>
+            ) : (
+              <p className="border-b border-border/60 px-6 py-4 text-xs font-bold text-muted-foreground">
+                no message attached — this receipt predates the message era.
+              </p>
+            )}
+
+            <dl className="grid grid-cols-2 gap-px bg-border/40 sm:grid-cols-4">
+              {[
+                ["action", publicKind],
+                ...(r.kind === "vote"
+                  ? ([
+                      ["amount", `$${(r.amountCents / 100).toLocaleString("en-US")}`],
+                      ["tier", tier?.label ?? (r.tier || "—")],
+                    ] as const)
+                  : ([["target", r.projectId]] as const)),
+                ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
+              ].map(([k, v]) => (
+                <div key={k} className="bg-background px-4 py-3">
+                  <dt className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{k}</dt>
+                  <dd className="mt-0.5 truncate text-sm font-black uppercase">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+
+          {/* THE backlink — every receipt page funnels authority to the product page */}
+          <section className="mt-6 rounded-3xl border-2 border-primary/40 bg-primary/5 p-6 text-center">
+            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
+              this move happened live on
+            </p>
+            <Link
+              href={`/product/${r.projectId}/details`}
+              className="mt-1 inline-block text-2xl font-black uppercase tracking-tighter text-primary underline-offset-4 hover:underline sm:text-3xl"
+            >
+              {r.projectId} →
+            </Link>
+            <p className="mx-auto mt-2 max-w-md text-xs font-bold text-muted-foreground">
+              full chart, rank history and every pump+choke receipt for this project.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <Link
+                href="/ranks"
+                className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
+              >
+                the ranks 🏆
+              </Link>
+              <Link
+                href="/u"
+                className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
+              >
+                pumper ranks 🤝
+              </Link>
+              {r.dkey ? (
+                <Link
+                  href={`/u/${r.dkey}`}
+                  className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
+                >
+                  pumper page 💸
+                </Link>
+              ) : null}
+            </div>
+          </section>
+
+          <p className="mt-6 text-center text-[10px] leading-relaxed text-muted-foreground">
+            receipts are immutable ledger entries — amounts verified against polar, chokes proven via captcha.
+            pump = a final leaderboard donation.{" "}
+            <a href="/terms" className="underline hover:text-foreground">terms</a>
+          </p>
+        </div>
+      </main>
+    </>
+  );
+}

@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { receiptHref } from "@/lib/time";
 
 export interface TickerEntry {
   id: string;
@@ -8,12 +10,45 @@ export interface TickerEntry {
   hot?: boolean;
   projectId?: string; // makes the ticker entry link to the product's details
   silent?: boolean; // history replay: render without the slide-in animation
+  rid?: number; // public receipt id — links the bubble to /receipts/:kind/:rid
+  receiptKind?: "vote" | "choke";
+}
+
+function BubbleBody({ e }: { e: TickerEntry }) {
+  const href = e.projectId ? `/product/${e.projectId}/details` : undefined;
+  const receipt = receiptHref(e.receiptKind, e.rid);
+  const body = (
+    <>
+      {e.text}
+      {receipt ? <span className="ml-1 opacity-60">🧾</span> : null}
+    </>
+  );
+  if (receipt) {
+    return (
+      <Link
+        href={receipt}
+        className="pointer-events-auto block max-w-full truncate hover:opacity-80"
+        title="view receipt"
+      >
+        {body}
+      </Link>
+    );
+  }
+  if (href) {
+    return (
+      <Link href={href} className="pointer-events-auto block max-w-full truncate">
+        {body}
+      </Link>
+    );
+  }
+  return body;
 }
 
 /**
- * TikTok-live activity chrome. Mobile: a single latest-record pill pinned
- * right under the top ticker row. sm+: the two-row chat column near the
- * viewport's bottom edge (safe-area aware) — desktop layout untouched.
+ * TikTok-live comment column. Mobile shows ONE latest record pinned under
+ * the top strip; sm+ keeps a two-row chat column bottom-left (newest at the
+ * BOTTOM, older pushed up). Entries with a receipt id deep-link to their
+ * /receipts page; the rest fall back to the product's details.
  */
 export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
   // live-worker batches and the history replay can deliver the same event id;
@@ -38,7 +73,7 @@ export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
               latest.hot ? "border-primary/50 text-primary" : "border-border/60 text-foreground/95"
             )}
           >
-            {latest.text}
+            <BubbleBody e={latest} />
           </div>
         </div>
       )}
@@ -57,7 +92,7 @@ export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
               e.hot ? "border-primary/50 text-primary" : "border-border/60 text-foreground/95"
             )}
           >
-            {e.text}
+            <BubbleBody e={e} />
           </div>
         ))}
       </div>

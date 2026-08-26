@@ -109,6 +109,10 @@ export async function POST(req: Request) {
       name: sanitizeName(co.metadata?.name),
       forClient: sanitizeClientId(co.metadata?.clientId),
       ref: validDomain(co.metadata?.ref) ?? undefined,
+      message: (co.metadata?.message ?? "")
+        .replace(/[\u0000-\u001f\u007f]/g, "")
+        .trim()
+        .slice(0, 160) || undefined,
       donorKey: donorKeyFor(co),
       donorDisplay: donorDisplayFor(co),
       idempotencyKey: co.id,

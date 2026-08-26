@@ -14,6 +14,9 @@ export interface TickerEntryLike {
   text: string;
   hot: boolean;
   projectId: string;
+  rid?: number;
+  receiptKind?: "vote" | "choke";
+  ts?: number;
 }
 
 /** Single source of truth for ticker copy, shared by the worker (live)
@@ -32,6 +35,9 @@ export function tickerEntryFrom(
       ).toLocaleString("en-US")} on ${nameOf(e.projectId ?? "")}`,
       hot: cents >= 2500,
       projectId: e.projectId ?? "",
+      rid: e.rid,
+      receiptKind: e.receiptKind,
+      ts: e.ts,
     };
   }
   if (e.type === "metric" && e.metricKind === "search") {
@@ -59,6 +65,9 @@ export function tickerEntryFrom(
       text: `✊ ${n} ${n === 1 ? "choke" : "chokes"} on ${nameOf(e.projectId ?? "")}`,
       hot: false,
       projectId: e.projectId ?? "",
+      rid: e.rid,
+      receiptKind: e.receiptKind,
+      ts: e.ts,
     };
   }
   return null;

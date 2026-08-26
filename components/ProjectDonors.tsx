@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TimeStamp, receiptHref } from "@/lib/time";
 
 interface DonorRow {
   rank: number;
@@ -18,6 +19,7 @@ interface DonorRow {
 }
 
 interface HistoryRow {
+  rid?: number;
   kind: "vote" | "choke";
   ts: number;
   handle: string;
@@ -25,18 +27,22 @@ interface HistoryRow {
   dkey: string;
   tier: string;
   amountCents: number;
+  msg?: string;
+  twHandle?: string;
 }
 
 const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
-function timeAgo(ts: number): string {
-  const secs = Math.max(1, Math.round((Date.now() - ts) / 1000));
-  if (secs < 60) return `${secs}s ago`;
-  const mins = Math.round(secs / 60);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.round(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.round(hrs / 24)}d ago`;
+function WhenCell({ kind, ts, rid }: { kind: "vote" | "choke"; ts: number; rid?: number }) {
+  const href = receiptHref(kind, rid);
+  if (!href) {
+    return <TimeStamp ts={ts} kind="both" />;
+  }
+  return (
+    <Link href={href} className="underline-offset-2 hover:text-primary hover:underline">
+      <TimeStamp ts={ts} kind="both" />
+    </Link>
+  );
 }
 
 function Pager({
@@ -114,21 +120,22 @@ function HistoryTable({ projectId }: { projectId: string }) {
             </tr>
           </thead>
           <tbody>
-            {data.rows.map((r, i) =>
-              r.kind === "choke" ? (
-                <tr key={`c-${r.ts}-${i}`} className="border-t border-border/40">
+            {data.rows.map((r, i) => {
+              const when = <WhenCell kind={r.kind} ts={r.ts} rid={r.rid} />;
+              return r.kind === "choke" ? (
+                <tr key={`c-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
                   <td className="truncate px-3 py-2.5 font-bold">
-                    <span className="text-hot">🫳 anon</span>{" "}
+                    <span className="text-hot">🫳 {r.twHandle ? `@${r.twHandle}` : "anon"}</span>{" "}
                     <span className="text-muted-foreground">choked it</span>
                   </td>
                   <td className="hidden px-3 py-2 text-center text-muted-foreground sm:table-cell">—</td>
                   <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">—</td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
-                    {timeAgo(r.ts)}
+                    {when}
                   </td>
                 </tr>
               ) : (
-                <tr key={`v-${r.ts}-${i}`} className="border-t border-border/40">
+                <tr key={`v-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
                   <td className="truncate px-3 py-2.5 font-bold">
                     <span className="text-primary">💸</span>{" "}
                     {r.dkey ? (
@@ -146,11 +153,11 @@ function HistoryTable({ projectId }: { projectId: string }) {
                     ${(r.amountCents / 100).toLocaleString("en-US")}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
-                    {timeAgo(r.ts)}
+                    {when}
                   </td>
                 </tr>
-              )
-            )}
+              );
+            })}
             {!data.rows.length && (
               <tr>
                 <td colSpan={4} className="px-3 py-6 text-center text-muted-foreground">

@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { RankedProject } from "@/lib/types";
 import type { TickerEntry } from "@/components/ActivityTicker";
+import { receiptHref } from "@/lib/time";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
@@ -19,12 +20,14 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
       label: `${MEDALS[p.rank - 1] ?? `#${p.rank}`} ${p.name}`,
       amount: `$${(p.usdCents / 100).toLocaleString("en-US")}`,
       projectId: p.id,
+      receipt: null as string | null,
     }));
     const live = activity.slice(0, 8).map((a) => ({
       id: a.id,
       label: a.text,
       amount: null as string | null,
       projectId: a.projectId ?? null,
+      receipt: receiptHref(a.receiptKind, a.rid),
     }));
     return [...ranks, ...live];
   }, [board, activity]);
@@ -74,7 +77,16 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
               </span>
             </>
           );
-          return it.projectId ? (
+          return it.receipt ? (
+            <Link
+              key={`${it.id}-${i}`}
+              href={it.receipt}
+              className="pointer-events-auto flex items-center gap-5 whitespace-nowrap underline-offset-4 hover:underline"
+              title="view receipt"
+            >
+              {inner}
+            </Link>
+          ) : it.projectId ? (
             <Link
               key={`${it.id}-${i}`}
               href={`/product/${it.projectId}/details`}

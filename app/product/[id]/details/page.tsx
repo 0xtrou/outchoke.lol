@@ -8,6 +8,7 @@ import { DetailsActions } from "@/components/DetailsActions";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
+import { ReceiptWall } from "@/components/ReceiptCards";
 import { StageChrome } from "@/components/StageChrome";
 import { RankBadge } from "@/components/RankBadge";
 import { store } from "@/lib/store";
@@ -139,6 +140,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
+      <section className="mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6">
+        <h2 className="mb-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          receipt wall — what people say when money talks
+        </h2>
+        <ReceiptWall projectId={p.id} limit={6} />
+      </section>
+
       <section className="mx-auto mt-8 w-full max-w-3xl px-4 text-center sm:px-6">
 
       {(p.refCents ?? 0) > 0 && (
@@ -153,6 +161,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </p>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
           {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="340" height="110"></a>`}
+        </code>
+      </div>
+
+      <div className="mt-3 rounded-2xl border border-border/60 p-4 text-left">
+        <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          embed the receipts (live reviews widget · backlink included)
+        </p>
+        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
+          {`<iframe src="${SITE_URL}/embed/${p.id}/reviews" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
+        </code>
+        <code className="mt-2 block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}/reviews.svg" alt="${p.name} latest receipts on OUTCHOKE.LOL" width="340" height="130"></a>`}
         </code>
       </div>
 

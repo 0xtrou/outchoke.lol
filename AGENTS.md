@@ -28,64 +28,55 @@ If something renders wrong for no reason, do this FIRST before debugging.
 
 ## Stack
 
-Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Upstash Redis REST (raw fetch pipeline, no SDK) · Polar (raw fetch, no SDK). Zero other runtime deps.
+Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Supabase Postgres via raw-fetch REST (`lib/supabase.ts`, service-key only, no SDK) · Polar (raw fetch, no SDK) · dayjs+relativeTime for all time deltas (`lib/time.tsx` — moment-format output; do NOT add moment.js, it's legacy/maintenance). Zero other runtime deps.
 
 ## Architecture principles (the WHY behind the map)
 
-1. **Dual-backend store, one interface.** Every `lib/store.ts` method has a Redis path (prod) and a `globalThis` in-memory path (zero-config demo/dev; the demo generator lives in the mem path only). Consequence: demo mode on Vercel = per-Lambda-instance state — actions may not show across instances. Any new state must implement BOTH paths or it silently breaks one mode.
+1. **One durable store: the Supabase receipts ledger.** Every counter is DERIVED from `receipts` (append-only, IP-stamped) — either live via RPCs over projections (`project_stats`, `chart_buckets`, folded by pg_cron aggregators every 5s) or computed on read. There is no demo mode and no second backend; day-one board = flagged rows in `seed.sql` until `purge_seeds()` fires at launch. Any new state = a receipt kind or a projection column, never a side-channel store.
 
-2. **Receipts are the source of truth; counters are a cache.** Writes = fast-path increment (instant UX) + append raw receipt (`rcpt:votes` / `rcpt:interactions`, IP-stamped). The worker folds ALL receipts and overwrites totals = seed baseline + receipts — the $ counter can never drift from what was actually paid; Polar retries/replays self-reconcile. Live path and worker converge on the same numbers by construction.
+2. **Money and chokes credit through exactly two fail-closed gates.** Pumps credit ONLY from the Polar webhook → `credit_vote` (HMAC-verified upstream, idempotent on checkout id, amounts re-derived server-side). Chokes credit ONLY through `/api/choke` → `choke_consume`: X login session (fail-closed HMAC cookie) AND one-time captcha proof AND required message, atomic burn→cooldown→receipt→event in one transaction.
 
-3. **Write-through chart pipeline.** Vote/choke → `markCandlesDirty(project, "system")` → worker prebuilds every dirty symbol × timeframe into a 90s Redis cache → `/api/ohlcv` serves cache-first, compute-on-miss, fail-open stale. Chart reads never stampede origin during a burst; a miss can't 500 a chart. `buildRatioCandles` walks votes/chokes event-by-event (cumulative $/choke, two-direction candles, volume forward-filled).
+3. **Every action mints an SEO surface.** Each pump/choke receipt carries a public id (`rid = receipts.seq`) that resolves to `/receipts/:kind/:rid` — SSR+ISR, canonical, OG/twitter cards, JSON-LD breadcrumbs, and a dofollow backlink to the product's `/details` page. Receipt pages ARE the backlink-exchange flywheel: actions → indexable pages → links. Whitelist projection (`receipt_public`) only — checkout ids, proofs, ip_hash never leave the DB.
 
-4. **Client main thread = FX + setState only.** SSE event → App fires gift/sound FX → pushes to the board Web Worker → worker batches 200ms, folds totals/rank/engagements/ticker/stats, one commit back (zero longtasks measured under live load; the rAF-tween scroll pager stays responsive). `useBoardEngine` has a main-thread fallback watchdog — a blocked worker (CSP) must never blank the feed.
-
-5. **Money and state never trust the client; reads always fail open.** Exactly two credit paths, both fail-closed: Polar webhook (HMAC + replay window + SADD idempotency + server-derived amounts) and choke (server captcha → one-time proof → SET-NX 30s/IP). Everything else (`/api/projects`, `/api/ohlcv`, logos) is fail-open: CDN micro-cache + single-flight + stale-on-error + seed fallback — a leaderboard serving 10s-old numbers beats one that 500s mid-stampede.
-
-Cross-cutting: **realtime fan-out = shared Redis list** (`feed`, capped 300) — SSE polls 900ms hot / 2.5s idle per connection; events carry monotonic `ts` (ms·1024+counter) cursors; client dedupes by event id so SSE/poll overlap can't double-apply. **Domains normalize to registrable root at every boundary** (submit/crawl/logo/ref/choke URL) — uniqueness enforced by key shape, not scattered checks.
+Cross-cutting: **realtime fan-out = the `events` table** — SSE polls `read_events(since)` 900ms hot / 2.5s idle per connection; monotonic bigserial cursors so reconnects never miss or replay; client dedupes by event id. Vote/choke events carry `{rid, receiptKind, ts, msg?, twHandle?}` so every live surface can deep-link to the receipt page. **Domains normalize to registrable root at every boundary** (submit/crawl/logo/ref/choke URL) — uniqueness enforced by key shape, not scattered checks.
 
 ## Architecture map
 
 | Area | Files |
 |---|---|
-| Store (dual-backend: Redis or in-memory demo) | `lib/store.ts` — `globalThis.__outdoorMem` singleton; demo generator (crash-proof tick) |
-| Raw receipts ledger (source of truth, IP-stamped) | `lib/receipts.ts` |
-| Worker: folds receipts → totals reconcile + prebuilds candle cache | `app/api/worker/route.ts`, `vercel.json` cron (daily 3am — Hobby limit; sweep also piggybacks `app/api/projects/route.ts` every 5min) |
-| OHLCV standard endpoint (klinecharts-native) | `app/api/ohlcv/route.ts`, cache/dirty in `lib/candlestore.ts`, builders in `lib/candles.ts` (volume forward-filled) |
-| Choke flow: captcha → verify → confirm → visit site → reload, 30s/IP cooldown | `app/api/choke/route.ts`, `app/api/choke/verify/route.ts`, `components/ChokeModal.tsx` |
-| Board engine (Web Worker — all fold/rank/ticker/stats compute off-thread) | `workers/board.worker.ts`, `hooks/useBoardEngine.ts` (main-thread fallback watchdog — a blocked worker must never blank the app) |
-| Realtime | `app/api/stream/route.ts` (SSE) + `app/api/events` fallback, `hooks/useLive.ts`, events in `lib/events.ts` (ts = ms*1024+counter) |
+| Ledger store (raw-fetch REST, service key) | `lib/supabase.ts` (`rpc`/`rest`), all state via RPCs in `supabase/migrations/` |
+| Twitter session auth | `lib/session.ts` (HMAC cookie, fail-closed), `app/api/auth/{login,callback,logout,me}` (Supabase-Auth PKCE proxied server-side), `components/TwitterButton.tsx` |
+| Choke flow: X login → captcha → message+confirm → 302 to victim, 30s/IP cooldown | `app/api/choke/route.ts`, `app/api/choke/verify/route.ts`, `components/ChokeModal.tsx` |
+| Pump flow + required message | `components/GiftBar.tsx` + `MessageField.tsx` → `app/api/checkout` (msg in Polar metadata) → `app/api/webhook/polar` → `credit_vote(p_msg)` |
+| Receipt SEO pages (backlink flywheel) | `app/receipts/[kind]/[rid]/page.tsx`, lookup RPC `receipt_public` (whitelist-only), public id `rid = receipts.seq` |
+| Testimonial records | `components/ReceiptCards.tsx` (`ReceiptWall` on /details), fed by `/api/project-history` |
+| Embed widgets | `app/embed/[id]` (rank SVG), `app/embed/[id]/reviews` (iframe HTML), `app/embed/[id]/reviews.svg` (static twin); snippets on /details |
+| Time deltas / receipt links | `lib/time.tsx` — `timeAgo/timeFull/<TimeStamp>` (hydration-safe) + `receiptHref(kind,rid)`; dayjs, moment-format output |
+| Randomize quote pools | `prompt_messages` table (500×2 in seed.sql), `get_random_prompt` RPC, `GET /api/messages?kind=` (fail-open, s-maxage 300) |
+| Board engine (Web Worker) | `workers/board.worker.ts` — folds events off-thread; ALSO live-updates `lastDonor` on vote events (snapshot alone left strips stale) |
+| Realtime | `app/api/stream/route.ts` (SSE) + `app/api/events` fallback, `hooks/useLive.ts`, `lib/tickerText.ts` preserves rid/receiptKind/ts through ticker entries |
 | Payments | `lib/polar.ts` (checkout + Standard-Webhooks HMAC verify), `app/api/checkout`, `app/api/webhook/polar` |
-| Domains | `lib/validate.ts` — ANY TLD allowed, normalized to ROOT domain (`www.` stripped, multi-suffix list for co.uk etc.), unique per root at submit |
+| Domains | `lib/validate.ts` — ANY TLD allowed, normalized to ROOT domain, unique per root at submit |
 | Site URL | `lib/site.ts` — `NEXT_PUBLIC_APP_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → localhost. No hardcoded prod domain. |
-| Logos | `app/api/logo/[id]` — s2 → DuckDuckGo ip3 → favicon.ico → brand-tile SVG (never 404s). Tile glass uses `lib`-side %-padding ON THE CHILD (parent-relative %-padding blew up small tiles — see gotchas). |
+| Logos | `app/api/logo/[id]` — s2 → DuckDuckGo ip3 → favicon.ico → brand-tile SVG (never 404s). |
 
-UI: `components/App.tsx` (root client; SEO head sync effect, FX dispatch only), `Feed.tsx` (snap scroll + custom rAF-tween pager, mobile liquid-glass swipe hint), `ProjectSlide.tsx` (chart 19vh, yHeadroom 3), `Candles.tsx` (one chart component everywhere; fullscreen = native API + body-portaled overlay for iOS), `Leaderboard.tsx` (ranks page; IndexPanel stat strip + search pill), `TopBar.tsx` (mobile = logo + viewers + hamburger only; everything else lives in the left `Nav.tsx` drawer), `ActivityTicker.tsx` (bottom-left, bottom-to-top, 3 mobile/4 desktop), `Ticker.tsx` (top marquee, transform-only wave/money animations).
+UI: `components/App.tsx` (root client; SEO head sync effect, FX dispatch only), `Feed.tsx`, `ProjectSlide.tsx`/`ProjectStage.tsx` (slide + last-pumper strip), `Candles.tsx` (one chart everywhere; fullscreen = native API + body-portaled overlay for iOS), `Leaderboard.tsx`, `SiteTickers.tsx` (layout-level marquee + activity), `ActivityTicker.tsx` (2 rows every screen; entries link to receipts when rid present), `Ticker.tsx` (live entries retarget to receipts, rank entries keep pointing at details).
 
 ## Security model — DO NOT TOUCH (fail-closed by design)
 
-- Votes credit **only** from `POST /api/webhook/polar`: Standard-Webhooks HMAC-SHA256 (dual `whsec_` key forms, timing-safe), ±5min replay window, SADD idempotency on checkout id, amounts re-derived from server tier config.
-- Chokes credit **only** through `/api/choke` with a one-time proof from `/api/choke/verify`; per-IP 30s cooldown (Redis SET NX).
-- CSP (prod only): `worker-src 'self' blob:` is REQUIRED (Next bundles workers as blob:) — removing it blanks the feed. `connect-src 'self'` — browser never talks to Polar.
-- Rate limits in `lib/ratelimit.ts` (Redis fixed-window, memory fallback).
+- Votes credit **only** from `POST /api/webhook/polar`: Standard-Webhooks HMAC-SHA256 (dual `whsec_` key forms, timing-safe), ±5min replay window, idempotent on checkout id (`credit_vote` unique index), amounts re-derived from server tier config. The required pump message rides Polar **metadata** → `p_msg` → `payload.msg` — sanitized at checkout route, webhook, and inside the RPC (control chars stripped, ≤160).
+- Chokes credit **only** through `/api/choke` with (1) a verified X session cookie — HMAC-signed by `lib/session.ts`, fail-closed verify, no session = 401 even with a valid captcha proof; (2) a one-time proof from `/api/choke/verify`; (3) a non-empty message; per-IP 30s cooldown. All gates enforced server-side; the modal mirrors them for UX only.
+- OAuth is **server-proxied**: browser hits `/api/auth/login` → 302 to Supabase `/auth/v1/authorize` → callback exchanges PKCE server-side. Supabase URL/anon key stay server-only; access tokens are discarded — only identity (sub/handle/avatar) is kept in the signed session cookie.
+- CSP (prod only): `worker-src 'self' blob:` is REQUIRED (Next bundles workers as blob:) — removing it blanks the feed. `connect-src 'self'` — browser never talks to Polar or Supabase directly. `form-action 'self' https://outchoke.vercel.app https://outchoke.lol` — choke form actions must stay RELATIVE (`/api/choke`); absolute actions to our own prod hosts are allowlisted after the preview-deploy incident.
+- Rate limits in `lib/ratelimit.ts`. RLS stays ON with ZERO policies on every table — service key bypasses; adding anon/authed policies is a security regression.
 
 ## Env / deploy state
 
-`.env.example` is accurate and annotated. Current prod state: **demo mode** — no env vars set on Vercel yet. Demo mode on serverless = **per-Lambda-instance in-memory state** → user actions/credits may not show across instances. The fix (not a code change) is:
+See **DEPLOYMENT_GUIDE.md** for the full operator runbook (env vars, Supabase migrations/seed, Twitter/X + Supabase provider setup, Polar sandbox→prod flip, Vercel, post-deploy probes). Quick state:
 
-1. Upstash Redis (free) → `vercel env add UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` → shared state, everything live.
-2. **Polar sandbox** (sandbox.polar.sh — fully separate env from polar.sh; tokens/products/secrets NOT interchangeable):
-   - Org: `e0058006-b0c8-4b09-8af2-c984ccba90bf` (sandbox)
-   - Products: all 6 exist, one-time, exact tier prices — SPICE $1 / FIRE $3 / ICE $10 / MOON $25 / KING $100 / WHALE $500. IDs fetched via `GET /v1/products` with the org token; wired through `POLAR_PRODUCTS` env (`{"spice":"<id>",...}`).
-   - **POLAR_PRODUCTS maps tier → PRICE id** (`prices[0].id` from the product object), NOT product id — `POST /v1/checkouts` takes `product_price_id`. Polar 422s empty-string metadata values (omit blanks). Checkout creation needs `checkouts:write`.
-   - Access token scopes — this app needs: `checkouts:write` `checkouts:read` `products:read` `webhooks:read` `webhooks:write` (webhook scopes only for endpoint creation via API; receiving webhooks needs NO scope — `whsec_` HMAC does the auth). Full Polar scope list if going wide: benefits, checkout_links, checkouts, custom_fields, customer_meters, customer_portal, customer_seats, customer_sessions, customers, discounts, events, files, license_keys, members, meters, metrics, orders, organizations, products, refunds, subscriptions, webhooks — each `:read`/`:write`.
-   - Webhook endpoint: `https://outchoke.vercel.app/api/webhook/polar`, events `checkout.created` + `checkout.updated`. Creating via API: `POST /v1/webhooks/endpoints` (needs `webhooks:write`) — response includes the `whsec_` secret once.
-   - Env vars → `POLAR_API_BASE=https://sandbox-api.polar.sh/v1`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUCTS`. Prod later: drop `POLAR_API_BASE`, swap the other three to prod-org values.
-   - **Tokens/secrets NEVER in the repo** — Vercel env only. `403 insufficient_scope` on `/v1/webhooks/endpoints` = token created without webhook scopes.
-3. `NEXT_PUBLIC_APP_URL=https://outchoke.lol` when the custom domain is attached.
-4. Optional `WORKER_SECRET` guards manual POST /api/worker.
-
-Vercel Hobby: crons limited to daily → vercel.json uses `0 3 * * *`; the /api/projects piggyback sweep keeps reconciliation fresh. On Pro, restore `* * * * *`.
+- Supabase project `outchoke-ledger` linked via `supabase/config.toml`; all migrations through `20260826000004_receipt_public.sql` applied; `prompt_messages` seeded 500×2 on remote.
+- Twitter login requires `SUPABASE_ANON_KEY` (+ optional `AUTH_SECRET`) AND the Twitter provider enabled in the Supabase dashboard with a Twitter Developer app whose callback is `<origin>/api/auth/callback`. Unconfigured = `/api/auth/*` returns 503 and chokes show the sign-in gate then error — fail-closed by design, not a bug.
+- Polar sandbox→prod flip and `NEXT_PUBLIC_APP_URL` unchanged from prior notes; tokens/secrets NEVER in repo — Vercel env only.
 
 ## Gotchas learned the hard way
 
@@ -96,13 +87,19 @@ Vercel Hobby: crons limited to daily → vercel.json uses `0 3 * * *`; the /api/
 - zsh doesn't word-split `$var` — `for f in $FILES` breaks sed sweeps; use a while-read loop.
 - Playwright MCP needs Chrome at `/Applications/Google Chrome.app` — not installed; use project-local `node_modules/playwright` scripts instead (QA scripts historically in `/tmp/qa/*.mjs`, chromium from `~/Library/Caches/ms-playwright`).
 - Mobile emulation QA: `newContext({ viewport, isMobile, hasTouch, colorScheme: "dark" })`; force iOS chart-overlay path with `addInitScript(() => { Element.prototype.requestFullscreen = undefined })`.
-- Prod demo mode quirk: `/api/stream` + `/api/events` call `store.ensureInit()` so each instance runs its own demo generator — keep that.
+- Prod demo mode quirk: REMOVED — Supabase is the only store; `/api/stream` + `/api/events` `ensureInit()` calls are now no-op safety.
+- **CSP `form-action` vs absolute actions**: a build that resolves the choke form target through `NEXT_PUBLIC_APP_URL` (e.g. preview deploys) violates `form-action 'self'` because the document origin differs from the post origin. Fix is BOTH: keep form actions relative AND allowlist our own prod hosts in next.config.ts (done 2026-08-26).
+- **`supabase db query --file` resolves relative paths against the project root, not cwd** — pass absolute paths. Multi-statement files only surface the LAST result set; verify with one statement per file.
+- **dayjs not moment**: moment.js is maintenance-mode legacy; `lib/time.tsx` wraps dayjs+relativeTime for moment-format output. `<TimeStamp>` renders the deterministic full-timestamp on SSR then swaps to the live delta after mount (`suppressHydrationWarning`) — don't "fix" that mismatch, it's intentional.
+- Seed data goes ONLY in `seed.sql`; `prompt_messages` rows are reference config WITHOUT `is_seed` flags so `purge_seeds()` can never eat them.
 
 ## Conventions
 
 - Language (2026-08-25): ONE money-in concept = **PUMP**. "votes"/"voted"/"donors"/"donators" wording is retired app-wide — user-facing copy says "$X pumped", "N pumps", "top pumpers", "pumper ranks" (`/u`), "last pumper". Legal pages keep the noun **"donation(s)"** on purpose: it carries the final/no-refunds stance.
 - The old gift-sheet-open stat has no standalone chip anymore (it rolls into engagements/score). If you add metrics, PUMPS means exactly one thing: paid volume in.
 - Internal identifiers keep legacy names ON PURPOSE — do not "fix" them: `receipts.kind='vote'`, `project_stats.votes/pumpOpens`, board fields `.votes/.clicks`, `donor_board`/`donorPage` RPCs, `lib/donor.ts`, `/api/project-donors`, `DonorOg`, `?voted=` success param, `outchoke-last-vote` storage key. The UI maps them to pump words at the edge.
+- Receipt URLs follow the same mapping: kind `vote` ↔ URL segment `pump` (`/receipts/pump/:rid`, `/receipts/choke/:rid`). Public receipt id = `rid = receipts.seq` (gappy by design — opaque enough, immutable, never reuse checkout ids or proofs as URLs). One shared helper: `receiptHref(kind, rid)` in `lib/time.tsx`.
+- Messages are REQUIRED on both pumps and chokes (client + server enforced). Choke receipts carry `payload.twHandle/twId` from the X session; history/testimonial surfaces show `@handle` for logged-in chokes instead of "anon".
 - Copy: lowercase degen ("money talks · .lol walks", "prove you have hands"), NO refunds/18+ disclaimers intact on legal pages. `🫳` is the brand glyph (was ⛰️ pre-rename).
 - Light mode = FLAT & SOLID (2026-08-26): zero box/drop shadows app-wide in light — enforced by a `html:not(.dark)` kill switch at the top of `globals.css` (`box-shadow: none !important`, drop-shadow filters stripped, `pump-pulse` animation off). Depth comes from `border-2` solid borders + solid fills, never `shadow-*`/`drop-shadow-*` classes for light. Dark keeps its glows/shadows untouched.
 - Viewport scaling: today's sizes are FLOORS — charts/slide furniture grow with vh on bigger screens (`.chart-feed-h`, `.chart-details-h` in globals.css; plain CSS utilities because Tailwind v4 silently drops nested `max()/min()` arbitrary classes). Ranks rows/page scales with viewport height via `usePerPage`.

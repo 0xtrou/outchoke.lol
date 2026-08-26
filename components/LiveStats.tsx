@@ -3,9 +3,11 @@
 import { Banknote, Eye, Gauge, Hand, Link2, Rocket, Search } from "lucide-react";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { TIERS } from "@/lib/tiers";
 import { CountUp } from "@/components/CountUp";
 import type { RankedProject } from "@/lib/types";
+import { TimeStamp, receiptHref } from "@/lib/time";
 
 interface LiveStatsProps {
   projectId: string;
@@ -92,9 +94,18 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
               ${(p.lastDonor.amountCents / 100).toLocaleString("en-US")}
             </span>
           </span>
-          <span className="ml-auto shrink-0 text-muted-foreground">
-            {new Date(p.lastDonor.ts).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
-          </span>
+            <span className="ml-auto shrink-0 text-muted-foreground">
+              {receiptHref("vote", p.lastDonor?.rid) ? (
+                <Link
+                  href={receiptHref("vote", p.lastDonor?.rid)!}
+                  className="underline-offset-2 hover:text-primary hover:underline"
+                >
+                  <TimeStamp ts={p.lastDonor.ts} kind="both" />
+                </Link>
+              ) : (
+                <TimeStamp ts={p.lastDonor.ts} kind="both" />
+              )}
+            </span>
         </div>
       )}
     </div>

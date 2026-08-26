@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { MessageField } from "@/components/MessageField";
 import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 import type { Project, TierKey } from "@/lib/types";
@@ -28,6 +29,7 @@ interface GiftBarProps {
 export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps) {
   const [selected, setSelected] = useState<TierKey>("fire");
   const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [security, setSecurity] = useState("");
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
@@ -59,6 +61,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   async function send() {
     if (!project || loading) return;
     if (whaleGate && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
+    if (!message.trim()) {
+      toast.error("drop a message first 💬");
+      return;
+    }
     setLoading(true);
     blip();
     buzz(30);
@@ -78,6 +84,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           name,
           clientId,
           ref,
+          message: message.trim(),
           ...(whaleGate ? { security, captchaId: captcha?.id, captchaAnswer } : {}),
         }),
       });
@@ -225,6 +232,16 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </div>
             </div>
           )}
+
+          <div className="space-y-1.5">
+            <MessageField
+              kind="pump"
+              value={message}
+              onChange={setMessage}
+              label="drop ur message (required — hits the receipt)"
+              placeholder="say something legendary 🗣️"
+            />
+          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="voter-name" className="text-xs text-muted-foreground">
