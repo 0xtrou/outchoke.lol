@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ScrollText } from "lucide-react";
 import { LegalPage } from "@/components/legal";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms" emoji="📜">
+    <LegalPage title="Terms" icon={ScrollText}>
       <h2>1. What this is</h2>
       <p>
         OUTCHOKE.LOL (&quot;we&quot;, &quot;the house&quot;) is an internet experiment and
@@ -149,6 +150,10 @@ export default function TermsPage() {
       <h2>8. Conduct</h2>
       <ul>
         <li>You must be at least 18 years old to make a payment.</li>
+        <li>
+          Chokes and submissions both require you to be signed in with your X account —
+          no anonymous chokes, no anonymous listings. One identity, clean fights.
+        </li>
         <li>No illegal content, impersonation, or abuse of the submit/affiliate systems.</li>
         <li>
           We may remove projects or reverse credits (without refund) that violate these
@@ -158,8 +163,8 @@ export default function TermsPage() {
 
       <h2>9. Submissions, embeds and backlinks — public info, zero accuracy liability</h2>
       <p>
-        Submitting a project grants us permission to display its name, domain, and
-        public stats on the leaderboard. To build a listing we may read{" "}
+        Submitting a project requires signing in with X and grants us permission to display
+        its name, domain, and public stats on the leaderboard. To build a listing we may read{" "}
         <strong>publicly available information only</strong> from the submitted
         domain (page title, meta description, favicon). We never access private,
         authenticated, or paywalled content.

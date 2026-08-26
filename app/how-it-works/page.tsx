@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Check, Settings } from "lucide-react";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal";
+import { TierGlyph } from "@/components/IconGlyph";
 import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function HowItWorksPage() {
   return (
-    <LegalPage title="How it works" emoji="⚙️">
+    <LegalPage title="How it works" icon={Settings}>
       <h2>1. Pick a project</h2>
       <p>
         Scroll the feed. Every card is one product with its live totals,
@@ -38,7 +40,7 @@ export default function HowItWorksPage() {
         {TIERS.map((t) => (
           <li key={t.key}>
             <strong>
-              {t.emoji} {t.label} ${t.amount}
+              <TierGlyph tier={t.key} aria-hidden className="mr-1 inline size-4 align-[-2px]" /> {t.label} ${t.amount}
             </strong>{" "}
             — {TIER_PERKS[t.key]}
           </li>
@@ -47,14 +49,14 @@ export default function HowItWorksPage() {
 
       <h2>3. What lands, exactly</h2>
       <ul>
-        <li>✅ +$X added to that project&apos;s public total and rank — instantly, live for everyone</li>
-        <li>✅ a one-time on-stream animation (🔥 bursts → full 🐋 whale takeover at $500)</li>
-        <li>✅ your optional handle on the live ticker and activity feed</li>
-        <li>✅ the $/choke candle moves — more pumps push it up, chokes drag it down</li>
-        <li>❌ nothing else. no equity, tokens, prizes, or refunds — it&apos;s a pump: a final donation to a leaderboard</li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X added to that project&apos;s public total and rank — instantly, live for everyone</span></li>
+        <li>a one-time on-stream animation (sparks at low tiers → full whale takeover at $500)</li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>your optional handle on the live ticker and activity feed</span></li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the $/choke candle moves — more pumps push it up, chokes drag it down</span></li>
+        <li>nothing else. no equity, tokens, prizes, or refunds — it&apos;s a pump: a final donation to a leaderboard</li>
       </ul>
 
-      <h2>4. ✊ CHOKE — the dark art of pushing back</h2>
+      <h2>4. CHOKE — the dark art of pushing back</h2>
       <p>
         Think a project is overrated? Running on vibes and cope? <strong>CHOKE
         it.</strong> A choke drags their <strong>$ per choke DOWN</strong> —
@@ -66,17 +68,18 @@ export default function HowItWorksPage() {
         deal, and it&apos;s fair:
       </p>
       <ul>
-        <li>🤖 <strong>solve a captcha</strong> — prove you have hands, not a bot farm</li>
-        <li>✅ <strong>confirm</strong> you accept the consequences. no takebacks</li>
-        <li>🚪 <strong>visit their site</strong> — you get escorted there. they get the traffic. you both win the engagement war</li>
-        <li>🔄 <strong>the app reloads</strong> — you re-enter the arena and see the damage</li>
-        <li>⏳ <strong>30s cooldown, same IP</strong> — one hand, one choke. no machine-gunning</li>
+        <li><strong>sign in with x</strong> — every choke rides on a real identity, no drive-bys</li>
+        <li><strong>solve a captcha</strong> — prove you have hands, not a bot farm</li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span><strong>confirm</strong> you accept the consequences. no takebacks</span></li>
+        <li><strong>visit their site</strong> — you get escorted there. they get the traffic. you both win the engagement war</li>
+        <li><strong>the app reloads</strong> — you re-enter the arena and see the damage</li>
+        <li><strong>30s cooldown, same IP</strong> — one hand, one choke. no machine-gunning</li>
       </ul>
       <p>
         One choke is one clean shot. Choke with intention. Choke with honor.
         And remember: every choke you land still sends them a visitor —
         you&apos;re fighting them and feeding them at the same time. That&apos;s
-        not a bug, that&apos;s diplomacy. 🤝
+        not a bug, that&apos;s diplomacy.
       </p>
 
       <h2>5. The charts</h2>
@@ -85,7 +88,7 @@ export default function HowItWorksPage() {
         pumped ÷ total chokes. Pumps push it up; chokes drag it down. Candles run
         both directions — pump green, choke magenta. The <strong>OUTCHOKE
         INDEX</strong> aggregates the whole wave into one system-wide
-        efficiency number. Every chart goes fullscreen — hit the ⛶ button.
+        efficiency number. Every chart goes fullscreen — hit the expand button.
       </p>
       <p>
         <strong>
@@ -109,12 +112,19 @@ export default function HowItWorksPage() {
         SVG + backlink) and an affiliate flow: link to{" "}
         <code className="rounded bg-muted/60 px-1">outchoke.lol/?ref=yourapp.lol</code>{" "}
         and money pumped by your visitors credits your{" "}
-        <strong>🤝 referred $</strong> on the board. Details on any{" "}
+        <strong>referred $</strong> on the board. Details on any{" "}
         <Link href="/ranks" className="text-primary underline">project page</Link>.
       </p>
 
-      <h2>8. The consent gate</h2>
+      <h2>8. Own a listing?</h2>
       <p>
+        Submissions require signing in with X — same identity that fronts your chokes.
+        Listed something and want the name, tagline or logo corrected? Hit{" "}
+        <strong>&ldquo;dm @_trou3 to edit this listing&rdquo;</strong> on the project&apos;s
+        details page: it opens a prefilled X DM with your request.
+      </p>
+
+      <h2>9. The consent gate</h2>      <p>
         Your first visit shows a consent dialog covering the{" "}
         <Link href="/terms" className="text-primary underline">terms</Link>,{" "}
         <Link href="/privacy" className="text-primary underline">privacy policy</Link>{" "}

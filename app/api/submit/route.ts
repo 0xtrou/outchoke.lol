@@ -1,6 +1,7 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
-import { validDomain, validEmoji, sanitizeName, sanitizeTagline } from "@/lib/validate";
+import { validDomain, validProjectIcon, sanitizeName, sanitizeTagline } from "@/lib/validate";
+import { sessionFromCookieHeader } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,12 @@ export async function POST(req: Request) {
   const ip = clientIp(req);
   if (!(await rateLimit("submit", ip, 3, 3600))) {
     return Response.json({ error: "3 subs/hour max. touch grass." }, { status: 429 });
+  }
+  if (!sessionFromCookieHeader(req.headers.get("cookie"))) {
+    return Response.json(
+      { error: "sign in with x to submit", code: "login" },
+      { status: 401 }
+    );
   }
   let body: Record<string, unknown>;
   try {
@@ -53,10 +60,10 @@ export async function POST(req: Request) {
 
   const name = sanitizeName(body.name).toUpperCase().slice(0, 16) || domain.split(".")[0].toUpperCase();
   const tagline = sanitizeTagline(body.tagline);
-  const emoji = validEmoji(body.emoji);
+  const icon = validProjectIcon(body.icon);
 
   try {
-    const result = await store.submitProject({ id: domain, name, tagline, emoji });
+    const result = await store.submitProject({ id: domain, name, tagline, icon });
     if (!result.ok) return Response.json({ error: result.error }, { status: 409 });
     return Response.json({ ok: true });
   } catch (err) {

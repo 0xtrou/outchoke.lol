@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -16,8 +16,11 @@ import {
 } from "@/components/ui/dialog";
 import { blip } from "@/lib/sfx";
 import { Logo } from "@/components/Logo";
+import { ProjectGlyph } from "@/components/IconGlyph";
+import { TwitterButton } from "@/components/TwitterButton";
+import { PROJECT_ICON_KEYS, type ProjectIconKey } from "@/lib/icons";
 
-const EMOJI_PICKS = ["📦", "🚀", "🔮", "🧠", "🐸", "🍌", "🛠️", "🎧", "🐙", "💀"];
+const ICON_PICKS = PROJECT_ICON_KEYS;
 
 interface SubmitModalProps {
   open: boolean;
@@ -26,13 +29,33 @@ interface SubmitModalProps {
 }
 
 export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProps) {
-  const [emoji, setEmoji] = useState("📦");
+  const [icon, setIcon] = useState<ProjectIconKey>("package");
   const [name, setName] = useState("");
   const [domain, setDomain] = useState("");
   const [tagline, setTagline] = useState("");
   const [loading, setLoading] = useState(false);
   const [crawling, setCrawling] = useState(false);
   const [fetched, setFetched] = useState(false);
+  const [authed, setAuthed] = useState<boolean | null>(null);
+
+  // Gate mirrors the server: submissions ride on an X identity. Auth state
+  // re-checks every open so a login in another tab unlocks the form here.
+  useEffect(() => {
+    if (!open) return;
+    let dead = false;
+    setAuthed(null);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((d: { user: unknown }) => {
+        if (!dead) setAuthed(Boolean(d.user));
+      })
+      .catch(() => {
+        if (!dead) setAuthed(false);
+      });
+    return () => {
+      dead = true;
+    };
+  }, [open]);
 
   // Crawler: fetch the site and prefill name + tagline for confirmation.
   async function crawl() {
@@ -65,7 +88,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, domain, tagline, emoji }),
+        body: JSON.stringify({ name, domain, tagline, icon }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "submit failed");
@@ -75,7 +98,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
       setName("");
       setDomain("");
       setTagline("");
-      setEmoji("📦");
+      setIcon("package");
       onSubmitted();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "submit failed");
@@ -89,13 +112,25 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
       <DialogContent className="rounded-3xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-black uppercase tracking-tight">
-            submit ur site 🏕️
+            submit ur site
           </DialogTitle>
           <DialogDescription>
             auto-live on the board. no review. no mercy. site must be online over https — dead links get bounced. 3/hour max.
           </DialogDescription>
         </DialogHeader>
 
+        {authed === null ? (
+          <p className="py-8 text-center text-xs font-black uppercase tracking-widest text-muted-foreground">
+            checking ur hands…
+          </p>
+        ) : authed === false ? (
+          <div className="space-y-4 py-2">
+            <p className="text-center text-sm text-muted-foreground">
+              listings ride on an x identity now — no anon submissions.
+            </p>
+            <TwitterButton label="sign in to submit" />
+          </div>
+        ) : (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="sub-domain" className="text-xs text-muted-foreground">
@@ -126,7 +161,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
             </div>
             {fetched && (
               <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
-                ✨ fetched from the site — review + confirm below
+                fetched from the site — review + confirm below
               </p>
             )}
             <p className="text-[10px] text-muted-foreground/70">
@@ -153,32 +188,32 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
                 <Logo
                   key={domain || "empty"}
                   projectId={domain || "outchoke.lol"}
-                  emoji={emoji}
+                  icon={icon}
                   alt="logo preview"
                   className="h-16 w-16 shrink-0"
-                  emojiClassName="text-4xl"
                 />
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                     live preview from the domain
                   </p>
                   <p className="text-[10px] text-muted-foreground/70">
-                    no favicon? the fallback emoji below ships instead
+                    no favicon? the fallback icon below ships instead
                   </p>
                 </div>
               </div>
               <div className="mt-1 flex flex-wrap gap-1">
-                {EMOJI_PICKS.map((e) => (
+                {ICON_PICKS.map((e) => (
                   <button
                     key={e}
                     type="button"
-                    onClick={() => setEmoji(e)}
-                    className={`rounded-lg border px-1.5 py-0.5 text-base transition-transform active:scale-90 ${
-                      emoji === e ? "border-primary bg-primary/15 scale-110" : "border-transparent"
+                    onClick={() => setIcon(e)}
+                    className={`rounded-lg border px-1.5 py-1 transition-transform active:scale-90 ${
+                      icon === e ? "border-primary bg-primary/15 scale-110" : "border-transparent"
                     }`}
-                    aria-label={`emoji ${e}`}
+                    aria-label={`icon ${e}`}
+                    aria-pressed={icon === e}
                   >
-                    {e}
+                    <ProjectGlyph icon={e} aria-hidden className="size-4" />
                   </button>
                 ))}
               </div>
@@ -198,15 +233,18 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
             />
           </div>
         </div>
+        )}
 
         <DialogFooter>
-          <Button
-            onClick={submit}
-            disabled={loading || !domain.trim()}
-            className="w-full rounded-xl font-black uppercase"
-          >
-            {loading ? <Loader2 className="size-4 animate-spin" /> : "put me on the board"}
-          </Button>
+          {authed === true && (
+            <Button
+              onClick={submit}
+              disabled={loading || !domain.trim()}
+              className="w-full rounded-xl font-black uppercase"
+            >
+              {loading ? <Loader2 className="size-4 animate-spin" /> : "put me on the board"}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

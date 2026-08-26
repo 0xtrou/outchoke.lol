@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
-  BarChart3, BookOpen, CircleHelp, Eye, Flame, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy,
+  BarChart3, BookOpen, CircleHelp, Eye, Flame, Handshake, LogOut, Moon, Plus, Search, Sun, TrendingUp, Trophy,
 } from "lucide-react";
 import { termsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
+import { XLogo } from "@/components/TwitterButton";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
@@ -17,16 +18,38 @@ interface StageSidebarProps {
   onAction?: () => void;
 }
 
+interface XUser {
+  handle: string;
+  name?: string | null;
+  avatar?: string | null;
+}
+
 /** THE nav — one sidebar for the whole app: desktop left rail + mobile
  *  more-sheet. Nothing duplicated anywhere else. */
 export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarProps) {
   const pathname = usePathname();
   const [declined, setDeclined] = useState(true);
+  const [user, setUser] = useState<XUser | null>(null);
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
 
   useEffect(() => {
     setDeclined(termsDeclined());
   }, []);
+
+  // Auth state follows navigation so the widget flips right after
+  // login/logout redirects land back on "/".
+  useEffect(() => {
+    let dead = false;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((d: { user: XUser | null }) => {
+        if (!dead) setUser(d.user ?? null);
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [pathname]);
 
   const links = [
     { href: "/", label: "for you", Icon: Flame },
@@ -112,6 +135,47 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
       </div>
 
       <div>
+        {user ? (
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-2.5 py-2">
+            <a
+              href={`https://x.com/${user.handle}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onAction}
+              className="flex min-w-0 items-center gap-2 text-xs font-black tracking-wide hover:text-primary"
+              title="your x profile"
+            >
+              {user.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.avatar} alt="" className="size-5 shrink-0 rounded-full" />
+              ) : (
+                <XLogo className="size-3.5 shrink-0" />
+              )}
+              <span className="truncate">@{user.handle}</span>
+            </a>
+            <a
+              href="/api/auth/logout"
+              onClick={onAction}
+              aria-label="log out"
+              title="log out"
+              className="flex size-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
+            >
+              <LogOut className="size-3.5" aria-hidden />
+            </a>
+          </div>
+        ) : (
+          <button
+            onClick={() => {
+              window.location.href = "/api/auth/login";
+              onAction?.();
+            }}
+            className="mb-2 flex w-full items-center justify-center gap-2 rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors hover:bg-muted/60"
+          >
+            <XLogo className="size-3.5" />
+            sign in with x
+          </button>
+        )}
+
         <div className="flex flex-col gap-1">
           {legal.map(({ href, label }) => (
             <Link

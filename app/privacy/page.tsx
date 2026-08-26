@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { Lock } from "lucide-react";
 import { LegalPage } from "@/components/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public pump records — and publicly available info only for user-submitted sites, with no liability for submission accuracy.",
+    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public pump records, and your public X profile (handle, id, avatar) if you sign in — plus publicly available info only for user-submitted sites, with no liability for submission accuracy.",
   alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" emoji="🔒">
+    <LegalPage title="Privacy" icon={Lock}>
       <h2>The short version</h2>
       <p>
         We store the minimum needed to run a live leaderboard. We never see your card
@@ -98,7 +99,11 @@ export default function PrivacyPage() {
       <h2>What we never store</h2>
       <ul>
         <li>Card numbers, bank details, or full payment credentials — these go directly to Polar, never to us.</li>
-        <li>Passwords or accounts — the site has no login system.</li>
+        <li>
+          Passwords — never. Sign-in with X stores only your public profile (handle,
+          account id, avatar) inside a signed login cookie on your device; we keep no
+          passwords and no X access tokens.
+        </li>
         <li>Your full email address — we keep only the truncated display form and a one-way hash.</li>
         <li>Tracking cookies or advertising identifiers.</li>
       </ul>
@@ -111,6 +116,11 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Vercel</strong> — hosting and edge CDN (request logs).
+        </li>
+        <li>
+          <strong>X (x.com)</strong> — identity provider when you sign in to choke or
+          submit. We receive only your public profile (handle, account id, avatar);
+          any access tokens are discarded immediately.
         </li>
         <li>
           <strong>Supabase</strong> — managed Postgres database hosting the leaderboard data

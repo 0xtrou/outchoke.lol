@@ -10,6 +10,7 @@ import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
 import { StageChrome } from "@/components/StageChrome";
 import { RankBadge } from "@/components/RankBadge";
+import { Hand, Handshake } from "lucide-react";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
@@ -18,6 +19,8 @@ import type { RankedProject } from "@/lib/types";
 
 export const revalidate = 15;
 export const dynamicParams = true;
+
+const OWNER_X_ID = "1862409073280655363";
 
 async function getRanked(id: string): Promise<RankedProject | null> {
   try {
@@ -90,7 +93,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 pt-24 sm:px-6">
 
       <Link href="/" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground">
-        ✋ outchoke<span className="text-primary">.lol</span> · back to the wave
+        <Hand aria-hidden className="inline size-3.5" /> outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
       <RankBadge rank={p.rank} house={p.house} />
@@ -98,10 +101,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <div>
         <Logo
           projectId={p.id}
-          emoji={p.emoji}
+          icon={p.icon}
           alt={`${p.name} logo`}
           className="h-24 w-24 sm:h-28 sm:w-28"
-          emojiClassName="text-8xl leading-none"
         />
       </div>
 
@@ -118,6 +120,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       </a>
 
       {p.tagline ? <p className="text-sm text-muted-foreground">{p.tagline}</p> : null}
+
+      {/* owner escape hatch: X DM compose prefilled with the listing id */}
+      <a
+        href={`https://x.com/messages/compose?recipient_id=${OWNER_X_ID}&text=${encodeURIComponent(
+          `edit request for ${p.id} on outchoke.lol`
+        )}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground"
+      >
+        own this site? dm @_trou3 to edit this listing
+      </a>
 
       <LiveStats projectId={p.id} initial={p} />
 
@@ -143,7 +157,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       {(p.refCents ?? 0) > 0 && (
         <p className="text-xs font-bold text-muted-foreground">
-          🤝 brought ${refUsd} of pumps to the wave — top affiliate energy
+          <Handshake aria-hidden className="inline size-3.5 align-[-2px]" /> brought ${refUsd} of pumps to the wave — top affiliate energy
         </p>
       )}
 
