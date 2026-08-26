@@ -60,7 +60,13 @@ async function loadBoard(): Promise<BoardSnapshot> {
 
 function respond(s: BoardSnapshot): Response {
   return new Response(s.body, {
-    headers: { "Content-Type": "application/json", "Cache-Control": s.cacheControl },
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": s.cacheControl,
+      // Clients self-invalidate when this changes — kills stale-bundle tabs
+      // after deploys (the board fold code lives client-side).
+      "x-deploy-id": process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
+    },
   });
 }
 

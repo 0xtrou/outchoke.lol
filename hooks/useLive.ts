@@ -58,6 +58,11 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
   const seenIdsRef = useRef<Set<string>>(new Set());
   const onEventRef = useRef(onEvent);
   onEventRef.current = onEvent;
+  // Deploy self-invalidation: board/ticker fold code lives in the bundle, so
+  // when the server reports a different build, the tab's JS is stale no
+  // matter how fresh its data is — reload once onto the new bundle.
+  const deployIdRef = useRef<string | null>(null);
+  const reloadingRef = useRef(false);
 
   const refetch = useCallback(async () => {
     // Single in-flight snapshot fetch: visibility resync, 45s timer and
@@ -69,6 +74,17 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
     try {
       const res = await fetch("/api/projects", { cache: "no-store", signal: ac.signal });
       if (!res.ok) return;
+      const sha = res.headers.get("x-deploy-id");
+      if (sha) {
+        if (deployIdRef.current && deployIdRef.current !== sha) {
+          if (!reloadingRef.current) {
+            reloadingRef.current = true;
+            window.location.reload();
+          }
+          return;
+        }
+        deployIdRef.current = sha;
+      }
       const snap = (await res.json()) as Snapshot;
       setSnapshot(snap);
       snapshotRef.current = snap;
