@@ -2,8 +2,22 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/session";
 import { supabaseAuthServer } from "@/lib/supabase-auth-server";
+import { call, supabaseEnabled } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
+
+/** TEMP diagnostics — failures land in Postgres so they survive log lag. */
+async function dbg(tag: string, detail: string) {
+  if (!supabaseEnabled) return;
+  try {
+    await call("auth_debug", {
+      method: "POST",
+      body: JSON.stringify({ tag, detail: detail.slice(0, 500) }),
+    });
+  } catch (e) {
+    console.error("[auth] dbg failed", tag, e);
+  }
+}
 
 interface Identity {
   sub: string;
@@ -51,26 +65,35 @@ export async function GET(req: Request) {
     console.log(
       `[auth] cb enter error=${url.searchParams.get("error") ?? "-"} code=${code ? "yes" : "no"}`
     );
+    await dbg(
+      "enter-fail",
+      `error=${url.searchParams.get("error") ?? "-"} desc=${url.searchParams.get("error_description") ?? "-"} code=${code ? "yes" : "no"}`
+    );
     return fail();
   }
+  await dbg("enter-ok", "code present");
 
   try {
     const supabase = await supabaseAuthServer();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error || !data?.user) {
       console.error("[auth] exchange failed:", error?.message ?? "no user");
+      await dbg("exchange-fail", error?.message ?? "no user");
       return fail();
     }
     const identity = extractIdentity(data.user);
     if (!identity) {
       console.error("[auth] no x identity in user object");
+      await dbg("identity-fail", JSON.stringify(data.user.user_metadata ?? {}).slice(0, 480));
       return fail();
     }
 
     jar.set(SESSION_COOKIE, createSessionToken(identity), sessionCookieOptions());
+    await dbg("success", `handle=${identity.handle}`);
     return NextResponse.redirect(`${origin}/`);
   } catch (err) {
     console.error("[auth] callback", err);
+    await dbg("exception", String(err).slice(0, 480));
     return fail();
   }
 }
