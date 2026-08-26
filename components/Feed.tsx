@@ -84,13 +84,18 @@ export function Feed({
   // TikTok UX: wheel / keys page the feed one project at a time; touch keeps
   // native snap physics.
   //
-  // Per-event threshold + fixed cooldown — no gesture state machine:
-  //   • one event with |deltaY| ≥ 50 pages immediately (fresh flicks and
-  //     notched-mouse steps both peak well above this)
-  //   • momentum tails decay below the threshold within the cooldown, so one
-  //     flick = one page, always
-  //   • steady continuous scrolling re-pages on cooldown expiry — instant,
-  //     fluid, never "locked until you stop scrolling"
+  // Gesture state machine — one flick = one page, no matter how hard:
+  //   • wheel events group into GESTURES: a ≥150ms event-gap starts a new
+  //     one; a flick's momentum tail belongs to the gesture that spawned it
+  //     and is swallowed whole (this is what killed the double-jump — the
+  //     old fixed cooldown expired mid-tail and fired a second page)
+  //   • the first event of a gesture pages once
+  //   • inside one gesture, re-paging needs BOTH 600ms since the last page
+  //     AND widened event spacing (>60ms) — deliberate continued scrolling
+  //     keeps a fluid cadence, inertia never qualifies
+  //   • paging targets a committed slide index, never a mid-tween
+  //     Math.round of scrollTop (which could round two slides forward);
+  //     the index resyncs on native (touch) scrolling
   //
   // The page animation is a cancellable rAF tween, NOT behavior:"smooth" —
   // native smooth scrolling runs on the main thread and stutters whenever
@@ -99,10 +104,16 @@ export function Feed({
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
-    const COOLDOWN_MS = 300;
+    const GESTURE_GAP_MS = 150; // event silence that separates two gestures
+    const REPAGE_MS = 600;      // min time between pages inside one gesture
+    const REPAGE_GAP_MS = 80;   // min spacing between events for a re-page
     const PAGE_DELTA = 50;
     const TWEEN_MS = 230;
+    let lastEventAt = 0;
+    let inGesture = false;
     let lastPageAt = 0;
+    let gesturePageAt = 0;
+    let committedIndex = 0;
     let snapTimer: ReturnType<typeof setTimeout> | null = null;
     let tweenRaf = 0;
     let tweenCancel = 0;
@@ -117,8 +128,12 @@ export function Feed({
 
     const go = (dir: 1 | -1) => {
       const last = slideCount() - 1;
-      const current = Math.round((tweenRaf ? root.scrollTop : root.scrollTop) / root.clientHeight);
-      const next = Math.min(Math.max(current + dir, 0), last);
+      const next = Math.min(Math.max(committedIndex + dir, 0), last);
+      if (next === committedIndex && root.scrollTop === next * root.clientHeight) {
+        lastPageAt = performance.now();
+        return;
+      }
+      committedIndex = next;
       lastPageAt = performance.now();
       root.style.scrollSnapType = "none";
       stopTween();
@@ -154,14 +169,34 @@ export function Feed({
       }, TWEEN_MS + 90);
     };
 
+    // Native (touch) scrolling bypasses go() — keep the committed index
+    // honest so the next wheel gesture pages from where the user actually is.
+    const resync = () => {
+      if (tweenRaf) return;
+      committedIndex = Math.round(root.scrollTop / root.clientHeight);
+    };
+    root.addEventListener("scroll", resync, { passive: true });
+
     const onWheel = (e: WheelEvent) => {
       // Wheel inside a chart belongs to the chart (zoom/pan) — never page
       // the feed from it.
       if ((e.target as HTMLElement | null)?.closest?.(".chart-fs")) return;
       userTouchedRef.current = true;
       e.preventDefault();
-      if (performance.now() - lastPageAt < COOLDOWN_MS) return;
-      if (Math.abs(e.deltaY) >= PAGE_DELTA) go(e.deltaY > 0 ? 1 : -1);
+      const now = performance.now();
+      const gap = now - lastEventAt;
+      const firstOfGesture = gap > GESTURE_GAP_MS;
+      lastEventAt = now;
+      if (firstOfGesture) inGesture = true;
+
+      if (inGesture && !firstOfGesture) {
+        // momentum tail / continued scroll — only a slow deliberate roll
+        // (widened spacing + cadence elapsed) earns another page
+        if (now - gesturePageAt < REPAGE_MS || gap < REPAGE_GAP_MS) return;
+      }
+      if (Math.abs(e.deltaY) < PAGE_DELTA) return;
+      gesturePageAt = now;
+      go(e.deltaY > 0 ? 1 : -1);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "PageDown" && e.key !== "PageUp") return;
@@ -175,6 +210,7 @@ export function Feed({
     window.addEventListener("keydown", onKey);
     return () => {
       root.removeEventListener("wheel", onWheel);
+      root.removeEventListener("scroll", resync);
       window.removeEventListener("keydown", onKey);
       if (snapTimer) clearTimeout(snapTimer);
       stopTween();
