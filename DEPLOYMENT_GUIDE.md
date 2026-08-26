@@ -13,8 +13,9 @@ Copy `.env.example` → `.env.local` and fill. On Vercel: `vercel env add <NAME>
 |---|---|---|
 | `SUPABASE_URL` | ✅ | Project → Settings → API. Server-only, never `NEXT_PUBLIC_`. |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Bypasses RLS. Server-only. Never ships to the client bundle. |
-| `SUPABASE_ANON_KEY` | for login | Used server-side only, for `/auth/v1/token` PKCE exchange during Twitter login. |
 | `AUTH_SECRET` | optional | HMAC secret for session cookies. Falls back to a digest of `SUPABASE_SERVICE_ROLE_KEY`; rotating it logs everyone out. |
+| `X_CLIENT_ID` | for login | X app's OAuth 2.0 Client ID (direct flow, see §3). |
+| `X_CLIENT_SECRET` | for login | X app's OAuth 2.0 Client Secret. Server-only. |
 | `POLAR_ACCESS_TOKEN` | ✅ money | `polar_at_...`. Sandbox token for sandbox testing. |
 | `POLAR_WEBHOOK_SECRET` | ✅ money | `whsec_...` from the Polar webhook endpoint. Credits fail closed without it. |
 | `POLAR_PRODUCTS` | ✅ money | JSON map tier→**price** id: `{"spice":"price_...", ...}` |
@@ -41,19 +42,26 @@ supabase db query --linked --file /ABSOLUTE/path/seed.sql   # data (idempotent)
 
 ## 3. Twitter/X login (required for chokes)
 
-1. **Twitter Developer app** (developer.x.com): create an app with OAuth 2.0, user authentication permissions = Read. Callback URL — **the SUPABASE one, not your domain** (hosted GoTrue receives X's redirect first, then 302s to your app):
-   ```
-   https://<PROJECT_REF>.supabase.co/auth/v1/callback
-   ```
-2. **Supabase dashboard** → Authentication → Providers → Twitter/X: enable, paste the client id + secret from step 1.
-3. Set `SUPABASE_ANON_KEY` (+ optionally `AUTH_SECRET`) in `.env.local` and Vercel.
+DIRECT X OAuth 2.0 + PKCE — no Supabase Auth involved (hosted GoTrue's x-provider
+mishandles PKCE state length → silent "Unable to exchange external code" failures,
+see lib/auth-x.ts). We own the whole dance:
 
-Behavior when configured correctly:
-- `/api/auth/login` 302s to Supabase authorize → X → callback mints a signed session cookie (`ock_session`) and returns the visitor to where they were.
+1. **X Developer app** (developer.x.com): enable User authentication settings, OAuth 2.0,
+   App permissions = Read. Callback URL — **our domain**:
+   ```
+   https://www.outchoke.lol/api/auth/x/callback
+   ```
+2. Set `X_CLIENT_ID` + `X_CLIENT_SECRET` in `.env.local` and Vercel.
+
+Behavior:
+- `/api/auth/login` sets short-lived `ock_x_state`/`ock_x_verifier` cookies and 307s to x.com.
+- `/api/auth/x/callback` verifies state, exchanges the code server-side (HTTP Basic),
+  reads /2/users/me, mints the signed session cookie (`ock_session`), returns visitor to `/`.
 - `/api/choke` rejects anonymous submissions with 401 even with a valid captcha proof — fail-closed by design.
 - Access tokens are discarded at the callback; only identity (sub/handle/avatar) lives in the cookie.
 
 Unconfigured = auth routes return 503 "login not configured" and the choke modal shows the sign-in gate then errors. Not a bug — deploy either fully configured or expect chokes disabled.
+Callback failures land as rows in the `auth_debug` table (`x:*` tags) for diagnosis.
 
 ## 4. Polar payments
 

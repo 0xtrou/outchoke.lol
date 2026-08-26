@@ -86,7 +86,7 @@ Every crawlable page gets an `opengraph-image.tsx` next to its `page.tsx` — Ne
 See **DEPLOYMENT_GUIDE.md** for the full operator runbook (env vars, Supabase migrations/seed, Twitter/X + Supabase provider setup, Polar sandbox→prod flip, Vercel, post-deploy probes). Quick state:
 
 - Supabase project `outchoke-ledger` linked via `supabase/config.toml`; all migrations through `20260826000004_receipt_public.sql` applied; `prompt_messages` seeded 500×2 on remote.
-- Twitter login requires `SUPABASE_ANON_KEY` (+ optional `AUTH_SECRET`) AND the **X** provider enabled in the Supabase dashboard with a Twitter Developer app whose callback is `<PROJECT_REF>.supabase.co/auth/v1/callback` (hosted GoTrue's callback — NOT your app domain; our route then receives the code via `redirect_to`). Use `provider=x` in the authorize URL — legacy `provider=twitter` is OAuth1 and fails silently (302 `/`) with OAuth2 creds. Unconfigured = `/api/auth/*` returns 503 and chokes show the sign-in gate then error — fail-closed by design, not a bug.
+- **X login is DIRECT OAuth 2.0 + PKCE** (2026-08-26): `/api/auth/login` → x.com authorize with our confidential `X_CLIENT_ID`/`X_CLIENT_SECRET`, callback at `/api/auth/x/callback` verifies state + exchanges server-side + mints the HMAC session cookie. NO Supabase Auth — hosted GoTrue's x-provider breaks on PKCE state length (supabase#41705); `lib/auth-x.ts` documents why. Callback failures log to the `auth_debug` table (`x:*` tags).
 - Polar sandbox→prod flip and `NEXT_PUBLIC_APP_URL` unchanged from prior notes; tokens/secrets NEVER in repo — Vercel env only.
 
 ## Gotchas learned the hard way
