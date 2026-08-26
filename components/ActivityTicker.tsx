@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export interface TickerEntry {
@@ -11,29 +10,15 @@ export interface TickerEntry {
   silent?: boolean; // history replay: render without the slide-in animation
 }
 
-function useIsMobile() {
-  const [mobile, setMobile] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639px)");
-    const on = () => setMobile(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return mobile;
-}
-
 /**
  * TikTok-live comment column: the newest move slides in at the BOTTOM and
- * older ones get pushed up (bottom-to-top flow, like chat). Mobile pins it
- * to the viewport's bottom edge (safe-area aware) with at most 2 rows;
- * desktop floats it higher on the left with 4.
+ * older ones get pushed up (bottom-to-top flow, like chat). Two rows on
+ * every screen; pinned near the viewport's bottom edge (safe-area aware).
  */
 export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
-  const mobile = useIsMobile();
   // live-worker batches and the history replay can deliver the same event id;
   // dupe keys make React keep phantom rows past the cap — dedupe before slicing.
-  const visible = [...new Map(entries.map((e) => [e.id, e])).values()].slice(0, mobile ? 2 : 4);
+  const visible = [...new Map(entries.map((e) => [e.id, e])).values()].slice(0, 2);
   return (
     <div
       className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] left-3 z-40 flex w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 sm:bottom-28 sm:left-5 lg:left-[15.5rem]"
