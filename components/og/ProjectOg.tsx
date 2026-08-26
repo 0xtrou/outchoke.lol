@@ -316,6 +316,13 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
               <StatTile key={t.label + String(t.value)} {...t} value={t.value.toLocaleString("en-US")} />
             ))}
           </div>
+          <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 4 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={HAND_URI} width={20} height={20} />
+            <span style={{ fontSize: 14, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
+              OUTCHOKE<span style={{ color: LIME }}>.LOL</span>
+            </span>
+          </div>
         </div>
       </div>
     </div>

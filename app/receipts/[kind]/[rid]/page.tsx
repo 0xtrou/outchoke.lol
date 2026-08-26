@@ -49,13 +49,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       title,
       description,
       siteName: "OUTCHOKE.LOL",
-      images: [{ url: `/product/${r.projectId}/details/opengraph-image` }],
+      images: [{ url: `/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}/opengraph-image` }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`/product/${r.projectId}/details/opengraph-image`],
+      images: [`/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}/opengraph-image`],
     },
   };
 }
