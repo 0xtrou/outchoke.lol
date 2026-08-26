@@ -75,7 +75,7 @@ UI: `components/App.tsx` (root client; SEO head sync effect, FX dispatch only), 
 See **DEPLOYMENT_GUIDE.md** for the full operator runbook (env vars, Supabase migrations/seed, Twitter/X + Supabase provider setup, Polar sandbox→prod flip, Vercel, post-deploy probes). Quick state:
 
 - Supabase project `outchoke-ledger` linked via `supabase/config.toml`; all migrations through `20260826000004_receipt_public.sql` applied; `prompt_messages` seeded 500×2 on remote.
-- Twitter login requires `SUPABASE_ANON_KEY` (+ optional `AUTH_SECRET`) AND the Twitter provider enabled in the Supabase dashboard with a Twitter Developer app whose callback is `<origin>/api/auth/callback`. Unconfigured = `/api/auth/*` returns 503 and chokes show the sign-in gate then error — fail-closed by design, not a bug.
+- Twitter login requires `SUPABASE_ANON_KEY` (+ optional `AUTH_SECRET`) AND the **X** provider enabled in the Supabase dashboard with a Twitter Developer app whose callback is `<PROJECT_REF>.supabase.co/auth/v1/callback` (hosted GoTrue's callback — NOT your app domain; our route then receives the code via `redirect_to`). Use `provider=x` in the authorize URL — legacy `provider=twitter` is OAuth1 and fails silently (302 `/`) with OAuth2 creds. Unconfigured = `/api/auth/*` returns 503 and chokes show the sign-in gate then error — fail-closed by design, not a bug.
 - Polar sandbox→prod flip and `NEXT_PUBLIC_APP_URL` unchanged from prior notes; tokens/secrets NEVER in repo — Vercel env only.
 
 ## Gotchas learned the hard way

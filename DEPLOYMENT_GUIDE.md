@@ -41,9 +41,9 @@ supabase db query --linked --file /ABSOLUTE/path/seed.sql   # data (idempotent)
 
 ## 3. Twitter/X login (required for chokes)
 
-1. **Twitter Developer app** (developer.x.com): create an app with OAuth 2.0, user authentication permissions = Read. Callback URL:
+1. **Twitter Developer app** (developer.x.com): create an app with OAuth 2.0, user authentication permissions = Read. Callback URL — **the SUPABASE one, not your domain** (hosted GoTrue receives X's redirect first, then 302s to your app):
    ```
-   https://YOUR-DOMAIN/api/auth/callback
+   https://<PROJECT_REF>.supabase.co/auth/v1/callback
    ```
 2. **Supabase dashboard** → Authentication → Providers → Twitter/X: enable, paste the client id + secret from step 1.
 3. Set `SUPABASE_ANON_KEY` (+ optionally `AUTH_SECRET`) in `.env.local` and Vercel.
