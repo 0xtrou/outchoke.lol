@@ -171,12 +171,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             src={`/embed/${p.id}`}
             alt={`${p.name} rank on OUTCHOKE.LOL`}
             width={460}
-            height={110}
+            height={192}
             className="rounded-lg"
           />
         </div>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="110"></a>`}
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="192"></a>`}
         </code>
 
         <p className="mb-3 mt-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
@@ -188,12 +188,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             src={`/embed/${p.id}?theme=light`}
             alt={`${p.name} rank on OUTCHOKE.LOL (light)`}
             width={460}
-            height={110}
+            height={192}
             className="rounded-lg"
           />
         </div>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}?theme=light" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="110"></a>`}
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}?theme=light" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="192"></a>`}
         </code>
       </div>
 

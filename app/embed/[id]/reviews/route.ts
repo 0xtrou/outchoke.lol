@@ -19,6 +19,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const light = url.searchParams.get("theme") === "light";
 
   let name = id;
+  let rank = 0;
   let rows: Awaited<ReturnType<typeof store.projectHistory>>["rows"] = [];
   let page = want;
   let pages = 1;
@@ -29,6 +30,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const p = board.find((x) => x.id === id);
     if (!p) return new Response("not found", { status: 404 });
     name = p.name;
+    rank = p.rank ?? 0;
     const hist = await store.projectHistory(id, want, per).catch(() => null);
     rows = hist?.rows ?? [];
     pages = Math.max(1, hist?.pages ?? 1);
@@ -56,6 +58,26 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   };
   // pagination must not silently drop the chosen theme
   const pageHref = (n: number) => `?page=${n}&per=${per}${light ? "&theme=light" : ""}`;
+
+  // Header mark mirrors the rank badge's monogram tile (gold/silver/bronze
+  // podium, lime otherwise); 0x73 = 45% alpha, matching the badge tile stroke.
+  const MARKS = light
+    ? [
+        { bg: "rgba(217,119,6,0.12)", border: "#d9770673", text: "#92400e" },
+        { bg: "rgba(100,116,139,0.10)", border: "#64748b73", text: "#334155" },
+        { bg: "rgba(180,83,9,0.10)", border: "#b4530973", text: "#7c2d12" },
+      ]
+    : [
+        { bg: "rgba(251,191,36,0.14)", border: "#fbbf2473", text: "#fde68a" },
+        { bg: "rgba(203,213,225,0.10)", border: "#cbd5e173", text: "#e2e8f0" },
+        { bg: "rgba(245,158,66,0.12)", border: "#f59e4273", text: "#fed7aa" },
+      ];
+  const mark =
+    rank >= 1 && rank <= 3
+      ? MARKS[rank - 1]
+      : light
+        ? { bg: "rgba(101,163,13,0.10)", border: "#65a30d73", text: "#3f6212" }
+        : { bg: "rgba(204,255,0,0.06)", border: "#ccff0073", text: "#d9f99d" };
 
   // Real user rating only — unrated receipts render no stars at all.
   const starPath =
@@ -156,8 +178,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
          padding: 2px 2px 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
   .brand { display:flex; align-items:center; gap:10px; min-width:0; }
   .mark { width:34px; height:34px; flex:none; display:flex; align-items:center; justify-content:center;
-          border-radius:10px; background:rgba(132,204,22,${light ? ".14" : ".22"}) ;
-          border:1px solid ${light ? "rgba(101,163,13,.45)" : "rgba(204,255,0,.35)"}; font-weight:900; font-size:15px; color:${light ? "#3f6212" : "#e8ff6a"}; }
+          border-radius:9px; background:${mark.bg};
+          border:1px solid ${mark.border}; font-weight:900; font-size:15px; color:${mark.text}; }
   .t1 { font-size:14px; font-weight:900; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .t2 { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin-top:2px; }
   .count { flex:none; font-size:11px; font-weight:900; letter-spacing:.04em; color:${light ? "#3f6212" : "#d9f99d"};

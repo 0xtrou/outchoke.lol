@@ -66,9 +66,9 @@ const DARK: Chrome = {
     </filter>`,
   bgFill: "url(#bg)",
   borderStroke: "",
-  innerHighlight: `<rect x="0.5" y="0.5" width="459" height="109" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>`,
+  innerHighlight: `<rect x="0.5" y="0.5" width="459" height="191" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.06"/>`,
   sheenGroup: `<!-- moving sheen -->
-  <rect width="460" height="110" rx="16" fill="url(#sheen)"/>
+  <rect width="460" height="192" rx="16" fill="url(#sheen)"/>
   <g opacity="0.5">
     <rect x="-70" y="-20" width="52" height="150" fill="#ffffff" opacity="0.05" transform="skewX(-18)">
       <animateTransform attributeName="transform" type="translate" values="-40 0; 540 0" dur="4.2s" begin="0.8s" repeatCount="indefinite" additive="sum"/>
@@ -80,7 +80,7 @@ const DARK: Chrome = {
   nameText: "#fafafa",
   domainText: "#8b8b94",
   statText: "#c7c7cf",
-  footLine: `<line x1="14" y1="90" x2="446" y2="90" stroke="#ffffff" stroke-opacity="0.07"/>`,
+  footLine: `<line x1="14" y1="172" x2="446" y2="172" stroke="#ffffff" stroke-opacity="0.07"/>`,
   handStroke: "#ccff00",
   brandText: "#8b8b94",
   brandAccent: "#ccff00",
@@ -100,7 +100,7 @@ const LIGHT: Chrome = {
       <stop offset="1" stop-color="#4d7c0f"/>
     </linearGradient>`,
   bgFill: "#ffffff",
-  borderStroke: `<rect x="0.5" y="0.5" width="459" height="109" rx="15.5" fill="none" stroke="#e2e2e8"/>`,
+  borderStroke: `<rect x="0.5" y="0.5" width="459" height="191" rx="15.5" fill="none" stroke="#e2e2e8"/>`,
   innerHighlight: "",
   sheenGroup: "",
   usdFill: "url(#usd)",
@@ -108,7 +108,7 @@ const LIGHT: Chrome = {
   nameText: "#17171c",
   domainText: "#6b6b76",
   statText: "#3f3f46",
-  footLine: `<line x1="14" y1="90" x2="446" y2="90" stroke="#000000" stroke-opacity="0.08"/>`,
+  footLine: `<line x1="14" y1="172" x2="446" y2="172" stroke="#000000" stroke-opacity="0.08"/>`,
   handStroke: "#65a30d",
   brandText: "#6b6b76",
   brandAccent: "#65a30d",
@@ -124,9 +124,10 @@ const LIGHT: Chrome = {
 /**
  * Embeddable rank badge (SVG) — the backlink flywheel. Founders drop this on
  * their site; it links back to their OUTCHOKE.LOL project page. Metal rank
- * pill + court title + live stats strip, matching the in-app podium badges.
- * Pure inline SVG (no remote sub-resources) so it survives strict CSPs and
- * email/GitHub proxying; SMIL shimmer runs wherever SVG animation does.
+ * pill + court title + hero USD + a 3x2 stat-block grid (PUMPS CHOKES VIEWS /
+ * SEARCHES SCORE RANK), matching the in-app podium badges. Pure inline SVG
+ * (no remote sub-resources) so it survives strict CSPs and email/GitHub
+ * proxying; SMIL shimmer runs wherever SVG animation does.
  * ?theme=light|dark selects the palette (default dark). CDN-cached.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -167,13 +168,29 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const title = podium ? COURT_TITLES[p.rank - 1] : "the wave";
   const mono = esc(p.name.charAt(0).toUpperCase());
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="110" viewBox="0 0 460 110" role="img" aria-label="${esc(p.name)} is ranked #${p.rank} on OUTCHOKE.LOL">
+  const stats: { v: string; label: string; accent?: string }[] = [
+    { v: p.votes.toLocaleString("en-US"), label: "PUMPS" },
+    { v: p.clicks.toLocaleString("en-US"), label: "CHOKES" },
+    { v: views.toLocaleString("en-US"), label: "VIEWS" },
+    { v: (p.searches ?? 0).toLocaleString("en-US"), label: "SEARCHES" },
+    { v: score.toLocaleString("en-US"), label: "SCORE" },
+    { v: `#${p.rank}`, label: "RANK", accent: t.text },
+  ];
+  const COLS = [16, 164, 312];
+  const cell = (c: (typeof stats)[number], x: number, vy: number) =>
+    `<text x="${x}" y="${vy}" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="${c.accent ?? theme.nameText}" letter-spacing="-0.01em">${esc(c.v)}</text>
+   <text x="${x}" y="${vy + 13}" font-family="system-ui, sans-serif" font-size="7.5" font-weight="700" fill="${theme.statText}" letter-spacing="0.1em">${esc(c.label)}</text>`;
+  const grid = stats
+    .map((c, i) => cell(c, COLS[i % 3], i < 3 ? 114 : 150))
+    .join("\n  ");
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="192" viewBox="0 0 460 192" role="img" aria-label="${esc(p.name)} is ranked #${p.rank} on OUTCHOKE.LOL">
   <defs>
     ${theme.defs}
   </defs>
 
-  <rect width="460" height="110" rx="16" fill="${theme.bgFill}"/>
-  <rect x="0.5" y="0.5" width="459" height="109" rx="15.5" fill="none" stroke="${t.stroke}" stroke-opacity="0.35"/>
+  <rect width="460" height="192" rx="16" fill="${theme.bgFill}"/>
+  <rect x="0.5" y="0.5" width="459" height="191" rx="15.5" fill="none" stroke="${t.stroke}" stroke-opacity="0.35"/>
   ${theme.innerHighlight}
 
   ${theme.sheenGroup}
@@ -192,22 +209,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   <text x="394" y="31" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="${t.text}">#${p.rank}</text>
   <text x="402" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="${t.text}" fill-opacity="0.85">${esc(title)}</text>
 
-  <!-- usd -->
-  <text x="16" y="78"${theme.usdGlowAttr} font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="${theme.usdFill}" letter-spacing="-0.02em">${esc(usd)}</text>
+  <!-- usd hero -->
+  <text x="16" y="84"${theme.usdGlowAttr} font-family="system-ui, sans-serif" font-size="24" font-weight="900" fill="${theme.usdFill}" letter-spacing="-0.02em">${esc(usd)}</text>
 
-  <!-- stat strip -->
-  <text x="446" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="${theme.statText}">${p.votes.toLocaleString("en-US")} PUMPS · ${p.clicks.toLocaleString("en-US")} CHOKES · ${views.toLocaleString("en-US")} VIEWS · ${(p.searches ?? 0).toLocaleString("en-US")} SEARCHES · ${score.toLocaleString("en-US")} SCORE</text>
+  <!-- stats grid 3x2 -->
+  ${grid}
 
   <!-- footer -->
   ${theme.footLine}
-  <g transform="translate(14,94.5) scale(0.42)" fill="none" stroke="${theme.handStroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(14,176.5) scale(0.42)" fill="none" stroke="${theme.handStroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/>
     <path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/>
     <path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/>
     <path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/>
   </g>
-  <text x="27" y="103" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="${theme.brandText}" letter-spacing="0.06em">OUTCHOKE<tspan fill="${theme.brandAccent}">.LOL</tspan></text>
-  <text x="446" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="${theme.footRight}">ranked by real dollars pumped</text>
+  <text x="27" y="185" font-family="system-ui, sans-serif" font-size="8.5" font-weight="800" fill="${theme.brandText}" letter-spacing="0.06em">OUTCHOKE<tspan fill="${theme.brandAccent}">.LOL</tspan></text>
+  <text x="446" y="185" text-anchor="end" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="${theme.footRight}">ranked by real dollars pumped</text>
 </svg>`;
 
   return new Response(svg, {
