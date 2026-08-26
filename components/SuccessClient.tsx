@@ -9,6 +9,7 @@ import { TIERS } from "@/lib/tiers";
 import type { TierKey } from "@/lib/types";
 import { blipBig, buzz } from "@/lib/sfx";
 import type { LiveEvent } from "@/lib/types";
+import { TimeStamp, receiptHref } from "@/lib/time";
 
 /**
  * Post-checkout landing. The webhook credits the pump; confirmation comes
@@ -20,6 +21,8 @@ import type { LiveEvent } from "@/lib/types";
 const POLL_MS = 2500;
 
 interface Credit {
+  rid?: number;
+  ts?: number;
   projectId: string;
   tier: string;
   amountCents: number;
@@ -33,22 +36,27 @@ export function SuccessClient() {
   const [tierEmoji, setTierEmoji] = useState("💸");
   const [amount, setAmount] = useState<number | null>(null);
   const [votedFor, setVotedFor] = useState<{ id: string; name: string; emoji: string } | null>(null);
+  const [receipt, setReceipt] = useState<{ rid?: number; ts?: number } | null>(null);
   const fxRef = useRef<EffectsHandle>(null);
   const clientIdRef = useRef("");
   const doneRef = useRef(false);
 
-  const confirm = useCallback((tier: string | undefined, cents: number, projectId?: string) => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    setTierEmoji(TIERS.find((t) => t.key === tier)?.emoji ?? "💸");
-    setAmount(cents / 100);
-    if (projectId) setVotedFor({ id: projectId, name: projectId, emoji: "✊" });
-    setStatus("counted");
-    fxRef.current?.gift((tier as TierKey) || "fire");
-    setTimeout(() => fxRef.current?.whale(), 900);
-    blipBig();
-    buzz([60, 80, 60, 80, 200]);
-  }, []);
+  const confirm = useCallback(
+    (tier: string | undefined, cents: number, projectId?: string, meta?: { rid?: number; ts?: number }) => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      setTierEmoji(TIERS.find((t) => t.key === tier)?.emoji ?? "💸");
+      setAmount(cents / 100);
+      if (projectId) setVotedFor({ id: projectId, name: projectId, emoji: "✊" });
+      if (meta) setReceipt(meta);
+      setStatus("counted");
+      fxRef.current?.gift((tier as TierKey) || "fire");
+      setTimeout(() => fxRef.current?.whale(), 900);
+      blipBig();
+      buzz([60, 80, 60, 80, 200]);
+    },
+    []
+  );
 
   // Path A: instant SSE echo. Identity matchers must be NON-EMPTY on both
    // sides — an empty forClient once matched every pump in the feed and showed
@@ -59,7 +67,7 @@ export function SuccessClient() {
       const byCo = Boolean(coRef.current) && e.ref === coRef.current;
       const byClient = Boolean(clientIdRef.current) && e.forClient === clientIdRef.current;
       if (!byCo && !byClient) return;
-      confirm(e.tier, e.amountCents ?? 0, e.projectId);
+      confirm(e.tier, e.amountCents ?? 0, e.projectId, { rid: e.rid, ts: e.ts });
     },
     [confirm]
   );
@@ -88,7 +96,10 @@ export function SuccessClient() {
         if (!res.ok) return;
         const data = (await res.json()) as { credit: Credit | null };
         if (data.credit && !doneRef.current) {
-          confirm(data.credit.tier, data.credit.amountCents, data.credit.projectId);
+          confirm(data.credit.tier, data.credit.amountCents, data.credit.projectId, {
+            rid: data.credit.rid,
+            ts: data.credit.ts,
+          });
         }
       } catch {
         /* retry next tick */
@@ -151,7 +162,24 @@ export function SuccessClient() {
           {amount !== null && (
             <p className="text-lg font-black tabular-nums">
               ${amount.toLocaleString()} deployed. respect.
+              {receipt?.ts ? (
+                <span className="block text-xs font-bold text-muted-foreground">
+                  credited <TimeStamp ts={receipt.ts} kind="both" />
+                </span>
+              ) : null}
             </p>
+          )}
+          {receiptHref("vote", receipt?.rid) && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="rounded-full px-5 text-xs font-black uppercase tracking-widest"
+              onClick={() =>
+                (window.location.href = receiptHref("vote", receipt?.rid) as string)
+              }
+            >
+              🧾 view ur receipt
+            </Button>
           )}
           <p className="max-w-xs text-sm text-muted-foreground">
             watch the effects pop on the feed. u just moved the market.

@@ -1,0 +1,114 @@
+# DEPLOYMENT_GUIDE.md — OUTCHOKE.LOL operator runbook
+
+Everything needed to take a fresh machine (or a fresh Vercel project) to production.
+Secrets live ONLY in root `.env.local` (gitignored) + Vercel env — never in the repo.
+
+---
+
+## 1. Environment variables
+
+Copy `.env.example` → `.env.local` and fill. On Vercel: `vercel env add <NAME>` for each.
+
+| Var | Required | Notes |
+|---|---|---|
+| `SUPABASE_URL` | ✅ | Project → Settings → API. Server-only, never `NEXT_PUBLIC_`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Bypasses RLS. Server-only. Never ships to the client bundle. |
+| `SUPABASE_ANON_KEY` | for login | Used server-side only, for `/auth/v1/token` PKCE exchange during Twitter login. |
+| `AUTH_SECRET` | optional | HMAC secret for session cookies. Falls back to a digest of `SUPABASE_SERVICE_ROLE_KEY`; rotating it logs everyone out. |
+| `POLAR_ACCESS_TOKEN` | ✅ money | `polar_at_...`. Sandbox token for sandbox testing. |
+| `POLAR_WEBHOOK_SECRET` | ✅ money | `whsec_...` from the Polar webhook endpoint. Credits fail closed without it. |
+| `POLAR_PRODUCTS` | ✅ money | JSON map tier→**price** id: `{"spice":"price_...", ...}` |
+| `POLAR_API_BASE` | sandbox only | `https://sandbox-api.polar.sh/v1`. REMOVE for production. |
+| `NEXT_PUBLIC_APP_URL` | prod | e.g. `https://outchoke.lol`. Drives canonicals, sitemap, embed snippets, OG images, receipt pages. |
+| `WORKER_SECRET` | optional | Guards manual `POST /api/worker`. |
+
+## 2. Supabase (the only durable store)
+
+Project: `outchoke-ledger` (ref `ieculvxotregvwkirbqr`), linked via `supabase/config.toml`.
+
+```bash
+cd supabase
+export SUPABASE_DB_PASSWORD=$(grep SUPABASE_DB_PASSWORD ../.env.local | cut -d= -f2)
+supabase migration list          # inspect remote state
+supabase db push                 # apply pending migrations
+supabase db query --linked --file /ABSOLUTE/path/seed.sql   # data (idempotent)
+```
+
+- Migrations = schema only (`supabase/migrations/`, never edit applied ones). Data = `seed.sql` only.
+- Current state (2026-08-26): migrations through `20260826000004_receipt_public.sql` applied; `prompt_messages` seeded 500 pump + 500 choke on remote.
+- Launch switch: `SELECT purge_seeds();` strips the synthetic day-one board. `prompt_messages` is reference config — NOT flagged as seed, never purged.
+- RLS stays ON with **zero policies** everywhere. Service key bypasses; that's the whole model.
+
+## 3. Twitter/X login (required for chokes)
+
+1. **Twitter Developer app** (developer.x.com): create an app with OAuth 2.0, user authentication permissions = Read. Callback URL:
+   ```
+   https://YOUR-DOMAIN/api/auth/callback
+   ```
+2. **Supabase dashboard** → Authentication → Providers → Twitter/X: enable, paste the client id + secret from step 1.
+3. Set `SUPABASE_ANON_KEY` (+ optionally `AUTH_SECRET`) in `.env.local` and Vercel.
+
+Behavior when configured correctly:
+- `/api/auth/login` 302s to Supabase authorize → X → callback mints a signed session cookie (`ock_session`) and returns the visitor to where they were.
+- `/api/choke` rejects anonymous submissions with 401 even with a valid captcha proof — fail-closed by design.
+- Access tokens are discarded at the callback; only identity (sub/handle/avatar) lives in the cookie.
+
+Unconfigured = auth routes return 503 "login not configured" and the choke modal shows the sign-in gate then errors. Not a bug — deploy either fully configured or expect chokes disabled.
+
+## 4. Polar payments
+
+Sandbox first ([sandbox.polar.sh](https://sandbox.polar.sh) — fully separate env), then production.
+
+1. Products → six one-time products at exact tier prices (SPICE $1 / FIRE $3 / ICE $10 / MOON $25 / KING $100 / WHALE $500).
+2. Developers → access token (`polar_at_...`). Needed scopes: `checkouts:write` `checkouts:read` `products:read` `webhooks:read` `webhooks:write`.
+3. Webhooks → endpoint `https://YOUR-DOMAIN/api/webhook/polar`, events `checkout.created` + `checkout.updated`. Copy the `whsec_...` once.
+4. Env flip to production later: remove `POLAR_API_BASE`, swap token/secret/products to the prod org. All four change TOGETHER.
+5. Gotchas: `POLAR_PRODUCTS` maps tier → PRICE id (`prices[0].id`); Polar 422s empty-string metadata values (the checkout route omits blanks); webhook credits are idempotent on checkout id so retries are safe.
+
+The required pump message travels inside checkout metadata → comes back on the webhook → lands in `receipts.payload.msg`. Nothing message-related is trusted from the client at credit time except through that signed round-trip.
+
+## 5. Vercel deploy
+
+```bash
+vercel link --yes --project outchoke   # the ONLY deploy target; holds all env vars
+bunx tsc --noEmit                      # gate
+vercel --prod --yes
+```
+
+- Production alias `outchoke.vercel.app` follows the `outchoke` project automatically. If drift ever appears: copy the newest Ready URL from `vercel ls`, then `vercel alias set <url> outchoke.vercel.app`.
+- Custom domain `outchoke.lol`: attach in dashboard, then set `NEXT_PUBLIC_APP_URL=https://outchoke.lol` and redeploy (canonicals/receipt links/embed snippets read it at build+runtime).
+- Vercel Hobby crons run daily (`vercel.json` `0 3 * * *` janitor). Pro can restore per-minute schedules.
+- Multiple agents share working trees: re-read files before editing, commit fast, never assume your last read is current.
+
+## 6. Post-deploy probes (60-second health check)
+
+```bash
+BASE=https://outchoke.vercel.app
+curl -s  "$BASE/api/projects"            | head -c 200   # board loads
+curl -s  "$BASE/api/messages?kind=pump"  | head -c 120  # quote pool non-empty
+curl -s -o /dev/null -w '%{http_code}\n' "$BASE/receipts/pump/<REAL_RID>"   # 200
+curl -s -o /dev/null -w '%{http_code}\n' "$BASE/receipts/pump/99999999999"  # 404
+curl -s  "$BASE/embed/outchoke.lol/reviews.svg" | head -c 80                # svg
+curl -s  "$BASE/product/outchoke.lol/details" | grep -o 'receipt wall'      # wall mounted
+```
+
+Then manually: open a slide → CHOKE → sign in with X → captcha → leave a message → confirm → you should land on the victim's site and see the new receipt under `/receipts/choke/…` with your @handle. For pumps: GiftBar requires a message before checkout; after paying, the success page shows "credited …" + a view-receipt link once the webhook lands.
+
+Find a real rid quickly:
+
+```bash
+supabase db query --linked --file /tmp/rid.sql
+# select max(seq) from receipts where kind in ('vote','choke');
+```
+
+## 7. Rollback posture
+
+- App deploys: redeploy previous deployment from the Vercel dashboard (instant alias move).
+- DB migrations are append-only `CREATE OR REPLACE` functions + additive tables — rolling back app code does NOT require reverting migrations; older code simply ignores newer columns/params (all new RPC params have defaults).
+- Session format changes (rare): bumping `lib/session.ts` invalidates cookies naturally via verify failure → users re-login. Fail-closed, no stale sessions.
+
+## 8. SEO / backlink flywheel notes
+
+- Receipt pages: SSR + ISR 300s, canonical + OG/twitter cards + JSON-LD breadcrumbs, dofollow link to `/product/:id/details`. robots.txt blocks `/api/` only — receipts are meant to be crawled.
+- Embed widgets (`/embed/:id/reviews` iframe, `/embed/:id/reviews.svg`) carry visible attribution backlinks — every embedder vouches for the board.
+- Sitemap intentionally lists projects, not receipts (high volume); receipts get discovered via product-page history links.

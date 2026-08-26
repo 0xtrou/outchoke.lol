@@ -35,6 +35,7 @@ interface BoardRow {
   ld_amount_cents: number | null;
   ld_tier: string | null;
   ld_ts: number | null;
+  ld_rid: number | null;
 }
 
 function toRanked(r: BoardRow): RankedProject {
@@ -69,6 +70,7 @@ function toRanked(r: BoardRow): RankedProject {
           amountCents: Number(r.ld_amount_cents ?? 0),
           tier: r.ld_tier ?? "",
           ts: Number(r.ld_ts ?? 0),
+          rid: r.ld_rid != null ? Number(r.ld_rid) : undefined,
         }
       : null,
   };
@@ -84,6 +86,7 @@ export interface CreditVoteArgs {
   idempotencyKey: string;
   donorKey?: string;
   donorDisplay?: string;
+  message?: string;
 }
 
 export interface CreditResult {
@@ -129,6 +132,7 @@ export const store = {
       p_client_id: args.forClient ?? "",
     p_dkey: args.donorKey ?? "",
     p_donor: args.donorDisplay ?? "",
+    p_msg: args.message ?? "",
     });
   },
 
@@ -176,8 +180,24 @@ export const store = {
   /** Authoritative post-payment lookup — what did THIS checkout credit? */
   async lookupCredit(
     checkoutId: string
-  ): Promise<{ projectId: string; tier: string; amountCents: number; name: string } | null> {
+  ): Promise<{ rid?: number; projectId: string; tier: string; amountCents: number; name: string; ts?: number } | null> {
     return rpc("credit_lookup", { p_checkout_id: checkoutId });
+  },
+
+  async receiptPublic(kind: "pump" | "choke", rid: number) {
+    return rpc<{
+      rid: number;
+      kind: "vote" | "choke";
+      projectId: string;
+      ts: number;
+      tier: string;
+      amountCents: number;
+      name: string;
+      donor: string;
+      dkey: string;
+      msg: string;
+      twHandle: string;
+    } | null>("receipt_public", { p_kind: kind, p_rid: rid });
   },
 
   async newChallenge(): Promise<{
@@ -203,7 +223,8 @@ export const store = {
     projectId: string,
     ip: string,
     cooldownSec: number,
-    clientId = ""
+    clientId = "",
+    opts: { msg?: string; twHandle?: string; twId?: string } = {}
   ): Promise<{ ok: boolean; code?: string; url?: string; retryAfter?: number }> {
     return rpc("choke_consume", {
       p_proof: proof,
@@ -211,6 +232,9 @@ export const store = {
       p_ip_hash: ipHash(ip),
       p_cooldown_sec: cooldownSec,
       p_client_id: clientId,
+      p_msg: opts.msg ?? "",
+      p_tw_handle: opts.twHandle ?? "",
+      p_tw_id: opts.twId ?? "",
     });
   },
 
@@ -226,7 +250,7 @@ export const store = {
         donorKey: string; display: string; handle: string;
         totalCents: number; votes: number; lastTier: string; lastTs: number;
       } | null;
-      donations: { projectId: string; amountCents: number; tier: string; name: string; ts: number }[];
+      donations: { rid?: number; projectId: string; amountCents: number; tier: string; name: string; ts: number }[];
     }>("donor_page", { p_key: key });
   },
 
@@ -248,8 +272,10 @@ export const store = {
       pages: number;
       page: number;
       rows: {
+        rid?: number;
         kind: "vote" | "choke"; ts: number; handle: string;
         donor: string; dkey: string; tier: string; amountCents: number;
+        msg?: string; twHandle?: string;
       }[];
     }>("project_history", { p_project: project, p_page: page, p_per: per });
   },

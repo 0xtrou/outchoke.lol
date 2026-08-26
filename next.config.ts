@@ -27,7 +27,10 @@ const csp =
             "font-src 'self'",
             "frame-ancestors 'none'",
             "base-uri 'self'",
-            "form-action 'self'",
+            // 'self' alone blocks any build that resolves the choke form
+            // action through NEXT_PUBLIC_APP_URL (preview deploys testing
+            // against prod hit this) — explicitly trust our own hosts.
+            "form-action 'self' https://outchoke.vercel.app https://outchoke.lol",
           ].join("; "),
         },
       ]

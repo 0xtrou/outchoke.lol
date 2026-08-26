@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { receiptHref } from "@/lib/time";
 
 export interface TickerEntry {
   id: string;
@@ -8,6 +10,8 @@ export interface TickerEntry {
   hot?: boolean;
   projectId?: string; // makes the ticker entry link to the product's details
   silent?: boolean; // history replay: render without the slide-in animation
+  rid?: number; // public receipt id — links the bubble to /receipts/:kind/:rid
+  receiptKind?: "vote" | "choke";
 }
 
 /**
@@ -24,18 +28,42 @@ export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
       className="pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] left-3 z-40 flex w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 sm:bottom-28 sm:left-5 lg:left-[15.5rem]"
       aria-live="polite"
     >
-      {visible.map((e) => (
-        <div
-          key={e.id}
-          className={cn(
-            !e.silent && "ticker-in",
-            "glass w-fit max-w-full truncate rounded-full border px-3 py-1.5 text-xs font-semibold",
-            e.hot ? "border-primary/50 text-primary" : "border-border/60 text-foreground/95"
-          )}
-        >
-          {e.text}
-        </div>
-      ))}
+      {visible.map((e) => {
+        const href = e.projectId ? `/product/${e.projectId}/details` : undefined;
+        const receipt = receiptHref(e.receiptKind, e.rid);
+        const body = (
+          <>
+            {e.text}
+            {receipt ? <span className="ml-1 opacity-60">🧾</span> : null}
+          </>
+        );
+        return (
+          <div
+            key={e.id}
+            className={cn(
+              !e.silent && "ticker-in",
+              "glass w-fit max-w-full truncate rounded-full border px-3 py-1.5 text-xs font-semibold",
+              e.hot ? "border-primary/50 text-primary" : "border-border/60 text-foreground/95"
+            )}
+          >
+            {receipt ? (
+              <Link
+                href={receipt}
+                className="pointer-events-auto block max-w-full truncate hover:opacity-80"
+                title="view receipt"
+              >
+                {body}
+              </Link>
+            ) : href ? (
+              <Link href={href} className="pointer-events-auto block max-w-full truncate">
+                {body}
+              </Link>
+            ) : (
+              body
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

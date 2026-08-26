@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
 import { TIERS } from "@/lib/tiers";
 import { SITE_URL } from "@/lib/site";
+import { TimeStamp, receiptHref } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
         </p>
         <p className="mt-1 text-sm font-bold text-muted-foreground">
           {donor.votes} pumps · last tier {donor.lastTier.toUpperCase()} · last seen{" "}
-          {new Date(donor.lastTs).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          <TimeStamp ts={donor.lastTs} kind="full" />
         </p>
       </div>
 
@@ -62,8 +63,9 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
           <tbody>
             {donations.map((d, i) => {
               const tier = TIERS.find((t) => t.key === d.tier);
+              const receipt = receiptHref("vote", d.rid);
               return (
-                <tr key={`${d.projectId}-${d.ts}-${i}`} className="border-b border-border/40 last:border-0">
+                <tr key={d.rid ?? `${d.projectId}-${d.ts}-${i}`} className="border-b border-border/40 last:border-0">
                   <td className="px-3 py-2.5 text-lg">{tier?.emoji ?? "💸"}</td>
                   <td className="px-3 py-2.5 font-bold">
                     <Link href={`/p/${d.projectId}`} className="hover:text-primary">
@@ -71,6 +73,15 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
                     </Link>
                   </td>
                   <td className="px-3 py-2.5 uppercase text-muted-foreground">{d.tier}</td>
+                  <td className="hidden whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground sm:table-cell">
+                    {receipt ? (
+                      <Link href={receipt} className="underline-offset-2 hover:text-primary hover:underline">
+                        <TimeStamp ts={d.ts} kind="both" />
+                      </Link>
+                    ) : (
+                      <TimeStamp ts={d.ts} kind="both" />
+                    )}
+                  </td>
                   <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
                     ${(d.amountCents / 100).toLocaleString("en-US")}
                   </td>
@@ -79,7 +90,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
             })}
             {!donations.length && (
               <tr>
-                <td colSpan={4} className="px-3 py-8 text-center text-muted-foreground">
+                <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
                   nothing here yet
                 </td>
               </tr>

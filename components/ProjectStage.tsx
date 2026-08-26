@@ -7,6 +7,7 @@ import { Banknote, Eye, Hand, Link2, Rocket, Share2, Users, Zap } from "lucide-r
 import { CountUp } from "@/components/CountUp";
 import { RankBadge } from "@/components/RankBadge";
 import { Logo } from "@/components/Logo";
+import { TimeStamp, receiptHref } from "@/lib/time";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { Button } from "@/components/ui/button";
@@ -166,7 +167,16 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 {((project.lastDonor.amountCents ?? 0) / 100).toLocaleString("en-US")}
               </span>
               <span className="ml-auto shrink-0 text-muted-foreground">
-                {Math.max(1, Math.round((Date.now() - (project.lastDonor.ts ?? Date.now())) / 60000))}m ago
+                {receiptHref("vote", project.lastDonor?.rid) ? (
+                  <Link
+                    href={receiptHref("vote", project.lastDonor?.rid)!}
+                    className="underline-offset-2 hover:text-primary hover:underline"
+                  >
+                    <TimeStamp ts={project.lastDonor.ts ?? Date.now()} kind="both" />
+                  </Link>
+                ) : (
+                  <TimeStamp ts={project.lastDonor.ts ?? Date.now()} kind="both" />
+                )}
               </span>
             </div>
           )}

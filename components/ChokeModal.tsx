@@ -11,6 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { TwitterButton } from "@/components/TwitterButton";
+import { MessageField } from "@/components/MessageField";
 import { cn } from "@/lib/utils";
 import type { RankedProject } from "@/lib/types";
 
@@ -35,24 +37,47 @@ interface Quiz {
   options: number[];
 }
 
-type Stage = "quiz" | "confirm" | "sending";
+type Stage = "auth" | "quiz" | "confirm" | "sending";
+
+const CONSEQUENCES = (
+  <ul className="space-y-1.5 rounded-2xl border border-border/60 p-4 text-[11px] font-bold text-muted-foreground">
+    <li>✊ their $/choke drops — the candles bleed</li>
+    <li>🚪 you get escorted to their site (they get the visit — win win)</li>
+    <li>🔄 board updates live. no reload needed</li>
+    <li>⏳ 30s cooldown before your next choke, same IP</li>
+  </ul>
+);
 
 /**
- * CHOKE flow, in order: solve the server captcha → confirm you accept the
- * consequences → the choke lands and this tab is escorted straight onto the
- * victim's site (server 302). Back-button returns to a live board.
- * One choke per 30s per IP, enforced server-side.
+ * CHOKE flow, in order: X login gate (fail-closed server-side too) → solve
+ * the server captcha → leave your message + confirm → the choke lands and
+ * this tab is escorted straight onto the victim's site (server 302).
+ * Back-button returns to a live board. One choke per 30s per IP.
  */
 export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModalProps) {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [stage, setStage] = useState<Stage>("quiz");
   const [proof, setProof] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [me, setMe] = useState<{ handle: string; avatar?: string | null } | null>(null);
 
   const loadQuiz = useCallback(async () => {
     setQuiz(null);
     setProof(null);
     setStage("quiz");
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = (await res.json()) as { user?: { handle: string; avatar?: string | null } | null };
+      if (!data.user) {
+        setStage("auth");
+        return;
+      }
+      setMe(data.user);
+    } catch {
+      setStage("auth");
+      return;
+    }
     try {
       const res = await fetch("/api/choke", { cache: "no-store" });
       if (!res.ok) throw new Error();
@@ -94,11 +119,16 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
 
   function choke() {
     if (!proof || stage !== "confirm") return;
+    if (!msg.trim()) {
+      toast.error("drop a message first 💬");
+      return;
+    }
     setStage("sending");
-    // Form POST in THIS tab → server validates, writes the receipt, then
-    // 302s straight onto the victim's site. One navigation = one guaranteed
-    // visit; no popup to block or lose. Coming back via Back restores the
-    // feed (bfcache) and the live board picks up where it left off.
+    // Form POST in THIS tab → server validates session+proof+msg, writes the
+    // receipt, then 302s straight onto the victim's site. One navigation =
+    // one guaranteed visit; no popup to block or lose. Coming back via Back
+    // restores the feed (bfcache) and the live board picks up where it left
+    // off. Action stays RELATIVE so CSP form-action 'self' always passes.
     const form = document.createElement("form");
     form.method = "POST";
     form.action = "/api/choke";
@@ -112,6 +142,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     add("projectId", project.id);
     if (proof) add("proof", proof);
     add("clientId", getClientIdSafe());
+    add("msg", msg.trim());
     document.body.appendChild(form);
     form.submit();
     form.remove();
@@ -133,7 +164,28 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           </DialogDescription>
         </DialogHeader>
 
-        {stage !== "confirm" ? (
+        {stage === "auth" ? (
+          <div className="mt-2 space-y-3">
+            <div className="rounded-2xl border border-border/60 p-4 text-center">
+              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                🔒 chokes need receipts now
+              </p>
+              <p className="mt-1.5 text-xs font-bold leading-relaxed">
+                sign in with x to throw hands. ur @handle rides the receipt —
+                public proof u did it.
+              </p>
+            </div>
+            <TwitterButton />
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => onOpenChange(false)}
+              className="h-11 w-full rounded-2xl font-black uppercase"
+            >
+              nvm 🏳️
+            </Button>
+          </div>
+        ) : stage !== "confirm" ? (
           <div className="mt-2 rounded-2xl border border-border/60 p-4">
             <p className="text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               🤖 prove you have hands
@@ -175,12 +227,14 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           </div>
         ) : (
           <div className="mt-2 space-y-3">
-            <ul className="space-y-1.5 rounded-2xl border border-border/60 p-4 text-[11px] font-bold text-muted-foreground">
-              <li>✊ their $/choke drops — the candles bleed</li>
-              <li>🚪 you get escorted to their site (they get the visit — win win)</li>
-              <li>🔄 board updates live. no reload needed</li>
-              <li>⏳ 30s cooldown before your next choke, same IP</li>
-            </ul>
+            {CONSEQUENCES}
+            <MessageField
+              kind="choke"
+              value={msg}
+              onChange={setMsg}
+              label="drop ur message (required — hits the receipt)"
+              placeholder="why u choking them 👀"
+            />
             <div className="flex gap-2">
               <Button
                 variant="outline"
@@ -192,16 +246,21 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               </Button>
               <Button
                 onClick={choke}
-                disabled={busy}
-                className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground"
+                disabled={busy || !msg.trim()}
+                className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground disabled:opacity-50"
               >
                 {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it ✊"}
               </Button>
             </div>
+            {me?.handle && (
+              <p className="text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                choking as <span className="text-foreground">@{me.handle}</span>
+              </p>
+            )}
           </div>
         )}
 
-        {stage !== "confirm" && (
+        {stage === "quiz" && (
           <ul className="mt-1 space-y-1 text-[11px] font-bold text-muted-foreground">
             <li>✊ their $/choke drops — the candles bleed</li>
             <li>🚪 you get escorted to their site (they get the visit — win win)</li>

@@ -20,6 +20,9 @@ export interface TickerEntryOut {
   text: string;
   hot: boolean;
   projectId: string;
+  rid?: number;
+  receiptKind?: "vote" | "choke";
+  ts?: number;
 }
 
 export interface BannerOut {
@@ -102,6 +105,15 @@ function fold(events: LiveEvent[]): FoldResult {
                 usdCents: p.usdCents + cents,
                 votes: p.votes + 1,
                 engagements: (p.engagements ?? 0) + 1,
+                // live-refresh the strip — snapshots alone left it stale
+                lastDonor: {
+                  display: e.donor ?? e.name ?? "anon",
+                  handle: e.name ?? "",
+                  amountCents: cents,
+                  tier: e.tier ?? "spice",
+                  ts: e.ts,
+                  rid: e.rid,
+                },
               }
             : p
         );

@@ -1,23 +1,32 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { sanitizeClientId } from "@/lib/validate";
+import { sessionFromCookieHeader } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 /**
  * CHOKE — the counter-action to pumping. Pushes a project's $/choke price
- * DOWN, but it is never free: solve a server-verified captcha, confirm the
- * consequences, get bounced to the victim's site through THIS server
- * (the 302 IS the observation point), and the same IP is locked out for
- * 30s. Chokes credit ONLY through this route.
+ * DOWN, but it is never free: sign in with X, solve a server-verified
+ * captcha, attach a message, confirm the consequences, get bounced to the
+ * victim's site through THIS server (the 302 IS the observation point), and
+ * the same IP is locked out for 30s. Chokes credit ONLY through this route.
  *
  * GET   → math challenge (single-use, 2min TTL)
- * POST  → form submit (preferred): validates proof + cooldown, writes the
- *         receipt, then 302s the visitor straight to the victim's site —
- *         one atomic request. JSON body accepted for tooling/tests.
+ * POST  → form submit (preferred): validates session + proof + cooldown,
+ *         writes the receipt, then 302s the visitor straight to the victim's
+ *         site — one atomic request. JSON body accepted for tooling/tests.
  */
 
 const COOLDOWN_SEC = 30;
+const MAX_MSG_LEN = 160;
+
+function sanitizeMsg(raw: string | null | undefined): string {
+  return (raw ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim()
+    .slice(0, MAX_MSG_LEN);
+}
 
 type ChokeOutcome =
   | { ok: true; url: string }
@@ -49,13 +58,23 @@ async function runChoke(
   projectId: string,
   proof: string,
   ip: string,
-  clientId: string
+  clientId: string,
+  msg: string,
+  handle: string,
+  sub: string
 ): Promise<ChokeOutcome> {
   if (!projectId || typeof projectId !== "string" || !proof || typeof proof !== "string") {
     return { ok: false, code: "broken", message: "bad body", status: 400 };
   }
+  if (!handle || !sub) {
+    return { ok: false, code: "login", message: "sign in with x first", status: 401 };
+  }
 
-  const out = await store.consumeChoke(proof, projectId, ip, COOLDOWN_SEC, clientId);
+  const out = await store.consumeChoke(proof, projectId, ip, COOLDOWN_SEC, clientId, {
+    msg,
+    twHandle: handle,
+    twId: sub,
+  });
   if (out.code === "tired") {
     return {
       ok: false,
@@ -77,6 +96,9 @@ export async function POST(req: Request) {
   const isForm = contentType.includes("form");
   let projectId = "";
   let clientId = "";
+  let msg = "";
+
+  const session = sessionFromCookieHeader(req.headers.get("cookie"));
 
   try {
     let proof = "";
@@ -85,35 +107,49 @@ export async function POST(req: Request) {
       projectId = String(fd.get("projectId") ?? "");
       proof = String(fd.get("proof") ?? "");
       clientId = sanitizeClientId(String(fd.get("clientId") ?? ""));
+      msg = sanitizeMsg(String(fd.get("msg") ?? ""));
     } else {
-      const body = (await req.json().catch(() => ({}))) as { projectId?: string; proof?: string; clientId?: string };
+      const body = (await req.json().catch(() => ({}))) as {
+        projectId?: string;
+        proof?: string;
+        clientId?: string;
+        msg?: string;
+      };
       projectId = body.projectId ?? "";
       proof = body.proof ?? "";
       clientId = sanitizeClientId(body.clientId ?? "");
+      msg = sanitizeMsg(body.msg);
     }
 
-    const out = await runChoke(projectId, proof, ip, clientId);
-
-    if (!isForm) {
-      if (!out.ok) {
-        return Response.json(
-          { error: out.message, retryAfter: out.retryAfter },
-          { status: out.status }
-        );
-      }
-      return Response.json(
-        { ok: true, url: out.url, cooldown: COOLDOWN_SEC },
-        { headers: { "Cache-Control": "no-store" } }
-      );
+    if (!msg) {
+      const out: ChokeOutcome = {
+        ok: false,
+        code: "nomsg",
+        message: "drop a message first",
+        status: 400,
+      };
+      return finishChoke(isForm, projectId, out);
+    }
+    if (!session) {
+      const out: ChokeOutcome = {
+        ok: false,
+        code: "login",
+        message: "sign in with x first",
+        status: 401,
+      };
+      return finishChoke(isForm, projectId, out);
     }
 
-    // Form mode: ALWAYS land on the victim's exact URL — success or
-    // cooldown/fail alike. The visitor asked to see the site; error
-    // feedback lives in the main tab's feed, not in a bounce.
-    if (!out.ok) {
-      return Response.redirect(`https://${projectId}`, 302);
-    }
-    return Response.redirect(out.url, 302);
+    const out = await runChoke(
+      projectId,
+      proof,
+      ip,
+      clientId,
+      msg,
+      session.handle,
+      session.sub
+    );
+    return finishChoke(isForm, projectId, out);
   } catch (err) {
     console.error("[choke]", err);
     if (isForm && typeof projectId === "string" && projectId) {
@@ -121,4 +157,23 @@ export async function POST(req: Request) {
     }
     return Response.json({ error: "choke failed" }, { status: 500 });
   }
+}
+
+function finishChoke(isForm: boolean, projectId: string, out: ChokeOutcome): Response {
+  if (!isForm) {
+    if (!out.ok) {
+      return Response.json({ error: out.message, retryAfter: out.retryAfter }, { status: out.status });
+    }
+    return Response.json(
+      { ok: true, url: out.url, cooldown: COOLDOWN_SEC },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  // Form mode: ALWAYS land on the victim's exact URL — success or
+  // cooldown/fail alike. The visitor asked to see the site; error
+  // feedback lives in the main tab's feed, not in a bounce.
+  if (!out.ok) {
+    return Response.redirect(`https://${projectId || "outchoke.lol"}`, 302);
+  }
+  return Response.redirect(out.url!, 302);
 }

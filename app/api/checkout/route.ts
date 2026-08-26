@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   if (!(await rateLimit("checkout", ip, 10, 60))) {
     return Response.json({ error: "too hot. wait a minute." }, { status: 429 });
   }
-  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string };
+  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string };
   try {
     body = await req.json();
   } catch {
@@ -27,6 +27,15 @@ export async function POST(req: Request) {
   if (!tier) return Response.json({ error: "bad tier" }, { status: 400 });
   if (!body.projectId || typeof body.projectId !== "string") {
     return Response.json({ error: "bad project" }, { status: 400 });
+  }
+  // Message is required — it rides the checkout metadata through Polar and
+  // lands on the public receipt via the webhook credit path.
+  const message = (body.message ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim()
+    .slice(0, 160);
+  if (!message) {
+    return Response.json({ error: "drop a message first" }, { status: 400 });
   }
   // Affiliate ref must look like a board domain; validated against the board
   // again at credit time.
@@ -60,6 +69,7 @@ export async function POST(req: Request) {
       name,
       clientId,
       ref: ref || undefined,
+      message,
       origin,
     });
     // pumpOpen := a real checkout session created (server-observed), not the
