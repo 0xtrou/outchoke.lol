@@ -73,7 +73,7 @@ export async function POST(req: Request) {
   if (!rating) {
     return Response.json({ error: "tap some stars first" }, { status: 400 });
   }
-  // Affiliate ref must look like a board domain; validated against the board
+  // Source-domain param must look like a board domain; validated against the board
   // again at credit time.
   const ref = validDomain(body.ref) ?? "";
 

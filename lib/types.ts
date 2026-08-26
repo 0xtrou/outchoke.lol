@@ -23,7 +23,7 @@ export interface Totals {
   usdCents: number;
   votes: number;
   clicks: number;
-  refCents?: number; // usd this project referred to others (affiliate)
+  refCents?: number; // legacy aggregate: usd this project routed via source domains (not user-facing)
   views?: number; // slide impressions + project-page loads
   linkClicks?: number; // outbound domain clicks
   pumpOpens?: number; // gift sheet opens
