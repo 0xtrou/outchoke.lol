@@ -111,7 +111,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              <Lock aria-hidden className="inline size-3.5" /> privacy — what we store (almost nothing)
+              <Lock aria-hidden className="inline size-3.5" /> privacy — what we collect and what we never do
               <span aria-hidden>↗</span>
             </Link>
           </li>
@@ -121,7 +121,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              <TriangleAlert aria-hidden className="inline size-3.5" /> disclaimer — experiment, not trading, charts are toys
+              <TriangleAlert aria-hidden className="inline size-3.5" /> disclaimer — internet experiment, not trading, charts are toys
               <span aria-hidden>↗</span>
             </Link>
           </li>
