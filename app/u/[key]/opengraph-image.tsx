@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getOgFonts } from "@/lib/og-font";
 import { DonorOg, DONOR_OG_SIZE } from "@/components/og/DonorOg";
 import { store } from "@/lib/store";
 
@@ -24,6 +25,6 @@ export default async function DonorOgImage({ params }: { params: Promise<{ key: 
         lastTier={d?.lastTier}
       />
     ),
-    size
+    { ...size, fonts: await getOgFonts() }
   );
 }

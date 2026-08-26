@@ -1,6 +1,7 @@
 import type { Project, Totals } from "@/lib/types";
 import { COURT_TITLES, MEDALS } from "@/components/RankBadge";
 import { HAND_URI } from "@/lib/brand-image";
+import { OG_FAMILY } from "@/lib/og-font";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -235,7 +236,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
         backgroundColor: INK,
         backgroundImage:
           "radial-gradient(640px 420px at 8% 108%, rgba(204,255,0,0.10), transparent 60%)",
-        fontFamily: "sans-serif",
+        fontFamily: OG_FAMILY,
       }}
     >
       <div
@@ -276,7 +277,16 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "baseline", gap: 20, marginTop: 24 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 20,
+            marginTop: 24,
+            flexShrink: 0,
+            height: 78,
+          }}
+        >
           <span
             style={{
               display: "flex",
@@ -284,12 +294,13 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
               fontWeight: 900,
               color: LIME,
               letterSpacing: "-0.03em",
+              lineHeight: 1,
               textShadow: "0 0 30px rgba(204,255,0,0.45)",
             }}
           >
             ${usd.toLocaleString("en-US")}
           </span>
-          <span style={{ display: "flex", fontSize: 24, fontWeight: 900, letterSpacing: "0.14em", color: ZINC }}>
+          <span style={{ display: "flex", fontSize: 23, fontWeight: 900, letterSpacing: "0.12em", color: ZINC, lineHeight: 1 }}>
             PUMPED · SCORE {score.toLocaleString("en-US")}
           </span>
         </div>

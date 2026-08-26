@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getOgFonts } from "@/lib/og-font";
 import { DonorOg, DONOR_OG_SIZE } from "@/components/og/DonorOg";
 import { store } from "@/lib/store";
 
@@ -23,6 +24,6 @@ export default async function DonorRanksOgImage() {
         lastTier={top?.last_tier}
       />
     ),
-    size
+    { ...size, fonts: await getOgFonts() }
   );
 }
