@@ -130,15 +130,19 @@ export default function TermsPage() {
 
       <h2>6. You are financially responsible for your actions</h2>
       <p>
-        By making a payment you expressly consent to the following: you are acting of
+        This is an internet experiment: <strong>no financial decision is ever
+        encouraged, recommended, or solicited here</strong> — including the decision to
+        pump. By making a payment you expressly consent to the following: you are acting of
         your own free will, on your own judgment, with your own money; you understand
         the money is a pump — a donation with zero expectation of return; and you accept{" "}
         <strong>
           full and sole financial responsibility for your decision to spend
         </strong>
-        . We accept no responsibility or liability for any loss — direct, indirect,
-        emotional, or inherited — arising from money you choose to spend here. Spend
-        only what you are fully willing to part with.
+        . To the fullest extent permitted by applicable law, we accept no liability for
+        any damages or losses of any kind — direct, indirect, incidental,
+        consequential, financial, emotional, or inherited — arising from money you
+        choose to spend here. Spend responsibly, and only what you are fully willing
+        to part with.
       </p>
 
       <h2>7. Consent gate &amp; declining</h2>

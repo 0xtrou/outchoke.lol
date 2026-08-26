@@ -37,6 +37,16 @@ export default function DisclaimerPage() {
         running. Nothing of financial value is exchanged in return, ever.
       </p>
 
+      <h2>No financial decisions are encouraged</h2>
+      <p>
+        OUTCHOKE.LOL is an internet experiment, first and last. <strong>Nothing on
+        this site is an invitation, recommendation, or encouragement to spend
+        money</strong> — not the feed, not the tiers, not the animations, and not
+        anyone else&apos;s pumps. The decision to send money is yours alone, made alone,
+        at your own risk. If a pump would touch money you need, do not make it:
+        spend only funds you can part with entirely, without a second thought.
+      </p>
+
       <h2>The charts are toys</h2>
       <p>
         The candles, tickers, and chart-looking graphics are{" "}
@@ -50,11 +60,12 @@ export default function DisclaimerPage() {
       <p>
         By using this site you consent to this plainly: <strong>you are 100%
         financially responsible for your own actions here</strong>. Your decision to
-        spend, how much you spend, and why you spend it — all yours, all on you. We
-        accept <strong>no responsibility or liability for any financial loss</strong>{" "}
-        — direct, indirect, emotional, or inherited — resulting from money spent on
-        this site. If spending $500 on a whale would hurt, do not spend $500
-        on a whale.
+        spend, how much you spend, and why you spend it — all yours, all on you. To
+        the fullest extent permitted by applicable law, we accept{" "}
+        <strong>no liability whatsoever for any damages or losses of any kind</strong>{" "}
+        — direct, indirect, incidental, consequential, financial, emotional, or
+        inherited — resulting from money spent on this site. If spending $500 on a
+        whale would hurt, do not spend $500 on a whale.
       </p>
 
       <h2>No refunds</h2>
