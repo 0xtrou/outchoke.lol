@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BarChart3, Hand } from "lucide-react";
 import Link from "next/link";
 import { StatsTable } from "@/components/StatsTable";
 import { StageChrome } from "@/components/StageChrome";
@@ -70,11 +71,11 @@ export default async function StatsPage() {
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"
       >
-        ✋ outchoke<span className="text-primary">.lol</span> · back to the wave
+        <Hand aria-hidden className="inline size-3.5" /> outchoke<span className="text-primary">.lol</span> · back to the wave
       </Link>
 
       <h1 className="mt-6 text-4xl font-black uppercase tracking-tighter sm:text-5xl">
-        stats 📊
+        <BarChart3 aria-hidden className="inline size-6" /> stats
       </h1>
       <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
         the whole wave in numbers · refreshed every 30s
@@ -83,7 +84,7 @@ export default async function StatsPage() {
       <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <Stat label="usd pumped" value={usd(totalCents)} sub="all-time" />
         <Stat label="pumps" value={totalVotes.toLocaleString("en-US")} sub="paid" />
-        <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="✊ price pressure" />
+        <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="price pressure" />
         <Stat label="views" value={totalViews.toLocaleString("en-US")} sub="impressions + page loads" />
         <Stat
           label="engagements"
@@ -95,7 +96,7 @@ export default async function StatsPage() {
         <Stat label="referred $" value={usd(totalRefCents)} sub="affiliate flow" />
         <Stat
           label="#1"
-          value={`${top?.emoji ?? ""} ${top?.name ?? "—"}`}
+          value={top?.name ?? "—"}
           sub={top ? `${usd(top.usdCents)} · rank held` : ""}
         />
       </div>

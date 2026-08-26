@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { ReceiptText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { receiptHref } from "@/lib/time";
+import type { IconToken } from "@/lib/icons";
+import { IconGlyph } from "@/components/IconGlyph";
 
 export interface TickerEntry {
   id: string;
@@ -12,6 +15,7 @@ export interface TickerEntry {
   silent?: boolean; // history replay: render without the slide-in animation
   rid?: number; // public receipt id — links the bubble to /receipts/:kind/:rid
   receiptKind?: "vote" | "choke";
+  icon?: IconToken;
 }
 
 function BubbleBody({ e }: { e: TickerEntry }) {
@@ -19,8 +23,9 @@ function BubbleBody({ e }: { e: TickerEntry }) {
   const receipt = receiptHref(e.receiptKind, e.rid);
   const body = (
     <>
+      {e.icon ? <IconGlyph icon={e.icon} aria-hidden className="mr-1 inline size-3 align-[-1px]" /> : null}
       {e.text}
-      {receipt ? <span className="ml-1 opacity-60">🧾</span> : null}
+      {receipt ? <ReceiptText aria-hidden className="ml-1 inline size-3 opacity-60" /> : null}
     </>
   );
   if (receipt) {

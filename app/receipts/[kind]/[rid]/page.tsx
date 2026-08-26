@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { StageChrome } from "@/components/StageChrome";
 import { store } from "@/lib/store";
 import { TIERS } from "@/lib/tiers";
+import type { TierKey } from "@/lib/types";
+import { TierGlyph } from "@/components/IconGlyph";
+import { Banknote, Hand, Handshake, Star, Trophy } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
 
@@ -119,9 +122,11 @@ export default async function ReceiptPage({ params }: { params: Params }) {
 
           <article className="mt-4 overflow-hidden rounded-3xl border-2 border-border bg-background/60">
             <header className="flex items-center gap-3 border-b border-border/60 px-6 py-5">
-              <span className="text-4xl leading-none" aria-hidden>
-                {r.kind === "vote" ? (tier?.emoji ?? "💸") : "🫳"}
-              </span>
+              {r.kind === "vote" ? (
+                <TierGlyph tier={(r.tier as TierKey) || "spice"} aria-hidden className="size-8 shrink-0 text-primary" />
+              ) : (
+                <Hand aria-hidden className="size-8 shrink-0 text-hot" />
+              )}
               <div className="min-w-0">
                 <h1 className="truncate text-xl font-black uppercase tracking-tighter sm:text-2xl">
                   {identity !== "anon" && who ? (
@@ -181,7 +186,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                 ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
                 // real user rating only — unrated receipts get no rating cell
                 ...(r.rating >= 1 && r.rating <= 5
-                  ? ([["rating", "★".repeat(r.rating) + "☆".repeat(5 - r.rating)]] as const)
+                  ? ([["rating", `${r.rating} / 5`]] as const)
                   : []),
               ].map(([k, v]) => (
                 <div key={k} className="bg-background px-4 py-3">
@@ -211,20 +216,20 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                 href="/ranks"
                 className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
               >
-                the ranks 🏆
+                <Trophy aria-hidden className="inline size-3.5 align-[-2px]" /> the ranks
               </Link>
               <Link
                 href="/u"
                 className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
               >
-                pumper ranks 🤝
+                <Handshake aria-hidden className="inline size-3.5 align-[-2px]" /> pumper ranks
               </Link>
               {r.dkey ? (
                 <Link
                   href={`/u/${r.dkey}`}
                   className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
                 >
-                  pumper page 💸
+                  <Banknote aria-hidden className="inline size-3.5 align-[-2px]" /> pumper page
                 </Link>
               ) : null}
             </div>

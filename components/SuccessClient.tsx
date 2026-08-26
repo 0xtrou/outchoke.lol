@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Hand, ReceiptText, Snail, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
 import { useLive } from "@/hooks/useLive";
-import { TIERS } from "@/lib/tiers";
+import { ProjectGlyph, TierGlyph } from "@/components/IconGlyph";
+import type { ProjectIconKey } from "@/lib/icons";
 import type { TierKey } from "@/lib/types";
 import { blipBig, buzz } from "@/lib/sfx";
 import type { LiveEvent } from "@/lib/types";
@@ -33,9 +35,9 @@ export function SuccessClient() {
   const params = useSearchParams();
   const coRef = useRef(params.get("co") ?? "");
   const [status, setStatus] = useState<"counting" | "counted" | "slow">("counting");
-  const [tierEmoji, setTierEmoji] = useState("💸");
+  const [tier, setTier] = useState<TierKey>("spice");
   const [amount, setAmount] = useState<number | null>(null);
-  const [votedFor, setVotedFor] = useState<{ id: string; name: string; emoji: string } | null>(null);
+  const [votedFor, setVotedFor] = useState<{ id: string; name: string; icon: ProjectIconKey } | null>(null);
   const [receipt, setReceipt] = useState<{ rid?: number; ts?: number } | null>(null);
   const fxRef = useRef<EffectsHandle>(null);
   const clientIdRef = useRef("");
@@ -45,9 +47,9 @@ export function SuccessClient() {
     (tier: string | undefined, cents: number, projectId?: string, meta?: { rid?: number; ts?: number }) => {
       if (doneRef.current) return;
       doneRef.current = true;
-      setTierEmoji(TIERS.find((t) => t.key === tier)?.emoji ?? "💸");
+      setTier((tier as TierKey) || "spice");
       setAmount(cents / 100);
-      if (projectId) setVotedFor({ id: projectId, name: projectId, emoji: "✊" });
+      if (projectId) setVotedFor({ id: projectId, name: projectId, icon: "package" });
       if (meta) setReceipt(meta);
       setStatus("counted");
       fxRef.current?.gift((tier as TierKey) || "fire");
@@ -80,7 +82,7 @@ export function SuccessClient() {
     const id = votedFor?.id;
     if (!id || !live.snapshot) return;
     const p = live.snapshot.projects.find((x) => x.id === id);
-    if (p) setVotedFor({ id, name: p.name, emoji: p.emoji });
+    if (p) setVotedFor({ id, name: p.name, icon: p.icon });
   }, [votedFor?.id, live.snapshot]);
 
   // Path B: authoritative ledger poll. Covers credits that landed before the
@@ -131,9 +133,7 @@ export function SuccessClient() {
     <main className="relative flex h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center lg:pl-60">
       {status === "counting" && (
         <>
-          <div className="floaty text-8xl" aria-hidden>
-            🧾
-          </div>
+          <ReceiptText className="floaty size-20" aria-hidden />
           <h1 className="text-3xl font-black uppercase tracking-tighter">
             counting ur bag<span className="animate-pulse">…</span>
           </h1>
@@ -145,17 +145,13 @@ export function SuccessClient() {
 
       {status === "counted" && (
         <>
-          <div className="text-8xl" aria-hidden>
-            {tierEmoji}
-          </div>
+          <TierGlyph tier={tier} aria-hidden className="size-20 text-primary" />
           <h1 className="text-glow text-4xl font-black uppercase tracking-tighter text-primary">
             it&apos;s on the board
           </h1>
           {votedFor && (
             <p className="flex items-center gap-2 text-lg font-black uppercase tracking-tight">
-              <span className="text-2xl" aria-hidden>
-                {votedFor.emoji}
-              </span>
+              <ProjectGlyph icon={votedFor.icon} aria-hidden className="size-6" />
               {votedFor.name}
             </p>
           )}
@@ -178,7 +174,7 @@ export function SuccessClient() {
                 (window.location.href = receiptHref("vote", receipt?.rid) as string)
               }
             >
-              🧾 view ur receipt
+              <ReceiptText aria-hidden className="size-4" /> view ur receipt
             </Button>
           )}
           <p className="max-w-xs text-sm text-muted-foreground">
@@ -189,9 +185,7 @@ export function SuccessClient() {
 
       {status === "slow" && (
         <>
-          <div className="text-8xl" aria-hidden>
-            🐌
-          </div>
+          <Snail className="size-20" aria-hidden />
           <h1 className="text-3xl font-black uppercase tracking-tighter">slow confirmation</h1>
           <p className="max-w-xs text-sm text-muted-foreground">
             payment providers get sleepy. ur pump credits the second the webhook lands — check the
@@ -207,7 +201,7 @@ export function SuccessClient() {
             className="rounded-full px-8 font-black uppercase"
             onClick={() => (window.location.href = `/p/${encodeURIComponent(votedFor.id)}`)}
           >
-            back to {votedFor.name} ✊
+            <Hand aria-hidden className="size-4" /> back to {votedFor.name}
           </Button>
           <Button
             size="lg"
@@ -215,7 +209,7 @@ export function SuccessClient() {
             className="rounded-full px-6 font-black uppercase"
             onClick={() => (window.location.href = "/ranks")}
           >
-            the ranks 🏆
+            <Trophy aria-hidden className="size-4" /> the ranks
           </Button>
         </div>
       ) : (
@@ -224,7 +218,7 @@ export function SuccessClient() {
           className="mt-4 rounded-full px-8 font-black uppercase"
           onClick={() => (window.location.href = "/")}
         >
-          back to the wave ✊
+          <Hand aria-hidden className="size-4" /> back to the wave
         </Button>
       )}
 

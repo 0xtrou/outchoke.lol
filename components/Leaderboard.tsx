@@ -2,9 +2,10 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ExternalLink, Gift, Search, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Gift, Handshake, Search, TrendingUp, Trophy, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { Logo } from "@/components/Logo";
+import { RankBadge } from "@/components/RankBadge";
 import type { RankedProject } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -17,8 +18,8 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
   return (
     <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          📈 outchoke index — system $ per choke
+        <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          <TrendingUp aria-hidden className="size-3" /> outchoke index — system $ per choke
         </span>
         <div className="flex items-center gap-2 text-[10px] font-black tabular-nums">
           <span className="text-primary">${ppc.toFixed(2)}</span>
@@ -69,13 +70,13 @@ function usePerPage(): number {
   return n;
 }
 
-function zoneBadge(rank: number, total: number): string {
-  if (rank === 1) return "🏆 the final boss";
-  if (rank === 2) return "🥈 forever second";
-  if (rank === 3) return "🥉 bronze curve";
-  if (rank <= 8) return "📈 mid curve";
-  if (rank === total) return "🪦 last spot";
-  return "💀 ngmi zone";
+function zoneLabel(rank: number, total: number): string {
+  if (rank === 1) return "the final boss";
+  if (rank === 2) return "forever second";
+  if (rank === 3) return "bronze curve";
+  if (rank <= 8) return "mid curve";
+  if (rank === total) return "last spot";
+  return "ngmi zone";
 }
 
 interface RowProps {
@@ -121,11 +122,10 @@ const LeaderboardRow = memo(function LeaderboardRow({
           >
             <Logo
               projectId={p.id}
-              emoji={p.emoji}
+              icon={p.icon}
               alt={`${p.name} logo`}
               className="shrink-0"
               style={{ width: 20, height: 20 }}
-              emojiClassName="text-xs leading-none"
             />
             <span className="truncate text-[13px] font-black uppercase tracking-tight hover:text-primary">
               {p.name}
@@ -145,11 +145,12 @@ const LeaderboardRow = memo(function LeaderboardRow({
               <ExternalLink className="size-2.5" aria-hidden />
             </a>
             <span className="rounded-full border border-border/60 px-1.5 py-px">
-              {zoneBadge(p.rank, total)}
+              {zoneLabel(p.rank, total)}
             </span>
             {(p.refCents ?? 0) > 0 && (
-              <span className="rounded-full border border-primary/40 px-1.5 py-px text-primary">
-                🤝 ${((p.refCents ?? 0) / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} referred
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 px-1.5 py-px text-primary">
+                <Handshake aria-hidden className="size-2.5" />
+                ${((p.refCents ?? 0) / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} referred
               </span>
             )}
           </div>
@@ -181,14 +182,14 @@ const LeaderboardRow = memo(function LeaderboardRow({
 function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: RankedProject) => void }) {
   const [first, second, third] = projects;
   if (!first) return null;
-  const cols: Array<{ p?: RankedProject; height: string; medal: string; label: string }> = [
-    { p: second, height: "h-12 sm:h-16", medal: "🥈", label: "2" },
-    { p: first, height: "h-16 sm:h-24", medal: "👑", label: "1" },
-    { p: third, height: "h-10 sm:h-14", medal: "🥉", label: "3" },
+  const cols: Array<{ p?: RankedProject; height: string; label: string }> = [
+    { p: second, height: "h-12 sm:h-16", label: "2" },
+    { p: first, height: "h-16 sm:h-24", label: "1" },
+    { p: third, height: "h-10 sm:h-14", label: "3" },
   ];
   return (
     <div className="mb-2 flex shrink-0 items-end justify-center gap-2">
-      {cols.map(({ p, height, medal, label }, i) =>
+      {cols.map(({ p, height, label }, i) =>
         p ? (
           onPump ? (
             <button
@@ -197,16 +198,13 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: 
               className="group flex w-1/3 max-w-36 flex-col items-center"
               aria-label={`pump ${p.name}`}
             >
-            <span className={cn("mb-0.5", label === "1" ? "text-xl" : "text-base")} aria-hidden>
-              {medal}
-            </span>
+            <RankBadge rank={Number(label)} />
             <span className="mb-0.5 block transition-transform group-active:scale-75">
               <Logo
                 projectId={p.id}
-                emoji={p.emoji}
+                icon={p.icon}
                 alt={`${p.name} logo`}
                 className={cn("h-9 w-9", label === "1" && "sm:h-11 sm:w-11")}
-                emojiClassName="text-2xl leading-none"
               />
             </span>
             <span className="mb-0.5 max-w-full truncate text-[11px] font-black uppercase tracking-tight">
@@ -230,16 +228,13 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: 
               key={p.id}
               className="group flex w-1/3 max-w-36 flex-col items-center"
             >
-              <span className={cn("mb-0.5", label === "1" ? "text-xl" : "text-base")} aria-hidden>
-                {medal}
-              </span>
+              <RankBadge rank={Number(label)} />
               <span className="mb-0.5 block">
                 <Logo
                   projectId={p.id}
-                  emoji={p.emoji}
+                  icon={p.icon}
                   alt={`${p.name} logo`}
                   className={cn("h-9 w-9", label === "1" && "sm:h-11 sm:w-11")}
-                  emojiClassName="text-2xl leading-none"
                 />
               </span>
               <span className="mb-0.5 max-w-full truncate text-[11px] font-black uppercase tracking-tight">
@@ -314,8 +309,8 @@ export function Leaderboard({ projects, onPump, compact }: LeaderboardProps) {
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col overflow-hidden", compact && "rounded-3xl border border-border/60 bg-card/40 p-3")}>
-      <h2 className={cn("shrink-0 text-center font-black uppercase tracking-tighter", compact ? "mt-2 text-xl" : "mt-3 text-3xl sm:text-4xl")}>
-        the ranks 🏆
+      <h2 className={cn("flex shrink-0 items-center justify-center gap-2 font-black uppercase tracking-tighter", compact ? "mt-2 text-xl" : "mt-3 text-3xl sm:text-4xl")}>
+        <Trophy aria-hidden className="size-5 sm:size-7" /> the ranks
       </h2>
       <p className="mb-2 shrink-0 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
         {projects.length} degens on the board

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
 import { StageChrome } from "@/components/StageChrome";
 
 export const LEGAL_UPDATED = "2026-08-25";
@@ -7,11 +8,11 @@ export const LEGAL_UPDATED = "2026-08-25";
  *  are plain and binding — this is the page a payment dispute lands on. */
 export function LegalPage({
   title,
-  emoji,
+  icon: Icon,
   children,
 }: {
   title: string;
-  emoji: string;
+  icon: LucideIcon;
   children: React.ReactNode;
 }) {
   return (
@@ -20,7 +21,7 @@ export function LegalPage({
       <main className="page-shell">
       <div className="content-read pb-20 pt-24">
       <h1 className="mt-6 flex items-center gap-3 text-4xl font-black uppercase tracking-tighter">
-        <span aria-hidden>{emoji}</span> {title}
+        <Icon aria-hidden className="size-8" /> {title}
       </h1>
       <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
         last updated {LEGAL_UPDATED}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Share2 } from "lucide-react";
+import { Banknote, Hand, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { GiftBar } from "@/components/GiftBar";
@@ -11,7 +11,7 @@ import type { RankedProject } from "@/lib/types";
 
 /**
  * The feed's action row, verbatim, for the details page bottom:
- * [PUMP IT 💸] [🫳 choke] [share] — pump opens the real gift panel, choke
+ * [pump it] [choke] [share] — pump opens the real gift panel, choke
  * runs the captcha → confirm → visit → reload toll.
  *
  * Declined users get the share button only — pump/choke/gift are money
@@ -61,16 +61,14 @@ export function DetailsActions({ project }: { project: RankedProject }) {
           onClick={() => setGiftOpen(true)}
           className="pump-pulse h-13 flex-1 rounded-full px-6 text-base font-black uppercase tracking-tight"
         >
-          pump it 💸
+          <Banknote aria-hidden className="size-4" /> pump it
         </Button>
         <button
           onClick={() => setChokeOpen(true)}
           className="glass flex w-16 flex-col items-center justify-center gap-0.5 rounded-2xl border-2 border-hot/60 bg-hot/15 transition-transform duration-75 active:scale-90"
           aria-label={`choke ${project.name} — push its price down`}
         >
-          <span className="text-2xl leading-none" aria-hidden>
-            ✊
-          </span>
+          <Hand aria-hidden className="size-5 text-hot" />
           <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">
             choke
           </span>

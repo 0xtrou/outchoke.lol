@@ -7,6 +7,7 @@
 
 import { rpc, rest, supabaseEnabled } from "./supabase";
 import { MAX_PROJECTS } from "./seed";
+import { projectIconKey, type ProjectIconKey } from "./icons";
 import { ipHash } from "./ratelimit";
 import type { LiveEvent, RankedProject } from "./types";
 
@@ -49,7 +50,7 @@ function toRanked(r: BoardRow): RankedProject {
     name: r.name,
     domain: r.domain,
     tagline: r.tagline,
-    emoji: r.emoji,
+    icon: projectIconKey(r.emoji),
     house: r.house || undefined,
     createdAt: Number(r.created_epoch),
     usdCents,
@@ -101,7 +102,7 @@ export interface SubmitInput {
   id: string;
   name: string;
   tagline?: string;
-  emoji?: string;
+  icon?: ProjectIconKey;
 }
 
 export const store = {
@@ -323,7 +324,7 @@ export const store = {
       p_name: input.name,
       p_domain: input.id,
       p_tagline: input.tagline ?? "",
-      p_emoji: input.emoji || "✊",
+      p_emoji: input.icon || "package",
       p_max: MAX_PROJECTS,
     });
     return out;

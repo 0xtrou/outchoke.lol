@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Mountain } from "lucide-react";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal";
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <LegalPage title="About" emoji="🏔️">
+    <LegalPage title="About" icon={Mountain}>
       <h2>What this is</h2>
       <p>
         OUTCHOKE.LOL is a live leaderboard that ranks websites ending in{" "}

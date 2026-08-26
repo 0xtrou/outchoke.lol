@@ -1,4 +1,5 @@
 import { TIERS } from "./tiers";
+import type { IconToken } from "./icons";
 import type { LiveEvent } from "./types";
 
 /** Votes/chokes always; link+pump+search metrics add energy. Plain views stay
@@ -17,6 +18,7 @@ export interface TickerEntryLike {
   rid?: number;
   receiptKind?: "vote" | "choke";
   ts?: number;
+  icon?: IconToken;
 }
 
 /** Single source of truth for ticker copy, shared by the worker (live)
@@ -30,7 +32,7 @@ export function tickerEntryFrom(
     const cents = e.amountCents ?? 0;
     return {
       id: e.id,
-      text: `${tier?.emoji ?? "💸"} ${e.donor ?? e.name ?? "anon"} dropped ${tier?.label ?? "PUMP"} $${(
+      text: `${e.donor ?? e.name ?? "anon"} dropped ${tier?.label ?? "PUMP"} $${(
         cents / 100
       ).toLocaleString("en-US")} on ${nameOf(e.projectId ?? "")}`,
       hot: cents >= 2500,
@@ -38,36 +40,39 @@ export function tickerEntryFrom(
       rid: e.rid,
       receiptKind: e.receiptKind,
       ts: e.ts,
+      icon: (tier?.key ?? "spice") as IconToken,
     };
   }
   if (e.type === "metric" && e.metricKind === "search") {
     return {
       id: e.id,
-      text: `🔍 someone searched their way to ${nameOf(e.projectId ?? "")}`,
+      text: `someone searched their way to ${nameOf(e.projectId ?? "")}`,
       hot: false,
       projectId: e.projectId ?? "",
+      icon: "spark",
     };
   }
   if (e.type === "metric" && (e.metricKind === "link" || e.metricKind === "pump")) {
-    const icon = e.metricKind === "link" ? "🔗" : "⚡";
     const verb = e.metricKind === "link" ? "clicked through to" : "is lining up a pump on";
     return {
       id: e.id,
-      text: `${icon} someone ${verb} ${nameOf(e.projectId ?? "")}`,
+      text: `someone ${verb} ${nameOf(e.projectId ?? "")}`,
       hot: false,
       projectId: e.projectId ?? "",
+      icon: "spark",
     };
   }
   if (e.type === "clicks") {
     const n = e.n ?? 1;
     return {
       id: e.id,
-      text: `✊ ${n} ${n === 1 ? "choke" : "chokes"} on ${nameOf(e.projectId ?? "")}`,
+      text: `${n} ${n === 1 ? "choke" : "chokes"} on ${nameOf(e.projectId ?? "")}`,
       hot: false,
       projectId: e.projectId ?? "",
       rid: e.rid,
       receiptKind: e.receiptKind,
       ts: e.ts,
+      icon: "choke",
     };
   }
   return null;

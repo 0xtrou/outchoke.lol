@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Banknote, ChevronLeft, ChevronRight, Hand } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimeStamp, receiptHref } from "@/lib/time";
+import { RankBadge } from "@/components/RankBadge";
 
 interface DonorRow {
   rank: number;
@@ -30,8 +31,6 @@ interface HistoryRow {
   msg?: string;
   twHandle?: string;
 }
-
-const MEDALS: Record<number, string> = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 function WhenCell({ kind, ts, rid }: { kind: "vote" | "choke"; ts: number; rid?: number }) {
   const href = receiptHref(kind, rid);
@@ -125,7 +124,10 @@ function HistoryTable({ projectId }: { projectId: string }) {
               return r.kind === "choke" ? (
                 <tr key={`c-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
                   <td className="truncate px-3 py-2.5 font-bold">
-                    <span className="text-hot">🫳 {r.twHandle ? `@${r.twHandle}` : "anon"}</span>{" "}
+                    <span className="inline-flex items-center gap-1 text-hot">
+                      <Hand aria-hidden className="size-3.5" />
+                      {r.twHandle ? `@${r.twHandle}` : "anon"}
+                    </span>{" "}
                     <span className="text-muted-foreground">choked it</span>
                   </td>
                   <td className="hidden px-3 py-2 text-center text-muted-foreground sm:table-cell">—</td>
@@ -137,7 +139,7 @@ function HistoryTable({ projectId }: { projectId: string }) {
               ) : (
                 <tr key={`v-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
                   <td className="truncate px-3 py-2.5 font-bold">
-                    <span className="text-primary">💸</span>{" "}
+                    <Banknote aria-hidden className="inline size-3.5 text-primary" />{" "}
                     {r.dkey ? (
                       <Link href={`/u/${r.dkey}`} className="hover:text-primary">
                         {r.handle || r.donor || "anon"}
@@ -216,8 +218,8 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
           <tbody>
             {data.rows.map((r) => (
               <tr key={r.dkey} className="border-t border-border/40">
-                <td className="px-3 py-2.5 font-black tabular-nums">
-                  {MEDALS[r.rank] ?? r.rank}
+                <td className="px-3 py-2.5">
+                  <RankBadge rank={r.rank} />
                 </td>
                 <td className="truncate px-3 py-2.5 font-bold">
                   <Link href={`/u/${r.dkey}`} className="hover:text-primary">

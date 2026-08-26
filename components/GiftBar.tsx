@@ -11,6 +11,7 @@ import { MessageField } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
 import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
+import { ProjectGlyph, TierGlyph } from "@/components/IconGlyph";
 import type { Project, TierKey } from "@/lib/types";
 import { blip, buzz } from "@/lib/sfx";
 import { WHALE_WORD } from "@/lib/tiers";
@@ -64,11 +65,11 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
     if (!project || loading) return;
     if (whaleGate && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
     if (!message.trim()) {
-      toast.error("drop a message first 💬");
+      toast.error("drop a message first");
       return;
     }
     if (!rating) {
-      toast.error("tap some stars first ⭐");
+      toast.error("tap some stars first");
       return;
     }
     setLoading(true);
@@ -123,7 +124,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         <SheetHeader className="space-y-1 pb-0 text-left">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">pump the wave</p>
           <SheetTitle className="flex items-center gap-2.5 pt-0.5 text-2xl font-black uppercase tracking-tighter max-sm:text-xl">
-            <span className="text-[1.7rem] leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">{project?.emoji ?? "✊"}</span>
+            {project ? <ProjectGlyph icon={project.icon} aria-hidden className="size-7 shrink-0 text-primary" /> : null}
             <span className="text-primary">{project?.name ?? "it"}</span>
           </SheetTitle>
         </SheetHeader>
@@ -153,12 +154,11 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                       <Check className="size-2.5" strokeWidth={4} />
                     </span>
                   )}
-                  <span
-                    className="text-[26px] leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-110"
+                  <TierGlyph
+                    tier={t.key}
                     aria-hidden
-                  >
-                    {t.emoji}
-                  </span>
+                    className="size-6 transition-transform duration-200 group-hover:scale-110"
+                  />
                   <span className="text-base font-black tabular-nums leading-none">${t.amount}</span>
                   <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</span>
                 </button>
@@ -250,7 +250,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               value={message}
               onChange={setMessage}
               label="drop ur message (required — hits the receipt)"
-              placeholder="say something legendary 🗣️"
+              placeholder="say something legendary"
             />
           </div>
 
@@ -281,7 +281,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               <Loader2 className="size-5 animate-spin" />
             ) : (
               <>
-                send {tier.emoji} ${tier.amount} {tier.label} →
+                <TierGlyph tier={tier.key} aria-hidden className="size-4" /> send ${tier.amount} {tier.label} →
               </>
             )}
           </Button>

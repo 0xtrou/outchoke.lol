@@ -1,6 +1,5 @@
+import { Crown, Medal, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const MEDALS = ["🥇", "🥈", "🥉"];
 
 export const COURT_TITLES = ["the king", "the queen", "the fool"];
 
@@ -16,6 +15,7 @@ const RANK_STYLES = [
  */
 export function RankBadge({ rank, house }: { rank: number; house?: boolean }) {
   const podium = rank >= 1 && rank <= 3;
+  const Icon = rank === 1 ? Crown : rank === 2 ? Trophy : Medal;
   return (
     <span
       className={cn(
@@ -23,9 +23,7 @@ export function RankBadge({ rank, house }: { rank: number; house?: boolean }) {
         podium ? cn("medal", RANK_STYLES[rank - 1]) : "border-border/60"
       )}
     >
-      <span aria-hidden className={cn(podium && "drop-shadow-sm", rank === 1 && "medal-crown")}>
-        {MEDALS[rank - 1] ?? ""}
-      </span>
+      {podium ? <Icon aria-hidden className={cn("size-3.5", rank === 1 && "medal-crown")} /> : null}
       #{rank}
       {podium && (
         <span className="font-serif text-[13px] font-bold normal-case italic tracking-normal opacity-90">

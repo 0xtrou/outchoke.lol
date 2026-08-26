@@ -122,7 +122,7 @@ export function App({
     if (p) {
       const usd = (p.usdCents / 100).toLocaleString("en-US");
       const desc = `${p.name} (${p.domain}) is #${p.rank} on the internet's leaderboard with $${usd} pumped. watch the market move.`;
-      document.title = `${p.emoji} ${p.name} — #${p.rank} · $${usd} pumped`;
+      document.title = `${p.name} — #${p.rank} · $${usd} pumped`;
       setMeta('meta[name="description"]', "content", desc);
       setMeta('link[rel="canonical"]', "href", `${base}/p/${p.id}`);
       setMeta('meta[property="og:url"]', "content", `${base}/p/${p.id}`);
@@ -276,10 +276,10 @@ export function App({
   // through the captcha'd /api/choke flow.
   const handleSpark = useCallback((p: RankedProject, x: number, y: number, doubleTap: boolean) => {
     if (doubleTap) {
-      fxRef.current?.burstAt(x, y, ["❤️", "❤️", "🔥"], 7, 30);
+      fxRef.current?.burstAt(x, y, ["heart", "heart", "fire"], 7, 30);
       buzz(20);
     } else {
-      fxRef.current?.burstAt(x, y, ["✊"], 2, 22);
+      fxRef.current?.burstAt(x, y, ["choke"], 2, 22);
     }
   }, []);
 

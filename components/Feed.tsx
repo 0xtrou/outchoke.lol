@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, Hand, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProjectSlide } from "@/components/ProjectSlide";
 import type { RankedProject } from "@/lib/types";
@@ -337,9 +337,7 @@ export function Feed({
       ))}
 
       <section className="flex h-[100dvh] snap-start snap-always flex-col items-center justify-center gap-4 px-6 pb-32 text-center">
-        <div className="text-[clamp(4rem,16vw,7rem)] leading-none" aria-hidden>
-          🏕️
-        </div>
+        <Hand aria-hidden className="size-16 text-primary sm:size-24" />
         <h2 className="text-3xl font-black uppercase tracking-tighter sm:text-4xl">
           ur site not on the board?
         </h2>

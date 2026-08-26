@@ -285,8 +285,8 @@ html:not(.dark) .pump-pulse {
   position: absolute;
   top: var(--y);
   left: var(--x);
-  font-size: var(--size);
-  line-height: 1;
+  width: var(--size);
+  height: var(--size);
   pointer-events: none;
   will-change: transform, opacity;
   filter: drop-shadow(0 0 12px color-mix(in oklab, var(--primary) 35%, transparent));
@@ -364,7 +364,8 @@ html:not(.dark) .pump-pulse {
   position: fixed;
   top: 38%;
   left: 50%;
-  font-size: min(26vw, 180px);
+  width: min(26vw, 180px);
+  height: min(26vw, 180px);
   pointer-events: none;
   will-change: transform;
   animation: whale-pass 3.4s ease-in-out forwards;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TriangleAlert } from "lucide-react";
 import { LegalPage } from "@/components/legal";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function DisclaimerPage() {
   return (
-    <LegalPage title="Disclaimer" emoji="⚠️">
+    <LegalPage title="Disclaimer" icon={TriangleAlert}>
       <h2>This is an experiment</h2>
       <p>
         OUTCHOKE.LOL is a novelty internet experiment built for entertainment. It is a

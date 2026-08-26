@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Skull } from "lucide-react";
+import { DoorOpen, Hand, Hourglass, Loader2, Lock, RotateCcw, Skull } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,10 +42,10 @@ type Stage = "auth" | "quiz" | "confirm" | "sending";
 
 const CONSEQUENCES = (
   <ul className="space-y-1.5 rounded-2xl border border-border/60 p-4 text-[11px] font-bold text-muted-foreground">
-    <li>✊ their $/choke drops — the candles bleed</li>
-    <li>🚪 you get escorted to their site (they get the visit — win win)</li>
-    <li>🔄 board updates live. no reload needed</li>
-    <li>⏳ 30s cooldown before your next choke, same IP</li>
+    <li className="flex items-start gap-1.5"><Hand aria-hidden className="mt-0.5 size-3 shrink-0" /> their $/choke drops — the candles bleed</li>
+    <li className="flex items-start gap-1.5"><DoorOpen aria-hidden className="mt-0.5 size-3 shrink-0" /> you get escorted to their site (they get the visit — win win)</li>
+    <li className="flex items-start gap-1.5"><RotateCcw aria-hidden className="mt-0.5 size-3 shrink-0" /> board updates live. no reload needed</li>
+    <li className="flex items-start gap-1.5"><Hourglass aria-hidden className="mt-0.5 size-3 shrink-0" /> 30s cooldown before your next choke, same IP</li>
   </ul>
 );
 
@@ -122,11 +122,11 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   function choke() {
     if (!proof || stage !== "confirm") return;
     if (!msg.trim()) {
-      toast.error("drop a message first 💬");
+      toast.error("drop a message first");
       return;
     }
     if (!rating) {
-      toast.error("tap some stars first ⭐");
+      toast.error("tap some stars first");
       return;
     }
     setStage("sending");
@@ -175,7 +175,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           <div className="mt-2 space-y-3">
             <div className="rounded-2xl border border-border/60 p-4 text-center">
               <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                🔒 chokes need receipts now
+                chokes need receipts now
               </p>
               <p className="mt-1.5 text-xs font-bold leading-relaxed">
                 sign in with x to throw hands. ur @handle rides the receipt —
@@ -189,13 +189,13 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               onClick={() => onOpenChange(false)}
               className="h-11 w-full rounded-2xl font-black uppercase"
             >
-              nvm 🏳️
+              nvm
             </Button>
           </div>
         ) : stage !== "confirm" ? (
           <div className="mt-2 rounded-2xl border border-border/60 p-4">
             <p className="text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              🤖 prove you have hands
+              prove you have hands
             </p>
             {!quiz ? (
               <div className="flex h-20 items-center justify-center">
@@ -226,7 +226,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
                 </div>
                 {wrong && (
                   <p className="mt-3 text-center text-[10px] font-black uppercase tracking-widest text-hot">
-                    wrong. hands checked. new riddle. 💀
+                    wrong. hands checked. new riddle.
                   </p>
                 )}
               </>
@@ -241,7 +241,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               value={msg}
               onChange={setMsg}
               label="drop ur message (required — hits the receipt)"
-              placeholder="why u choking them 👀"
+              placeholder="why u choking them"
             />
             <div className="flex gap-2">
               <Button
@@ -250,14 +250,14 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
                 onClick={() => onOpenChange(false)}
                 className="h-12 flex-1 rounded-2xl font-black uppercase"
               >
-                nvm 🏳️
+                nvm
               </Button>
               <Button
                 onClick={choke}
                 disabled={busy || !msg.trim() || !rating}
                 className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground disabled:opacity-50"
               >
-                {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it ✊"}
+                {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it"}
               </Button>
             </div>
             {me?.handle && (
@@ -268,14 +268,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           </div>
         )}
 
-        {stage === "quiz" && (
-          <ul className="mt-1 space-y-1 text-[11px] font-bold text-muted-foreground">
-            <li>✊ their $/choke drops — the candles bleed</li>
-            <li>🚪 you get escorted to their site (they get the visit — win win)</li>
-            <li>🔄 board updates live. no reload needed</li>
-            <li>⏳ 30s cooldown before your next choke, same IP</li>
-          </ul>
-        )}
+        {stage === "quiz" && <div className="mt-1">{CONSEQUENCES}</div>}
       </DialogContent>
     </Dialog>
   );

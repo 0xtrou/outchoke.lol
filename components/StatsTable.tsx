@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import type { RankedProject } from "@/lib/types";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,9 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
               <th className="px-3 py-2.5 text-right font-black">usd</th>
               <th className="px-3 py-2.5 text-right font-black">pumps</th>
               <th className="px-3 py-2.5 text-right font-black">chokes</th>
-              <th className="px-3 py-2.5 text-right font-black">👁 views</th>
+              <th className="px-3 py-2.5 text-right font-black">
+                <span className="inline-flex items-center gap-1"><Eye aria-hidden className="size-3" /> views</span>
+              </th>
               <th className="px-3 py-2.5 text-right font-black">eng</th>
               <th className="px-3 py-2.5 text-right font-black">$/choke</th>
             </tr>
@@ -44,10 +46,9 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
                   >
                     <Logo
                       projectId={p.id}
-                      emoji={p.emoji}
+                      icon={p.icon}
                       alt={`${p.name} logo`}
                       className="h-5 w-5"
-                      emojiClassName="text-sm leading-none"
                     />{" "}
                     {p.name}
                   </Link>

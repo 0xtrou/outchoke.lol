@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StageChrome } from "@/components/StageChrome";
+import { TierGlyph } from "@/components/IconGlyph";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
-import { TIERS } from "@/lib/tiers";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
 import { receiptHref } from "@/lib/receipts";
+import type { TierKey } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -63,11 +64,10 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
         <table className="w-full text-left text-sm">
           <tbody>
             {donations.map((d, i) => {
-              const tier = TIERS.find((t) => t.key === d.tier);
               const receipt = receiptHref("vote", d.rid);
               return (
                 <tr key={d.rid ?? `${d.projectId}-${d.ts}-${i}`} className="border-b border-border/40 last:border-0">
-                  <td className="px-3 py-2.5 text-lg">{tier?.emoji ?? "💸"}</td>
+                  <td className="px-3 py-2.5"><TierGlyph tier={(d.tier as TierKey) || "spice"} aria-hidden className="size-4" /></td>
                   <td className="px-3 py-2.5 font-bold">
                     <Link href={`/p/${d.projectId}`} className="hover:text-primary">
                       {d.projectId}

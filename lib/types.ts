@@ -1,8 +1,10 @@
+import type { IconToken, ProjectIconKey } from "./icons";
+
 export type TierKey = "spice" | "fire" | "ice" | "moon" | "king" | "whale";
 
 export interface Tier {
   key: TierKey;
-  emoji: string;
+  icon: IconToken;
   label: string;
   amount: number; // whole USD
 }
@@ -12,7 +14,7 @@ export interface Project {
   name: string;
   domain: string; // e.g. "outbit.lol" (no scheme)
   tagline: string;
-  emoji: string;
+  icon: ProjectIconKey;
   createdAt: number;
   house?: boolean; // outchoke.lol itself
 }

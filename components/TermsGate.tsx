@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Check, Lock, ScrollText, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const TERMS_VERSION = "2026-08-25";
@@ -66,9 +67,7 @@ export function TermsGate() {
     >
       <div className="glass w-full max-w-md rounded-3xl border border-border/60 p-6 shadow-2xl">
         <div className="text-center">
-          <div className="text-5xl" aria-hidden>
-            ⚠️
-          </div>
+          <TriangleAlert aria-hidden className="mx-auto size-12 text-hot" />
           <h2 className="mt-2 text-xl font-black uppercase tracking-tighter">
             before u enter the arena
           </h2>
@@ -84,7 +83,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              📜 terms — pumps are donations. final. no refunds.
+              <ScrollText aria-hidden className="inline size-3.5" /> terms — pumps are donations. final. no refunds.
               <span aria-hidden>↗</span>
             </Link>
           </li>
@@ -94,7 +93,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              🔒 privacy — what we store (almost nothing)
+              <Lock aria-hidden className="inline size-3.5" /> privacy — what we store (almost nothing)
               <span aria-hidden>↗</span>
             </Link>
           </li>
@@ -104,7 +103,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              ⚠️ disclaimer — experiment, not trading, charts are toys
+              <TriangleAlert aria-hidden className="inline size-3.5" /> disclaimer — experiment, not trading, charts are toys
               <span aria-hidden>↗</span>
             </Link>
           </li>
@@ -121,7 +120,7 @@ export function TermsGate() {
             }`}
             aria-hidden
           >
-            {checked ? "✓" : ""}
+            {checked ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : ""}
           </span>
           i read + accept the terms of service, privacy policy &amp; disclaimer in
           full. i confirm i am 18 or older and legally eligible to use this
@@ -136,7 +135,7 @@ export function TermsGate() {
           disabled={!checked}
           className="mt-4 h-12 w-full rounded-2xl text-base font-black uppercase"
         >
-          enter the arena ✊
+          enter the arena
         </Button>
 
         <button

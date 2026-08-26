@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import { AtSign, Check, Link2, MessageCircle, MessagesSquare, Send, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import type { RankedProject } from "@/lib/types";
 
@@ -11,7 +13,7 @@ interface ShareSheetProps {
 
 function shareText(project: RankedProject): string {
   const usd = (project.usdCents / 100).toLocaleString("en-US");
-  return `${project.emoji} ${project.name} is #${project.rank} on OUTCHOKE.LOL with $${usd} pumped — the internet's leaderboard. money talks, the rest walks.`;
+  return `${project.name} is #${project.rank} on OUTCHOKE.LOL with $${usd} pumped — the internet's leaderboard. money talks, the rest walks.`;
 }
 
 function shareUrl(project: RankedProject): string {
@@ -25,25 +27,25 @@ export function ShareSheet({ project, onClose }: ShareSheetProps) {
   const url = shareUrl(project);
   const enc = encodeURIComponent;
 
-  const targets: Array<{ label: string; emoji: string; href?: string; action?: () => void }> = [
+  const targets: Array<{ label: string; Icon: LucideIcon; href?: string; action?: () => void }> = [
     {
       label: "X",
-      emoji: "𝕏",
+      Icon: AtSign,
       href: `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`,
     },
     {
       label: "Telegram",
-      emoji: "✈️",
+      Icon: Send,
       href: `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}`,
     },
     {
       label: "WhatsApp",
-      emoji: "💬",
+      Icon: MessageCircle,
       href: `https://wa.me/?text=${enc(`${text} ${url}`)}`,
     },
     {
       label: "Reddit",
-      emoji: "👽",
+      Icon: MessagesSquare,
       href: `https://www.reddit.com/submit?url=${enc(url)}&title=${enc(text)}`,
     },
   ];
@@ -82,22 +84,20 @@ export function ShareSheet({ project, onClose }: ShareSheetProps) {
         onClick={(e) => e.stopPropagation()}
       >
         <p className="mb-3 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          shill {project.emoji} {project.name} — #{project.rank}
+          shill {project.name} — #{project.rank}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {targets.map((t) => (
+          {targets.map(({ label, Icon, href }) => (
             <a
-              key={t.label}
-              href={t.href}
+              key={label}
+              href={href}
               target="_blank"
               rel="noopener"
               className="flex size-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border/60 bg-card/60 transition-transform active:scale-90"
-              aria-label={`share to ${t.label}`}
+              aria-label={`share to ${label}`}
             >
-              <span className="text-2xl leading-none" aria-hidden>
-                {t.emoji}
-              </span>
-              <span className="text-[9px] font-black uppercase tracking-wider">{t.label}</span>
+              <Icon className="size-6" aria-hidden />
+              <span className="text-[9px] font-black uppercase tracking-wider">{label}</span>
             </a>
           ))}
           <button
@@ -105,9 +105,11 @@ export function ShareSheet({ project, onClose }: ShareSheetProps) {
             className="flex size-16 flex-col items-center justify-center gap-1 rounded-2xl border border-border/60 bg-card/60 transition-transform active:scale-90"
             aria-label="copy link"
           >
-            <span className="text-2xl leading-none" aria-hidden>
-              {copied ? "✅" : "🔗"}
-            </span>
+            {copied ? (
+              <Check className="size-6 text-primary" aria-hidden />
+            ) : (
+              <Link2 className="size-6" aria-hidden />
+            )}
             <span className="text-[9px] font-black uppercase tracking-wider">
               {copied ? "copied" : "copy"}
             </span>
@@ -118,9 +120,7 @@ export function ShareSheet({ project, onClose }: ShareSheetProps) {
               className="flex size-16 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-primary/50 bg-primary/10 transition-transform active:scale-90"
               aria-label="more share options"
             >
-              <span className="text-2xl leading-none" aria-hidden>
-                📤
-              </span>
+              <Share2 className="size-6" aria-hidden />
               <span className="text-[9px] font-black uppercase tracking-wider">more</span>
             </button>
           )}

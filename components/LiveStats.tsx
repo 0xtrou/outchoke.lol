@@ -4,9 +4,9 @@ import { Banknote, Eye, Gauge, Hand, Link2, Rocket, Search } from "lucide-react"
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TIERS } from "@/lib/tiers";
+import { TierGlyph } from "@/components/IconGlyph";
 import { CountUp } from "@/components/CountUp";
-import type { RankedProject } from "@/lib/types";
+import type { RankedProject, TierKey } from "@/lib/types";
 import { TimeStamp, receiptHref } from "@/lib/time";
 
 interface LiveStatsProps {
@@ -84,9 +84,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
 
       {p.lastDonor && (
         <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-border/60 bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
-          <span className="text-sm leading-none">
-            {TIERS.find((t) => t.key === p.lastDonor?.tier)?.emoji ?? "💸"}
-          </span>
+          <TierGlyph tier={(p.lastDonor.tier as TierKey) || "spice"} aria-hidden className="size-3.5 shrink-0" />
           <span className="truncate text-muted-foreground">
             last pumper{" "}
             <span className="text-foreground">{p.lastDonor.display}</span> dropped{" "}

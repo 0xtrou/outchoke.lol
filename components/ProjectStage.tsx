@@ -11,9 +11,9 @@ import { TimeStamp, receiptHref } from "@/lib/time";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { Button } from "@/components/ui/button";
-import { TIERS } from "@/lib/tiers";
+import { TierGlyph } from "@/components/IconGlyph";
 import { cn } from "@/lib/utils";
-import type { RankedProject } from "@/lib/types";
+import type { RankedProject, TierKey } from "@/lib/types";
 
 const Candles = dynamic(() => import("@/components/Candles").then((m) => m.Candles), {
   ssr: false,
@@ -102,10 +102,10 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             <Link href={`/product/${project.id}/details`} className="shrink-0" aria-label={`${project.name} details`}>
               <Logo
                 projectId={project.id}
-                emoji={project.emoji}
+                icon={project.icon}
                 alt={`${project.name} logo`}
                 className="size-14"
-                emojiClassName="text-5xl"
+                iconClassName="text-5xl"
               />
             </Link>
             <div className="flex min-w-0 flex-1 flex-col">
@@ -159,9 +159,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
           {/* last pumper — in flow, between the stats tiles and the chart */}
           {project.lastDonor && (
             <div className="mx-3 mt-2 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
-              <span className="text-sm leading-none">
-                {TIERS.find((t) => t.key === project.lastDonor?.tier)?.emoji ?? "💸"}
-              </span>
+              <TierGlyph tier={(project.lastDonor.tier as TierKey) || "spice"} aria-hidden className="size-3.5 shrink-0" />
               <span className="truncate text-muted-foreground">
                 last pumper <span className="text-foreground">{project.lastDonor.display}</span> dropped $
                 {((project.lastDonor.amountCents ?? 0) / 100).toLocaleString("en-US")}
@@ -191,12 +189,12 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 yHeadroom={3}
                 tfs={TFS}
                 onTfChange={setTf}
-                title={`${project.emoji} ${project.name}`}
+                title={project.name}
                 value={`$${(usd / Math.max(project.clicks, 1)).toFixed(2)}`}
               />
             ) : (
               <div className="flex h-full items-center justify-center text-[9px] font-black uppercase tracking-widest text-muted-foreground">
-                scroll to me for the chart 📈
+                scroll to me for the chart
               </div>
             )}
           </div>
@@ -230,7 +228,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               className="pump-pulse flex size-14 items-center justify-center rounded-full border-2 border-primary bg-primary p-0 text-2xl text-black hover:bg-primary/90 max-sm:size-12"
               aria-label={`pump ${project.name} with usd`}
             >
-              💸
+              <Banknote aria-hidden className="size-6" />
             </Button>
             <span className="text-[10px] font-black tabular-nums text-foreground/90 drop-shadow-md">{fmt(project.votes)}</span>
           </div>

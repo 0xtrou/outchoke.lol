@@ -10,6 +10,8 @@ import {
   useState,
 } from "react";
 import { TIER_FX, MAX_PARTICLES } from "@/lib/fx";
+import { IconGlyph } from "@/components/IconGlyph";
+import type { IconToken } from "@/lib/icons";
 import type { TierKey } from "@/lib/types";
 
 // NOTE: no Web Worker here, deliberately. Particles are DOM nodes animated
@@ -20,7 +22,7 @@ import type { TierKey } from "@/lib/types";
 
 interface Particle {
   id: number;
-  emoji: string;
+  icon: IconToken;
   x: string; // %
   y: string; // %
   size: number;
@@ -34,7 +36,7 @@ interface Particle {
 
 export interface EffectsHandle {
   gift: (tier: TierKey, x?: number) => void;
-  burstAt: (x: number, y: number, emojis: string[], count?: number, size?: number) => void;
+  burstAt: (x: number, y: number, icons: IconToken[], count?: number, size?: number) => void;
   whale: () => void;
   banner: (text: string) => void;
 }
@@ -149,7 +151,7 @@ export const EffectsLayer = forwardRef<EffectsHandle>(function EffectsLayer(_, r
       const cx = x ?? rnd(20, 80);
       for (let i = 0; i < fx.particles; i++) {
         spawn({
-          emoji: pick(fx.emojis),
+          icon: pick(fx.icons),
           x: `${Math.min(96, Math.max(4, cx + rnd(-22, 22)))}%`,
           y: `${rnd(78, 92)}%`,
           size: rnd(fx.size[0], fx.size[1]),
@@ -165,7 +167,7 @@ export const EffectsLayer = forwardRef<EffectsHandle>(function EffectsLayer(_, r
         for (let i = 0; i < fx.rain; i++) {
           later(() => {
             spawn({
-              emoji: pick(["✨", "💛", "🫧", "💎"]),
+              icon: pick(["spark", "heart", "ice"]),
               x: `${rnd(0, 100)}%`,
               y: "0%",
               size: rnd(16, 34),
@@ -190,10 +192,10 @@ export const EffectsLayer = forwardRef<EffectsHandle>(function EffectsLayer(_, r
   );
 
   const burstAt = useCallback(
-    (x: number, y: number, emojis: string[], count = 6, size = 26) => {
+    (x: number, y: number, icons: IconToken[], count = 6, size = 26) => {
       for (let i = 0; i < count; i++) {
         spawn({
-          emoji: pick(emojis),
+          icon: pick(icons),
           x: `${x}%`,
           y: `${y}%`,
           size: rnd(size * 0.7, size * 1.3),
@@ -250,10 +252,10 @@ export const EffectsLayer = forwardRef<EffectsHandle>(function EffectsLayer(_, r
               } as React.CSSProperties
             }
           >
-            {p.emoji}
+            <IconGlyph icon={p.icon} className="size-full" strokeWidth={1.8} />
           </span>
         ))}
-        {whaling && <span className="whale-fly">🐋</span>}
+        {whaling && <IconGlyph icon="whale" className="whale-fly" strokeWidth={1.8} />}
       </div>
       {flashOn && <div className="flash" aria-hidden />}
       {bannerText && (

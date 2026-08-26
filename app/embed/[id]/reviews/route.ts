@@ -58,11 +58,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const pageHref = (n: number) => `?page=${n}&per=${per}${light ? "&theme=light" : ""}`;
 
   // Real user rating only — unrated receipts render no stars at all.
+  const starPath =
+    '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>';
   const stars = (rating?: number) => {
     const n = Math.round(Number(rating ?? 0));
     if (n < 1 || n > 5) return "";
     let out = `<span class="stars" aria-label="rated ${n} out of 5">`;
-    for (let i = 1; i <= 5; i++) out += `<span class="st ${i <= n ? "on" : "off"}">★</span>`;
+    for (let i = 1; i <= 5; i++)
+      out += `<span class="st ${i <= n ? "on" : "off"}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${starPath}</svg></span>`;
     return out + "</span>";
   };
 
@@ -87,7 +90,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     </div>
     <blockquote>&ldquo;${esc(msg)}&rdquo;</blockquote>
     <div class="foot">
-      <span class="pill ${isPump ? "pump" : "choke"}"><i>✓</i> ${pill}</span>
+      <span class="pill ${isPump ? "pump" : "choke"}"><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> ${pill}</span>
       ${href ? '<span class="more">read receipt ↗</span>' : ""}
     </div>`;
       return href
@@ -178,12 +181,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   .who { font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .when { font-size:10px; font-weight:700; color:var(--mut); }
   .stars { display:flex; gap:1px; font-size:12px; line-height:1; flex:none; }
+  .st { display:inline-flex; } .st svg { width:11px; height:11px; }
   .st.on { color:${light ? "#b45309" : "#fbbf24"}; } .st.off { color:var(--starOff); }
   blockquote { font-size:13.5px; font-weight:600; line-height:1.5; color:var(--quote); flex:1; }
   .foot { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .pill { display:inline-flex; align-items:center; gap:5px; font-size:9.5px; font-weight:900;
           letter-spacing:.09em; text-transform:uppercase; padding:5px 9px; border-radius:999px; }
-  .pill i { font-style:normal; font-size:10px; }
+  .pill svg.ck { width:10px; height:10px; }
   .pill.pump { color:${light ? "#3f6212" : "#d9f99d"}; background:rgba(132,204,22,${light ? ".10" : ".07"}); border:1px solid ${light ? "rgba(101,163,13,.35)" : "rgba(204,255,0,.25)"}; }
   .pill.choke { color:${light ? "#be185d" : "#ffb1cd"}; background:rgba(255,46,120,${light ? ".06" : ".08"}); border:1px solid rgba(255,46,120,${light ? ".30" : ".3"}); }
   .more { font-size:10px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--mut); }
@@ -214,7 +218,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 ${cards ? `<div class="grid">${cards}
 </div>` : `<p class="empty">no receipts yet — be the first</p>`}
 ${pager}
-<p class="brandfoot"><a href="${SITE_URL}/product/${encodeURIComponent(id)}/details" target="_blank" rel="noopener">live on outchoke.lol 🫳</a></p>
+<p class="brandfoot"><a href="${SITE_URL}/product/${encodeURIComponent(id)}/details" target="_blank" rel="noopener">live on outchoke.lol</a></p>
 <script>setTimeout(function(){location.reload()},20000)</script>
 </body>
 </html>`;

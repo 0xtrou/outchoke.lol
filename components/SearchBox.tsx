@@ -7,11 +7,13 @@ import { blip } from "@/lib/sfx";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
+import type { ProjectIconKey } from "@/lib/icons";
+
 interface SearchResult {
   id: string;
   name: string;
   domain: string;
-  emoji: string;
+  icon: ProjectIconKey;
   tagline: string;
   rank: number;
   usdCents: number;
@@ -158,10 +160,9 @@ export function SearchBox() {
             >
               <Logo
                 projectId={r.id}
-                emoji={r.emoji}
+                icon={r.icon}
                 alt={`${r.name} logo`}
                 className="h-8 w-8"
-                emojiClassName="text-xl leading-none"
               />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">

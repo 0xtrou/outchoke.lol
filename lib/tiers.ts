@@ -5,12 +5,12 @@ import type { Tier, TierKey } from "./types";
  * product (POLAR_PRODUCTS env). Order = gift-bar order.
  */
 export const TIERS: Tier[] = [
-  { key: "spice", emoji: "🌶️", label: "SPICE", amount: 1 },
-  { key: "fire", emoji: "🔥", label: "FIRE", amount: 3 },
-  { key: "ice", emoji: "💎", label: "ICE", amount: 10 },
-  { key: "moon", emoji: "🚀", label: "MOON", amount: 25 },
-  { key: "king", emoji: "👑", label: "KING", amount: 100 },
-  { key: "whale", emoji: "🐋", label: "WHALE", amount: 500 },
+  { key: "spice", icon: "spice", label: "SPICE", amount: 1 },
+  { key: "fire", icon: "fire", label: "FIRE", amount: 3 },
+  { key: "ice", icon: "ice", label: "ICE", amount: 10 },
+  { key: "moon", icon: "moon", label: "MOON", amount: 25 },
+  { key: "king", icon: "king", label: "KING", amount: 100 },
+  { key: "whale", icon: "whale", label: "WHALE", amount: 500 },
 ];
 
 export const MAX_TIER_AMOUNT = 500;

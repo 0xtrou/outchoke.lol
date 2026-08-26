@@ -49,7 +49,7 @@ export async function GET(req: Request) {
         id: p.id,
         name: p.name,
         domain: p.domain,
-        emoji: p.emoji,
+        icon: p.icon,
         tagline: p.tagline,
         rank: p.rank,
         usdCents: p.usdCents,

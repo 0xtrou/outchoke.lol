@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Hand, Share2 } from "lucide-react";
+import { Banknote, Hand, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
@@ -49,7 +49,7 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
           className="pump-pulse h-10 min-w-28 rounded-full border-2 border-primary bg-primary px-6 text-sm font-black uppercase tracking-tight text-black hover:bg-primary/90"
           aria-label={`pump ${project.name} with usd`}
         >
-          pump 💸
+          <Banknote aria-hidden className="size-4" /> pump
         </Button>
         <button
           onClick={() => setShareOpen(true)}

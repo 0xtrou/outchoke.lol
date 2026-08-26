@@ -42,7 +42,7 @@ export async function generateMetadata({
   if (!p) return { title: "not on the board" };
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   return {
-    title: `${p.emoji} ${p.name} — #${p.rank} · $${usd} pumped`,
+    title: `${p.name} — #${p.rank} · ${usd} pumped`,
     description: `watch ${p.name}'s pump on the OUTCHOKE.LOL feed — live candles, live effects, live ranks.`,
     alternates: { canonical: `/p/${p.id}` },
     openGraph: {

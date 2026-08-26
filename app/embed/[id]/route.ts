@@ -8,7 +8,15 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+const MEDAL_PATHS = [
+  '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.735H5.81a1 1 0 0 1-.957-.735L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+  '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
+];
+const MEDAL_SVG = (rank: number, stroke: string) =>
+  `<svg x="372" y="19" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${
+    MEDAL_PATHS[Math.min(Math.max(rank, 1), 3) - 1]
+  }</svg>`;
 const COURT_TITLES = ["the king", "the queen", "the fool"];
 
 /**
@@ -156,7 +164,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const podium = p.rank >= 1 && p.rank <= 3;
   const t = podium ? theme.rankThemes[p.rank - 1] : theme.plebTheme;
-  const medal = podium ? MEDALS[p.rank - 1] : "🏅";
   const title = podium ? COURT_TITLES[p.rank - 1] : "the wave";
   const mono = esc(p.name.charAt(0).toUpperCase());
 
@@ -181,7 +188,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   <!-- rank pill -->
   <rect x="358" y="14" width="88" height="34" rx="17" fill="${t.fill}" stroke="${t.stroke}" stroke-opacity="0.55"${t.glow ? ` style="filter: drop-shadow(0 0 6px ${t.glow})"` : ""}/>
-  <text x="376" y="32" font-size="13">${medal}</text>
+  ${MEDAL_SVG(podium ? p.rank : 0, t.stroke)}
   <text x="394" y="31" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="${t.text}">#${p.rank}</text>
   <text x="402" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="${t.text}" fill-opacity="0.85">${esc(title)}</text>
 
@@ -189,7 +196,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   <text x="16" y="78"${theme.usdGlowAttr} font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="${theme.usdFill}" letter-spacing="-0.02em">${esc(usd)}</text>
 
   <!-- stat strip -->
-  <text x="446" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="${theme.statText}">🚀 ${p.votes.toLocaleString("en-US")} · 🫳 ${p.clicks.toLocaleString("en-US")} · 👁 ${views.toLocaleString("en-US")} · 🔍 ${(p.searches ?? 0).toLocaleString("en-US")} · 🫱 ${score.toLocaleString("en-US")}</text>
+  <text x="446" y="77" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="${theme.statText}">${p.votes.toLocaleString("en-US")} PUMPS · ${p.clicks.toLocaleString("en-US")} CHOKES · ${views.toLocaleString("en-US")} VIEWS · ${(p.searches ?? 0).toLocaleString("en-US")} SEARCHES · ${score.toLocaleString("en-US")} SCORE</text>
 
   <!-- footer -->
   ${theme.footLine}

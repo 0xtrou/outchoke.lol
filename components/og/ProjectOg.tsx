@@ -1,5 +1,5 @@
 import type { Project, Totals } from "@/lib/types";
-import { COURT_TITLES, MEDALS } from "@/components/RankBadge";
+import { COURT_TITLES } from "@/components/RankBadge";
 import { HAND_URI } from "@/lib/brand-image";
 import { OG_FAMILY } from "@/lib/og-font";
 
@@ -19,6 +19,12 @@ const lucide = (body: string, stroke = ZINC) =>
 
 const HAND_PATHS =
   '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/>';
+
+const MEDAL_ICONS = [
+  lucide('<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.735H5.81a1 1 0 0 1-.957-.735L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>', "#fde68a"),
+  lucide('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
+  lucide('<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>'),
+];
 
 const ICONS = {
   pumps: lucide('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
@@ -78,7 +84,10 @@ function RankPill({ rank, house }: { rank: number; house?: boolean }) {
         letterSpacing: "0.14em",
       }}
     >
-      {podium && <span style={{ display: "flex", fontSize: 28 }}>{MEDALS[rank - 1]}</span>}
+      {podium && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={MEDAL_ICONS[rank - 1]} width={30} height={30} alt="" />
+      )}
       <span style={{ display: "flex" }}>#{rank}</span>
       {podium && (
         <span

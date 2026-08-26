@@ -173,7 +173,7 @@ function fold(events: LiveEvent[]): FoldResult {
         break;
       }
       case "overtake": {
-        banners.push({ id: e.id, text: `📈 ${nameOf(e.projectId ?? "")} → #${e.to}. it's happening.` });
+        banners.push({ id: e.id, text: `${nameOf(e.projectId ?? "")} → #${e.to}. it's happening.` });
         break;
       }
       default:

@@ -1,3 +1,5 @@
+import { PROJECT_ICON_KEYS, type ProjectIconKey } from "./icons";
+
 /** Input sanitizers — applied server-side before anything touches storage. */
 
 // Any real-looking hostname: labels, any TLD, any depth.
@@ -75,12 +77,10 @@ export function sanitizeTagline(raw: unknown): string {
   return s;
 }
 
-export function validEmoji(raw: unknown): string {
-  if (typeof raw !== "string") return "📦";
-  const s = raw.trim();
-  const re = /^(\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*)$/u;
-  if (re.test(s) && [...s].length <= 4) return s;
-  return "📦";
+export function validProjectIcon(raw: unknown): ProjectIconKey {
+  if (typeof raw !== "string") return "package";
+  const key = raw.trim();
+  return (PROJECT_ICON_KEYS as readonly string[]).includes(key) ? (key as ProjectIconKey) : "package";
 }
 
 export function sanitizeClientId(raw: unknown): string {

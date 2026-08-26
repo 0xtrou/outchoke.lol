@@ -2,9 +2,12 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Armchair, ChevronLeft, ChevronRight, Handshake } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
+import { RankBadge } from "@/components/RankBadge";
+import { TierGlyph } from "@/components/IconGlyph";
 import { cn } from "@/lib/utils";
+import type { TierKey } from "@/lib/types";
 
 export interface PumperRow {
   rank: number;
@@ -18,13 +21,13 @@ export interface PumperRow {
 }
 
 /** Same zone system as the project ranks — a hand is a hand. */
-function zoneBadge(rank: number, total: number): string {
-  if (rank === 1) return "🏆 the final boss";
-  if (rank === 2) return "🥈 forever second";
-  if (rank === 3) return "🥉 bronze curve";
-  if (rank <= 8) return "📈 mid curve";
-  if (rank === total) return "🪦 last spot";
-  return "💀 ngmi zone";
+function zoneLabel(rank: number, total: number): string {
+  if (rank === 1) return "the final boss";
+  if (rank === 2) return "forever second";
+  if (rank === 3) return "bronze curve";
+  if (rank <= 8) return "mid curve";
+  if (rank === total) return "last spot";
+  return "ngmi zone";
 }
 
 function avatarLetter(d: PumperRow): string {
@@ -59,8 +62,6 @@ const PumperCard = memo(function PumperCard({
 }) {
   const pct = Math.max(3, Math.round((d.total_cents / Math.max(leaderCents, 1)) * 100));
   const gap = (leaderCents - d.total_cents) / 100;
-  const tierEmoji =
-    { whale: "🐋", king: "👑", moon: "🌙", ice: "🧊", fire: "🔥", spice: "🌶️" }[d.last_tier] ?? "🤝";
   return (
     <li className="relative shrink-0 overflow-hidden rounded-xl border bg-card/70 backdrop-blur-sm transition-colors hover:border-muted-foreground/40">
       <div
@@ -69,13 +70,13 @@ const PumperCard = memo(function PumperCard({
         aria-hidden
       />
       <div className="relative flex items-center gap-2.5 p-2.5 sm:p-3">
-        <div className="w-7 shrink-0 text-center text-sm font-black tabular-nums">#{d.rank}</div>
         <div className="min-w-0 flex-1">
           <Link
             href={`/u/${d.donor_key}`}
-            className="flex min-w-0 items-center gap-1.5"
+            className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
             aria-label={`${d.handle || d.display} pumper page`}
           >
+            <RankBadge rank={d.rank} />
             <span
               className="flex size-5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/50 text-[9px] font-black uppercase"
               aria-hidden
@@ -89,7 +90,7 @@ const PumperCard = memo(function PumperCard({
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[9px] font-bold text-muted-foreground">
             <span className="truncate">{d.display}</span>
             <span className="rounded-full border border-border/60 px-1.5 py-px">
-              {zoneBadge(d.rank, total)}
+              {zoneLabel(d.rank, total)}
             </span>
           </div>
         </div>
@@ -97,8 +98,9 @@ const PumperCard = memo(function PumperCard({
           <div className="text-sm font-black tabular-nums text-primary">
             <CountUp value={d.total_cents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
           </div>
-          <div className="text-[9px] font-bold tabular-nums text-muted-foreground">
-            {tierEmoji} {d.votes} {d.votes === 1 ? "pump" : "pumps"}
+          <div className="flex items-center justify-end gap-1 text-[9px] font-bold tabular-nums text-muted-foreground">
+            <TierGlyph tier={(d.last_tier as TierKey) || "spice"} aria-hidden className="size-3" />
+            {d.votes} {d.votes === 1 ? "pump" : "pumps"}
             {gap > 0 && ` · -$${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
           </div>
         </div>
@@ -111,14 +113,14 @@ const PumperCard = memo(function PumperCard({
 function Podium({ donors }: { donors: PumperRow[] }) {
   const [first, second, third] = donors;
   if (!first) return null;
-  const cols: Array<{ d?: PumperRow; height: string; medal: string; label: string }> = [
-    { d: second, height: "h-12 sm:h-16", medal: "🥈", label: "2" },
-    { d: first, height: "h-16 sm:h-24", medal: "👑", label: "1" },
-    { d: third, height: "h-10 sm:h-14", medal: "🥉", label: "3" },
+  const cols: Array<{ d?: PumperRow; height: string; label: string }> = [
+    { d: second, height: "h-12 sm:h-16", label: "2" },
+    { d: first, height: "h-16 sm:h-24", label: "1" },
+    { d: third, height: "h-10 sm:h-14", label: "3" },
   ];
   return (
     <div className="mb-2 flex shrink-0 items-end justify-center gap-2">
-      {cols.map(({ d, height, medal, label }, i) =>
+      {cols.map(({ d, height, label }, i) =>
         d ? (
           <Link
             key={d.donor_key}
@@ -126,9 +128,7 @@ function Podium({ donors }: { donors: PumperRow[] }) {
             className="group flex w-1/3 max-w-36 flex-col items-center"
             aria-label={`pumper ${d.handle || d.display}`}
           >
-            <span className={cn("mb-0.5", label === "1" ? "text-xl" : "text-base")} aria-hidden>
-              {medal}
-            </span>
+            <RankBadge rank={Number(label)} />
             <span
               className={cn(
                 "mb-0.5 flex items-center justify-center rounded-full border-2 border-primary/50 bg-primary/10 font-black uppercase",
@@ -185,8 +185,8 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <h2 className="shrink-0 text-center text-3xl font-black uppercase tracking-tighter sm:text-4xl">
-        pumper ranks 🤝
+      <h2 className="flex shrink-0 items-center justify-center gap-2 text-center text-3xl font-black uppercase tracking-tighter sm:text-4xl">
+        <Handshake aria-hidden className="size-7" /> pumper ranks
       </h2>
       <p className="mb-2 shrink-0 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
         {donors.length} certified hands · {totalPumps.toLocaleString("en-US")} pumps · emails always
@@ -195,9 +195,7 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
 
       {!donors.length ? (
         <div className="flex min-h-40 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 p-6 text-center">
-          <span className="text-2xl" aria-hidden>
-            🪑
-          </span>
+          <Armchair aria-hidden className="size-8" />
           <p className="text-sm font-black uppercase tracking-tight">podium&apos;s collecting dust</p>
           <p className="text-xs font-bold text-muted-foreground">be the first legend with hands</p>
         </div>
@@ -208,8 +206,8 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
           {/* stat strip — pumper edition of the outchoke index */}
           <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                🤝 pumper index — the hands behind the wave
+              <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                <Handshake aria-hidden className="size-3.5" /> pumper index — the hands behind the wave
               </span>
               <span className="text-[10px] font-black tabular-nums text-primary">
                 ${totalUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}

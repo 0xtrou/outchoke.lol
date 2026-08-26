@@ -6,8 +6,6 @@ import type { RankedProject } from "@/lib/types";
 import type { TickerEntry } from "@/components/ActivityTicker";
 import { receiptHref } from "@/lib/time";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
-
 /**
  * Stock-ticker strip under the top bar: the live leaderboard order plus
  * streaming stats rolling past. Every item that maps to a product links to
@@ -17,7 +15,7 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
   const items = useMemo(() => {
     const ranks = board.map((p) => ({
       id: `r-${p.id}-${p.usdCents}-${p.rank}`,
-      label: `${MEDALS[p.rank - 1] ?? `#${p.rank}`} ${p.name}`,
+      label: `#${p.rank} ${p.name}`,
       amount: `$${(p.usdCents / 100).toLocaleString("en-US")}`,
       projectId: p.id,
       receipt: null as string | null,

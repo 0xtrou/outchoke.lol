@@ -2,27 +2,28 @@
 
 import { useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { projectIcon, type ProjectIconKey } from "@/lib/icons";
 
 interface LogoProps {
   projectId: string;
-  emoji: string;
+  icon: ProjectIconKey;
   alt: string;
   /** sizing (h-/w-) + optional extra classes for the glass wrapper */
   className?: string;
   /** exact wrapper sizing — wins over any utility quirk (tiny tiles) */
   style?: CSSProperties;
-  /** fallback emoji size when the site has no logo */
-  emojiClassName?: string;
+  iconClassName?: string;
 }
 
 /**
  * Product logo in an Apple liquid-glass tile: padded glassy container,
  * specular top highlight, inner rim light, deep drop shadow, and a slight
- * saturate/contrast lift on the icon so it reads 3D. Emoji fallback gets the
- * same tile.
+ * saturate/contrast lift on the icon so it reads 3D. The fallback icon gets
+ * the same tile.
  */
-export function Logo({ projectId, emoji, alt, className, style, emojiClassName }: LogoProps) {
+export function Logo({ projectId, icon, alt, className, style, iconClassName }: LogoProps) {
   const [failed, setFailed] = useState(false);
+  const Icon = projectIcon(icon);
 
   return (
     // The liquid-glass inset lives on the CHILD (%-padding resolves against
@@ -39,11 +40,11 @@ export function Logo({ projectId, emoji, alt, className, style, emojiClassName }
         <span
           className={cn(
             "flex h-full w-full select-none items-center justify-center p-[12%] leading-none",
-            emojiClassName
+            iconClassName
           )}
           aria-hidden
         >
-          {emoji}
+          <Icon className="size-full" strokeWidth={1.8} />
         </span>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
