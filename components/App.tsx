@@ -410,8 +410,10 @@ export function App({
             onSubmit={() => window.dispatchEvent(new Event("outchoke-open-submit"))}
           />
         ) : (
-          <div className="mx-auto h-full w-full max-w-2xl p-3 pt-20">
-            <Leaderboard projects={board} onPump={handlePump} />
+          <div className="h-full lg:pl-60">
+            <div className="mx-auto h-full w-full max-w-5xl px-4 pb-3 pt-20 sm:px-6">
+              <Leaderboard projects={board} onPump={handlePump} />
+            </div>
           </div>
         )}
       </div>

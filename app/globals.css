@@ -140,6 +140,43 @@ html:not(.dark) .pump-pulse {
   padding-top: max(env(safe-area-inset-top), 0.25rem);
 }
 
+/* ── Content layout registry ─────────────────────────────────────────────
+   The ONLY sanctioned container widths for non-feed pages. Every page
+   centers its content inside the post-sidebar space via:
+     <main class="page-shell"> <div class="content-*"> … </div> </main>
+   Feed pages (/ and /p/*) are exempt — they own the full viewport. */
+@utility page-shell {
+  width: 100%;
+  min-height: 100dvh;
+}
+@media (min-width: 64rem) {
+  .page-shell {
+    padding-left: 15rem; /* StageSidebar rail */
+  }
+}
+@utility content-wide {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 64rem; /* data tables: ranks, stats, pumpers */
+  padding-inline: 1rem;
+}
+@media (min-width: 40rem) {
+  .content-wide {
+    padding-inline: 1.5rem;
+  }
+}
+@utility content-read {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 48rem; /* reading pages: legal, about */
+  padding-inline: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .content-read {
+    padding-inline: 2rem;
+  }
+}
+
 /* ── Premium podium medals (top-3 rank badges) ─────────────────────────── */
 .medal {
   position: relative;

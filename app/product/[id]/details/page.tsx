@@ -87,7 +87,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <StageChrome />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-3 px-4 pt-24 sm:px-6">
+      <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 px-4 pt-24 sm:px-6">
 
       <Link href="/" className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground">
         ✋ outchoke<span className="text-primary">.lol</span> · back to the wave
@@ -125,7 +125,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       {/* chart (3/5) + live history/top-pumpers (2/5), one shared fixed panel
           height so both columns match exactly; stacked on mobile, chart first */}
-      <section className="mx-auto mt-8 grid w-full max-w-[1180px] items-stretch gap-5 px-4 sm:px-6 lg:grid-cols-5">
+      <section className="mx-auto mt-8 grid w-full max-w-5xl items-stretch gap-5 px-4 sm:px-6 lg:grid-cols-5">
         <div className="chart-details-panel-h min-w-0 lg:col-span-3">
           <DetailsChart
             fill
@@ -139,7 +139,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
-      <section className="mx-auto mt-8 w-full max-w-2xl px-4 text-center sm:px-6">
+      <section className="mx-auto mt-8 w-full max-w-3xl px-4 text-center sm:px-6">
 
       {(p.refCents ?? 0) > 0 && (
         <p className="text-xs font-bold text-muted-foreground">

@@ -64,8 +64,8 @@ export default async function StatsPage() {
   return (
     <>
       <StageChrome />
-      <main className="w-full lg:pl-60">
-      <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-24 sm:px-6">
+      <main className="page-shell">
+      <div className="content-wide pb-20 pt-24">
       <Link
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"

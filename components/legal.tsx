@@ -17,8 +17,8 @@ export function LegalPage({
   return (
     <>
       <StageChrome />
-      <main className="w-full lg:pl-60">
-      <div className="mx-auto w-full max-w-2xl px-5 pb-20 pt-24 sm:px-8">
+      <main className="page-shell">
+      <div className="content-read pb-20 pt-24">
       <h1 className="mt-6 flex items-center gap-3 text-4xl font-black uppercase tracking-tighter">
         <span aria-hidden>{emoji}</span> {title}
       </h1>

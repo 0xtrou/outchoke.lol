@@ -37,8 +37,8 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
   return (
     <>
       <StageChrome />
-      <main className="min-h-dvh w-full lg:pl-60">
-      <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-24">
+      <main className="page-shell">
+      <div className="content-wide pb-8 pt-24">
       <div className="rounded-3xl border border-border/60 bg-background/40 p-6 text-center">
         <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           pumper page

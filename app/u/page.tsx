@@ -19,8 +19,8 @@ export default async function DonorRanksPage() {
   return (
     <>
       <StageChrome />
-      <main className="min-h-dvh w-full lg:pl-60">
-      <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-24">
+      <main className="page-shell">
+      <div className="content-wide pb-8 pt-24">
       <h1 className="text-glow text-center text-3xl font-black uppercase tracking-tighter">
         pumper ranks 🤝
       </h1>

@@ -47,13 +47,22 @@ export async function GET(req: Request) {
   if (!TIMEFRAMES.has(tf)) return Response.json({ error: "bad timeframe" }, { status: 400 });
 
   const key = `${project}|${metric}|${tf}`;
+
+  // Fresh instance-cache hit short-circuits BEFORE the rate limiter and the
+  // projectExists lookup — warm-chart polling costs zero DB round-trips.
+  // The limiter still guards every origin-compute path below.
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return respond(hit.body);
+
   try {
+    const ip = clientIp(req);
+    if (!(await rateLimit("ohlcv", ip, 300, 60))) {
+      return Response.json({ error: "too many chart looks" }, { status: 429 });
+    }
+    const url = new URL(req.url);
     if (project !== "system" && !(await store.projectExists(project))) {
       return Response.json({ error: "unknown project" }, { status: 404 });
     }
-
-    const hit = cache.get(key);
-    if (hit && Date.now() - hit.at < TTL_MS) return respond(hit.body);
 
     let pending = inflight.get(key);
     if (!pending) {
