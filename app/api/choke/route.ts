@@ -2,6 +2,8 @@ import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { sanitizeClientId } from "@/lib/validate";
 import { sessionFromCookieHeader } from "@/lib/session";
+import { after } from "next/server";
+import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
 
 export const dynamic = "force-dynamic";
 
@@ -97,11 +99,11 @@ export async function POST(req: Request) {
   let projectId = "";
   let clientId = "";
   let msg = "";
+  let proof = "";
 
   const session = sessionFromCookieHeader(req.headers.get("cookie"));
 
   try {
-    let proof = "";
     if (isForm) {
       const fd = await req.formData();
       projectId = String(fd.get("projectId") ?? "");
@@ -149,6 +151,16 @@ export async function POST(req: Request) {
       session.handle,
       session.sub
     );
+    if (out.ok && proof) {
+      after(async () => {
+        try {
+          const rid = await store.receiptSeqForProof(proof);
+          if (rid) await pingIndexNow([receiptUrl("choke", rid)]);
+        } catch (err) {
+          console.error("[indexnow]", err);
+        }
+      });
+    }
     return finishChoke(isForm, projectId, out);
   } catch (err) {
     console.error("[choke]", err);

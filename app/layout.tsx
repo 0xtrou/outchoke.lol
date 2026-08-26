@@ -17,7 +17,10 @@ export const metadata: Metadata = {
   },
   description:
     "everything has a leaderboard now. send a pump. watch it rank. money talks, the rest walks.",
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": `${baseUrl}/feed.xml` },
+  },
   openGraph: {
     title: "OUTCHOKE.LOL — the internet's leaderboard",
     description: "send a pump. watch it rank. money talks, the rest walks.",

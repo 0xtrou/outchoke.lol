@@ -38,6 +38,15 @@ const csp =
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      beforeFiles: [
+        // IndexNow key file: engines fetch https://host/<key>.txt to verify
+        // ownership; served dynamically from /api/indexnow.
+        { source: "/:key([a-f0-9]{32}).txt", destination: "/api/indexnow/:key" },
+      ],
+    };
+  },
   async headers() {
     return [
       {

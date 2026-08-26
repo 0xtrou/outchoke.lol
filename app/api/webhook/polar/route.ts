@@ -3,6 +3,8 @@ import { verifyWebhook, webhookSecretSet, tierForProduct } from "@/lib/polar";
 import { tierByKey } from "@/lib/tiers";
 import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
 import { donorKey, donorDisplay } from "@/lib/donor";
+import { after } from "next/server";
+import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -117,6 +119,16 @@ export async function POST(req: Request) {
       donorDisplay: donorDisplayFor(co),
       idempotencyKey: co.id,
     });
+    if (result.ok && !result.duplicate) {
+      after(async () => {
+        try {
+          const credit = await store.lookupCredit(co.id);
+          if (credit?.rid) await pingIndexNow([receiptUrl("vote", credit.rid)]);
+        } catch (err) {
+          console.error("[indexnow]", err);
+        }
+      });
+    }
     return Response.json({ ok: true, credited: result.ok, duplicate: result.duplicate ?? false });
   } catch (err) {
     console.error("[webhook] credit failed", err);

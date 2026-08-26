@@ -208,6 +208,39 @@ export const store = {
     return rpc("choke_new_challenge");
   },
 
+  /** SEO/RSS projection row — mirrors the receipt_public whitelist contract. */
+  async receiptsPublicCount(): Promise<number> {
+    return rpc<number>("receipts_public_count");
+  },
+
+  async receiptSeqForProof(proof: string): Promise<number | null> {
+    const seq = await rpc<number | null>("receipt_seq_for_proof", { p_proof: proof });
+    return seq == null ? null : Number(seq);
+  },
+
+  async receiptsPublicPage(
+    offsetRows = 0,
+    limit = 10000
+  ): Promise<
+    {
+      seq: number;
+      kind: "vote" | "choke";
+      project_id: string;
+      ts: number;
+      tier: string;
+      amount_cents: number;
+      msg: string;
+      handle: string;
+      donor: string;
+      dkey: string;
+    }[]
+  > {
+    return rpc("receipts_public_page", {
+      p_offset: offsetRows,
+      p_limit: limit,
+    });
+  },
+
   async verifyChallenge(
     challengeId: string,
     answer: number
