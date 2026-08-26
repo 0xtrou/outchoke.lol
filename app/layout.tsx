@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     title: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: "vote with usd. watch it rank. money talks, the rest walks.",
+    description: "pump with usd. watch it rank. money talks, the rest walks.",
     type: "website",
     url: baseUrl,
     siteName: "OUTCHOKE.LOL",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: "vote with usd. watch it rank. money talks, the rest walks.",
+    description: "pump with usd. watch it rank. money talks, the rest walks.",
   },
   robots: { index: true, follow: true },
   icons: {

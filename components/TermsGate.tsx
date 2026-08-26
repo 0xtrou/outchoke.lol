@@ -84,7 +84,7 @@ export function TermsGate() {
               target="_blank"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              📜 terms — votes are donations. final. no refunds.
+              📜 terms — pumps are donations. final. no refunds.
               <span aria-hidden>↗</span>
             </Link>
           </li>
@@ -126,7 +126,7 @@ export function TermsGate() {
           i read + accept the terms of service, privacy policy &amp; disclaimer in
           full. i confirm i am 18 or older and legally eligible to use this
           platform. this is an internet experiment, not a trading platform. every
-          dollar is a voluntary leaderboard donation — final, non-refundable.
+          dollar is a pump: a voluntary leaderboard donation — final, non-refundable.
           charts are decoration for fun. i am 100% financially responsible for my
           own actions.
         </button>

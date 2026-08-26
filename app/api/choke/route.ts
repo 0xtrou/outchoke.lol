@@ -5,7 +5,7 @@ import { sanitizeClientId } from "@/lib/validate";
 export const dynamic = "force-dynamic";
 
 /**
- * CHOKE — the counter-action to voting. Pushes a project's $/choke price
+ * CHOKE — the counter-action to pumping. Pushes a project's $/choke price
  * DOWN, but it is never free: solve a server-verified captcha, confirm the
  * consequences, get bounced to the victim's site through THIS server
  * (the 302 IS the observation point), and the same IP is locked out for

@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. Pumps are non-refundable donations. You are financially responsible for your own actions.",
+    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. Pumps are final, non-refundable donations. You are financially responsible for your own actions.",
   alternates: { canonical: "/terms" },
 };
 
@@ -14,7 +14,7 @@ export default function TermsPage() {
       <h2>1. What this is</h2>
       <p>
         OUTCHOKE.LOL (&quot;we&quot;, &quot;the house&quot;) is an internet experiment and
-        entertainment leaderboard that ranks websites by voluntary donations. It is a
+        entertainment leaderboard that ranks websites by voluntary pumps. It is a
         joke that accepts money — nothing more.
       </p>
       <p>
@@ -28,22 +28,22 @@ export default function TermsPage() {
         full.
       </p>
 
-      <h2>2. Every dollar is a donation</h2>
+      <h2>2. Every dollar is a pump</h2>
       <ul>
         <li>
-          All money paid to this site is a <strong>voluntary donation</strong> to an
-          entertainment experiment. It buys one thing and one thing only: your chosen
-          project&apos;s number on a public novelty leaderboard goes up.
+          All money paid to this site is a <strong>voluntary pump</strong> — a final
+          donation to an entertainment experiment. It buys one thing and one thing only:
+          your chosen project&apos;s number on a public novelty leaderboard goes up.
         </li>
         <li>
-          Donations are pooled solely to operate the experiment — hosting, payment
+          Pump donations are pooled solely to operate the experiment — hosting, payment
           processing, and keeping the joke alive. No pumper receives goods, services,
           returns, or consideration beyond the cosmetic leaderboard effect described
           below.
         </li>
         <li>
           If you cannot afford to lose the entire amount with zero expectation of
-          getting anything back, do not donate. That is the honest summary of this
+          getting anything back, do not pump. That is the honest summary of this
           whole document.
         </li>
       </ul>
@@ -84,7 +84,7 @@ export default function TermsPage() {
           <strong>You do NOT receive:</strong> ownership, equity, tokens, credits,
           digital assets, securities, advertising rights of any contractual kind,
           prizes, payouts, refunds, or any financial return whatsoever. A pump is a
-          donation that moves a number on a novelty leaderboard. That is the whole
+          final donation that moves a number on a novelty leaderboard. That is the whole
           product.
         </li>
       </ul>
@@ -93,7 +93,7 @@ export default function TermsPage() {
       <p>
         All charts, candles, tickers, and price-looking graphics on this site are{" "}
         <strong>
-          decorative entertainment generated from donation history
+          decorative entertainment generated from pump history
         </strong>
         . They are not market data. They show no bid, ask, spread, order book, or
         liquidity. There is no price discovery because there is no price. Nothing
@@ -115,7 +115,7 @@ export default function TermsPage() {
       <p>
         By making a payment you expressly consent to the following: you are acting of
         your own free will, on your own judgment, with your own money; you understand
-        the money is a donation with zero expectation of return; and you accept{" "}
+        the money is a pump — a donation with zero expectation of return; and you accept{" "}
         <strong>
           full and sole financial responsibility for your decision to spend
         </strong>
@@ -135,12 +135,12 @@ export default function TermsPage() {
           least 18 years old, that you are legally eligible to use this platform
           under the laws that apply to you, and that you accept every part of these
           terms, the privacy policy, and the disclaimer. You get the full arena:
-          feed, charts, votes, chokes, and every money feature.
+          feed, charts, pumps, chokes, and every money feature.
         </li>
         <li>
           <strong>If you decline</strong>, you are blocked from the arena permanently:
-          you will see the ranks page only, with no pumping, donating, submitting, or
-          any other money feature available to you. The decline is recorded on your
+          you will see the ranks page only, with no pumping, submitting, or any other
+          money feature available to you. The decline is recorded on your
           device and is final — we do not offer, and will not offer, an in-product way
           to reverse it.
         </li>

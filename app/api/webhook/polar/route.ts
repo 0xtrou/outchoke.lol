@@ -18,7 +18,7 @@ interface PolarCheckout {
 }
 
 /**
- * The ONLY place money becomes votes. Every call is signature-verified
+ * The ONLY place money becomes pumps. Every call is signature-verified
  * (Standard Webhooks) and credited idempotently by checkout id, so Polar
  * retries can never double-count. Client requests can never reach this
  * state by design.

@@ -371,7 +371,7 @@ export function App({
             <h1 className="mt-1 text-lg font-black uppercase tracking-tighter">the ranks</h1>
             <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
               u declined the arena — leaderboard only. this is an internet experiment,
-              not a trading platform. every dollar here is a voluntary donation and
+              not a trading platform. every dollar here is a pump — a voluntary donation — and
               charts are just decoration.
             </p>
           </header>

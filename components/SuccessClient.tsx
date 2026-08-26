@@ -11,7 +11,7 @@ import { blipBig, buzz } from "@/lib/sfx";
 import type { LiveEvent } from "@/lib/types";
 
 /**
- * Post-checkout landing. The webhook credits the vote; confirmation comes
+ * Post-checkout landing. The webhook credits the pump; confirmation comes
  * from TWO paths — the SSE feed (instant, matched by checkout ref or client
  * id) and a DB lookup poll (`credit_lookup`, authoritative). The displayed
  * amount ALWAYS comes from the ledger, never from the URL.
@@ -51,7 +51,7 @@ export function SuccessClient() {
   }, []);
 
   // Path A: instant SSE echo. Identity matchers must be NON-EMPTY on both
-  // sides — an empty forClient once matched every vote in the feed and showed
+   // sides — an empty forClient once matched every pump in the feed and showed
   // strangers' amounts.
   const handleEvent = useCallback(
     (e: LiveEvent) => {

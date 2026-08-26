@@ -3,8 +3,8 @@ import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
-/** Per-project pump+choke history slice, newest first. Vote identities are
- *  pre-truncated server-side (handle / truncated donor); chokes are anon. */
+/** Per-project pump+choke history slice, newest first. Pump identities are
+ *  pre-truncated server-side (handle / truncated pumper); chokes are anon. */
 export async function GET(req: Request) {
   const ip = clientIp(req);
   if (!(await rateLimit("phistory", ip, 60, 60))) {

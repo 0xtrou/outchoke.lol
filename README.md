@@ -1,16 +1,16 @@
 # 🫳 OUTCHOKE.LOL
 
-the leaderboard that ranks the .lol meme wave. vote with usd. watch it rank. money talks, .lol walks.
+the leaderboard that ranks the .lol meme wave. pump with usd. watch it rank. money talks, .lol walks.
 
 TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming · Polar payments · dark/light mode · fully responsive.
 
 ## what it does
 
 - **the feed** — full-viewport snap-scroll cards, one per project (outbit.lol, outrank.lol, mapbid.lol, …). double-tap anywhere for ⚡❤️ hype, all taps stream live to everyone.
-- **voting = money** — pick a tier (🌶️ $1 → 🐋 $500), pay via Polar. votes credit **only** from Polar's signed webhook, never from the browser.
-- **fomo effects** — every paid vote fires TikTok-live-style emoji effects scaled to the tier: 💎 rain, 🚀 shake, 👑 gold storm, 🐋 full-screen whale takeover.
+- **pumping = money** — pick a tier (🌶️ $1 → 🐋 $500), pay via Polar. pumps credit **only** from Polar's signed webhook, never from the browser.
+- **fomo effects** — every paid pump fires TikTok-live-style emoji effects scaled to the tier: 💎 rain, 🚀 shake, 👑 gold storm, 🐋 full-screen whale takeover.
 - **the ranks** — live leaderboard, total-USD ordering, FLIP-animated row moves, "📈 just overtook" banners.
-- **live indicators** — SSE stream pushes votes, taps, overtakes, and viewer count in real time (auto-fallback to polling).
+- **live indicators** — SSE stream pushes pumps, taps, overtakes, and viewer count in real time (auto-fallback to polling).
 - **submit ur .lol** — auto-live on the board (validated root domain, rate-limited, 96-project cap).
 - **the house** — outchoke.lol seeds itself at $69.42. dethrone it.
 
@@ -81,9 +81,9 @@ Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outchoke.lol`) — it drives 
 
 ## security model
 
-- **votes credit only from the webhook** — `POST /api/webhook/polar` verifies Standard Webhooks signatures (HMAC-SHA256, dual-key `whsec_` handling, timing-safe compare, ±5 min replay window). The client can never mark a vote paid.
-- **idempotent crediting** — the receipts table carries a unique index on the polar checkout id; Polar retries can't double-count (`credit_vote` returns `{duplicate:true}` on replay).
-- **prices live server-side** — checkout sends only `{projectId, tier}`; amounts come from your Polar products + `lib/tiers.ts`. Voted cents are re-derived from the tier config on webhook receipt, not trusted from payload metadata alone.
+- **pumps credit only from the webhook** — `POST /api/webhook/polar` verifies Standard Webhooks signatures (HMAC-SHA256, dual-key `whsec_` handling, timing-safe compare, ±5 min replay window). The client can never mark a pump paid.
+- **idempotent crediting** — the receipts table carries a unique index on the Polar checkout id; Polar retries cannot double-count (`credit_vote` returns `{duplicate:true}` on replay).
+- **prices live server-side** — checkout sends only `{projectId, tier}`; amounts come from your Polar products + `lib/tiers.ts`. Pumped cents are re-derived from the tier config on webhook receipt, not trusted from payload metadata alone.
 - **rate limits** (Postgres-backed fixed windows): checkout 10/min/IP, clicks 90/min/IP, submit 3/hour/IP.
 - **input sanitization everywhere** — names/tags stripped to safe sets and length caps, domains normalized to the registrable root, emoji validated as pictographics, client ids restricted to `[A-Za-z0-9_-]`.
 - **RLS everywhere** — every table has row-level security with zero policies: anon/authenticated clients see nothing; only server code with the service key reads/writes.
@@ -123,7 +123,7 @@ Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains ar
   ```html
   <a href="https://outchoke.lol/p/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="340" height="110"></a>
   ```
-- **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; votes from referred visitors credit `🤝 $X referred` on the ranks board. Referrer is validated against the board at checkout AND credit time.
+- **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; pumps from referred visitors credit `🤝 $X referred` on the ranks board. Referrer is validated against the board at checkout and credit time.
 - Dynamic OG images show live totals for share previews. `robots.txt` blocks `/api/` only.
 
 ## burst-traffic architecture (launch-day posture)

@@ -54,7 +54,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
       </div>
 
       <h2 className="mt-8 text-xs font-black uppercase tracking-widest text-muted-foreground">
-        products funded ({donations.length})
+        products pumped ({donations.length})
       </h2>
       <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
         <table className="w-full text-left text-sm">

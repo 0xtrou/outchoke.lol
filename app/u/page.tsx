@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "PUMPER RANKS — every product, one leaderboard",
   description:
-    "the people funding the wave: ranked by real dollars pumped. truncated emails only, handles optional.",
+    "the people pumping the wave: ranked by real dollars pumped. truncated emails only, handles optional.",
 };
 
 export default async function DonorRanksPage() {
@@ -24,7 +24,7 @@ export default async function DonorRanksPage() {
         pumper ranks 🤝
       </h1>
       <p className="mt-1 text-center text-sm font-bold text-muted-foreground">
-        {donors.length} pumpers · ${raised.toLocaleString("en-US")} raised · emails always
+        {donors.length} pumpers · ${raised.toLocaleString("en-US")} pumped · emails always
         truncated, never shown in full
       </p>
 

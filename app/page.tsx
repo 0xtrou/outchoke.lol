@@ -23,13 +23,13 @@ export default async function Page() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: `the .lol wave ranked by usd voted. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
+    description: `the .lol wave ranked by usd pumped. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
     numberOfItems: projects.length,
     itemListElement: projects.slice(0, 10).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: `https://${p.domain}`,
-      name: `${p.name} (${p.domain}) — $${(p.usdCents / 100).toLocaleString("en-US")} voted`,
+      name: `${p.name} (${p.domain}) — $${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
     })),
   };
   return (
@@ -39,11 +39,11 @@ export default async function Page() {
       {/* Crawlable internal links — the feed renders client-side, so this
           sr-only nav gives crawlers (and screen readers) the full board. */}
       <nav className="sr-only" aria-label="the board">
-        <a href="/ranks">the ranks — the internet's leaderboard ranked by usd</a>
+        <a href="/ranks">the ranks — the internet's leaderboard ranked by usd pumped</a>
         <a href="/stats">stats — the whole .lol wave in numbers</a>
         {projects.map((p) => (
           <a key={p.id} href={`/product/${p.id}/details`}>
-            {p.name} ({p.domain}) — rank #{p.rank}, ${(p.usdCents / 100).toLocaleString("en-US")} voted
+            {p.name} ({p.domain}) — rank #{p.rank}, ${(p.usdCents / 100).toLocaleString("en-US")} pumped
           </a>
         ))}
       </nav>

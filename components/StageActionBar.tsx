@@ -36,7 +36,7 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
         <button
           onPointerDown={spark}
           onClick={() => setChokeOpen(true)}
-          className="flex size-12 items-center justify-center rounded-full bg-hot text-black shadow-lg shadow-hot/25 transition-transform duration-75 active:scale-90"
+          className="flex size-12 items-center justify-center rounded-full border-2 border-hot bg-hot text-black transition-transform duration-75 active:scale-90"
           aria-label={`choke ${project.name} — push its price down`}
         >
           <Hand className="size-5" aria-hidden />
@@ -46,14 +46,14 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
             onEngage(project.id, 1, "pump");
             onPump(project);
           }}
-          className="pump-pulse h-12 min-w-32 rounded-full bg-primary px-8 text-base font-black uppercase tracking-tight text-black shadow-lg shadow-primary/25 hover:bg-primary/90"
+          className="pump-pulse h-12 min-w-32 rounded-full border-2 border-primary bg-primary px-8 text-base font-black uppercase tracking-tight text-black hover:bg-primary/90"
           aria-label={`pump ${project.name} with usd`}
         >
           pump 💸
         </Button>
         <button
           onClick={() => setShareOpen(true)}
-          className="glass flex size-12 items-center justify-center rounded-full border-2 border-primary/50 bg-primary/15 text-primary shadow-lg transition-transform duration-75 active:scale-90"
+          className="glass flex size-12 items-center justify-center rounded-full border-2 border-primary bg-primary/15 text-primary transition-transform duration-75 active:scale-90"
           aria-label={`share ${project.name}`}
         >
           <Share2 className="size-5" aria-hidden />

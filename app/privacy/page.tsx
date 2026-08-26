@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           &quot;anon&quot;.
         </li>
         <li>
-          <strong>If you donate: truncated email + one-way hash</strong> — Polar tells us
+          <strong>If you pump: truncated email + one-way hash</strong> — Polar tells us
           the email attached to your checkout. We keep only (a) a one-way hash of it,
           which becomes your private pumper-page address, and (b) a truncated form like{" "}
           <strong>j***@gmail.com</strong>, shown on leaderboards and feeds. Your full
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Pumper page data</strong> — your aggregated totals (amount pumped, pump
-          count, last tier, last donation time) and the list of projects you funded.
+          count, last tier, last pump time) and the list of projects you pumped.
           Public by design, same as the board itself.
         </li>
         <li>
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Consent flags (on your device only)</strong> — whether you accepted the
           current terms version, or declined the consent dialog. A decline blocks the
-          arena on that device permanently: ranks page only, no pumping, donating, or
+          arena on that device permanently: ranks page only, no pumping or
           submitting.
         </li>
         <li>

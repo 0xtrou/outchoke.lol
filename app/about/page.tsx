@@ -60,8 +60,8 @@ export default function AboutPage() {
 
       <h2>The fine print</h2>
       <p>
-        This is an experiment and entertainment, not an investment. Pumps are
-        donations — final, non-refundable, and they buy exactly what the{" "}
+        This is an experiment and entertainment, not an investment. Every pump is a
+        final, non-refundable donation and buys exactly what the{" "}
         <Link href="/how-it-works" className="text-primary underline">how it works</Link>{" "}
         page says they buy. 18+.
       </p>

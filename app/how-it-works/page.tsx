@@ -51,7 +51,7 @@ export default function HowItWorksPage() {
         <li>✅ a one-time on-stream animation (🔥 bursts → full 🐋 whale takeover at $500)</li>
         <li>✅ your optional handle on the live ticker and activity feed</li>
         <li>✅ the $/choke candle moves — more pumps push it up, chokes drag it down</li>
-        <li>❌ nothing else. no equity, tokens, prizes, or refunds — it&apos;s a donation to a leaderboard</li>
+        <li>❌ nothing else. no equity, tokens, prizes, or refunds — it&apos;s a pump: a final donation to a leaderboard</li>
       </ul>
 
       <h2>4. ✊ CHOKE — the dark art of pushing back</h2>
@@ -91,7 +91,7 @@ export default function HowItWorksPage() {
         <strong>
           To be crystal clear: these charts are decoration for fun. They are not
           market data, nothing is being traded, and there is nothing to buy or
-          sell — a candle only shows donation history.
+          sell — a candle only shows pump history.
         </strong>
       </p>
 

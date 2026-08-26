@@ -87,7 +87,7 @@ export function DonorOg({ name, rank, totalUsd, votes, projectsBacked, lastTier 
 
       <div style={{ display: "flex", gap: 14, width: "100%" }}>
         <Tile icon="🚀" value={votes.toLocaleString("en-US")} label="PUMPS" />
-        <Tile icon="🧩" value={projectsBacked.toLocaleString("en-US")} label="PRODUCTS BACKED" />
+        <Tile icon="🧩" value={projectsBacked.toLocaleString("en-US")} label="PRODUCTS PUMPED" />
         <Tile icon="👑" value={(lastTier || "—").toUpperCase()} label="LAST TIER" />
       </div>
 

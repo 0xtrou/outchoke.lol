@@ -3,6 +3,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ── Light mode: FLAT & SOLID ──────────────────────────────────────────
+   Zero box/drop shadows app-wide in light mode — depth comes from solid
+   borders + solid fills, never shadow-* classes. Dark keeps its glows. */
+html:not(.dark) *,
+html:not(.dark) *::before,
+html:not(.dark) *::after {
+  box-shadow: none !important;
+}
+html:not(.dark) [class*="drop-shadow"] {
+  filter: none !important;
+}
+html:not(.dark) .pump-pulse {
+  animation: none;
+}
+
 /* ── Theme tokens ─────────────────────────────────────────────────────── */
 :root {
   --background: oklch(0.98 0.004 285);

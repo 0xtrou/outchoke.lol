@@ -69,7 +69,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
   }
 
   const tiles = [
-    { Icon: Zap, label: "votes", value: project.votes },
+    { Icon: Zap, label: "pumps", value: project.votes },
     { Icon: Hand, label: "chokes", value: project.clicks },
     { Icon: Eye, label: "views", value: project.views ?? 0 },
     { Icon: Link2, label: "links", value: project.linkClicks ?? 0 },
@@ -86,7 +86,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
       aria-label={project.name}
     >
       <div
-        className="pointer-events-none absolute left-1/2 top-1/2 size-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 size-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 blur-3xl dark:opacity-25"
         style={{ background: "radial-gradient(circle, var(--color-primary), transparent 60%)" }}
         aria-hidden
       />
@@ -95,7 +95,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
       {/* outer wrapper owns the CTA rail so the stage's overflow never clips it */}
       <div className="relative h-full max-h-[900px] w-full max-w-[560px] max-sm:max-w-none">
         {/* ── the stage ── */}
-        <div className="flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border/50 bg-card/30 max-sm:rounded-none max-sm:border-0">
+        <div className="flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-card/30 max-sm:rounded-none max-sm:border-0">
           {/* identity */}
           <div className="flex items-center gap-3 p-4 pb-2">
             <Link href={`/product/${project.id}/details`} className="shrink-0" aria-label={`${project.name} details`}>
@@ -135,7 +135,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
             </span>
             <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-              voted · score <CountUp value={score} />
+              pumped · score <CountUp value={score} />
             </span>
           </div>
 
@@ -144,7 +144,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             {tiles.map(({ Icon, label, value }) => (
               <div
                 key={label}
-                className="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-border/50 bg-background/30 px-1 py-2"
+                className="flex flex-col items-center justify-center gap-0.5 rounded-xl border border-border bg-background/30 px-1 py-2"
               >
                 <Icon className="mb-0.5 size-3.5 text-muted-foreground" aria-hidden />
                 <div className="text-sm font-black tabular-nums leading-tight">
@@ -157,7 +157,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
 
           {/* last pumper — in flow, between the stats tiles and the chart */}
           {project.lastDonor && (
-            <div className="mx-3 mt-2 flex items-center gap-2 rounded-xl border border-border/50 bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
+            <div className="mx-3 mt-2 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
               <span className="text-sm leading-none">
                 {TIERS.find((t) => t.key === project.lastDonor?.tier)?.emoji ?? "💸"}
               </span>
@@ -217,7 +217,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 onEngage(project.id, 1, "pump");
                 onPump(project);
               }}
-              className="pump-pulse flex size-14 items-center justify-center rounded-full bg-primary p-0 text-2xl text-black shadow-lg shadow-primary/25 hover:bg-primary/90 max-sm:size-12"
+              className="pump-pulse flex size-14 items-center justify-center rounded-full border-2 border-primary bg-primary p-0 text-2xl text-black hover:bg-primary/90 max-sm:size-12"
               aria-label={`pump ${project.name} with usd`}
             >
               💸
@@ -234,7 +234,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 onSpark(project, x, y, false);
               }}
               onClick={() => setChokeOpen(true)}
-              className="flex size-14 items-center justify-center rounded-full bg-hot text-black shadow-lg shadow-hot/25 transition-transform duration-75 hover:bg-hot/90 active:scale-90 max-sm:size-12"
+              className="flex size-14 items-center justify-center rounded-full border-2 border-hot bg-hot text-black transition-transform duration-75 hover:bg-hot/90 active:scale-90 max-sm:size-12"
               aria-label={`choke ${project.name} — push its price down`}
             >
               <Hand className="size-6" aria-hidden />
@@ -244,7 +244,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
           <div className="flex flex-col items-center gap-1">
             <button
               onClick={() => setShareOpen(true)}
-              className="glass flex size-14 items-center justify-center rounded-full border-2 border-primary/50 bg-primary/15 text-primary shadow-lg transition-transform duration-75 hover:bg-primary/25 active:scale-90 max-sm:size-12"
+              className="glass flex size-14 items-center justify-center rounded-full border-2 border-primary bg-primary/15 text-primary transition-transform duration-75 hover:bg-primary/25 active:scale-90 max-sm:size-12"
               aria-label={`share ${project.name}`}
             >
               <Share2 className="size-6" aria-hidden />

@@ -8,7 +8,7 @@ import type { TierKey } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 /**
- * Create a Polar checkout for a vote. Amounts live in Polar products —
+ * Create a Polar checkout for a pump. Amounts live in Polar products —
  * the client only ever sends { projectId, tier }, never a price.
  * Without Polar env vars this runs a simulated checkout (demo mode).
  */

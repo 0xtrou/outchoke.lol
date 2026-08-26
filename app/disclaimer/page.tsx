@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "OUTCHOKE.LOL is an internet experiment, not a trading platform. All money is donation. Charts are toys. You are financially responsible for your own actions.",
+    "OUTCHOKE.LOL is an internet experiment, not a trading platform. Pumps are final donations. Charts are toys. You are financially responsible for your own actions.",
   alternates: { canonical: "/disclaimer" },
 };
 
@@ -26,23 +26,23 @@ export default function DisclaimerPage() {
         hold, withdraw, or redeem — no coins, no shares, no assets, no positions.
         No market exists on this site and none can be created from it. If you
         arrived expecting to trade something, you are in the wrong place: the only
-        thing that ever moves on OUTCHOKE.LOL is a donation number on a public joke
+        thing that ever moves on OUTCHOKE.LOL is a pump number on a public joke
         leaderboard.
       </p>
 
-      <h2>Every dollar is a donation</h2>
+      <h2>Every dollar is a pump</h2>
       <p>
-        Every dollar spent here is a voluntary donation to keep a joke website
+        Every dollar spent here is a voluntary pump — a donation to keep a joke website
         running. Nothing of financial value is exchanged in return, ever.
       </p>
 
       <h2>The charts are toys</h2>
       <p>
         The candles, tickers, and chart-looking graphics are{" "}
-        <strong>decoration for fun</strong>, drawn from donation history. They are
+        <strong>decoration for fun</strong>, drawn from pump history. They are
         not market data, they contain no bid/ask/spread/order book, and there is no
         price discovery because there is no price. A candle going up means people
-        donated — nothing more. Nothing shown can be traded anywhere by anyone.
+        pumped — nothing more. Nothing shown can be traded anywhere by anyone.
       </p>
 
       <h2>You are financially responsible for your actions</h2>
@@ -73,7 +73,7 @@ export default function DisclaimerPage() {
       <p>
         The consent dialog at first load is how you accept these rules. If you
         decline it instead, you are blocked from the arena permanently: the ranks
-        page remains visible read-only, but no pumping, donating, submitting, or any
+        page remains visible read-only, but no pumping, submitting, or any
         money feature will ever be available to you on this device. Declining is
         final and cannot be undone through the product.
       </p>
