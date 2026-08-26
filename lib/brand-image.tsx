@@ -30,7 +30,9 @@ export function parseResolution(
   return { w: clamp(Number(m[1])), h: clamp(Number(m[2])) };
 }
 
-/** logo__icon_only — hand glyph alone, full-bleed dark tile. */
+/** logo__icon_only — hand glyph on a dark tile. "any" gets a friendly
+ *  rounded-square (Apple ~22.4% radius, transparent corners); "maskable"
+ *  must stay full-bleed because the OS applies its own mask. */
 export function brandIconImage(size: number, maskable = false): ImageResponse {
   // Maskable icons get cut by arbitrary OS masks — keep the glyph inside
   // the centered ~52% safe zone; "any" can breathe at ~64%.
@@ -45,6 +47,7 @@ export function brandIconImage(size: number, maskable = false): ImageResponse {
           alignItems: "center",
           justifyContent: "center",
           background: BRAND_DARK,
+          borderRadius: maskable ? 0 : Math.round(size * 0.224),
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
