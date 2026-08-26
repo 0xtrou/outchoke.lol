@@ -78,12 +78,12 @@ export function TermsGate() {
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-background/90 px-5 backdrop-blur-md"
+      className="fixed inset-0 z-[200] overflow-y-auto overscroll-contain bg-background/90 px-4 py-6 backdrop-blur-md sm:px-5"
       role="dialog"
       aria-modal="true"
       aria-label="terms confirmation"
     >
-      <div className="glass w-full max-w-md rounded-3xl border border-border/60 p-6 shadow-2xl">
+      <div className="glass mx-auto flex w-full max-w-md flex-col rounded-3xl border border-border/60 p-6 shadow-2xl sm:my-auto">
         <div className="text-center">
           <TriangleAlert aria-hidden className="mx-auto size-12 text-hot" />
           <h2 className="mt-2 text-xl font-black uppercase tracking-tighter">
