@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
-  BarChart3, BookOpen, CircleHelp, Eye, Flame, Hand, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy,
+  BarChart3, BookOpen, CircleHelp, Eye, Flame, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy,
 } from "lucide-react";
 import { termsDeclined } from "@/components/TermsGate";
+import { BrandLogo } from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
@@ -50,12 +51,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
       )}
     >
       <div>
-          <Link href="/" onClick={onAction} aria-label="OUTCHOKE.LOL home" className="mb-3 flex items-center gap-2 px-1">
-          <Hand className="size-6 text-primary" />
-          <span className="text-sm font-black leading-none tracking-tighter">
-            OUTCHOKE<span className="text-primary">.LOL</span>
-          </span>
-        </Link>
+          <BrandLogo className="mb-3 px-1" onClick={onAction} />
 
         <button
           onClick={() => {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Menu } from "lucide-react";
 import { StageSidebar } from "@/components/StageSidebar";
+import { BrandLogo } from "@/components/BrandLogo";
 import { SearchBox } from "@/components/SearchBox";
 
 // Rarely-opened modal — keep its module (form, inputs, dialog) out of the
@@ -70,14 +71,17 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
     <>
       <StageSidebar stats={liveStats} />
 
-      {/* menu toggle — icon-only, rides the ticker row's left edge (mobile) */}
-      <button
-        onClick={() => setMenuOpen(true)}
-        aria-label="open menu"
-        className="fixed left-1 top-0 z-[130] flex h-7 w-9 items-center justify-center text-foreground/90 lg:hidden"
-      >
-        <Menu className="size-4" aria-hidden />
-      </button>
+      {/* ticker row (mobile): menu toggle + wordmark on the running text's left edge */}
+      <div className="fixed left-0 top-0 z-[130] flex h-7 items-center gap-1.5 bg-background/85 pr-2 backdrop-blur-sm lg:hidden">
+        <button
+          onClick={() => setMenuOpen(true)}
+          aria-label="open menu"
+          className="flex size-7 items-center justify-center text-foreground/90" style={{ marginLeft: 2 }}
+        >
+          <Menu className="size-4" aria-hidden />
+        </button>
+        <BrandLogo />
+      </div>
 
       {menuOpen && (
         <div
@@ -114,7 +118,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
       <SubmitModal
         open={submitOpen}
         onOpenChange={setSubmitOpen}
-        onSubmitted={onSubmitted ?? (() => {})}
+        onSubmitted={onSubmitted ?? (() => { })}
       />
     </>
   );
