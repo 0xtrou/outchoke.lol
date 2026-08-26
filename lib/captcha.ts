@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { WHALE_WORD } from "./tiers";
 
 /**
  * Stateless math-captcha for whale-tier checkout gating. The challenge
@@ -9,9 +10,6 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 const SECRET =
   process.env.POLAR_WEBHOOK_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "outchoke-dev-secret";
 const TTL_MS = 10 * 60 * 1000;
-
-/** The whale security word — typing it is informed consent: pumps are final. */
-export const WHALE_WORD = "final";
 
 export function captchaIssue(): { id: string; question: string } {
   const a = 2 + Math.floor(Math.random() * 8);

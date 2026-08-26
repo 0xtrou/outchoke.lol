@@ -15,6 +15,10 @@ export const TIERS: Tier[] = [
 
 export const MAX_TIER_AMOUNT = 500;
 
+/** The whale security word — typing it is informed consent: pumps are final.
+ *  Lives here (client-safe) so checkout UI never imports node:crypto. */
+export const WHALE_WORD = "final";
+
 export function tierByKey(key: string): Tier | undefined {
   return TIERS.find((t) => t.key === key);
 }

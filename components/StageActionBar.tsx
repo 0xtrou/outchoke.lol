@@ -32,31 +32,31 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-[130] flex items-center justify-center gap-4 border-t border-white/10 bg-background/85 px-4 pb-[env(safe-area-inset-bottom)] pt-2.5 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-[130] flex items-center justify-center gap-3 border-t border-white/10 bg-background/85 px-3 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-md lg:hidden">
         <button
           onPointerDown={spark}
           onClick={() => setChokeOpen(true)}
-          className="flex size-12 items-center justify-center rounded-full border-2 border-hot bg-hot text-black transition-transform duration-75 active:scale-90"
+          className="flex size-10 items-center justify-center rounded-full border-2 border-hot bg-hot text-black transition-transform duration-75 active:scale-90"
           aria-label={`choke ${project.name} — push its price down`}
         >
-          <Hand className="size-5" aria-hidden />
+          <Hand className="size-4" aria-hidden />
         </button>
         <Button
           onClick={() => {
             onEngage(project.id, 1, "pump");
             onPump(project);
           }}
-          className="pump-pulse h-12 min-w-32 rounded-full border-2 border-primary bg-primary px-8 text-base font-black uppercase tracking-tight text-black hover:bg-primary/90"
+          className="pump-pulse h-10 min-w-28 rounded-full border-2 border-primary bg-primary px-6 text-sm font-black uppercase tracking-tight text-black hover:bg-primary/90"
           aria-label={`pump ${project.name} with usd`}
         >
           pump 💸
         </Button>
         <button
           onClick={() => setShareOpen(true)}
-          className="glass flex size-12 items-center justify-center rounded-full border-2 border-primary bg-primary/15 text-primary transition-transform duration-75 active:scale-90"
+          className="glass flex size-10 items-center justify-center rounded-full border-2 border-primary bg-primary/15 text-primary transition-transform duration-75 active:scale-90"
           aria-label={`share ${project.name}`}
         >
-          <Share2 className="size-5" aria-hidden />
+          <Share2 className="size-4" aria-hidden />
         </button>
       </div>
 

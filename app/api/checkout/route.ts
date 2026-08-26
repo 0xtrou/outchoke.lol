@@ -3,7 +3,8 @@ import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { createCheckout, originFrom, polarEnabled, products } from "@/lib/polar";
 import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
 import { tierByKey } from "@/lib/tiers";
-import { captchaVerify, WHALE_WORD } from "@/lib/captcha";
+import { captchaVerify } from "@/lib/captcha";
+import { WHALE_WORD } from "@/lib/tiers";
 import type { TierKey } from "@/lib/types";
 
 export const dynamic = "force-dynamic";

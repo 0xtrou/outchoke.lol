@@ -11,7 +11,7 @@ import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 import type { Project, TierKey } from "@/lib/types";
 import { blip, buzz } from "@/lib/sfx";
-import { WHALE_WORD } from "@/lib/captcha";
+import { WHALE_WORD } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 
 interface GiftBarProps {
