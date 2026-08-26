@@ -178,7 +178,7 @@ export function SuccessClient() {
             </Button>
           )}
           <p className="max-w-xs text-sm text-muted-foreground">
-            watch the effects pop on the feed. u just moved the market.
+            watch the effects pop on the feed. u just moved the number.
           </p>
         </>
       )}
@@ -224,7 +224,8 @@ export function SuccessClient() {
 
       <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
         what you paid for: the tier amount added to that project&apos;s public total &amp; rank,
-        one live animation, and your handle on the feed. nothing else. no refunds.{" "}
+        one live animation, and ur name on it only if u opted in — anon by default. nothing else.
+        no refunds.{" "}
         <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
         <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
         <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>

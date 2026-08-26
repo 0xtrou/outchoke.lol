@@ -349,7 +349,7 @@ export function Feed({
         </Button>
         <p className="mt-6 max-w-sm text-[10px] leading-relaxed text-muted-foreground">
           pumps are final donations to the outchoke.lol survival fund. no refunds. no takebacks. 18+.
-          not financial advice.{" "}
+          not financial advice. full terms apply.{" "}
           <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
           <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
           <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>

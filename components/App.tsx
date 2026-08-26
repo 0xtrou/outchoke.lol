@@ -111,7 +111,7 @@ export function App({
 
     if (p) {
       const usd = (p.usdCents / 100).toLocaleString("en-US");
-      const desc = `${p.name} (${p.domain}) is #${p.rank} on the internet's leaderboard with $${usd} pumped. watch the market move.`;
+      const desc = `${p.name} (${p.domain}) is #${p.rank} on the internet's leaderboard with $${usd} pumped. watch the numbers move.`;
       document.title = `${p.name} — #${p.rank} · $${usd} pumped`;
       setMeta('meta[name="description"]', "content", desc);
       setMeta('link[rel="canonical"]', "href", `${base}/p/${p.id}`);

@@ -39,7 +39,7 @@ const RAW_SEED: SeedEntry[] = [
       id: "outrank.lol",
       name: "OUTRANK",
       domain: "outrank.lol",
-      tagline: "rank things. get ranked. profit?",
+      tagline: "rank things. get ranked. cope?",
       icon: "chart",
       createdAt: 2,
     },
