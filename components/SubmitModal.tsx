@@ -92,7 +92,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
             submit ur site 🏕️
           </DialogTitle>
           <DialogDescription>
-            auto-live on the board. no review. no mercy. 3/hour max.
+            auto-live on the board. no review. no mercy. site must be online over https — dead links get bounced. 3/hour max.
           </DialogDescription>
         </DialogHeader>
 
@@ -129,6 +129,9 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
                 ✨ fetched from the site — review + confirm below
               </p>
             )}
+            <p className="text-[10px] text-muted-foreground/70">
+              must load over https — offline sites can&apos;t ride the wave
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

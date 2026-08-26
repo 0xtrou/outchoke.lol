@@ -81,7 +81,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
   return (
     <section
       className={cn(
-        "relative flex h-[100dvh] snap-start snap-always items-center justify-center overflow-hidden px-4 pb-[clamp(3.5rem,8dvh,5rem)] pt-[clamp(3.25rem,6dvh,4.5rem)] max-sm:pb-[calc(env(safe-area-inset-bottom)+6.5rem)] lg:pl-64",
+        "relative flex h-[100dvh] snap-start snap-always items-center justify-center overflow-hidden px-4 pb-[clamp(3.5rem,8dvh,5rem)] pt-[clamp(3.25rem,6dvh,4.5rem)] max-sm:pb-[calc(env(safe-area-inset-bottom)+3.75rem)] max-sm:pt-[calc(env(safe-area-inset-top)+2.75rem)] lg:pl-64",
         active ? "z-10" : "z-0"
       )}
       aria-label={project.name}

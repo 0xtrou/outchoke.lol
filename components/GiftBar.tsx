@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Check, X, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 import type { Project, TierKey } from "@/lib/types";
 import { blip, buzz } from "@/lib/sfx";
+import { WHALE_WORD } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 
 interface GiftBarProps {
@@ -30,10 +31,36 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [security, setSecurity] = useState("");
+  const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState("");
+  const [captchaNonce, setCaptchaNonce] = useState(0);
   const tier = TIERS.find((t) => t.key === selected)!;
+  const whaleGate = tier.amount >= 100;
+
+  useEffect(() => {
+    if (!whaleGate) {
+      setCaptcha(null);
+      setCaptchaAnswer("");
+      return;
+    }
+    let dead = false;
+    setCaptcha(null);
+    setCaptchaAnswer("");
+    fetch("/api/captcha", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c) => {
+        if (!dead && c) setCaptcha(c);
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [whaleGate, selected, open, captchaNonce]);
 
   async function send() {
     if (!project || loading) return;
+    if (whaleGate && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
     if (!message.trim()) {
       toast.error("drop a message first 💬");
       return;
@@ -51,10 +78,22 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId: project.id, tier: selected, name, clientId, ref, message: message.trim() }),
+        body: JSON.stringify({
+          projectId: project.id,
+          tier: selected,
+          name,
+          clientId,
+          ref,
+          message: message.trim(),
+          ...(whaleGate ? { security, captchaId: captcha?.id, captchaAnswer } : {}),
+        }),
       });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
+        if (whaleGate) {
+          setCaptcha(null);
+          setCaptchaNonce((n) => n + 1); // re-run the fetch — fresh question
+        }
         throw new Error(data.error ?? "checkout failed");
       }
       onOpenChange(false);
@@ -145,6 +184,54 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </li>
             </ul>
           </div>
+
+          {/* whale gate — $100+ needs the security word + a human check */}
+          {whaleGate && (
+            <div className="space-y-2.5 rounded-2xl border-2 border-hot/60 bg-hot/5 p-3">
+              <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-hot">
+                <ShieldCheck className="size-3.5" aria-hidden />
+                whale check — {tier.label} · ${tier.amount} is a big one
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  type "{WHALE_WORD}" — pumps are final, no refunds
+                </Label>
+                <Input
+                  value={security}
+                  onChange={(e) => setSecurity(e.target.value)}
+                  placeholder={WHALE_WORD}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">quick human check</Label>
+                <div className="flex items-center gap-2">
+                  {captcha ? (
+                    <span className="glass shrink-0 rounded-full border px-3 py-1.5 text-xs font-black tabular-nums">
+                      {captcha.question}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCaptchaNonce((n) => n + 1)}
+                      className="glass shrink-0 rounded-full border px-3 py-1.5 text-xs font-black text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      ↻ load a new check
+                    </button>
+                  )}
+                  <Input
+                    value={captchaAnswer}
+                    onChange={(e) => setCaptchaAnswer(e.target.value)}
+                    placeholder="?"
+                    inputMode="numeric"
+                    className="w-24"
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <MessageField

@@ -3,6 +3,8 @@ import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { createCheckout, originFrom, polarEnabled, products } from "@/lib/polar";
 import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
 import { tierByKey } from "@/lib/tiers";
+import { captchaVerify } from "@/lib/captcha";
+import { WHALE_WORD } from "@/lib/tiers";
 import type { TierKey } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +19,7 @@ export async function POST(req: Request) {
   if (!(await rateLimit("checkout", ip, 10, 60))) {
     return Response.json({ error: "too hot. wait a minute." }, { status: 429 });
   }
-  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string };
+  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string; security?: string; captchaId?: string; captchaAnswer?: string };
   try {
     body = await req.json();
   } catch {
@@ -25,6 +27,24 @@ export async function POST(req: Request) {
   }
   const tier = tierByKey(String(body.tier ?? ""));
   if (!tier) return Response.json({ error: "bad tier" }, { status: 400 });
+
+  // Whale gate ($100+): security word = informed consent (pumps are final),
+  // math captcha = bot friction. Server-enforced — the sheet's UI is a nicety.
+  if (tier.amount >= 100) {
+    const security = String(body.security ?? "").trim().toLowerCase();
+    if (security !== WHALE_WORD) {
+      return Response.json(
+        { error: `type "${WHALE_WORD}" to confirm — $${tier.amount} pumps are final, no refunds` },
+        { status: 400 }
+      );
+    }
+    if (!captchaVerify(String(body.captchaId ?? ""), String(body.captchaAnswer ?? ""))) {
+      return Response.json(
+        { error: "human check failed — a fresh question is waiting" },
+        { status: 400 }
+      );
+    }
+  }
   if (!body.projectId || typeof body.projectId !== "string") {
     return Response.json({ error: "bad project" }, { status: 400 });
   }

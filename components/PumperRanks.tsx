@@ -163,8 +163,9 @@ function Podium({ donors }: { donors: PumperRow[] }) {
 }
 
 /**
- * THE PUMPER RANKS — same bones as the project leaderboard: stat strip,
- * podium, paginated rows with live pct-fill. Meme tone, zero finance-speak.
+ * THE PUMPER RANKS — same bones as the project leaderboard: viewport-fit
+ * panel (page never scrolls), podium up top, stat strip, paginated rows
+ * where only the list scrolls. Meme tone, zero finance-speak.
  */
 export function PumperRanks({ donors }: { donors: PumperRow[] }) {
   const [page, setPage] = useState(0);
@@ -183,22 +184,14 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
   const go = useCallback((dir: -1 | 1) => setPage((p) => Math.min(pages - 1, Math.max(0, p + dir))), [pages]);
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-2xl flex-col">
-      {/* stat strip — pumper edition of the outchoke index */}
-      <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            🤝 pumper index — the hands behind the wave
-          </span>
-          <span className="text-[10px] font-black tabular-nums text-primary">
-            ${totalUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}
-          </span>
-        </div>
-        <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">
-          {donors.length.toLocaleString("en-US")} certified hands ·{" "}
-          {totalPumps.toLocaleString("en-US")} pumps · emails always truncated, never doxxed
-        </span>
-      </div>
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <h2 className="shrink-0 text-center text-3xl font-black uppercase tracking-tighter sm:text-4xl">
+        pumper ranks 🤝
+      </h2>
+      <p className="mb-2 shrink-0 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+        {donors.length} certified hands · {totalPumps.toLocaleString("en-US")} pumps · emails always
+        truncated, never doxxed
+      </p>
 
       {!donors.length ? (
         <div className="flex min-h-40 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 p-6 text-center">
@@ -212,16 +205,32 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
         <>
           <Podium donors={donors} />
 
+          {/* stat strip — pumper edition of the outchoke index */}
+          <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                🤝 pumper index — the hands behind the wave
+              </span>
+              <span className="text-[10px] font-black tabular-nums text-primary">
+                ${totalUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+              </span>
+            </div>
+            <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">
+              {donors.length.toLocaleString("en-US")} certified hands ·{" "}
+              {totalPumps.toLocaleString("en-US")} pumps moved
+            </span>
+          </div>
+
           {pageRows.length > 0 && (
             <>
-              <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
+              <ul className="no-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto py-1">
                 {pageRows.map((d) => (
                   <PumperCard key={d.donor_key} d={d} leaderCents={leaderCents} total={donors.length} />
                 ))}
               </ul>
 
               {pages > 1 && (
-                <div className="flex shrink-0 items-center justify-between px-1 pt-2">
+                <div className="mt-2 flex shrink-0 items-center justify-center gap-1.5 pb-1">
                   <button
                     onClick={() => go(-1)}
                     disabled={safePage === 0}
@@ -248,7 +257,7 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
         </>
       )}
 
-      <p className="shrink-0 pt-3 text-center text-xs font-bold text-muted-foreground">
+      <p className="shrink-0 pb-1 pt-2 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
         want your handle up here?{" "}
         <Link href="/" className="font-black text-primary underline">
           prove you have hands
