@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 export const TERMS_VERSION = "2026-08-27";
 const KEY = "outchoke-terms-accepted";
 // Declining is NOT version-scoped: a terms bump must not re-harass people
-// who already said no. Decline = persistent read-only mode on this device
-// (until the user clears site storage themselves).
+// who already said no. Decline = persistent read-only mode on this device.
 const DECLINED_KEY = "outchoke-terms-declined";
 
 export function termsAccepted(): boolean {
@@ -30,9 +29,9 @@ export function termsDeclined(): boolean {
   }
 }
 
-/** Live view of the decline flag: reacts if the user re-accepts after
- *  clearing storage mid-session. Shared by every component that hides
- *  money/identity surfaces for decliners. */
+/** Live view of the decline flag: reacts instantly when the gate fires.
+ *  Shared by every component that hides money/identity surfaces for
+ *  decliners. */
 export function useTermsDeclined(): boolean {
   const [declined, setDeclined] = useState(false);
   useEffect(() => {

@@ -131,7 +131,7 @@ export default function HowItWorksPage() {
         Accept — confirming you&apos;re 18+ and legally eligible — and you get the
         full arena. Decline, and the app goes read-only:
         the board keeps working, but pay, choke, submit and X sign-in stay hidden
-        on that device until u clear the site storage. Payments themselves are 18+ only.
+        on that device. Payments themselves are 18+ only.
       </p>
     </LegalPage>
   );
