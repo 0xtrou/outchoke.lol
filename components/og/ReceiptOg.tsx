@@ -1,78 +1,48 @@
-import type { Project } from "@/lib/types";
 import { HAND_URI } from "@/lib/brand-image";
 import { OG_FAMILY } from "@/lib/og-font";
+import { timeAgo } from "@/lib/time";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
 const ZINC = "#a1a1aa";
 const LIME = "#ccff00";
-const HOT = "#ff2e78";
 const INK = "#060608";
+const HAIR = "rgba(255,255,255,0.08)";
+const CARD_BG = "#0e0e13";
 
 function verb(kind: string): string {
   return kind === "choke" ? "choked" : "pumped";
 }
 
-function ReceiptBadge({ kind }: { kind: string }) {
-  const isChoke = kind === "choke";
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        borderRadius: 999,
-        border: `2px solid ${isChoke ? "rgba(255,46,120,0.6)" : "rgba(204,255,0,0.6)"}`,
-        background: isChoke
-          ? "linear-gradient(135deg, rgba(255,46,120,0.25) 0%, rgba(255,46,120,0.10) 100%)"
-          : "linear-gradient(135deg, rgba(204,255,0,0.25) 0%, rgba(204,255,0,0.10) 100%)",
-        color: isChoke ? "#ff7eb3" : LIME,
-        padding: "8px 20px",
-        fontSize: 22,
-        fontWeight: 900,
-        letterSpacing: "0.14em",
-        textTransform: "uppercase",
-      }}
-    >
-      <span style={{ fontSize: 24 }}>{isChoke ? "🫳" : "💸"}</span>
-      <span>{verb(kind)}</span>
-    </div>
-  );
-}
-
-function GlassTile({
-  logoDataUri,
-  emoji,
-}: {
-  logoDataUri: string | null;
-  emoji: string;
-}) {
+function LogoTile({ logoDataUri }: { logoDataUri: string | null }) {
   return (
     <div
       style={{
         position: "relative",
-        width: 88,
-        height: 88,
+        width: 96,
+        height: 96,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         overflow: "hidden",
-        borderRadius: 24,
+        borderRadius: 26,
         border: "1px solid rgba(255,255,255,0.16)",
         background:
           "linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 100%)",
+        flexShrink: 0,
       }}
     >
       {logoDataUri ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={logoDataUri}
-          width={66}
-          height={66}
+          width={72}
+          height={72}
           style={{ objectFit: "contain" }}
         />
       ) : (
-        <span style={{ fontSize: 44, lineHeight: 1 }}>{emoji}</span>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={HAND_URI} width={48} height={48} />
       )}
       <div
         style={{
@@ -81,11 +51,54 @@ function GlassTile({
           left: 0,
           right: 0,
           height: "50%",
+          display: "flex",
           background:
             "linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 100%)",
-          borderRadius: "24px 24px 0 0",
+          borderRadius: "26px 26px 0 0",
         }}
       />
+    </div>
+  );
+}
+
+function StatCell({ k, v }: { k: string; v: string }) {
+  return (
+    <div
+      style={{
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        padding: "22px 26px",
+        background: CARD_BG,
+        minWidth: 0,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          fontSize: 15,
+          fontWeight: 900,
+          letterSpacing: "0.18em",
+          textTransform: "uppercase",
+          color: ZINC,
+        }}
+      >
+        {k}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          fontSize: 25,
+          fontWeight: 900,
+          textTransform: "uppercase",
+          color: "#fafafa",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+        }}
+      >
+        {v}
+      </div>
     </div>
   );
 }
@@ -96,8 +109,9 @@ export interface ReceiptOgProps {
   rid: number;
   who: string;
   amountCents: number;
+  tierLabel: string;
   msg: string;
-  projectEmoji: string;
+  ts: number;
   logoDataUri: string | null;
 }
 
@@ -107,12 +121,25 @@ export function ReceiptOg({
   rid,
   who,
   amountCents,
+  tierLabel,
   msg,
-  projectEmoji,
+  ts,
   logoDataUri,
 }: ReceiptOgProps) {
-  const usd = (amountCents / 100).toLocaleString("en-US");
   const isPump = kind === "vote";
+  const usd = `$${(amountCents / 100).toLocaleString("en-US")}`;
+  const when = `${new Date(ts).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+
+  const cells = [
+    { k: "action", v: isPump ? "pump" : "choke" },
+    ...(isPump
+      ? [
+          { k: "amount", v: usd },
+          { k: "tier", v: tierLabel || "—" },
+        ]
+      : [{ k: "target", v: projectId }]),
+    { k: "when", v: when },
+  ];
 
   return (
     <div
@@ -137,92 +164,145 @@ export function ReceiptOg({
           borderRadius: 36,
           border: "2px solid rgba(255,255,255,0.10)",
           background: "linear-gradient(180deg, #121217 0%, #0b0b10 100%)",
-          padding: "34px 38px",
+          overflow: "hidden",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <GlassTile logoDataUri={logoDataUri} emoji={projectEmoji} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
-            <ReceiptBadge kind={kind} />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 24,
+            padding: "30px 44px",
+            borderBottom: `1px solid ${HAIR}`,
+          }}
+        >
+          <LogoTile logoDataUri={logoDataUri} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1, minWidth: 0 }}>
             <div
               style={{
+                display: "flex",
                 fontSize: 42,
                 fontWeight: 900,
-                letterSpacing: "-0.04em",
-                color: "#fafafa",
+                letterSpacing: "-0.03em",
                 textTransform: "uppercase",
-                lineHeight: 1.1,
+                color: "#fafafa",
+                whiteSpace: "nowrap",
+                overflow: "hidden",
               }}
             >
-              {who}
+              {`${who} ${verb(kind)} it`}
             </div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: ZINC }}>
-              {projectId}
+            <div
+              style={{
+                display: "flex",
+                fontSize: 18,
+                fontWeight: 900,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                color: ZINC,
+              }}
+            >
+              {`receipt #${rid} · ${timeAgo(ts)}`}
             </div>
           </div>
           {isPump && (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-end",
+                gap: 6,
+                flexShrink: 0,
+              }}
+            >
               <div
                 style={{
-                  fontSize: 56,
+                  display: "flex",
+                  fontSize: 52,
                   fontWeight: 900,
                   color: LIME,
-                  letterSpacing: "-0.03em",
+                  letterSpacing: "-0.02em",
                   lineHeight: 1,
-                  textShadow: "0 0 30px rgba(204,255,0,0.45)",
                 }}
               >
-                {`$${usd}`}
+                {usd}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 16,
+                  fontWeight: 900,
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: ZINC,
+                }}
+              >
+                {tierLabel || "—"}
               </div>
             </div>
           )}
         </div>
 
-        {msg && (
+        {msg ? (
           <div
             style={{
               display: "flex",
-              marginTop: 24,
-              padding: "20px 24px",
-              borderRadius: 20,
-              border: "1px solid rgba(255,255,255,0.10)",
-              background: "rgba(255,255,255,0.03)",
-              flexShrink: 0,
+              flexDirection: "column",
+              gap: 16,
+              padding: "34px 44px",
+              borderBottom: `1px solid ${HAIR}`,
             }}
           >
             <div
               style={{
-                fontSize: 28,
+                display: "flex",
+                fontSize: 34,
                 fontWeight: 700,
+                lineHeight: 1.35,
                 color: "#fafafa",
-                lineHeight: 1.4,
-                fontStyle: "italic",
               }}
             >
-              {`"${msg.length > 120 ? msg.slice(0, 117) + "..." : msg}"`}
+              {`"${msg.length > 140 ? `${msg.slice(0, 137)}...` : msg}"`}
             </div>
+            <div
+              style={{
+                display: "flex",
+                fontSize: 16,
+                fontWeight: 900,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                color: ZINC,
+              }}
+            >
+              — the message that hit the ledger
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              display: "flex",
+              padding: "26px 44px",
+              borderBottom: `1px solid ${HAIR}`,
+              fontSize: 20,
+              fontWeight: 700,
+              color: ZINC,
+            }}
+          >
+            no message attached — this receipt predates the message era.
           </div>
         )}
 
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
+            gap: 2,
+            background: HAIR,
             marginTop: "auto",
-            paddingTop: 16,
           }}
         >
-          <div style={{ fontSize: 18, fontWeight: 900, color: ZINC, letterSpacing: "0.12em" }}>
-            {`RECEIPT #${rid}`}
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={HAND_URI} width={28} height={28} />
-            <span style={{ display: "flex", alignItems: "center", fontSize: 20, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
-              OUTCHOKE<span style={{ display: "flex", color: LIME }}>.LOL</span>
-            </span>
-          </div>
+          {cells.map((c) => (
+            <StatCell key={c.k} k={c.k} v={c.v} />
+          ))}
         </div>
       </div>
     </div>

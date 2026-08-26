@@ -101,11 +101,9 @@ function RankPill({ rank, house }: { rank: number; house?: boolean }) {
 
 function GlassTile({
   logoDataUri,
-  emoji,
   microlabel,
 }: {
   logoDataUri: string | null;
-  emoji: string;
   microlabel?: string;
 }) {
   return (
@@ -143,7 +141,8 @@ function GlassTile({
           </span>
         </>
       ) : (
-        <span style={{ display: "flex", fontSize: 48, lineHeight: 1 }}>{emoji}</span>
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={HAND_URI} width={56} height={56} />
       )}
       <div
         style={{
@@ -254,7 +253,6 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
         <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
           <GlassTile
             logoDataUri={logoDataUri}
-            emoji={project?.emoji ?? "📦"}
             microlabel={project?.house ? "outchoke" : undefined}
           />
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

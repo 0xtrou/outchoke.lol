@@ -164,6 +164,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
           {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="110"></a>`}
         </code>
+
+        <p className="mb-3 mt-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          light mode — same badge, flat white
+        </p>
+        <div className="mb-3 flex justify-center rounded-xl border border-border/40 bg-muted/30 p-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/embed/${p.id}?theme=light`}
+            alt={`${p.name} rank on OUTCHOKE.LOL (light)`}
+            width={460}
+            height={110}
+            className="rounded-lg"
+          />
+        </div>
+        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
+          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}?theme=light" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="110"></a>`}
+        </code>
       </div>
 
       <div className="mt-3 rounded-2xl border border-border/60 p-4 text-left">
@@ -180,6 +197,21 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
         <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
           {`<iframe src="${SITE_URL}/embed/${p.id}/reviews" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
+        </code>
+
+        <p className="mb-3 mt-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          light mode — same widget, flat white
+        </p>
+        <div className="mb-3 overflow-hidden rounded-xl border border-border/40">
+          <iframe
+            src={`/embed/${p.id}/reviews?theme=light`}
+            title={`${p.name} receipts on OUTCHOKE.LOL (light)`}
+            className="block h-[360px] w-full"
+            loading="lazy"
+          />
+        </div>
+        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
+          {`<iframe src="${SITE_URL}/embed/${p.id}/reviews?theme=light" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
         </code>
       </div>
 

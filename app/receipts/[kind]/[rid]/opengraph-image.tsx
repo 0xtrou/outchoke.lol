@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { ReceiptOg, OG_SIZE } from "@/components/og/ReceiptOg";
 import { store } from "@/lib/store";
+import { loadOgData } from "@/lib/ogData";
+import { TIERS } from "@/lib/tiers";
 import { getOgFonts } from "@/lib/og-font";
 
 const KINDS = new Set(["pump", "choke"]);
@@ -9,6 +11,30 @@ export const revalidate = 300;
 export const alt = "receipt on OUTCHOKE.LOL";
 export const size = OG_SIZE;
 
+function NotFoundCard() {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#060608",
+          color: "#a1a1aa",
+          fontSize: 48,
+          fontWeight: 900,
+          letterSpacing: "-0.02em",
+        }}
+      >
+        receipt not found
+      </div>
+    ),
+    { ...OG_SIZE }
+  );
+}
+
 export default async function ReceiptOgImage({
   params,
 }: {
@@ -16,79 +42,19 @@ export default async function ReceiptOgImage({
 }) {
   const { kind, rid } = await params;
 
-  if (!KINDS.has(kind) || !/^\d{1,12}$/.test(rid)) {
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "#060608",
-            color: "#fafafa",
-            fontSize: 48,
-            fontWeight: 900,
-          }}
-        >
-          receipt not found
-        </div>
-      ),
-      { ...size, fonts: await getOgFonts() }
-    );
-  }
+  if (!KINDS.has(kind) || !/^\d{1,12}$/.test(rid)) return NotFoundCard();
 
-  const receipt = await store.receiptPublic(kind as "pump" | "choke", Number(rid)).catch(() => null);
-
-  if (!receipt) {
-    return new ImageResponse(
-      (
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "#060608",
-            color: "#fafafa",
-            fontSize: 48,
-            fontWeight: 900,
-          }}
-        >
-          receipt not found
-        </div>
-      ),
-      { ...size, fonts: await getOgFonts() }
-    );
-  }
+  const receipt = await store
+    .receiptPublic(kind as "pump" | "choke", Number(rid))
+    .catch(() => null);
+  if (!receipt) return NotFoundCard();
 
   const who = receipt.twHandle
     ? `@${receipt.twHandle}`
     : receipt.name || receipt.donor || "anon";
-
-  let logoDataUri: string | null = null;
-  try {
-    const { headers } = await import("next/headers");
-    const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host");
-    const origin = host ? `${h.get("x-forwarded-proto") ?? "http"}://${host}` : "http://localhost:3000";
-    const logoRes = await fetch(`${origin}/api/logo/${encodeURIComponent(receipt.projectId)}`, {
-      signal: AbortSignal.timeout(2500),
-      next: { revalidate: 300 },
-    });
-    if (logoRes.ok) {
-      const type = (logoRes.headers.get("content-type") ?? "").split(";")[0];
-      if (/^image\/(png|jpeg|jpg|webp|gif)$/.test(type)) {
-        const buf = Buffer.from(await logoRes.arrayBuffer());
-        if (buf.byteLength > 0 && buf.byteLength <= 900_000) {
-          logoDataUri = `data:${type};base64,${buf.toString("base64")}`;
-        }
-      }
-    }
-  } catch {
-  }
+  const tierLabel =
+    TIERS.find((t) => t.key === receipt.tier)?.label ?? receipt.tier;
+  const { logoDataUri } = await loadOgData(receipt.projectId);
 
   return new ImageResponse(
     <ReceiptOg
@@ -97,10 +63,11 @@ export default async function ReceiptOgImage({
       rid={receipt.rid}
       who={who}
       amountCents={receipt.amountCents}
+      tierLabel={tierLabel}
       msg={receipt.msg ?? ""}
-      projectEmoji="📦"
+      ts={receipt.ts}
       logoDataUri={logoDataUri}
     />,
-    { ...size, fonts: await getOgFonts() }
+    { ...OG_SIZE, fonts: await getOgFonts() }
   );
 }
