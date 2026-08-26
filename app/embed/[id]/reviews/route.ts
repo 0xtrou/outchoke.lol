@@ -172,6 +172,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
           border-radius:9px; border:1px solid ${markBorder}; background:transparent; }
   .t1 { font-size:14px; font-weight:900; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .t2 { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin-top:2px; }
+  .t2 .ilogo { height:12px; width:12px; object-fit:contain; vertical-align:-2px; border-radius:3px; }
   .count { flex:none; font-size:11px; font-weight:900; letter-spacing:.04em; color:${light ? "#3f6212" : "#d9f99d"};
            background:rgba(132,204,22,${light ? ".10" : ".08"}); border:1px solid ${light ? "rgba(101,163,13,.35)" : "rgba(204,255,0,.28)"}; padding:6px 12px; border-radius:999px; white-space:nowrap; }
   .grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
@@ -222,7 +223,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     ${markHtml}
     <span>
       <div class="t1">${esc(name)}</div>
-      <div class="t2">verified receipts · on outchoke.lol</div>
+      <div class="t2">verified receipts · on <img class="ilogo" src="${SITE_URL}/api/logo/outchoke.lol" alt="" loading="lazy"> outchoke.lol</div>
     </span>
   </div>
   ${total > 0 ? `<span class="count">${total.toLocaleString("en-US")} receipts</span>` : ""}
