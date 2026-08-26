@@ -240,14 +240,14 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
     >
       <div
         style={{
-          width: 1140,
-          height: 590,
+          width: 1060,
+          height: 566,
           display: "flex",
           flexDirection: "column",
           borderRadius: 36,
           border: "2px solid rgba(255,255,255,0.10)",
           background: "linear-gradient(180deg, #121217 0%, #0b0b10 100%)",
-          padding: "36px 40px",
+          padding: "34px 38px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
@@ -294,7 +294,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
           </span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 24 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: "auto", paddingBottom: 2 }}>
           <div style={{ display: "flex", gap: 12 }}>
             {tiles.slice(0, 3).map((t) => (
               <StatTile key={t.label + String(t.value)} {...t} value={t.value.toLocaleString("en-US")} />
