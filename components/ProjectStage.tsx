@@ -192,13 +192,13 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
           </div>
 
           {/* timeframe selector */}
-          <div className="glass mx-auto mb-1.5 mt-0.5 flex w-fit shrink-0 rounded-full border p-0.5 max-sm:mb-1 max-sm:mt-0">
+          <div className="glass mx-auto mb-2 mt-1 flex w-fit shrink-0 rounded-full border p-0.5">
             {TFS.map(([label, val]) => (
               <button
                 key={val}
                 onClick={() => setTf(val)}
                 className={cn(
-                  "rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider transition-colors max-sm:px-2 max-sm:py-0.5 max-sm:text-[9px]",
+                  "rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-wider transition-colors",
                   tf === val ? "bg-primary text-black" : "text-muted-foreground hover:text-foreground"
                 )}
               >

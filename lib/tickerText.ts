@@ -1,11 +1,11 @@
 import { TIERS } from "./tiers";
 import type { LiveEvent } from "./types";
 
-/** Votes/chokes always; link+pump metrics add energy. Plain views stay
+/** Votes/chokes always; link+pump+search metrics add energy. Plain views stay
  *  counter-only (volume too high for the feed). */
 export function isTickerEvent(e: LiveEvent): boolean {
   if (e.type === "vote" || e.type === "clicks") return true;
-  if (e.type === "metric") return e.metricKind === "link" || e.metricKind === "pump";
+  if (e.type === "metric") return e.metricKind === "link" || e.metricKind === "pump" || e.metricKind === "search";
   return false;
 }
 

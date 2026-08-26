@@ -35,25 +35,6 @@ export function Feed({
   // set by the first wheel/touch/key event (including the pager below).
   const userTouchedRef = useRef(false);
 
-  // Mobile swipe hint: chevrons ride the progress rail until first real
-  // interaction (or 8s) — they teach, then fade, the rail itself stays.
-  const [showHint, setShowHint] = useState(true);
-  useEffect(() => {
-    const root = containerRef.current;
-    if (!root) return;
-    const hide = () => setShowHint(false);
-    const t = setTimeout(hide, 8000);
-    root.addEventListener("touchstart", hide, { passive: true, once: true });
-    root.addEventListener("wheel", hide, { passive: true, once: true });
-    window.addEventListener("keydown", hide, { once: true });
-    return () => {
-      clearTimeout(t);
-      root.removeEventListener("touchstart", hide);
-      root.removeEventListener("wheel", hide);
-      window.removeEventListener("keydown", hide);
-    };
-  }, []);
-
   // First paint lands on slide 0 (#1 project). Without this, scroll
   // anchoring + content-visibility estimation can park the feed at a random
   // slide (or the submit CTA) on load.
@@ -331,28 +312,20 @@ export function Feed({
           Thumb rides --p (0..1) set from the rAF scroll loop; fixed works
           here because this sits outside the content-visibility wrappers. */}
       <div
-        className="glass-hint pointer-events-none fixed right-2 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-full border border-white/15 px-[5px] py-3 sm:right-3"
+        className="glass-hint pointer-events-none fixed right-1 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 px-[4px] py-2 sm:right-3 sm:gap-1.5 sm:px-[5px] sm:py-3"
         role="presentation"
         aria-hidden
       >
-        <ChevronUp
-          className={`size-3.5 text-foreground/70 transition-opacity duration-700 sm:hidden ${
-            showHint ? "hint-up opacity-70" : "opacity-0"
-          }`}
-        />
-        <div ref={progressTrackRef} className="relative h-24 w-[3px] rounded-full bg-white/15 sm:h-36">
+        <ChevronUp className="size-3 text-foreground/70 opacity-70 sm:size-3.5" />
+        <div ref={progressTrackRef} className="relative h-16 w-[3px] rounded-full bg-white/15 sm:h-36">
           <div
             className="absolute left-1/2 h-7 w-[5px] -translate-x-1/2 rounded-full bg-primary shadow-[0_0_12px_color-mix(in_oklab,var(--primary)_65%,transparent)]"
             style={{ top: "calc(var(--p, 0) * (100% - 1.75rem))" }}
           />
         </div>
-        <ChevronDown
-          className={`size-3.5 text-foreground/70 transition-opacity duration-700 sm:hidden ${
-            showHint ? "hint-down opacity-70" : "opacity-0"
-          }`}
-        />
+        <ChevronDown className="size-3 text-foreground/70 opacity-70 sm:size-3.5" />
         {projects.length > 0 && (
-          <span className="text-[9px] font-bold leading-none tabular-nums text-foreground/60">
+          <span className="text-[8px] font-bold leading-none tabular-nums text-foreground/60 sm:text-[9px]">
             {Math.min(Math.max(projects.findIndex((p) => p.id === activeId) + 1, 1), projects.length)}
             /
             {projects.length}

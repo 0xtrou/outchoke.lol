@@ -152,6 +152,12 @@ function fold(events: LiveEvent[]): FoldResult {
             : p
         );
         mutated = true;
+        // Views stay counter-only (too high-volume); every other interaction
+        // is ticker-worthy.
+        if (kind && kind !== "view") {
+          const entry = tickerEntryFrom(e, nameOf);
+          if (entry) ticker.push(entry);
+        }
         break;
       }
       case "overtake": {
