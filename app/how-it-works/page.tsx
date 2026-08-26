@@ -9,7 +9,7 @@ import { TIER_PERKS } from "@/lib/tier-perks";
 export const metadata: Metadata = {
   title: "How it works — pumping, choking, tiers, effects, metrics",
   description:
-    "Exactly what happens on OUTCHOKE.LOL: send a pump, choke with consequences, $/choke candles, the outchoke index, embeds and affiliate flow.",
+    "Exactly what happens on OUTCHOKE.LOL: send a pump, choke with consequences, $/choke candles, the outchoke index and embeds.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How OUTCHOKE.LOL works",
@@ -102,18 +102,15 @@ export default function HowItWorksPage() {
       <h2>6. Metrics</h2>
       <ul>
         <li><strong>Views</strong> — project page loads (feed and details pages)</li>
-        <li><strong>Engagements</strong> — chokes + pumps + outbound link clicks + gift-sheet opens</li>
+        <li><strong>Engagements</strong> — chokes + pumps + outbound link clicks</li>
         <li><strong>Chokes</strong> — captcha-gated pressure, 30s cooldown per IP</li>
-        <li><strong>Referred $</strong> — money pumped by visitors who arrived via a project&apos;s ?ref= link</li>
       </ul>
 
-      <h2>7. Founders: embeds + affiliate</h2>
+      <h2>7. Founders: embeds</h2>
       <p>
-        Every project page has a copy-paste <strong>embed badge</strong> (live rank
-        SVG + backlink) and an affiliate flow: link to{" "}
-        <code className="rounded bg-muted/60 px-1">outchoke.lol/?ref=yourapp.lol</code>{" "}
-        and money pumped by your visitors credits your{" "}
-        <strong>referred $</strong> on the board. Details on any{" "}
+        Every project page has a copy-paste <strong>embed badge</strong> — live rank
+        SVG with a backlink baked in. Drop it in your README or site footer and your
+        rank advertises itself. Details on any{" "}
         <Link href="/ranks" className="text-primary underline">project page</Link>.
       </p>
 

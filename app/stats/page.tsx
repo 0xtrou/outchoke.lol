@@ -57,7 +57,6 @@ export default async function StatsPage() {
   const totalTaps = projects.reduce((a, p) => a + p.clicks, 0);
   const totalViews = projects.reduce((a, p) => a + (p.views ?? 0), 0);
   const totalEngagements = projects.reduce((a, p) => a + (p.engagements ?? 0), 0);
-  const totalRefCents = projects.reduce((a, p) => a + (p.refCents ?? 0), 0);
   const ppc = totalCents / Math.max(totalTaps, 1) / 100;
   const top = projects[0];
   const usd = (n: number) => `$${(n / 100).toLocaleString("en-US")}`;
@@ -93,7 +92,6 @@ export default async function StatsPage() {
         />
         <Stat label="$ per choke" value={`$${ppc.toFixed(2)}`} sub="outchoke index" />
         <Stat label="projects" value={String(projects.length)} sub="on the board" />
-        <Stat label="referred $" value={usd(totalRefCents)} sub="affiliate flow" />
         <Stat
           label="#1"
           value={top?.name ?? "—"}

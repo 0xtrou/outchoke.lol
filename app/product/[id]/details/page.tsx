@@ -10,7 +10,7 @@ import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
 import { StageChrome } from "@/components/StageChrome";
 import { RankBadge } from "@/components/RankBadge";
-import { Hand, Handshake } from "lucide-react";
+import { Hand } from "lucide-react";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
@@ -67,7 +67,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   after(() => void countView(p.id, ip));
 
   const usd = (p.usdCents / 100).toLocaleString("en-US");
-  const refUsd = ((p.refCents ?? 0) / 100).toLocaleString("en-US");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -155,11 +154,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       <section className="mx-auto mt-8 w-full max-w-3xl px-4 text-center sm:px-6">
 
-      {(p.refCents ?? 0) > 0 && (
-        <p className="text-xs font-bold text-muted-foreground">
-          <Handshake aria-hidden className="inline size-3.5 align-[-2px]" /> brought ${refUsd} of pumps to the wave — top affiliate energy
-        </p>
-      )}
+      {(p.refCents ?? 0) > 0 && null}
 
       <div className="mt-8 rounded-2xl border border-border/60 p-4 text-left">
         <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground">

@@ -60,7 +60,7 @@ export function App({
   const board = engine.board;
   boardRef.current = board;
 
-  // Affiliate: ?ref=project domain captured once, persisted, attached to checkouts.
+  // ?ref= source domain captured once, persisted, attached to checkouts (traffic stats only).
   useEffect(() => {
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");

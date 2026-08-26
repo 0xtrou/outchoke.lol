@@ -64,8 +64,9 @@ export default function PrivacyPage() {
           are visible to everyone. That is the point of the site.
         </li>
         <li>
-          <strong>Choke counts and referral source</strong> — anonymous counters, plus the
-          ?ref= project that brought a visitor here, if any.
+          <strong>Choke counts</strong> — anonymous counters. We also keep the
+          project domain a visitor arrived from, if any, for aggregate traffic
+          stats — no personal data in it.
         </li>
         <li>
           <strong>Consent flags (on your device only)</strong> — whether you accepted the
@@ -144,7 +145,7 @@ export default function PrivacyPage() {
 
       <h2>Your controls</h2>
       <ul>
-        <li>Stored preferences (theme, client id, referral) live only in your browser and can be removed like any site data.</li>
+        <li>Stored preferences (theme, client id) live only in your browser and can be removed like any site data.</li>
         <li>
           Display is per-action and defaults to anon: leave the &quot;show me&quot;
           switch off and nothing public ties the action to you. Amounts and project

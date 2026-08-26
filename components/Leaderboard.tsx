@@ -147,12 +147,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
             <span className="rounded-full border border-border/60 px-1.5 py-px">
               {zoneLabel(p.rank, total)}
             </span>
-            {(p.refCents ?? 0) > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 px-1.5 py-px text-primary">
-                <Handshake aria-hidden className="size-2.5" />
-                ${((p.refCents ?? 0) / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} referred
-              </span>
-            )}
+            {(p.refCents ?? 0) > 0 && null}
           </div>
         </div>
         <div className="shrink-0 text-right">

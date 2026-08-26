@@ -175,14 +175,14 @@ export default function TermsPage() {
           account — no anonymous actions at the gate. Display anonymity stays yours:
           every action defaults to anon unless you flip it public. One identity, clean fights.
         </li>
-        <li>No illegal content, impersonation, or abuse of the submit/affiliate systems.</li>
+        <li>No illegal content, impersonation, or abuse of the submission system.</li>
         <li>
           We may remove projects or reverse credits (without refund) that violate these
           terms, and rate-limit or ban abusive traffic.
         </li>
       </ul>
 
-      <h2>9. Submissions, embeds and backlinks — public info, zero accuracy liability</h2>
+      <h2>9. Submissions and embeds — public info, zero accuracy liability</h2>
       <p>
         Submitting a project requires signing in with X and grants us permission to display
         its name, domain, and public stats on the leaderboard. To build a listing we may read{" "}
@@ -205,8 +205,8 @@ export default function TermsPage() {
         sole discretion and not guaranteed.
       </p>
       <p>
-        Embed badges and links are provided as-is; we give no SEO guarantee or
-        referral-performance guarantee of any kind.
+        Embed badges and links are provided as-is; we give no performance guarantee
+        of any kind.
       </p>
 
       <h2>10. Availability &amp; changes</h2>
