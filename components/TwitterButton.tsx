@@ -1,11 +1,5 @@
 "use client";
 
-import {
-  SUPABASE_AUTH_ANON_KEY,
-  SUPABASE_AUTH_URL,
-  supabaseAuthBrowser,
-} from "@/lib/supabase-auth-browser";
-
 function XLogo() {
   return (
     <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
@@ -15,26 +9,12 @@ function XLogo() {
 }
 
 export function TwitterButton({ label = "sign in with x" }: { label?: string }) {
-  async function signIn() {
-    if (!SUPABASE_AUTH_URL || !SUPABASE_AUTH_ANON_KEY) return;
-    // Official Supabase OAuth init: SDK builds the PKCE challenge and parks
-    // the verifier in cookies; provider=x is the OAuth2 X flow (legacy
-    // provider=twitter is OAuth1 and fails silently).
-    const sb = supabaseAuthBrowser();
-    const { data, error } = await sb.auth.signInWithOAuth({
-      provider: "x",
-      options: {
-        redirectTo: `${window.location.origin}/api/auth/callback`,
-        skipBrowserRedirect: true,
-      },
-    });
-    if (!error && data?.url) window.location.href = data.url;
-  }
-
   return (
     <button
       type="button"
-      onClick={signIn}
+      onClick={() => {
+        window.location.href = "/api/auth/login";
+      }}
       className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-border/60 bg-foreground text-sm font-black uppercase tracking-wide text-background transition-all hover:opacity-90 active:scale-[0.98]"
     >
       <XLogo />
