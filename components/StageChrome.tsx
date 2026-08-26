@@ -101,10 +101,6 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
               if (touchX.current - e.changedTouches[0].clientX > 60) setMenuOpen(false);
             }}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">menu</span>
-              <button onClick={() => setMenuOpen(false)} className="text-xs font-bold text-muted-foreground">close ✕</button>
-            </div>
             <StageSidebar
               stats={liveStats}
               mobile
