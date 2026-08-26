@@ -64,3 +64,23 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// ── deploy watchdog ──────────────────────────────────────────────────────────
+// The ONLY survivor across old documents. Tabs running yesterday's bundle
+// have no self-invalidation code, so the SW drags them forward: poll the
+// board's deploy stamp; on change, navigate every open tab onto its URL.
+let deploySha = null;
+setInterval(async () => {
+  try {
+    const res = await fetch("/api/projects", { cache: "no-store" });
+    const sha = res.headers.get("x-deploy-id");
+    if (!sha) return;
+    if (deploySha && deploySha !== sha) {
+      const clientsList = await self.clients.matchAll({ type: "window" });
+      clientsList.forEach((c) => c.navigate(c.url));
+    }
+    deploySha = sha;
+  } catch {
+    /* offline — retry next tick */
+  }
+}, 60_000);
