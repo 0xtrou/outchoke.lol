@@ -16,6 +16,7 @@ export interface TickerEntry {
   rid?: number; // public receipt id — links the bubble to /receipts/:kind/:rid
   receiptKind?: "vote" | "choke";
   icon?: IconToken;
+  avatar?: string; // X avatar, opt-in only
 }
 
 function BubbleBody({ e }: { e: TickerEntry }) {
@@ -23,6 +24,10 @@ function BubbleBody({ e }: { e: TickerEntry }) {
   const receipt = receiptHref(e.receiptKind, e.rid);
   const body = (
     <>
+      {e.avatar ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={e.avatar} alt="" className="mr-1 inline size-3.5 rounded-full align-[-2px]" />
+      ) : null}
       {e.icon ? <IconGlyph icon={e.icon} aria-hidden className="mr-1 inline size-3 align-[-1px]" /> : null}
       {e.text}
       {receipt ? <ReceiptText aria-hidden className="ml-1 inline size-3 opacity-60" /> : null}

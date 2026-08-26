@@ -1,10 +1,11 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { createCheckout, originFrom, polarEnabled, products } from "@/lib/polar";
-import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
+import { sanitizeClientId, validDomain } from "@/lib/validate";
 import { tierByKey } from "@/lib/tiers";
 import { captchaVerify } from "@/lib/captcha";
 import { WHALE_WORD } from "@/lib/tiers";
+import { sessionFromCookieHeader } from "@/lib/session";
 import type { TierKey } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -19,12 +20,21 @@ export async function POST(req: Request) {
   if (!(await rateLimit("checkout", ip, 10, 60))) {
     return Response.json({ error: "too hot. wait a minute." }, { status: 429 });
   }
-  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string; rating?: number; security?: string; captchaId?: string; captchaAnswer?: string };
+  const session = sessionFromCookieHeader(req.headers.get("cookie"));
+  if (!session) {
+    return Response.json({ error: "sign in with x to pump", code: "login" }, { status: 401 });
+  }
+  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string; rating?: number; security?: string; captchaId?: string; captchaAnswer?: string; show?: boolean | string };
   try {
     body = await req.json();
   } catch {
     return Response.json({ error: "bad body" }, { status: 400 });
   }
+  // Display identity resolves SERVER-SIDE from the session: show=true rides
+  // @handle + avatar, otherwise the pump is anon. Client-sent names are
+  // ignored — nobody pumps as someone else.
+  const wantsIdentity =
+    body.show === true || body.show === "1" || body.show === "true" || body.show === "on";
   const tier = tierByKey(String(body.tier ?? ""));
   if (!tier) return Response.json({ error: "bad tier" }, { status: 400 });
 
@@ -72,7 +82,7 @@ export async function POST(req: Request) {
     if (!(await store.projectExists(body.projectId))) {
       return Response.json({ error: "unknown project" }, { status: 404 });
     }
-    const name = sanitizeName(body.name);
+    const displayName = wantsIdentity ? `@${session.handle}` : "";
     const clientId = sanitizeClientId(body.clientId);
     const origin = originFrom(req);
 
@@ -92,7 +102,8 @@ export async function POST(req: Request) {
     const co = await createCheckout({
       tier: tier.key,
       projectId: body.projectId,
-      name,
+      name: displayName,
+      avatar: wantsIdentity ? (session.avatar ?? "") : "",
       clientId,
       ref: ref || undefined,
       message,

@@ -89,6 +89,7 @@ export interface CreditVoteArgs {
   donorDisplay?: string;
   message?: string;
   rating?: number;
+  avatar?: string; // pbs.twimg.com URL — only stored when a display name rides along
 }
 
 export interface CreditResult {
@@ -136,6 +137,7 @@ export const store = {
     p_donor: args.donorDisplay ?? "",
     p_msg: args.message ?? "",
     p_rating: args.rating ?? 0,
+    p_avatar: args.avatar ?? "",
     });
   },
 
@@ -200,6 +202,8 @@ export const store = {
       dkey: string;
       msg: string;
       twHandle: string;
+      avatar: string;
+      twAvatar: string;
       rating: number;
     } | null>("receipt_public", { p_kind: kind, p_rid: rid });
   },
@@ -261,7 +265,7 @@ export const store = {
     ip: string,
     cooldownSec: number,
     clientId = "",
-    opts: { msg?: string; twHandle?: string; twId?: string; rating?: number } = {}
+    opts: { msg?: string; twHandle?: string; twId?: string; rating?: number; twAvatar?: string; showIdentity?: boolean } = {}
   ): Promise<{ ok: boolean; code?: string; url?: string; retryAfter?: number }> {
     return rpc("choke_consume", {
       p_proof: proof,
@@ -273,6 +277,8 @@ export const store = {
       p_tw_handle: opts.twHandle ?? "",
       p_tw_id: opts.twId ?? "",
       p_rating: opts.rating ?? 0,
+      p_tw_avatar: opts.twAvatar ?? "",
+      p_show_identity: opts.showIdentity ?? false,
     });
   },
 

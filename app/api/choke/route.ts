@@ -61,6 +61,10 @@ function sanitizeRating(raw: unknown): number {
   return n >= 1 && n <= 5 ? n : 0;
 }
 
+function wantsIdentity(raw: unknown): boolean {
+  return raw === true || raw === "1" || raw === "true" || raw === "on";
+}
+
 async function runChoke(
   projectId: string,
   proof: string,
@@ -69,7 +73,9 @@ async function runChoke(
   msg: string,
   handle: string,
   sub: string,
-  rating: number
+  rating: number,
+  showIdentity: boolean,
+  avatar: string
 ): Promise<ChokeOutcome> {
   if (!projectId || typeof projectId !== "string" || !proof || typeof proof !== "string") {
     return { ok: false, code: "broken", message: "bad body", status: 400 };
@@ -83,6 +89,8 @@ async function runChoke(
     twHandle: handle,
     twId: sub,
     rating,
+    twAvatar: avatar,
+    showIdentity,
   });
   if (out.code === "tired") {
     return {
@@ -108,6 +116,7 @@ export async function POST(req: Request) {
   let msg = "";
   let proof = "";
   let rating = 0;
+  let show = false;
 
   const session = sessionFromCookieHeader(req.headers.get("cookie"));
 
@@ -119,6 +128,7 @@ export async function POST(req: Request) {
       clientId = sanitizeClientId(String(fd.get("clientId") ?? ""));
       msg = sanitizeMsg(String(fd.get("msg") ?? ""));
       rating = sanitizeRating(fd.get("rating"));
+      show = wantsIdentity(fd.get("show"));
     } else {
       const body = (await req.json().catch(() => ({}))) as {
         projectId?: string;
@@ -126,12 +136,14 @@ export async function POST(req: Request) {
         clientId?: string;
         msg?: string;
         rating?: number;
+        show?: boolean | string;
       };
       projectId = body.projectId ?? "";
       proof = body.proof ?? "";
       clientId = sanitizeClientId(body.clientId ?? "");
       msg = sanitizeMsg(body.msg);
       rating = sanitizeRating(body.rating);
+      show = wantsIdentity(body.show);
     }
 
     if (!msg) {
@@ -170,7 +182,9 @@ export async function POST(req: Request) {
       msg,
       session.handle,
       session.sub,
-      rating
+      rating,
+      show,
+      session.avatar ?? ""
     );
     if (out.ok && proof) {
       after(async () => {

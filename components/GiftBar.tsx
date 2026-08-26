@@ -12,6 +12,7 @@ import { StarPicker } from "@/components/StarPicker";
 import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 import { ProjectGlyph, TierGlyph } from "@/components/IconGlyph";
+import { TwitterButton } from "@/components/TwitterButton";
 import type { Project, TierKey } from "@/lib/types";
 import { blip, buzz } from "@/lib/sfx";
 import { WHALE_WORD } from "@/lib/tiers";
@@ -30,7 +31,6 @@ interface GiftBarProps {
  */
 export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps) {
   const [selected, setSelected] = useState<TierKey>("fire");
-  const [name, setName] = useState("");
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -38,8 +38,32 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [captchaNonce, setCaptchaNonce] = useState(0);
+  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [me, setMe] = useState<{ handle: string } | null>(null);
+  const [showIdentity, setShowIdentity] = useState(false);
   const tier = TIERS.find((t) => t.key === selected)!;
   const whaleGate = tier.amount >= 100;
+
+  // Pumps ride an X identity like every action here; display stays anon
+  // unless flipped per pump. Re-checks each open so cross-tab logins unlock.
+  useEffect(() => {
+    if (!open) return;
+    let dead = false;
+    setAuthed(null);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((d: { user: { handle: string } | null }) => {
+        if (dead) return;
+        setAuthed(Boolean(d.user));
+        setMe(d.user);
+      })
+      .catch(() => {
+        if (!dead) setAuthed(false);
+      });
+    return () => {
+      dead = true;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!whaleGate) {
@@ -88,7 +112,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         body: JSON.stringify({
           projectId: project.id,
           tier: selected,
-          name,
+          show: showIdentity,
           clientId,
           ref,
           message: message.trim(),
@@ -129,6 +153,19 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           </SheetTitle>
         </SheetHeader>
 
+        {authed === null ? (
+          <div className="flex h-40 items-center justify-center">
+            <Loader2 className="size-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : authed === false ? (
+          <div className="space-y-4 px-1 py-6">
+            <p className="text-center text-sm font-bold text-muted-foreground">
+              pumps ride an x identity now. ur payment stays polar-private — the
+              display is up to u: anon by default.
+            </p>
+            <TwitterButton label="sign in to pump" />
+          </div>
+        ) : (
         <div className="space-y-4 px-1">
           {/* tier cards — price is the hero, glass surfaces, honest labels */}
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
@@ -183,7 +220,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                ur handle (optional, below) shown on the live feed + ticker
+                ride anon by default — flip the switch below to front ur @handle on feed + receipt
               </li>
               <li className="flex items-start gap-2">
                 <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
@@ -255,20 +292,26 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="voter-name" className="text-xs text-muted-foreground">
-              ur handle (optional — shows on the live feed)
-            </Label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground/60">@</span>
-              <Input
-                id="voter-name"
-                value={name}
-                onChange={(e) => setName(e.target.value.slice(0, 20))}
-                placeholder="anon"
-                className="h-11 rounded-xl border-border/60 bg-card/60 pl-8 focus-visible:ring-primary/50"
-                maxLength={20}
+            <label
+              htmlFor="pump-show-id"
+              className="flex cursor-pointer items-center justify-between rounded-xl border border-border/60 bg-card/60 px-3 py-3"
+            >
+              <span className="text-xs font-bold text-muted-foreground">
+                show me as{" "}
+                <span className="text-foreground">{me?.handle ? `@${me.handle}` : "…"}</span>{" "}
+                on feed + receipt
+              </span>
+              <input
+                id="pump-show-id"
+                type="checkbox"
+                checked={showIdentity}
+                onChange={(e) => setShowIdentity(e.target.checked)}
+                className="size-4 accent-primary"
               />
-            </div>
+            </label>
+            {!showIdentity && (
+              <p className="text-[10px] text-muted-foreground/70">staying anon — nothing ties this pump to u</p>
+            )}
           </div>
 
           <Button
@@ -292,6 +335,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
           </p>
         </div>
+        )}
       </SheetContent>
     </Sheet>
   );

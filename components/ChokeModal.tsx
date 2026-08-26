@@ -62,6 +62,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   const [wrong, setWrong] = useState(false);
   const [msg, setMsg] = useState("");
   const [rating, setRating] = useState(0);
+  const [showIdentity, setShowIdentity] = useState(false);
   const [me, setMe] = useState<{ handle: string; avatar?: string | null } | null>(null);
 
   const loadQuiz = useCallback(async () => {
@@ -150,6 +151,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     add("clientId", getClientIdSafe());
     add("msg", msg.trim());
     add("rating", String(rating));
+    if (showIdentity && me?.handle) add("show", "1");
     document.body.appendChild(form);
     form.submit();
     form.remove();
@@ -178,8 +180,8 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
                 chokes need receipts now
               </p>
               <p className="mt-1.5 text-xs font-bold leading-relaxed">
-                sign in with x to throw hands. ur @handle rides the receipt —
-                public proof u did it.
+                sign in with x to throw hands. u choose anon or front ur @handle —
+                default keeps u ghost.
               </p>
             </div>
             <TwitterButton />
@@ -243,6 +245,29 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               label="drop ur message (required — hits the receipt)"
               placeholder="why u choking them"
             />
+            {me?.handle && (
+              <label
+                htmlFor="choke-show-id"
+                className="flex cursor-pointer items-center justify-between rounded-xl border border-border/60 px-3 py-2.5"
+              >
+                <span className="text-xs font-bold text-muted-foreground">
+                  ride public as{" "}
+                  <span className="text-foreground">@{me.handle}</span> — feed + receipt
+                </span>
+                <input
+                  id="choke-show-id"
+                  type="checkbox"
+                  checked={showIdentity}
+                  onChange={(e) => setShowIdentity(e.target.checked)}
+                  className="size-4 accent-hot"
+                />
+              </label>
+            )}
+            {!showIdentity && (
+              <p className="text-center text-[10px] text-muted-foreground/70">
+                staying anon — the choke lands, ur name doesn&apos;t
+              </p>
+            )}
             <div className="flex gap-2">
               <Button
                 variant="outline"

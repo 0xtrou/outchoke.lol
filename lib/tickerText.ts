@@ -18,7 +18,8 @@ export interface TickerEntryLike {
   rid?: number;
   receiptKind?: "vote" | "choke";
   ts?: number;
-  icon?: IconToken;
+  icon?: IconToken; // metric glyphs
+  avatar?: string; // only present when the user opted into a public identity
 }
 
 /** Single source of truth for ticker copy, shared by the worker (live)
@@ -40,7 +41,7 @@ export function tickerEntryFrom(
       rid: e.rid,
       receiptKind: e.receiptKind,
       ts: e.ts,
-      icon: (tier?.key ?? "spice") as IconToken,
+      avatar: e.avatar,
     };
   }
   if (e.type === "metric" && e.metricKind === "search") {
@@ -64,15 +65,18 @@ export function tickerEntryFrom(
   }
   if (e.type === "clicks") {
     const n = e.n ?? 1;
+    const name = nameOf(e.projectId ?? "");
     return {
       id: e.id,
-      text: `${n} ${n === 1 ? "choke" : "chokes"} on ${nameOf(e.projectId ?? "")}`,
+      text: e.twHandle
+        ? `✊ @${e.twHandle} choked ${name}`
+        : `✊ ${n} ${n === 1 ? "choke" : "chokes"} on ${name}`,
       hot: false,
       projectId: e.projectId ?? "",
       rid: e.rid,
       receiptKind: e.receiptKind,
       ts: e.ts,
-      icon: "choke",
+      avatar: e.twAvatar,
     };
   }
   return null;

@@ -49,6 +49,7 @@ export interface CheckoutArgs {
   tier: TierKey;
   projectId: string;
   name?: string;
+  avatar?: string;
   clientId?: string;
   ref?: string;
   message?: string;
@@ -76,6 +77,7 @@ export async function createCheckout(args: CheckoutArgs): Promise<{ url: string;
           projectId: args.projectId,
           tier: args.tier,
           name: args.name ?? "",
+          avatar: args.avatar ?? "",
           clientId: args.clientId ?? "",
           ref: args.ref ?? "",
           message: args.message ?? "",

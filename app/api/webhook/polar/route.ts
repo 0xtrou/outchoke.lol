@@ -125,6 +125,10 @@ export async function POST(req: Request) {
       })(),
       donorKey: donorKeyFor(co),
       donorDisplay: donorDisplayFor(co),
+      avatar: (co.metadata?.avatar ?? "").startsWith("https://pbs.twimg.com/profile_images/") &&
+        (co.metadata?.avatar ?? "").length <= 300
+        ? co.metadata?.avatar ?? ""
+        : "",
       idempotencyKey: co.id,
     });
     if (result.ok && !result.duplicate) {

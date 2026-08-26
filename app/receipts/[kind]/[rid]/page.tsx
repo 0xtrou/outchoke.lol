@@ -122,11 +122,24 @@ export default async function ReceiptPage({ params }: { params: Params }) {
 
           <article className="mt-4 overflow-hidden rounded-3xl border-2 border-border bg-background/60">
             <header className="flex items-center gap-3 border-b border-border/60 px-6 py-5">
-              {r.kind === "vote" ? (
-                <TierGlyph tier={(r.tier as TierKey) || "spice"} aria-hidden className="size-8 shrink-0 text-primary" />
-              ) : (
-                <Hand aria-hidden className="size-8 shrink-0 text-hot" />
-              )}
+              {(() => {
+                const face = r.twAvatar || r.avatar;
+                if (face) {
+                  return (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={face}
+                      alt=""
+                      className="size-8 shrink-0 rounded-full border border-border/60"
+                    />
+                  );
+                }
+                return r.kind === "vote" ? (
+                  <TierGlyph tier={(r.tier as TierKey) || "spice"} aria-hidden className="size-8 shrink-0 text-primary" />
+                ) : (
+                  <Hand aria-hidden className="size-8 shrink-0 text-hot" />
+                );
+              })()}
               <div className="min-w-0">
                 <h1 className="truncate text-xl font-black uppercase tracking-tighter sm:text-2xl">
                   {identity !== "anon" && who ? (
