@@ -85,17 +85,88 @@ function AvatarTile({ whoAvatarDataUri }: { whoAvatarDataUri: string }) {
   );
 }
 
-function StatCell({ k, v }: { k: string; v: string }) {
+/** Target project chip — real logo when the fetch yields raster bytes,
+ *  hand-glyph tile otherwise (same fallback rule as LogoTile). */
+function ProjectChip({ domain, logoDataUri }: { domain: string; logoDataUri: string | null }) {
   return (
     <div
       style={{
-        flex: 1,
+        display: "flex",
+        alignItems: "center",
+        gap: 14,
+        padding: "10px 18px 10px 10px",
+        borderRadius: 20,
+        border: `1px solid ${HAIR}`,
+        background: "#101016",
+        flexShrink: 0,
+      }}
+    >
+      <div
+        style={{
+          width: 56,
+          height: 56,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+          borderRadius: 15,
+          border: "1px solid rgba(255,255,255,0.16)",
+          background:
+            "linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 100%)",
+          flexShrink: 0,
+        }}
+      >
+        {logoDataUri ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoDataUri} width={42} height={42} style={{ objectFit: "contain" }} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={HAND_URI} width={28} height={28} />
+        )}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 20,
+            fontWeight: 900,
+            letterSpacing: "-0.02em",
+            color: "#fafafa",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {domain}
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 11,
+            fontWeight: 900,
+            letterSpacing: "0.18em",
+            textTransform: "uppercase",
+            color: ZINC,
+          }}
+        >
+          target project
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatCell({ k, v, width }: { k: string; v: string; width?: number }) {
+  return (
+    <div
+      style={{
         display: "flex",
         flexDirection: "column",
         gap: 8,
         padding: "22px 26px",
         background: CARD_BG,
         minWidth: 0,
+        ...(width
+          ? { width, flexGrow: 0, flexShrink: 0 }
+          : { flexGrow: 1, flexShrink: 1 }),
       }}
     >
       <div
@@ -157,7 +228,12 @@ export function ReceiptOg({
 }: ReceiptOgProps) {
   const isPump = kind === "vote";
   const usd = `$${(amountCents / 100).toLocaleString("en-US")}`;
-  const when = `${new Date(ts).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  // hero title truncates hard in satori (no auto-fit) — shrink font as the
+  // full "X pumped it" string grows; chip + usd block leave ~560px for the row
+  const heroText = `${who} ${verb(kind)} it`;
+  const heroSize = heroText.length > 26 ? 28 : heroText.length > 20 ? 32 : heroText.length > 16 ? 37 : 42;
+  // minute precision — seconds+TZ blow past the stat cell width in satori
+  const when = new Date(ts).toISOString().slice(0, 16).replace("T", " ");
 
   const cells = [
     { k: "action", v: isPump ? "pump" : "choke" },
@@ -166,8 +242,8 @@ export function ReceiptOg({
           { k: "amount", v: usd },
           { k: "tier", v: tierLabel || "—" },
         ]
-      : [{ k: "target", v: projectId }]),
-    { k: "when", v: when },
+      : [{ k: "target", v: projectId, width: 300 }]),
+    { k: "when (utc)", v: when, width: 340 },
   ];
 
   return (
@@ -214,7 +290,7 @@ export function ReceiptOg({
             <div
               style={{
                 display: "flex",
-                fontSize: 42,
+                fontSize: heroSize,
                 fontWeight: 900,
                 letterSpacing: "-0.03em",
                 textTransform: "uppercase",
@@ -223,7 +299,7 @@ export function ReceiptOg({
                 overflow: "hidden",
               }}
             >
-              {`${who} ${verb(kind)} it`}
+              {heroText}
             </div>
             <div
               style={{
@@ -238,6 +314,7 @@ export function ReceiptOg({
               {`receipt #${rid} · ${ago}`}
             </div>
           </div>
+          <ProjectChip domain={projectId} logoDataUri={logoDataUri} />
           {isPump && (
             <div
               style={{
