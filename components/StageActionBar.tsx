@@ -32,7 +32,7 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-0 z-[130] flex items-center justify-center gap-3 border-t border-white/10 bg-background/85 px-3 pb-[env(safe-area-inset-bottom)] pt-1.5 backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-[130] flex items-center justify-center gap-3 border-none border-white/10 bg-background/85 px-3 p-1.5 backdrop-blur-md lg:hidden">
         <button
           onPointerDown={spark}
           onClick={() => setChokeOpen(true)}

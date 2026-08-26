@@ -73,7 +73,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
     { Icon: Hand, label: "chokes", value: project.clicks },
     { Icon: Eye, label: "views", value: project.views ?? 0 },
     { Icon: Link2, label: "links", value: project.linkClicks ?? 0 },
-    { Icon: Rocket, label: "pumps", value: project.pumpOpens ?? 0 },
+    { Icon: Rocket, label: "opens", value: project.pumpOpens ?? 0 },
     { Icon: Users, label: "engagements", value: project.engagements ?? 0 },
   ];
 
