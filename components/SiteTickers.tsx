@@ -94,7 +94,11 @@ function start() {
       const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as { events: LiveEvent[] };
-        ingest([...data.events].reverse(), { silent: true });
+        // /api/events pages ascending; prepending while walking that order
+        // lands the NEWEST entry at index 0 — what both tickers expect.
+        // (An extra .reverse() here flips it back to oldest-first and the
+        // slice caps silently eat the freshest actions.)
+        ingest([...data.events], { silent: true });
       }
     } catch {
       /* offline */
