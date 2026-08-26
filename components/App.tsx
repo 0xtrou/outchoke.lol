@@ -211,7 +211,7 @@ export function App({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/events?since=0", { cache: "no-store" });
+        const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as { events: LiveEvent[] };
         const nameOf = (id: string) =>
