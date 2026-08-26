@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ReceiptText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { receiptHref } from "@/lib/time";
+import { xAvatarSrc } from "@/lib/validate";
 import type { IconToken } from "@/lib/icons";
 import { IconGlyph } from "@/components/IconGlyph";
 
@@ -26,7 +27,7 @@ function BubbleBody({ e }: { e: TickerEntry }) {
     <>
       {e.avatar ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={e.avatar} alt="" className="mr-1 inline size-3.5 rounded-full align-[-2px]" />
+        <img src={xAvatarSrc(e.avatar)} alt="" className="mr-1 inline size-3.5 rounded-full align-[-2px]" />
       ) : null}
       {e.icon ? <IconGlyph icon={e.icon} aria-hidden className="mr-1 inline size-3 align-[-1px]" /> : null}
       {e.text}

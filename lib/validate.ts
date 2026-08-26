@@ -96,3 +96,14 @@ export function sanitizeClientId(raw: unknown): string {
   const s = raw.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
   return s;
 }
+
+/** X avatar → same-origin /api/avatar proxy. CSP is img-src 'self' data: —
+ *  raw pbs.twimg.com URLs are blocked in the browser, so every <img> surface
+ *  goes through the proxy handler (which re-validates the host server-side).
+ *  Non-X legacy avatars pass through untouched. */
+export function xAvatarSrc(url: string | null | undefined): string {
+  if (!url) return "";
+  return url.startsWith("https://pbs.twimg.com/profile_images/")
+    ? `/api/avatar?u=${encodeURIComponent(url)}`
+    : url;
+}

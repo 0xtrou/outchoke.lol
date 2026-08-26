@@ -11,6 +11,7 @@ import { termsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
 import { XLogo } from "@/components/TwitterButton";
 import { cn } from "@/lib/utils";
+import { xAvatarSrc } from "@/lib/validate";
 
 interface StageSidebarProps {
   stats?: { totalViews: number; ppc: number };
@@ -147,7 +148,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             >
               {user.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatar} alt="" className="size-5 shrink-0 rounded-full" />
+                <img src={xAvatarSrc(user.avatar)} alt="" className="size-5 shrink-0 rounded-full" />
               ) : (
                 <XLogo className="size-3.5 shrink-0" />
               )}

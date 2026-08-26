@@ -9,6 +9,7 @@ import { TierGlyph } from "@/components/IconGlyph";
 import { Banknote, Hand, Handshake, Star, Trophy } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
+import { xAvatarSrc } from "@/lib/validate";
 
 export const revalidate = 300;
 
@@ -128,7 +129,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                   return (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={face}
+                      src={xAvatarSrc(face)}
                       alt=""
                       className="size-8 shrink-0 rounded-full border border-border/60"
                     />
