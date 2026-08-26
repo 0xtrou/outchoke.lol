@@ -1,5 +1,6 @@
 import { store } from "@/lib/store";
 import { sanitizeClientId } from "@/lib/validate";
+import type { LiveEvent } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -15,6 +16,31 @@ const IDLE_POLL_MS = 2500;
 const IDLE_AFTER_ROUNDS = 8; // ~7s without events → idle cadence
 const VIEWER_MS = 10_000;
 const HEARTBEAT_MS = 15_000;
+
+// Per-instance event micro-cache: every SSE connection on one lambda converges
+// to the same cursor inside the same poll window — sharing one read_events RPC
+// across them cuts DB read volume ~N× under concurrent viewers.
+const EVENTS_TTL_MS = 400;
+let eventsCache: { since: number; at: number; rows: LiveEvent[] } | null = null;
+let eventsInflight: Promise<LiveEvent[]> | null = null;
+
+async function sharedReadEvents(since: number): Promise<LiveEvent[]> {
+  if (eventsCache && eventsCache.since === since && Date.now() - eventsCache.at < EVENTS_TTL_MS) {
+    return eventsCache.rows;
+  }
+  if (!eventsInflight) {
+    eventsInflight = store
+      .readEvents(since)
+      .then((rows) => {
+        eventsCache = { since, at: Date.now(), rows };
+        return rows;
+      })
+      .finally(() => {
+        eventsInflight = null;
+      });
+  }
+  return eventsInflight;
+}
 
 /**
  * SSE stream: server polls the events feed and pushes new rows the moment
@@ -74,7 +100,7 @@ export async function GET(req: Request) {
             send(`data: ${JSON.stringify({ id: `v-${now}`, ts: now, type: "viewers", viewers })}\n\n`);
           }
 
-          const events = await store.readEvents(cursor);
+          const events = await sharedReadEvents(cursor);
           for (const e of events) {
             const numericId = Number(e.id);
             if (Number.isFinite(numericId)) cursor = Math.max(cursor, numericId);

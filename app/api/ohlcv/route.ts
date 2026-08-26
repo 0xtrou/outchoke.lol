@@ -33,10 +33,6 @@ function respond(body: string): Response {
 }
 
 export async function GET(req: Request) {
-  const ip = clientIp(req);
-  if (!(await rateLimit("ohlcv", ip, 300, 60))) {
-    return Response.json({ error: "too many chart looks" }, { status: 429 });
-  }
   const url = new URL(req.url);
   const project = url.searchParams.get("project") ?? url.searchParams.get("symbol") ?? "";
   const metricParam = url.searchParams.get("metric") ?? "ppc";
@@ -59,7 +55,6 @@ export async function GET(req: Request) {
     if (!(await rateLimit("ohlcv", ip, 300, 60))) {
       return Response.json({ error: "too many chart looks" }, { status: 429 });
     }
-    const url = new URL(req.url);
     if (project !== "system" && !(await store.projectExists(project))) {
       return Response.json({ error: "unknown project" }, { status: 404 });
     }
