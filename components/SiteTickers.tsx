@@ -1,0 +1,147 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Ticker } from "@/components/Ticker";
+import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
+import { isTickerEvent, tickerEntryFrom } from "@/lib/tickerText";
+import { termsDeclined } from "@/components/TermsGate";
+import type { LiveEvent, RankedProject } from "@/lib/types";
+
+// ── per-tab singleton ───────────────────────────────────────────────────────
+// One tail-replay + one SSE connection + one board poll feed BOTH the top
+// marquee and the bottom activity list on every screen. Module-level state
+// survives route changes; listeners trigger re-renders on commit.
+let started = false;
+let board: RankedProject[] = [];
+let entries: TickerEntry[] = [];
+let since = 0;
+let es: EventSource | null = null;
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+const seen = new Set<string>();
+const listeners = new Set<() => void>();
+
+function nameOf(id: string): string {
+  return board.find((p) => p.id === id)?.name ?? id;
+}
+
+function emit() {
+  listeners.forEach((l) => l());
+}
+
+function ingest(events: LiveEvent[], opts?: { silent?: boolean }) {
+  let changed = false;
+  for (const e of events) {
+    if (e.type === "viewers") continue;
+    const numericId = Number(e.id);
+    if (Number.isFinite(numericId)) {
+      if (numericId <= since && !opts?.silent) continue;
+      since = Math.max(since, numericId);
+    }
+    if (seen.has(e.id)) continue;
+    seen.add(e.id);
+    if (seen.size > 2000) seen.clear();
+    if (!isTickerEvent(e)) continue;
+    const entry = tickerEntryFrom(e, nameOf);
+    if (!entry) continue;
+    entries = [{ ...entry, silent: opts?.silent }, ...entries].slice(0, 12);
+    changed = true;
+  }
+  if (changed) emit();
+}
+
+async function loadBoard() {
+  try {
+    const res = await fetch("/api/projects", { cache: "no-store" });
+    if (!res.ok) return;
+    const snap = (await res.json()) as { projects: RankedProject[] };
+    board = snap.projects ?? [];
+    emit();
+  } catch {
+    /* offline — next cycle retries */
+  }
+}
+
+function connect() {
+  es?.close();
+  es = new EventSource(`/api/stream?since=${since}`);
+  es.onmessage = (msg) => {
+    try {
+      ingest([JSON.parse(msg.data) as LiveEvent]);
+    } catch {
+      /* malformed frame */
+    }
+  };
+  es.onerror = () => {
+    es?.close();
+    es = null;
+    if (!reconnectTimer) {
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connect();
+      }, 3000);
+    }
+  };
+}
+
+function start() {
+  if (started || typeof window === "undefined") return;
+  started = true;
+
+  (async () => {
+    // history first (silent), anchored at the newest window edge; the max id
+    // seeds the SSE cursor so nothing replays twice
+    try {
+      const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { events: LiveEvent[] };
+        ingest([...data.events].reverse(), { silent: true });
+      }
+    } catch {
+      /* offline */
+    }
+    await loadBoard();
+    connect();
+
+    setInterval(() => {
+      if (entries.length > 8) {
+        entries = entries.slice(0, 8);
+        emit();
+      }
+    }, 8000);
+    setInterval(loadBoard, 45_000);
+  })();
+}
+
+/**
+ * Layout-level chrome: top marquee + bottom activity list on every screen.
+ * Declined devices get zero money surfaces — component renders nothing there.
+ */
+export function SiteTickers() {
+  const [declined, setDeclined] = useState(true);
+  const [, bump] = useState(0);
+
+  useEffect(() => {
+    setDeclined(termsDeclined());
+    const recheck = () => setDeclined(termsDeclined());
+    window.addEventListener("outchoke-terms-accepted", recheck);
+    window.addEventListener("outchoke-terms-declined", recheck);
+
+    const onCommit = () => bump((v) => v + 1);
+    listeners.add(onCommit);
+    start();
+    return () => {
+      listeners.delete(onCommit);
+      window.removeEventListener("outchoke-terms-accepted", recheck);
+      window.removeEventListener("outchoke-terms-declined", recheck);
+    };
+  }, []);
+
+  if (declined) return null;
+
+  return (
+    <>
+      <Ticker board={board} activity={entries.slice(0, 8)} />
+      <ActivityTicker entries={entries} />
+    </>
+  );
+}

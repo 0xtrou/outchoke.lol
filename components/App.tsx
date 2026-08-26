@@ -10,17 +10,14 @@ import { StageChrome } from "@/components/StageChrome";
 import { StageActionBar } from "@/components/StageActionBar";
 import { Feed } from "@/components/Feed";
 import { Leaderboard } from "@/components/Leaderboard";
-import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
 import { GiftBar } from "@/components/GiftBar";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
 import { TermsGate, termsAccepted, termsDeclined } from "@/components/TermsGate";
-import { Ticker } from "@/components/Ticker";
 import { useLive } from "@/hooks/useLive";
 import { emitChokeConfirmed } from "@/lib/chokeWatch";
 import { useBoardEngine } from "@/hooks/useBoardEngine";
 import { blip, buzz } from "@/lib/sfx";
 import { tickChart } from "@/lib/chartTick";
-import { isTickerEvent, tickerEntryFrom } from "@/lib/tickerText";
 import type { LiveEvent, RankedProject } from "@/lib/types";
 
 export function App({
@@ -37,7 +34,6 @@ export function App({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
   const [giftTarget, setGiftTarget] = useState<string | null>(null);
-  const [ticker, setTicker] = useState<TickerEntry[]>([]);
   const [snapshotVersion, setSnapshotVersion] = useState(0);
   const [gateOpen, setGateOpen] = useState(false);
   const [declined, setDeclined] = useState(false);
@@ -52,20 +48,12 @@ export function App({
 
   const clientIdRef = useRef("");
 
-  const pushTicker = useCallback((entry: TickerEntry) => {
-    setTicker((prev) => [entry, ...prev].slice(0, 12));
-  }, []);
-
-  // Worker-owned board state; derived output (ticker rows, banners, chart
-  // ticks) commits here — one callback per folded batch, not per event.
+  // Worker-owned board state; derived output (banners, chart ticks) commits
+  // here — one callback per folded batch, not per event. Ticker rows are
+  // owned by the layout-level SiteTickers singleton now.
   const boardRef = useRef<RankedProject[]>([]);
   const engine = useBoardEngine((out) => {
     boardRef.current = out.board;
-    if (out.ticker.length) {
-      // fold() emits batches oldest→newest; ticker array is newest-first
-      // (index 0 renders at the bottom slot via flex-col-reverse).
-      setTicker((prev) => [...[...out.ticker].reverse(), ...prev].slice(0, 12));
-    }
     for (const b of out.banners) fxRef.current?.banner(b.text);
     for (const id of out.chartTicks) tickChart(id);
   });
@@ -193,43 +181,6 @@ export function App({
     } catch {
       /* private mode */
     }
-  }, []);
-
-  // Expire ticker entries.
-  useEffect(() => {
-    const t = setInterval(() => {
-      setTicker((prev) => (prev.length ? prev.slice(0, 8) : prev));
-    }, 8000);
-    return () => clearInterval(t);
-  }, []);
-
-  // Replay: the live cursor starts at load time, so history never arrives
-  // via SSE/poll — fetch it once and commit the last ticker-worthy items in
-  // ONE render, marked silent so the ticker-in animation plays on live
-  // events only. No overlap with live events is possible (strictly newer).
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
-        if (!res.ok || cancelled) return;
-        const data = (await res.json()) as { events: LiveEvent[] };
-        const nameOf = (id: string) =>
-          boardRef.current.find((p) => p.id === id)?.name ?? id;
-        const entries: TickerEntry[] = [];
-        for (const e of data.events.filter(isTickerEvent).slice(-10)) {
-          const entry = tickerEntryFrom(e, nameOf);
-          if (entry) entries.push({ ...entry, silent: true });
-        }
-        if (cancelled || !entries.length) return;
-        setTicker((prev) => [...entries.reverse(), ...prev].slice(0, 12));
-      } catch {
-        /* offline — live events will fill the ticker instead */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   // Main thread does FX + sound ONLY — the board fold (totals, re-rank,
@@ -382,10 +333,10 @@ export function App({
 
   return (
     <main className="flex h-[100dvh] flex-col overflow-hidden">
-      {/* TikTok chrome: the running text IS the top bar — fixed overlay,
-          nothing above it. Desktop nav lives in the left rail. */}
+      {/* TikTok chrome: layout-level SiteTickers owns the running text; this
+          overlay hosts the nav rail toggles that hug its left edge. */}
       <div className="fixed inset-x-0 top-0 z-[120]">
-        <Ticker board={board} activity={ticker} />
+        <div className="h-7" aria-hidden />
       </div>
 
       <StageChrome
@@ -414,8 +365,6 @@ export function App({
           </div>
         )}
       </div>
-
-      <ActivityTicker entries={ticker} />
 
       {view === "feed" && activeProject && (
         <StageActionBar
