@@ -59,25 +59,16 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   // pagination must not silently drop the chosen theme
   const pageHref = (n: number) => `?page=${n}&per=${per}${light ? "&theme=light" : ""}`;
 
-  // Header mark mirrors the rank badge's monogram tile (gold/silver/bronze
-  // podium, lime otherwise); 0x73 = 45% alpha, matching the badge tile stroke.
+  // Header mark = the project's real logo via /api/logo/[id] (s2 → DuckDuckGo
+  // → favicon.ico → brand-tile fallback, never 404s). Ring keeps the
+  // rank-badge tile identity (gold/silver/bronze podium, lime otherwise);
+  // 0x73 = 45% alpha, matching the badge tile stroke.
   const MARKS = light
-    ? [
-        { bg: "rgba(217,119,6,0.12)", border: "#d9770673", text: "#92400e" },
-        { bg: "rgba(100,116,139,0.10)", border: "#64748b73", text: "#334155" },
-        { bg: "rgba(180,83,9,0.10)", border: "#b4530973", text: "#7c2d12" },
-      ]
-    : [
-        { bg: "rgba(251,191,36,0.14)", border: "#fbbf2473", text: "#fde68a" },
-        { bg: "rgba(203,213,225,0.10)", border: "#cbd5e173", text: "#e2e8f0" },
-        { bg: "rgba(245,158,66,0.12)", border: "#f59e4273", text: "#fed7aa" },
-      ];
-  const mark =
-    rank >= 1 && rank <= 3
-      ? MARKS[rank - 1]
-      : light
-        ? { bg: "rgba(101,163,13,0.10)", border: "#65a30d73", text: "#3f6212" }
-        : { bg: "rgba(204,255,0,0.06)", border: "#ccff0073", text: "#d9f99d" };
+    ? ["#d9770673", "#64748b73", "#b4530973"]
+    : ["#fbbf2473", "#cbd5e173", "#f59e4273"];
+  const markBorder =
+    rank >= 1 && rank <= 3 ? MARKS[rank - 1] : light ? "#65a30d73" : "#ccff0073";
+  const markHtml = `<img class="mark" src="${SITE_URL}/api/logo/${encodeURIComponent(id)}" alt="${esc(name)} logo">`;
 
   // Real user rating only — unrated receipts render no stars at all.
   const starPath =
@@ -177,9 +168,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   .top { display:flex; align-items:center; justify-content:space-between; gap:12px;
          padding: 2px 2px 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
   .brand { display:flex; align-items:center; gap:10px; min-width:0; }
-  .mark { width:34px; height:34px; flex:none; display:flex; align-items:center; justify-content:center;
-          border-radius:9px; background:${mark.bg};
-          border:1px solid ${mark.border}; font-weight:900; font-size:15px; color:${mark.text}; }
+  .mark { width:34px; height:34px; flex:none; object-fit:contain; padding:2px;
+          border-radius:9px; border:1px solid ${markBorder}; background:transparent; }
   .t1 { font-size:14px; font-weight:900; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .t2 { font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--mut); margin-top:2px; }
   .count { flex:none; font-size:11px; font-weight:900; letter-spacing:.04em; color:${light ? "#3f6212" : "#d9f99d"};
@@ -229,7 +219,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 <body>
 <header class="top">
   <div class="brand">
-    <span class="mark">${esc(name.charAt(0).toUpperCase())}</span>
+    ${markHtml}
     <span>
       <div class="t1">${esc(name)}</div>
       <div class="t2">verified receipts · on outchoke.lol</div>
