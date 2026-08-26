@@ -132,12 +132,16 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
       return;
     }
     setStage("sending");
-    // JSON fetch + location.assign, NOT a form POST navigation. Prod CSP is
-    // form-action 'self' — and form navigations are re-checked on EVERY
-    // redirect hop, so the server 302 to the victim's domain was blocked
+    // JSON fetch + separate visit tab, NOT a form POST navigation. Prod CSP
+    // is form-action 'self' — and form navigations are re-checked on EVERY
+    // redirect hop, so a server 302 to the victim's domain gets blocked
     // after the receipt already wrote: choke recorded, browser never left.
-    // A fetch response isn't a form navigation, and location.assign to an
-    // external site carries no CSP restriction — the visit always lands.
+    // The visit tab is claimed synchronously INSIDE this click gesture
+    // (about:blank — popup blockers allow that), then aimed at the victim
+    // once the receipt lands; script-initiated navigation carries no CSP
+    // restriction, and the board tab stays alive for another round.
+    // If opening was blocked entirely, fall back to same-tab assign.
+    const visit = window.open("about:blank", "_blank");
     let data: { ok?: boolean; url?: string; error?: string; retryAfter?: number };
     try {
       const res = await fetch("/api/choke", {
@@ -154,17 +158,24 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
       });
       data = (await res.json()) as typeof data;
     } catch {
+      visit?.close();
       toast.error("network choked. try again");
       setStage("confirm");
       return;
     }
     if (data.ok && data.url) {
       // receipt is already in the ledger + events feed — SSE shows it live
-      // to everyone (including this tab on return via Back/bfcache)
+      // to everyone (this tab included); the victim's tab delivers the visit
       onEngage?.(project.id, 1, "link");
-      window.location.assign(data.url);
+      if (visit) {
+        visit.location.href = data.url;
+      } else {
+        window.location.assign(data.url);
+      }
+      onOpenChange(false);
       return;
     }
+    visit?.close();
     toast.error(data.error || "choke failed");
     if (data.error === "sign in with x first") {
       setStage("auth");
