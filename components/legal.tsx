@@ -17,7 +17,8 @@ export function LegalPage({
   return (
     <>
       <StageChrome />
-      <main className="mx-auto w-full max-w-2xl px-5 pb-20 pt-24 sm:px-8 lg:pl-60">
+      <main className="w-full lg:pl-60">
+      <div className="mx-auto w-full max-w-2xl px-5 pb-20 pt-24 sm:px-8">
       <h1 className="mt-6 flex items-center gap-3 text-4xl font-black uppercase tracking-tighter">
         <span aria-hidden>{emoji}</span> {title}
       </h1>
@@ -36,6 +37,7 @@ export function LegalPage({
         <span aria-hidden className="text-muted-foreground">·</span>
         <Link href="/disclaimer" className="text-muted-foreground hover:text-primary">disclaimer</Link>
       </nav>
+      </div>
       </main>
     </>
   );

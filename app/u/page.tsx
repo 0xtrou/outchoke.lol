@@ -19,7 +19,8 @@ export default async function DonorRanksPage() {
   return (
     <>
       <StageChrome />
-      <main className="mx-auto min-h-dvh w-full max-w-3xl px-4 pb-8 pt-24 lg:pl-60">
+      <main className="min-h-dvh w-full lg:pl-60">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-8 pt-24">
       <h1 className="text-glow text-center text-3xl font-black uppercase tracking-tighter">
         pumper ranks 🤝
       </h1>
@@ -79,7 +80,8 @@ export default async function DonorRanksPage() {
           pump with usd
         </Link>
       </p>
-    </main>
+    </div>
+      </main>
     </>
   );
 }

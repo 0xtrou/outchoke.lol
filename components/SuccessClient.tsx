@@ -117,7 +117,7 @@ export function SuccessClient() {
   }, []);
 
   return (
-    <main className="relative flex h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="relative flex h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center lg:pl-60">
       {status === "counting" && (
         <>
           <div className="floaty text-8xl" aria-hidden>

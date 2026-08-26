@@ -69,7 +69,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
 
   return (
     <>
-      <StageSidebar stats={liveStats} />
+      <StageSidebar stats={stats ?? liveStats} />
 
       {/* ticker row (mobile): menu toggle + wordmark on the running text's left edge */}
       <div className="fixed left-0 top-0 z-[130] flex h-7 items-center gap-1.5 bg-background/85 pr-2 backdrop-blur-sm lg:hidden">
@@ -102,7 +102,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
             }}
           >
             <StageSidebar
-              stats={liveStats}
+              stats={stats ?? liveStats}
               mobile
               onAction={() => setMenuOpen(false)}
             />

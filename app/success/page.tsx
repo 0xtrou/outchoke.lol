@@ -14,7 +14,7 @@ export default function SuccessPage() {
       <StageChrome />
       <Suspense
         fallback={
-          <main className="flex h-[100dvh] items-center justify-center">
+          <main className="flex h-[100dvh] items-center justify-center lg:pl-60">
             <p className="animate-pulse text-sm font-black uppercase tracking-widest text-muted-foreground">
               counting ur bag…
             </p>

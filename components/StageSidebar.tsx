@@ -51,7 +51,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
       )}
     >
       <div>
-          <BrandLogo className="mb-3 px-1" onClick={onAction} />
+        <BrandLogo className="mb-3 px-1" onClick={onAction} />
 
         <button
           onClick={() => {
@@ -139,7 +139,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-3 py-2.5 text-xs font-black uppercase tracking-wider text-black transition-transform hover:scale-[1.02]"
           >
             <Plus className="size-4" aria-hidden />
-            site
+            submit your site
           </button>
         )}
 

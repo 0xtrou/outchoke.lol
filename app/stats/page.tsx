@@ -64,7 +64,8 @@ export default async function StatsPage() {
   return (
     <>
       <StageChrome />
-      <main className="mx-auto w-full max-w-3xl px-4 pb-20 pt-24 sm:px-6 lg:pl-60">
+      <main className="w-full lg:pl-60">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-24 sm:px-6">
       <Link
         href="/"
         className="text-xs font-black uppercase tracking-widest text-muted-foreground hover:text-foreground"
@@ -110,7 +111,8 @@ export default async function StatsPage() {
         <Link href="/privacy" className="underline hover:text-foreground">privacy</Link> ·{" "}
         <Link href="/disclaimer" className="underline hover:text-foreground">disclaimer</Link>
       </p>
-    </main>
+    </div>
+      </main>
     </>
   );
 }
