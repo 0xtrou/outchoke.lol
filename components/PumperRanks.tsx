@@ -177,7 +177,7 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
     [rest, safePage, perPage]
   );
   const leaderCents = donors[0]?.total_cents ?? 0;
-  const totalCents = donors.reduce((a, d) => a + d.total_cents, 0);
+  const totalUsd = donors.reduce((a, d) => a + d.total_cents, 0) / 100;
   const totalPumps = donors.reduce((a, d) => a + d.votes, 0);
 
   const go = useCallback((dir: -1 | 1) => setPage((p) => Math.min(pages - 1, Math.max(0, p + dir))), [pages]);
@@ -191,7 +191,7 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
             🤝 pumper index — the hands behind the wave
           </span>
           <span className="text-[10px] font-black tabular-nums text-primary">
-            ${totalCents.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+            ${totalUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}
           </span>
         </div>
         <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">
