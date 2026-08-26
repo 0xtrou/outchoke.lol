@@ -41,8 +41,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        // Everything except embeds: locked down, unframable.
+        source: "/((?!embed/).*)",
         headers: [...securityHeaders, ...csp],
+      },
+      {
+        // Embed widgets are framable by design — cross-origin iframes are
+        // the whole point of /embed/*. X-Frame-Options DENY (even same-origin)
+        // and frame-ancestors 'none' would make every embed blank.
+        source: "/embed/:path*",
+        headers: securityHeaders.filter((h) => h.key !== "X-Frame-Options"),
       },
     ];
   },

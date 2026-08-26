@@ -62,7 +62,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   <g transform="translate(0 ${y})">
     <circle cx="18" cy="10" r="4" fill="${dot}"/>
     <text x="30" y="9" font-size="11" font-weight="700" fill="#f4f4f5">${esc(clip(who, 24))}</text>
-    <text x="30" y="22" font-size="10" fill="#c8c8cf">&ldquo;${esc(msg)}&rdquo;</text>
+    <text x="30" y="22" font-size="10" fill="#c8c8cf">“${esc(msg)}”</text>
     <text x="330" y="9" text-anchor="end" font-size="8" font-weight="800" letter-spacing="1" fill="#9b9ba4">${esc(meta.toUpperCase())}</text>
   </g>`;
     })

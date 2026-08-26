@@ -6,23 +6,37 @@ export const dynamic = "force-dynamic";
 /**
  * Iframe-target reviews widget: server-rendered receipt cards for one
  * project + a visible attribution backlink (the embed growth loop).
- * Served as HTML; safe to iframe anywhere.
+ * Every card hyperlinks its public receipt page (/receipts/pump|choke/:rid)
+ * — dofollow, that's the flywheel. Paginates via ?page=N&per=M (legacy
+ * ?limit= still honored); prev/next links preserve ?per=. Served as HTML;
+ * safe to iframe anywhere.
  */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const url = new URL(req.url);
-  const limit = Math.min(12, Math.max(1, Number(url.searchParams.get("limit") ?? 6)));
+  const perRaw = Number(url.searchParams.get("per") ?? url.searchParams.get("limit") ?? 6);
+  const per = Math.min(12, Math.max(1, perRaw || 6));
+  const want = Math.max(1, Number(url.searchParams.get("page") ?? 1) || 1);
 
-  let rows: Awaited<ReturnType<typeof store.projectHistory>>["rows"] = [];
   let name = id;
+  let rows: Awaited<ReturnType<typeof store.projectHistory>>["rows"] = [];
+  let page = want;
+  let pages = 1;
   try {
     await store.ensureInit();
     const board = await store.listProjects();
     const p = board.find((x) => x.id === id);
     if (!p) return new Response("not found", { status: 404 });
     name = p.name;
-    const hist = await store.projectHistory(id, 1, limit).catch(() => null);
+    const hist = await store.projectHistory(id, want, per).catch(() => null);
     rows = hist?.rows ?? [];
+    pages = Math.max(1, hist?.pages ?? 1);
+    // The RPC offsets past the end instead of clamping — re-fetch the last real page.
+    page = Math.min(want, pages);
+    if (page !== want) {
+      const fixed = await store.projectHistory(id, page, per).catch(() => null);
+      rows = fixed?.rows ?? [];
+    }
   } catch {
     /* fail open below */
   }
@@ -38,6 +52,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     if (h < 24) return `${h}h ago`;
     return `${Math.round(h / 24)}d ago`;
   };
+  const pageHref = (n: number) => `?page=${n}&per=${per}`;
 
   const cards = rows
     .map((r) => {
@@ -50,16 +65,35 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       const meta = isPump
         ? `pumped $${(r.amountCents / 100).toLocaleString("en-US")}`
         : "choked it";
-      return `
-      <figure class="card ${isPump ? "pump" : "choke"}">
-        <blockquote>&ldquo;${esc(msg)}&rdquo;</blockquote>
-        <figcaption>
-          <span class="who">${href ? `<a href="${href}" target="_blank" rel="noopener">${who}</a>` : who}</span>
-          <span class="meta">${meta} &middot; ${ago(r.ts)}</span>
-        </figcaption>
-      </figure>`;
+      const inner = `
+  <blockquote>&ldquo;${esc(msg)}&rdquo;</blockquote>
+  <figcaption>
+    <span class="who">${who}</span>
+    <span class="meta">${meta} &middot; ${ago(r.ts)}</span>
+  </figcaption>`;
+      return href
+        ? `\n  <a class="card ${isPump ? "pump" : "choke"}" href="${href}" target="_blank" rel="noopener" title="view receipt">${inner}\n  </a>`
+        : `\n  <figure class="card ${isPump ? "pump" : "choke"}">${inner}\n  </figure>`;
     })
     .join("");
+
+  const pager =
+    pages > 1
+      ? `
+<nav class="pager">
+  ${
+    page > 1
+      ? `<a href="${pageHref(page - 1)}" rel="prev">&larr; newer</a>`
+      : `<span class="dim">&larr; newer</span>`
+  }
+  <span class="pos">${page} / ${pages}</span>
+  ${
+    page < pages
+      ? `<a href="${pageHref(page + 1)}" rel="next">older &rarr;</a>`
+      : `<span class="dim">older &rarr;</span>`
+  }
+</nav>`
+      : "";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -78,7 +112,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
   .card { border: 2px solid #26262e; border-radius: 14px; padding: 12px;
-          display: flex; flex-direction: column; gap: 8px; }
+          display: flex; flex-direction: column; gap: 8px;
+          text-decoration: none; color: inherit;
+          transition: transform .12s ease, border-color .12s ease; }
+  a.card:hover { transform: translateY(-2px); }
+  a.card.pump:hover { border-color: rgba(132,204,22,.7); }
+  a.card.choke:hover { border-color: rgba(248,113,113,.65); }
   .card.pump { border-color: rgba(132,204,22,.35); background: rgba(132,204,22,.06); }
   .card.choke { border-color: rgba(248,113,113,.3); background: rgba(248,113,113,.05); }
   blockquote { font-size: 13px; font-weight: 700; line-height: 1.35; flex: 1; }
@@ -87,6 +126,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   .who a { color: inherit; text-decoration: none; }
   .meta { font-size: 9px; font-weight: 800; letter-spacing: .08em;
           text-transform: uppercase; color: #9b9ba4; }
+  .pager { grid-column: 1 / -1; display: flex; justify-content: center;
+           align-items: center; gap: 16px; padding-top: 2px;
+           font-size: 11px; font-weight: 900; letter-spacing: .08em;
+           text-transform: uppercase; }
+  .pager a { color: #84cc22; text-decoration: none; }
+  .pager a:hover { text-decoration: underline; }
+  .pager .pos { color: #9b9ba4; font-weight: 800; letter-spacing: .12em; }
+  .pager .dim { color: #3d3d46; }
   .brand { grid-column: 1 / -1; text-align: center; padding-top: 2px; }
   .brand a { font-size: 10px; font-weight: 900; letter-spacing: .18em;
              text-transform: uppercase; color: #84cc22; text-decoration: none; }
@@ -94,6 +141,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 </head>
 <body>
 ${cards || '<p style="grid-column:1/-1;text-align:center;font-size:12px;color:#9b9ba4">no receipts yet — be the first</p>'}
+${pager}
 <p class="brand"><a href="${SITE_URL}/product/${encodeURIComponent(id)}/details" target="_blank" rel="noopener">live on outchoke.lol 🫳</a></p>
 <script>setTimeout(function(){location.reload()},20000)</script>
 </body>
