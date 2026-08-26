@@ -75,7 +75,7 @@ export default function TermsPage() {
           <strong>You receive all of the following and nothing more:</strong>
           <ul>
             <li>the tier amount added to that project&apos;s public total and rank;</li>
-            <li>a one-time on-stream animation (emoji effects) visible to live viewers;</li>
+            <li>a one-time on-stream animation (icon effects) visible to live viewers;</li>
             <li>your optional public handle (e.g. &quot;anon&quot;) shown next to the pump in
               the live activity feed;</li>
             <li>a confirmation on the success page once the pump is credited.</li>

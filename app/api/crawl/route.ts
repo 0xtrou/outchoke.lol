@@ -23,7 +23,10 @@ function decodeEntities(input: string): string {
     s = next;
   }
   // eslint-disable-next-line no-control-regex
-  return s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  return s
+    .replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function firstMatch(html: string, patterns: RegExp[]): string | null {

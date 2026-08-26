@@ -1,4 +1,4 @@
-# 🫳 OUTCHOKE.LOL
+# OUTCHOKE.LOL
 
 the leaderboard that ranks the .lol meme wave. pump with usd. watch it rank. money talks, .lol walks.
 
@@ -6,10 +6,10 @@ TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming
 
 ## what it does
 
-- **the feed** — full-viewport snap-scroll cards, one per project (outbit.lol, outrank.lol, mapbid.lol, …). double-tap anywhere for ⚡❤️ hype, all taps stream live to everyone.
-- **pumping = money** — pick a tier (🌶️ $1 → 🐋 $500), pay via Polar. pumps credit **only** from Polar's signed webhook, never from the browser.
-- **fomo effects** — every paid pump fires TikTok-live-style emoji effects scaled to the tier: 💎 rain, 🚀 shake, 👑 gold storm, 🐋 full-screen whale takeover.
-- **the ranks** — live leaderboard, total-USD ordering, FLIP-animated row moves, "📈 just overtook" banners.
+- **the feed** — full-viewport snap-scroll cards, one per project (outbit.lol, outrank.lol, mapbid.lol, …). double-tap anywhere for hype bursts, all taps stream live to everyone.
+- **pumping = money** — pick a tier (spice $1 → whale $500), pay via Polar. pumps credit **only** from Polar's signed webhook, never from the browser.
+- **fomo effects** — every paid pump fires TikTok-live-style icon effects scaled to the tier: diamond rain, rocket shake, gold storm, full-screen whale takeover.
+- **the ranks** — live leaderboard, total-USD ordering, FLIP-animated row moves, "just overtook" banners.
 - **live indicators** — SSE stream pushes pumps, taps, overtakes, and viewer count in real time (auto-fallback to polling).
 - **submit ur .lol** — auto-live on the board (validated root domain, rate-limited, 96-project cap).
 - **the house** — outchoke.lol seeds itself at $69.42. dethrone it.
@@ -123,7 +123,7 @@ Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains ar
   ```html
   <a href="https://outchoke.lol/p/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="460" height="192"></a>
   ```
-- **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; pumps from referred visitors credit `🤝 $X referred` on the ranks board. Referrer is validated against the board at checkout and credit time.
+- **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; pumps from referred visitors credit `$X referred` on the ranks board. Referrer is validated against the board at checkout and credit time.
 - Dynamic OG images show live totals for share previews. `robots.txt` blocks `/api/` only.
 
 ## burst-traffic architecture (launch-day posture)

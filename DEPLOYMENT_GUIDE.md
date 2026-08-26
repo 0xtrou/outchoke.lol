@@ -11,14 +11,14 @@ Copy `.env.example` → `.env.local` and fill. On Vercel: `vercel env add <NAME>
 
 | Var | Required | Notes |
 |---|---|---|
-| `SUPABASE_URL` | ✅ | Project → Settings → API. Server-only, never `NEXT_PUBLIC_`. |
-| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Bypasses RLS. Server-only. Never ships to the client bundle. |
+| `SUPABASE_URL` | yes | Project → Settings → API. Server-only, never `NEXT_PUBLIC_`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | yes | Bypasses RLS. Server-only. Never ships to the client bundle. |
 | `AUTH_SECRET` | optional | HMAC secret for session cookies. Falls back to a digest of `SUPABASE_SERVICE_ROLE_KEY`; rotating it logs everyone out. |
 | `X_CLIENT_ID` | for login | X app's OAuth 2.0 Client ID (direct flow, see §3). |
 | `X_CLIENT_SECRET` | for login | X app's OAuth 2.0 Client Secret. Server-only. |
-| `POLAR_ACCESS_TOKEN` | ✅ money | `polar_at_...`. Sandbox token for sandbox testing. |
-| `POLAR_WEBHOOK_SECRET` | ✅ money | `whsec_...` from the Polar webhook endpoint. Credits fail closed without it. |
-| `POLAR_PRODUCTS` | ✅ money | JSON map tier→**price** id: `{"spice":"price_...", ...}` |
+| `POLAR_ACCESS_TOKEN` | money-critical | `polar_at_...`. Sandbox token for sandbox testing. |
+| `POLAR_WEBHOOK_SECRET` | money-critical | `whsec_...` from the Polar webhook endpoint. Credits fail closed without it. |
+| `POLAR_PRODUCTS` | money-critical | JSON map tier→**price** id: `{"spice":"price_...", ...}` |
 | `POLAR_API_BASE` | sandbox only | `https://sandbox-api.polar.sh/v1`. REMOVE for production. |
 | `NEXT_PUBLIC_APP_URL` | prod | e.g. `https://outchoke.lol`. Drives canonicals, sitemap, embed snippets, OG images, receipt pages. |
 | `WORKER_SECRET` | optional | Guards manual `POST /api/worker`. |

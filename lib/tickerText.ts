@@ -69,14 +69,15 @@ export function tickerEntryFrom(
     return {
       id: e.id,
       text: e.twHandle
-        ? `✊ @${e.twHandle} choked ${name}`
-        : `✊ ${n} ${n === 1 ? "choke" : "chokes"} on ${name}`,
+        ? `@${e.twHandle} choked ${name}`
+        : `${n} ${n === 1 ? "choke" : "chokes"} on ${name}`,
       hot: false,
       projectId: e.projectId ?? "",
       rid: e.rid,
       receiptKind: e.receiptKind,
       ts: e.ts,
       avatar: e.twAvatar,
+      icon: "choke",
     };
   }
   return null;

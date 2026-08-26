@@ -1,7 +1,7 @@
 import { store } from "@/lib/store";
 import { verifyWebhook, webhookSecretSet, tierForProduct } from "@/lib/polar";
 import { tierByKey } from "@/lib/tiers";
-import { sanitizeName, sanitizeClientId, validDomain } from "@/lib/validate";
+import { sanitizeName, sanitizeClientId, validDomain, stripEmoji } from "@/lib/validate";
 import { donorKey, donorDisplay } from "@/lib/donor";
 import { after } from "next/server";
 import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
       name: sanitizeName(co.metadata?.name),
       forClient: sanitizeClientId(co.metadata?.clientId),
       ref: validDomain(co.metadata?.ref) ?? undefined,
-      message: (co.metadata?.message ?? "")
+      message: stripEmoji(co.metadata?.message ?? "")
         .replace(/[\u0000-\u001f\u007f]/g, "")
         .trim()
         .slice(0, 160) || undefined,

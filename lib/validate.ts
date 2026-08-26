@@ -55,11 +55,19 @@ export function validDomain(raw: unknown): string | null {
   return normalizeDomain(raw);
 }
 
+const PICTOGRAPH_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu;
+
+/** Strips pictographic emoji from free text that reaches public surfaces. */
+export function stripEmoji(raw: unknown): string {
+  return typeof raw === "string" ? raw.replace(PICTOGRAPH_RE, "") : "";
+}
+
 export function sanitizeName(raw: unknown): string {
   if (typeof raw !== "string") return "anon";
   const s = raw
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(PICTOGRAPH_RE, "")
     .replace(/[<>]/g, "")
     .trim()
     .slice(0, 20);

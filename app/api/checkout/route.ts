@@ -1,7 +1,7 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { createCheckout, originFrom, polarEnabled, products } from "@/lib/polar";
-import { sanitizeClientId, validDomain } from "@/lib/validate";
+import { sanitizeClientId, validDomain, stripEmoji } from "@/lib/validate";
 import { tierByKey } from "@/lib/tiers";
 import { captchaVerify } from "@/lib/captcha";
 import { WHALE_WORD } from "@/lib/tiers";
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
   }
   // Message is required — it rides the checkout metadata through Polar and
   // lands on the public receipt via the webhook credit path.
-  const message = (body.message ?? "")
+  const message = stripEmoji(body.message)
     .replace(/[\u0000-\u001f\u007f]/g, "")
     .trim()
     .slice(0, 160);

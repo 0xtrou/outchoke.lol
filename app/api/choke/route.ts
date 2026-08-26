@@ -25,7 +25,7 @@ const MAX_MSG_LEN = 160;
 
 function sanitizeMsg(raw: string | null | undefined): string {
   return (raw ?? "")
-    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, "")
     .trim()
     .slice(0, MAX_MSG_LEN);
 }
