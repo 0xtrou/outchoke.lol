@@ -34,6 +34,9 @@ export function Feed({
   // Shared "the user is driving now" flag — releases the top-pinner and is
   // set by the first wheel/touch/key event (including the pager below).
   const userTouchedRef = useRef(false);
+  // Imperative paging handle for the glass rail's arrow buttons — same
+  // committed-index path as wheel/keys, so one click = exactly one slide.
+  const pagerRef = useRef<(dir: 1 | -1) => void>(null);
 
   // First paint lands on slide 0 (#1 project). Without this, scroll
   // anchoring + content-visibility estimation can park the feed at a random
@@ -172,6 +175,7 @@ export function Feed({
         if (!tweenRaf) root.scrollTop = next * root.clientHeight; // settle exact
       }, TWEEN_MS + 90);
     };
+    pagerRef.current = go;
 
     // Native (touch) scrolling bypasses go() — keep the committed index
     // honest so the next wheel gesture pages from where the user actually is.
@@ -218,6 +222,7 @@ export function Feed({
     root.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
     return () => {
+      pagerRef.current = null;
       root.removeEventListener("wheel", onWheel);
       root.removeEventListener("scroll", resync);
       window.removeEventListener("keydown", onKey);
@@ -357,18 +362,28 @@ export function Feed({
           Thumb rides --p (0..1) set from the rAF scroll loop; fixed works
           here because this sits outside the content-visibility wrappers. */}
       <div
-        className="glass-hint pointer-events-none fixed right-1 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/15 px-[4px] py-2 sm:right-3 sm:gap-1.5 sm:px-[5px] sm:py-3"
-        role="presentation"
-        aria-hidden
+        className="glass-hint pointer-events-none fixed right-1 top-1/2 z-[105] flex -translate-y-1/2 flex-col items-center gap-0.5 rounded-full border border-white/15 px-1 py-1.5 sm:right-3 sm:gap-1 sm:px-1.5 sm:py-3"
       >
-        <ChevronUp className="size-3 text-foreground/70 opacity-70 sm:size-3.5" />
-        <div ref={progressTrackRef} className="relative h-16 w-[3px] rounded-full bg-white/15 sm:h-36">
+        <button
+          onClick={() => pagerRef.current?.(-1)}
+          aria-label="previous project"
+          className="pointer-events-auto flex size-7 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-white/10 hover:text-foreground active:scale-90 sm:size-8"
+        >
+          <ChevronUp className="size-4 sm:size-4.5" aria-hidden />
+        </button>
+        <div aria-hidden ref={progressTrackRef} className="relative h-16 w-[3px] rounded-full bg-white/15 sm:h-36">
           <div
             className="absolute left-1/2 h-7 w-[5px] -translate-x-1/2 rounded-full bg-primary shadow-[0_0_12px_color-mix(in_oklab,var(--primary)_65%,transparent)]"
             style={{ top: "calc(var(--p, 0) * (100% - 1.75rem))" }}
           />
         </div>
-        <ChevronDown className="size-3 text-foreground/70 opacity-70 sm:size-3.5" />
+        <button
+          onClick={() => pagerRef.current?.(1)}
+          aria-label="next project"
+          className="pointer-events-auto flex size-7 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-white/10 hover:text-foreground active:scale-90 sm:size-8"
+        >
+          <ChevronDown className="size-4 sm:size-4.5" aria-hidden />
+        </button>
         {projects.length > 0 && (
           <span className="text-[8px] font-bold leading-none tabular-nums text-foreground/60 sm:text-[9px]">
             {Math.min(Math.max(projects.findIndex((p) => p.id === activeId) + 1, 1), projects.length)}
