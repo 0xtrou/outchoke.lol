@@ -10,6 +10,7 @@ import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
 import { StageChrome } from "@/components/StageChrome";
 import { RankBadge } from "@/components/RankBadge";
+import { CopyBlock } from "@/components/CopyBlock";
 import { Hand } from "lucide-react";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
@@ -170,9 +171,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             className="rounded-lg"
           />
         </div>
-        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="192"></a>`}
-        </code>
+        <CopyBlock
+          label="rank badge"
+          code={`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="192"></a>`}
+        />
 
         <p className="mb-3 mt-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           light mode — same badge, flat white
@@ -187,9 +189,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             className="rounded-lg"
           />
         </div>
-        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}?theme=light" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="192"></a>`}
-        </code>
+        <CopyBlock
+          label="light rank badge"
+          code={`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}?theme=light" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="192"></a>`}
+        />
       </div>
 
       <div className="mt-3 rounded-2xl border border-border/60 p-4 text-left">
@@ -204,9 +207,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             loading="lazy"
           />
         </div>
-        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<iframe src="${SITE_URL}/embed/${p.id}/reviews" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
-        </code>
+        <CopyBlock
+          label="reviews widget"
+          code={`<iframe src="${SITE_URL}/embed/${p.id}/reviews" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
+        />
 
         <p className="mb-3 mt-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           light mode — same widget, flat white
@@ -219,9 +223,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             loading="lazy"
           />
         </div>
-        <code className="block overflow-x-auto rounded-lg bg-muted/60 p-2 text-[10px] leading-relaxed">
-          {`<iframe src="${SITE_URL}/embed/${p.id}/reviews?theme=light" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
-        </code>
+        <CopyBlock
+          label="light reviews widget"
+          code={`<iframe src="${SITE_URL}/embed/${p.id}/reviews?theme=light" title="${p.name} receipts on OUTCHOKE.LOL" width="100%" height="360" style="border:0;border-radius:12px" loading="lazy"></iframe>`}
+        />
       </div>
 
       <DetailsActions project={p} />
