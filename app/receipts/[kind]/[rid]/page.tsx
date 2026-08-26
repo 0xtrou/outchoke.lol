@@ -196,7 +196,13 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                       ["amount", `$${(r.amountCents / 100).toLocaleString("en-US")}`],
                       ["tier", tier?.label ?? (r.tier || "—")],
                     ] as const)
-                  : ([["target", r.projectId]] as const)),
+                  : ([
+                      ["target", r.projectId],
+                      // choke receipts only mint through choke_consume — the
+                      // burned one-time proof is the receipt's own idempotency
+                      // key, so "captcha" is receipt data, not decoration
+                      ["proof", "captcha"],
+                    ] as const)),
                 ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
                 // real user rating only — unrated receipts get no rating cell
                 ...(r.rating >= 1 && r.rating <= 5
