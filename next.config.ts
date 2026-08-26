@@ -30,7 +30,9 @@ const csp =
             // 'self' alone blocks any build that resolves the choke form
             // action through NEXT_PUBLIC_APP_URL (preview deploys testing
             // against prod hit this) — explicitly trust our own hosts.
-            "form-action 'self' https://outchoke.vercel.app https://outchoke.lol",
+            // www + apex + vercel alias all listed: any doc origin we serve
+            // must be able to POST back to any of them.
+            "form-action 'self' https://outchoke.vercel.app https://outchoke.lol https://www.outchoke.lol",
           ].join("; "),
         },
       ]

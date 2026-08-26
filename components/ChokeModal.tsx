@@ -194,6 +194,13 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               nvm
             </Button>
           </div>
+        ) : stage === "sending" ? (
+          <div className="flex flex-col items-center gap-3 py-10" aria-live="polite">
+            <Loader2 className="size-7 animate-spin text-hot" />
+            <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
+              locking in ur choke…
+            </p>
+          </div>
         ) : stage !== "confirm" ? (
           <div className="mt-2 rounded-2xl border border-border/60 p-4">
             <p className="text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
