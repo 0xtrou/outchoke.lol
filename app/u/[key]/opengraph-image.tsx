@@ -12,13 +12,21 @@ export default async function DonorOgImage({ params }: { params: Promise<{ key: 
   const { key } = await params;
   const page = await store.donorPage(key).catch(() => null);
   const d = page?.donor;
-  const name = d ? (d.handle ? `${d.handle} (${d.display})` : d.display) : key.slice(0, 12);
+
+  // display arrives as "name (truncated@email)" — split so the card never
+  // renders nested parens like "anon (anon (v***@gmail.com))"
+  const parts = d ? /^(.*) \(([^()]*)\)$/.exec(d.display) : null;
+  const name = d
+    ? d.handle || (parts ? parts[1] : d.display)
+    : key.slice(0, 12);
+  const sub = d ? (d.handle ? (parts ? `${parts[1]} · ${parts[2]}` : "") : parts ? parts[2] : "") : undefined;
   const backed = new Set((page?.donations ?? []).map((x) => x.projectId)).size;
 
   return new ImageResponse(
     (
       <DonorOg
         name={name}
+        sub={sub || undefined}
         totalUsd={(d?.totalCents ?? 0) / 100}
         votes={d?.votes ?? 0}
         projectsBacked={backed}

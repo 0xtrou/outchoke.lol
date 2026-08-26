@@ -51,6 +51,7 @@ Cross-cutting: **realtime fan-out = the `events` table** — SSE polls `read_eve
 | Receipt SEO pages (backlink flywheel) | `app/receipts/[kind]/[rid]/page.tsx`, lookup RPC `receipt_public` (whitelist-only), public id `rid = receipts.seq` |
 | Testimonial records | `components/ReceiptCards.tsx` (`ReceiptWall` on /details), fed by `/api/project-history` |
 | Embed widgets | `app/embed/[id]` (rank SVG), `app/embed/[id]/reviews` (iframe HTML), `app/embed/[id]/reviews.svg` (static twin); snippets on /details |
+| OG share cards | `app/**/opengraph-image.tsx` routes → `components/og/{ProjectOg,ReceiptOg,DonorOg}.tsx`, fonts `lib/og-font.ts`, brand art `lib/brand-image.ts` |
 | Time deltas / receipt links | `lib/time.tsx` — `timeAgo/timeFull/<TimeStamp>` (hydration-safe) + `receiptHref(kind,rid)`; dayjs, moment-format output |
 | Randomize quote pools | `prompt_messages` table (500×2 in seed.sql), `get_random_prompt` RPC, `GET /api/messages?kind=` (fail-open, s-maxage 300) |
 | Board engine (Web Worker) | `workers/board.worker.ts` — folds events off-thread; ALSO live-updates `lastDonor` on vote events (snapshot alone left strips stale) |
@@ -61,6 +62,17 @@ Cross-cutting: **realtime fan-out = the `events` table** — SSE polls `read_eve
 | Logos | `app/api/logo/[id]` — s2 → DuckDuckGo ip3 → favicon.ico → brand-tile SVG (never 404s). |
 
 UI: `components/App.tsx` (root client; SEO head sync effect, FX dispatch only), `Feed.tsx`, `ProjectSlide.tsx`/`ProjectStage.tsx` (slide + last-pumper strip), `Candles.tsx` (one chart everywhere; fullscreen = native API + body-portaled overlay for iOS), `Leaderboard.tsx`, `SiteTickers.tsx` (layout-level marquee + activity), `ActivityTicker.tsx` (2 rows every screen; entries link to receipts when rid present), `Ticker.tsx` (live entries retarget to receipts, rank entries keep pointing at details).
+
+## OG image practice (every shareable route)
+
+Every crawlable page gets an `opengraph-image.tsx` next to its `page.tsx` — Next auto-wires the `<meta property="og:image">`; never hand-set `openGraph.images`. The rules:
+
+- **Clone the live UI, don't invent**: each OG component (`components/og/*.tsx`) is a 1:1 dark-mode clone of its on-site stage/card at 1200×630 — card-in-frame layout (1060×566 rounded card on INK bg), same tiles, same pills. When the on-site design changes, update the OG twin.
+- **Lucide vectors, not emoji** (2026-08-26): satori can't run React lucide components — inline them as data-URI SVG strings via the `lucide()` helper pattern in `ProjectOg.tsx`/`DonorOg.tsx`.
+- **Fonts**: always `fonts: await getOgFonts()` (`lib/og-font.ts`) — never rely on system fonts; brand art via `HAND_URI` from `lib/brand-image.ts`.
+- **Node runtime + `export const revalidate`**: edge ignores revalidate and freezes the image at build time. Data comes from the same store RPCs as the page (`store.*`), fail-open to a graceful fallback card (e.g. DonorOg falls back to key slice) — an OG route must never 500.
+- **Names with embedded emails**: donor display arrives as `"name (truncated@email)"` — parse it apart for hero/sub lines instead of wrapping the whole string (nested parens read as broken).
+- **Text overflow is manual**: satori has no ellipsis/auto-fit — clamp long strings yourself (`clamp()` in DonorOg) and shrink hero font when name length grows.
 
 ## Security model — DO NOT TOUCH (fail-closed by design)
 
