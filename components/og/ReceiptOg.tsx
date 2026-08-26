@@ -172,7 +172,7 @@ export function ReceiptOg({
                   textShadow: "0 0 30px rgba(204,255,0,0.45)",
                 }}
               >
-                ${usd}
+                {`$${usd}`}
               </div>
             </div>
           )}
@@ -181,6 +181,7 @@ export function ReceiptOg({
         {msg && (
           <div
             style={{
+              display: "flex",
               marginTop: 24,
               padding: "20px 24px",
               borderRadius: 20,
@@ -198,7 +199,7 @@ export function ReceiptOg({
                 fontStyle: "italic",
               }}
             >
-              "{msg.length > 120 ? msg.slice(0, 117) + "..." : msg}"
+              {`"${msg.length > 120 ? msg.slice(0, 117) + "..." : msg}"`}
             </div>
           </div>
         )}
@@ -213,13 +214,13 @@ export function ReceiptOg({
           }}
         >
           <div style={{ fontSize: 18, fontWeight: 900, color: ZINC, letterSpacing: "0.12em" }}>
-            RECEIPT #{rid}
+            {`RECEIPT #${rid}`}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={HAND_URI} width={28} height={28} />
-            <span style={{ fontSize: 20, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
-              OUTCHOKE<span style={{ color: LIME }}>.LOL</span>
+            <span style={{ display: "flex", alignItems: "center", fontSize: 20, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
+              OUTCHOKE<span style={{ display: "flex", color: LIME }}>.LOL</span>
             </span>
           </div>
         </div>
