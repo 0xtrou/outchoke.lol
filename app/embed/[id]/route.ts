@@ -17,7 +17,7 @@ const MEDAL_SVG = (rank: number, stroke: string) =>
   `<svg x="372" y="19" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${
     MEDAL_PATHS[Math.min(Math.max(rank, 1), 3) - 1]
   }</svg>`;
-const COURT_TITLES = ["the king", "the queen", "the fool"];
+const COURT_TITLES = ["the king", "the queen", "the knight"];
 
 /**
  * Palettes mapped from the app's canonical tokens (globals.css oklch values,
