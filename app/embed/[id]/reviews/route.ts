@@ -85,8 +85,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const cards = rows
     .map((r, i) => {
       const isPump = r.kind === "vote";
-      const who = r.twHandle ? `@${esc(r.twHandle)}` : esc(r.handle || r.donor || "anon");
-      const initial = esc((r.handle || r.donor || "?").charAt(0).toUpperCase());
+      // show-gated label off the projection — @handle, anon# tag or legacy
+      // nick; masked emails never reach this template
+      const rawWho = r.who || "anon";
+      const who = esc(rawWho);
+      const initial = esc(rawWho.replace(/^@/, "").charAt(0).toUpperCase() || "?");
       const href = r.rid ? `${SITE_URL}/receipts/${isPump ? "pump" : "choke"}/${r.rid}` : null;
       const msg = r.msg || (isPump ? "money talks." : "hands were thrown.");
       const pill = isPump

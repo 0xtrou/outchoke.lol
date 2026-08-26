@@ -6,6 +6,7 @@ import { tierByKey } from "@/lib/tiers";
 import { captchaVerify } from "@/lib/captcha";
 import { WHALE_WORD } from "@/lib/tiers";
 import { sessionFromCookieHeader } from "@/lib/session";
+import { anonAlias } from "@/lib/donor";
 import type { TierKey } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,9 @@ export async function POST(req: Request) {
       return Response.json({ error: "unknown project" }, { status: 404 });
     }
     const displayName = wantsIdentity ? `@${session.handle}` : "";
+    // Anon pumps ride the stable pseudonymous tag instead of nothing —
+    // resolved server-side from the session sub, never from client input.
+    const anonTag = wantsIdentity ? "" : anonAlias(session.sub);
     const clientId = sanitizeClientId(body.clientId);
     const origin = originFrom(req);
 
@@ -104,6 +108,7 @@ export async function POST(req: Request) {
       projectId: body.projectId,
       name: displayName,
       avatar: wantsIdentity ? (session.avatar ?? "") : "",
+      uid: anonTag,
       clientId,
       ref: ref || undefined,
       message,

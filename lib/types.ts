@@ -60,7 +60,8 @@ export interface LiveEvent {
   to?: number; // rank after
   viewers?: number;
   forClient?: string; // set when a vote should be confirmed to its buyer
-  donor?: string; // truncated-email/handle display — never a raw email
+  donor?: string; // LEGACY masked-email label blob — never render raw; run through cleanLegacyDonor()
+  uid?: string; // stable anon# tag — present ONLY on anonymous actions
   ref?: string; // checkout id that produced this event
   rid?: number; // public receipt id (= receipts.seq) when this event minted one
   receiptKind?: "vote" | "choke"; // canonical ledger kind behind the event

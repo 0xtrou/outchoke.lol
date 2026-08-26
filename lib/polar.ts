@@ -54,6 +54,7 @@ export interface CheckoutArgs {
   ref?: string;
   message?: string;
   rating?: number;
+  uid?: string; // anon# tag — rides metadata only when the pump is anon
   origin: string;
 }
 
@@ -78,6 +79,7 @@ export async function createCheckout(args: CheckoutArgs): Promise<{ url: string;
           tier: args.tier,
           name: args.name ?? "",
           avatar: args.avatar ?? "",
+          uid: args.uid ?? "",
           clientId: args.clientId ?? "",
           ref: args.ref ?? "",
           message: args.message ?? "",

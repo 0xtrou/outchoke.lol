@@ -10,8 +10,7 @@ import { RankBadge } from "@/components/RankBadge";
 interface DonorRow {
   rank: number;
   dkey: string;
-  display: string;
-  handle: string;
+  who: string;
   totalCents: number;
   votes: number;
   tier: string;
@@ -23,13 +22,12 @@ interface HistoryRow {
   rid?: number;
   kind: "vote" | "choke";
   ts: number;
-  handle: string;
-  donor: string;
+  who: string;
   dkey: string;
   tier: string;
   amountCents: number;
   msg?: string;
-  twHandle?: string;
+  rating?: number;
 }
 
 function WhenCell({ kind, ts, rid }: { kind: "vote" | "choke"; ts: number; rid?: number }) {
@@ -78,8 +76,9 @@ function Pager({
 }
 
 /** Live activity feed — every pump and choke as individual rows, newest
- *  first. Pumps show identity (handle or truncated donor, linked to the
- *  donor page when known); chokes are anonymous by design. */
+ *  first. Identity is the per-receipt, show-gated `who` label (@handle,
+ *  anon# tag or legacy nickname) straight off the projection; chokes link
+ *  nowhere, pumps deep-link their pumper page when a key exists. */
 function HistoryTable({ projectId }: { projectId: string }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ total: number; pages: number; rows: HistoryRow[] }>({
@@ -126,7 +125,7 @@ function HistoryTable({ projectId }: { projectId: string }) {
                   <td className="truncate px-3 py-2.5 font-bold">
                     <span className="inline-flex items-center gap-1 text-hot">
                       <Hand aria-hidden className="size-3.5" />
-                      {r.twHandle ? `@${r.twHandle}` : "anon"}
+                      {r.who || "anon"}
                     </span>{" "}
                     <span className="text-muted-foreground">choked it</span>
                   </td>
@@ -142,10 +141,10 @@ function HistoryTable({ projectId }: { projectId: string }) {
                     <Banknote aria-hidden className="inline size-3.5 text-primary" />{" "}
                     {r.dkey ? (
                       <Link href={`/u/${r.dkey}`} className="hover:text-primary">
-                        {r.handle || r.donor || "anon"}
+                        {r.who}
                       </Link>
                     ) : (
-                      (r.handle || r.donor || "anon")
+                      r.who
                     )}
                     {" "}
                     <span className="text-muted-foreground">pumped</span>
@@ -175,7 +174,8 @@ function HistoryTable({ projectId }: { projectId: string }) {
   );
 }
 
-/** All-time per-pump donator leaderboard. Identities arrive pre-truncated. */
+/** All-time per-pump leaderboard. One resolved identity label per pumper
+ *  (latest opted-in name, else their stable anon# tag). */
 function TopPumpersTable({ projectId }: { projectId: string }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ total: number; pages: number; rows: DonorRow[] }>({
@@ -223,7 +223,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
                 </td>
                 <td className="truncate px-3 py-2.5 font-bold">
                   <Link href={`/u/${r.dkey}`} className="hover:text-primary">
-                    {r.handle ? `${r.handle} (${r.display})` : r.display}
+                    {r.who}
                   </Link>
                   <span className="ml-1.5 text-[10px] text-muted-foreground">
                     ×{r.donations}

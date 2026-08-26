@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!r) return { title: "receipt not found — OUTCHOKE.LOL", robots: { index: false } };
 
   const usd = `$${(r.amountCents / 100).toLocaleString("en-US")}`;
-  const who = r.twHandle ? `@${r.twHandle}` : r.name || r.donor || "anon";
+  const who = r.twHandle ? `@${r.twHandle}` : r.who || "anon";
   const title =
     r.kind === "vote"
       ? `${who} ${verb(r.kind)} ${usd} on ${r.projectId} · receipt #${r.rid}`
@@ -70,13 +70,10 @@ export default async function ReceiptPage({ params }: { params: Params }) {
 
   const tier = TIERS.find((t) => t.key === r.tier);
   const publicKind = r.kind === "vote" ? "pump" : "choke";
-  const who = r.twHandle ? `@${r.twHandle}` : "";
-  const identity =
-    r.twHandle
-      ? `@${r.twHandle}`
-      : r.dkey
-        ? r.name || r.donor || "anon"
-        : r.name || r.donor || "anon";
+  // ready-to-render label straight off receipt_public — @handle only when
+  // opted in, else the stable anon# tag / legacy nickname, else "anon"
+  const who = r.twHandle ? `@${r.twHandle}` : r.who || "anon";
+  const isPublicHandle = Boolean(r.twHandle);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -143,7 +140,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
               })()}
               <div className="min-w-0">
                 <h1 className="truncate text-xl font-black uppercase tracking-tighter sm:text-2xl">
-                  {identity !== "anon" && who ? (
+                  {isPublicHandle && who ? (
                     <a
                       href={`https://x.com/${r.twHandle}`}
                       target="_blank"
@@ -153,7 +150,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                       @{r.twHandle}
                     </a>
                   ) : (
-                    identity
+                    who
                   )}{" "}
                   {verb(r.kind)} it
                 </h1>

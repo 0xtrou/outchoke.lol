@@ -2,6 +2,7 @@ import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { sanitizeClientId } from "@/lib/validate";
 import { sessionFromCookieHeader } from "@/lib/session";
+import { anonAlias } from "@/lib/donor";
 import { after } from "next/server";
 import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
 
@@ -91,6 +92,8 @@ async function runChoke(
     rating,
     twAvatar: avatar,
     showIdentity,
+    // anon chokes ride the stable pseudonymous tag instead of nothing
+    uid: showIdentity ? "" : anonAlias(sub),
   });
   if (out.code === "tired") {
     return {

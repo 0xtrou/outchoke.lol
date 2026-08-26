@@ -16,7 +16,7 @@ export default async function DonorRanksOgImage() {
   return new ImageResponse(
     (
       <DonorOg
-        name={top ? (top.handle ? `${top.handle} (${top.display})` : top.display) : "no pumpers yet"}
+        name={top?.who || "no pumpers yet"}
         rank={top?.rank}
         totalUsd={raised}
         votes={donors.reduce((a, d) => a + d.votes, 0)}

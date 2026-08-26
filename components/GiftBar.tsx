@@ -310,7 +310,9 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               />
             </label>
             {!showIdentity && (
-              <p className="text-[10px] text-muted-foreground/70">staying anon — nothing ties this pump to u</p>
+              <p className="text-[10px] text-muted-foreground/70">
+                staying anon — u ride as ur stable anon# tag, nothing else
+              </p>
             )}
           </div>
 

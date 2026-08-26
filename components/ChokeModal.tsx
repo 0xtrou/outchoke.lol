@@ -298,7 +298,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
             )}
             {!showIdentity && (
               <p className="text-center text-[10px] text-muted-foreground/70">
-                staying anon — the choke lands, ur name doesn&apos;t
+                staying anon — the choke lands tagged anon#, ur name doesn&apos;t
               </p>
             )}
             <div className="flex gap-2">

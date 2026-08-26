@@ -58,7 +58,7 @@ export default async function ReceiptOgImage({
 
   const who = receipt.twHandle
     ? `@${receipt.twHandle}`
-    : receipt.name || receipt.donor || "anon";
+    : receipt.who || "anon";
   const tierLabel =
     TIERS.find((t) => t.key === receipt.tier)?.label ?? receipt.tier;
   // same identity face the live page header shows (twAvatar wins over legacy)

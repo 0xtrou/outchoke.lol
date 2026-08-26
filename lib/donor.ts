@@ -24,3 +24,15 @@ export function donorDisplay(handle: string, email: string): string {
   const h = handle.trim();
   return h ? `${h} (${trunc})` : trunc;
 }
+
+/**
+ * Stable pseudonymous tag for anonymous actions (SERVER-ONLY — node crypto;
+ * the universal parts live in lib/anon.ts):
+ *   anon#xxxxxx = "anon#" + sha256(X user sub)[0:6]
+ * One account rides one tag across pumps AND chokes; X subs are large
+ * snowflakes, so the tag isn't reversible without already knowing the id.
+ */
+export function anonAlias(sub: string): string {
+  const h = createHash("sha256").update(String(sub ?? "").trim()).digest("hex");
+  return `anon#${h.slice(0, 6)}`;
+}

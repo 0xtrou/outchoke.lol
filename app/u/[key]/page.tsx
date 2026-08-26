@@ -21,7 +21,7 @@ export async function generateMetadata({
   const d = page?.donor;
   const total = d ? `$${(d.totalCents / 100).toLocaleString("en-US")}` : "pumper";
   return {
-    title: `${d?.handle || d?.display || "pumper"} — ${total} pumped on OUTCHOKE.LOL`,
+    title: `${d?.who || "pumper"} — ${total} pumped on OUTCHOKE.LOL`,
     description: `pumper page: ${total} across ${page?.donations.length ?? 0} pumps.`,
     robots: { index: false },
   };
@@ -35,7 +35,8 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
   if (!page?.donor) notFound();
 
   const { donor, donations } = page;
-  const name = donor.handle ? `${donor.handle} (${donor.display})` : donor.display;
+  // one resolved label: latest opted-in @handle, else the stable anon# tag
+  const name = donor.who;
 
   return (
     <>
@@ -101,7 +102,8 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
       </div>
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        identity shown as handle and/or truncated email. full emails are never stored or shown.
+        identity shows as ur @handle or a stable anon# tag — every receipt u minted rides here,
+        public and anon alike. emails are never stored or shown.
       </p>
     </div>
       </main>

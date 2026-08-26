@@ -1,6 +1,13 @@
 import { TIERS } from "./tiers";
 import type { IconToken } from "./icons";
 import type { LiveEvent } from "./types";
+import { cleanLegacyDonor } from "./anon";
+
+/** Per-event identity label: opted-in name, then the stable anon# tag,
+ *  then legacy nicknames — masked-email blobs collapse away entirely. */
+function eventWho(e: LiveEvent): string | undefined {
+  return e.name || e.uid || cleanLegacyDonor(e.donor) || undefined;
+}
 
 /** Votes/chokes always; link+pump+search metrics add energy. Plain views stay
  *  counter-only (volume too high for the feed). */
@@ -33,7 +40,7 @@ export function tickerEntryFrom(
     const cents = e.amountCents ?? 0;
     return {
       id: e.id,
-      text: `${e.donor ?? e.name ?? "anon"} dropped ${tier?.label ?? "PUMP"} $${(
+      text: `${eventWho(e) ?? "anon"} dropped ${tier?.label ?? "PUMP"} $${(
         cents / 100
       ).toLocaleString("en-US")} on ${nameOf(e.projectId ?? "")}`,
       hot: cents >= 2500,
@@ -70,7 +77,9 @@ export function tickerEntryFrom(
       id: e.id,
       text: e.twHandle
         ? `@${e.twHandle} choked ${name}`
-        : `${n} ${n === 1 ? "choke" : "chokes"} on ${name}`,
+        : n === 1
+          ? `${eventWho(e) ?? "someone"} choked ${name}`
+          : `${n} chokes on ${name}`,
       hot: false,
       projectId: e.projectId ?? "",
       rid: e.rid,

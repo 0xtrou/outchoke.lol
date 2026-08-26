@@ -12,8 +12,7 @@ import type { TierKey } from "@/lib/types";
 export interface PumperRow {
   rank: number;
   donor_key: string;
-  display: string;
-  handle: string;
+  who: string; // resolved label: latest opted-in @handle, else anon# tag
   total_cents: number;
   votes: number;
   last_tier: string;
@@ -31,7 +30,7 @@ function zoneLabel(rank: number, total: number): string {
 }
 
 function avatarLetter(d: PumperRow): string {
-  const base = (d.handle || d.display || "?").trim();
+  const base = (d.who || "?").replace(/^@/, "").trim();
   return base.charAt(0).toUpperCase();
 }
 
@@ -74,7 +73,7 @@ const PumperCard = memo(function PumperCard({
           <Link
             href={`/u/${d.donor_key}`}
             className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
-            aria-label={`${d.handle || d.display} pumper page`}
+            aria-label={`${d.who} pumper page`}
           >
             <RankBadge rank={d.rank} />
             <span
@@ -84,11 +83,10 @@ const PumperCard = memo(function PumperCard({
               {avatarLetter(d)}
             </span>
             <span className="truncate text-[13px] font-black uppercase tracking-tight hover:text-primary">
-              {d.handle || d.display}
+              {d.who}
             </span>
           </Link>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[9px] font-bold text-muted-foreground">
-            <span className="truncate">{d.display}</span>
             <span className="rounded-full border border-border/60 px-1.5 py-px">
               {zoneLabel(d.rank, total)}
             </span>
@@ -126,7 +124,7 @@ function Podium({ donors }: { donors: PumperRow[] }) {
             key={d.donor_key}
             href={`/u/${d.donor_key}`}
             className="group flex w-1/3 max-w-36 flex-col items-center"
-            aria-label={`pumper ${d.handle || d.display}`}
+            aria-label={`pumper ${d.who}`}
           >
             <RankBadge rank={Number(label)} />
             <span
@@ -139,7 +137,7 @@ function Podium({ donors }: { donors: PumperRow[] }) {
               {avatarLetter(d)}
             </span>
             <span className="mb-0.5 max-w-full truncate text-[11px] font-black uppercase tracking-tight">
-              {d.handle || d.display}
+              {d.who}
             </span>
             <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
               <CountUp value={d.total_cents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
@@ -189,8 +187,8 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
         <Handshake aria-hidden className="size-7" /> pumper ranks
       </h2>
       <p className="mb-2 shrink-0 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-        {donors.length} certified hands · {totalPumps.toLocaleString("en-US")} pumps · emails always
-        truncated, never doxxed
+        {donors.length} certified hands · {totalPumps.toLocaleString("en-US")} pumps · anon riders
+        wear a stable anon# tag, nothing else
       </p>
 
       {!donors.length ? (

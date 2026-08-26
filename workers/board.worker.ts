@@ -9,6 +9,7 @@
 
 import type { LiveEvent, RankedProject } from "../lib/types";
 import { tickerEntryFrom } from "../lib/tickerText";
+import { cleanLegacyDonor } from "../lib/anon";
 
 export interface BoardStats {
   totalViews: number;
@@ -105,9 +106,14 @@ function fold(events: LiveEvent[]): FoldResult {
                 usdCents: p.usdCents + cents,
                 votes: p.votes + 1,
                 engagements: (p.engagements ?? 0) + 1,
-                // live-refresh the strip — snapshots alone left it stale
+                // live-refresh the strip — snapshots alone left it stale.
+                // label: opted-in name → anon# tag → legacy-safe donor blob
                 lastDonor: {
-                  display: e.donor ?? e.name ?? "anon",
+                  display:
+                    e.name ||
+                    e.uid ||
+                    cleanLegacyDonor(e.donor) ||
+                    "anon",
                   handle: e.name ?? "",
                   amountCents: cents,
                   tier: e.tier ?? "spice",

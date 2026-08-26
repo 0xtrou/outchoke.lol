@@ -17,7 +17,7 @@ function esc(s: string): string {
 }
 
 function who(r: ReceiptRow): string {
-  return r.handle ? `@${r.handle}` : r.donor || "anon";
+  return r.who || "anon";
 }
 
 function buildItem(r: ReceiptRow): string {

@@ -31,8 +31,7 @@ interface BoardRow {
   ref_cents: number | null;
   engagement_score: number | null;
   rank: number;
-  ld_donor: string | null;
-  ld_handle: string | null;
+  ld_who: string | null;
   ld_amount_cents: number | null;
   ld_tier: string | null;
   ld_ts: number | null;
@@ -64,10 +63,12 @@ function toRanked(r: BoardRow): RankedProject {
     rank: Number(r.rank),
     engagements: votes + chokes + linkClicks + pumpOpens,
     engagementScore: Number(r.engagement_score ?? 0),
-    lastDonor: r.ld_donor
+    lastDonor: r.ld_who
       ? {
-          display: r.ld_donor,
-          handle: r.ld_handle ?? "",
+          // ready-to-render anon#-aware label straight off board_v3's
+          // identity cascade — never a masked-email blob anymore
+          display: r.ld_who,
+          handle: "",
           amountCents: Number(r.ld_amount_cents ?? 0),
           tier: r.ld_tier ?? "",
           ts: Number(r.ld_ts ?? 0),
@@ -90,6 +91,7 @@ export interface CreditVoteArgs {
   message?: string;
   rating?: number;
   avatar?: string; // pbs.twimg.com URL — only stored when a display name rides along
+  uid?: string; // anon# tag — only accepted when the pump rides anon (no name)
 }
 
 export interface CreditResult {
@@ -138,6 +140,7 @@ export const store = {
     p_msg: args.message ?? "",
     p_rating: args.rating ?? 0,
     p_avatar: args.avatar ?? "",
+    p_uid: args.uid ?? "",
     });
   },
 
@@ -197,13 +200,12 @@ export const store = {
       ts: number;
       tier: string;
       amountCents: number;
-      name: string;
-      donor: string;
+      who: string; // ready-to-render label — show-gated, never an email mask
       dkey: string;
-      msg: string;
       twHandle: string;
       avatar: string;
       twAvatar: string;
+      msg: string;
       rating: number;
     } | null>("receipt_public", { p_kind: kind, p_rid: rid });
   },
@@ -238,9 +240,7 @@ export const store = {
       tier: string;
       amount_cents: number;
       msg: string;
-      handle: string;
-      donor: string;
-      dkey: string;
+      who: string;
     }[]
   > {
     return rpc("receipts_public_page", {
@@ -265,7 +265,7 @@ export const store = {
     ip: string,
     cooldownSec: number,
     clientId = "",
-    opts: { msg?: string; twHandle?: string; twId?: string; rating?: number; twAvatar?: string; showIdentity?: boolean } = {}
+    opts: { msg?: string; twHandle?: string; twId?: string; rating?: number; twAvatar?: string; showIdentity?: boolean; uid?: string } = {}
   ): Promise<{ ok: boolean; code?: string; url?: string; retryAfter?: number }> {
     return rpc("choke_consume", {
       p_proof: proof,
@@ -279,22 +279,23 @@ export const store = {
       p_rating: opts.rating ?? 0,
       p_tw_avatar: opts.twAvatar ?? "",
       p_show_identity: opts.showIdentity ?? false,
+      p_uid: opts.uid ?? "",
     });
   },
 
   async donorBoard(limit = 100) {
     return rpc<
-      { rank: number; donor_key: string; display: string; handle: string; total_cents: number; votes: number; last_tier: string; last_ts: number }[]
+      { rank: number; donor_key: string; who: string; total_cents: number; votes: number; last_tier: string; last_ts: number }[]
     >("donor_board", { p_limit: limit });
   },
 
   async donorPage(key: string) {
     return rpc<{
       donor: {
-        donorKey: string; display: string; handle: string;
+        donorKey: string; who: string;
         totalCents: number; votes: number; lastTier: string; lastTs: number;
       } | null;
-      donations: { rid?: number; projectId: string; amountCents: number; tier: string; name: string; ts: number }[];
+      donations: { rid?: number; projectId: string; amountCents: number; tier: string; ts: number }[];
     }>("donor_page", { p_key: key });
   },
 
@@ -304,7 +305,7 @@ export const store = {
       pages: number;
       page: number;
       rows: {
-        rank: number; dkey: string; display: string; handle: string;
+        rank: number; dkey: string; who: string;
         totalCents: number; votes: number; tier: string; donations: number; lastTs: number;
       }[];
     }>("project_donors", { p_project: project, p_page: page, p_per: per });
@@ -317,9 +318,9 @@ export const store = {
       page: number;
       rows: {
         rid?: number;
-        kind: "vote" | "choke"; ts: number; handle: string;
-        donor: string; dkey: string; tier: string; amountCents: number;
-        msg?: string; twHandle?: string; rating?: number;
+        kind: "vote" | "choke"; ts: number; who: string;
+        dkey: string; tier: string; amountCents: number;
+        msg?: string; rating?: number;
       }[];
     }>("project_history", { p_project: project, p_page: page, p_per: per });
   },

@@ -2,7 +2,8 @@ import { store } from "@/lib/store";
 import { verifyWebhook, webhookSecretSet, tierForProduct } from "@/lib/polar";
 import { tierByKey } from "@/lib/tiers";
 import { sanitizeName, sanitizeClientId, validDomain, stripEmoji } from "@/lib/validate";
-import { donorKey, donorDisplay } from "@/lib/donor";
+import { donorKey } from "@/lib/donor";
+import { ANON_ALIAS_RE } from "@/lib/anon";
 import { after } from "next/server";
 import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
 
@@ -30,9 +31,13 @@ function donorKeyFor(co: PolarCheckout): string {
   return email ? donorKey(email) : "";
 }
 
-function donorDisplayFor(co: PolarCheckout): string {
-  const email = co.customer_email?.trim() ?? "";
-  return email ? donorDisplay(sanitizeName(co.metadata?.name), email) : "";
+/** Pseudonymous anon tag minted server-side at checkout time. Metadata is
+ *  request-adjacent, so it is re-validated here against the strict format;
+ *  anything else means "no tag" and the projection falls back to its own
+ *  derivation. Email-mask display strings are gone for good. */
+function uidFor(co: PolarCheckout): string {
+  const uid = String(co.metadata?.uid ?? "").trim();
+  return ANON_ALIAS_RE.test(uid) ? uid : "";
 }
 
 export async function POST(req: Request) {
@@ -124,7 +129,7 @@ export async function POST(req: Request) {
         return n >= 1 && n <= 5 ? n : undefined;
       })(),
       donorKey: donorKeyFor(co),
-      donorDisplay: donorDisplayFor(co),
+      uid: uidFor(co),
       avatar: (co.metadata?.avatar ?? "").startsWith("https://pbs.twimg.com/profile_images/") &&
         (co.metadata?.avatar ?? "").length <= 300
         ? co.metadata?.avatar ?? ""
