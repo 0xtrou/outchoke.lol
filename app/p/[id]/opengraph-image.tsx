@@ -13,9 +13,15 @@ export default async function FeedProjectOgImage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { project, totals, rank, onBoard } = await loadOgData(id);
+  const { project, totals, rank, onBoard, logoDataUri } = await loadOgData(id);
   return new ImageResponse(
-    <ProjectOg project={project} totals={totals} rank={rank} onBoard={onBoard} />,
+    <ProjectOg
+      project={project}
+      totals={totals}
+      rank={rank}
+      onBoard={onBoard}
+      logoDataUri={logoDataUri}
+    />,
     size
   );
 }

@@ -1,3 +1,5 @@
+import { HAND_URI } from "@/lib/brand-image";
+
 const ZINC = "#a1a1aa";
 const LIME = "#ccff00";
 const GOLD = "#f5c518";
@@ -53,8 +55,12 @@ export function DonorOg({ name, rank, totalUsd, votes, projectsBacked, lastTier 
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-        <div style={{ display: "flex", fontSize: 26, fontWeight: 900, letterSpacing: "0.04em" }}>
-          🫳 OUTCHOKE<span style={{ display: "flex", color: LIME }}>.LOL</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAND_URI} width={30} height={30} />
+          <span style={{ display: "flex", fontSize: 26, fontWeight: 900, letterSpacing: "0.04em" }}>
+            OUTCHOKE<span style={{ display: "flex", color: LIME }}>.LOL</span>
+          </span>
         </div>
         <div
           style={{
@@ -91,8 +97,12 @@ export function DonorOg({ name, rank, totalUsd, votes, projectsBacked, lastTier 
         <Tile icon="👑" value={(lastTier || "—").toUpperCase()} label="LAST TIER" />
       </div>
 
-      <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: ZINC, marginTop: "auto" }}>
-        🫳 outchoke.lol — every product, one leaderboard · emails always truncated
+      <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 22, fontWeight: 700, color: ZINC, marginTop: "auto" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={HAND_URI} width={24} height={24} />
+        <span style={{ display: "flex" }}>
+          outchoke.lol — every product, one leaderboard · emails always truncated
+        </span>
       </div>
     </div>
   );

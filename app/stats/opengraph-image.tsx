@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { HAND_URI } from "@/lib/brand-image";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
@@ -35,8 +36,12 @@ export default async function StatsOgImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>
-          🫳 STATS <span style={{ color: "#ccff00" }}>.LOL</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAND_URI} width={36} height={36} />
+          <span style={{ display: "flex" }}>
+            STATS <span style={{ color: "#ccff00" }}>.LOL</span>
+          </span>
         </div>
         <div style={{ display: "flex", fontSize: 64, fontWeight: 900, color: "#ccff00", marginTop: 22 }}>
           {"$"}{(totalCents / 100).toLocaleString("en-US")}

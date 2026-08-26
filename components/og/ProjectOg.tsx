@@ -1,39 +1,196 @@
 import type { Project, Totals } from "@/lib/types";
+import { COURT_TITLES, MEDALS } from "@/components/RankBadge";
+import { HAND_URI } from "@/lib/brand-image";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
 const ZINC = "#a1a1aa";
 const LIME = "#ccff00";
-const GOLD = "#f5c518";
+const HOT = "#ff2e78";
+const INK = "#060608";
 
-function medal(rank: number): { color: string; label: string } {
-  if (rank === 1) return { color: GOLD, label: "RANK #1 · THE FINAL BOSS" };
-  if (rank === 2) return { color: "#c0c0c0", label: "RANK #2" };
-  if (rank === 3) return { color: "#cd7f32", label: "RANK #3" };
-  return { color: LIME, label: `RANK #${rank}` };
+/** lucide icon vectors — same geometry the /p/ stage renders, as data-URI
+ *  (satori can't run the lucide React components). */
+const lucide = (body: string, stroke = ZINC) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+  )}`;
+
+const HAND_PATHS =
+  '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/>';
+
+const ICONS = {
+  pumps: lucide('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
+  chokes: lucide(HAND_PATHS),
+  views: lucide('<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'),
+  links: lucide('<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>'),
+  pumpOpens: lucide('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>'),
+  engagements: lucide('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+};
+
+/** RankBadge pill, dark variants — same gradients/borders as the component. */
+function badgeStyle(rank: number) {
+  const styles = [
+    {
+      border: "rgba(251,191,36,0.7)",
+      background:
+        "linear-gradient(135deg, rgba(251,191,36,0.55) 0%, rgba(217,119,6,0.30) 50%, rgba(252,211,77,0.45) 100%)",
+      color: "#fde68a",
+      glow: "0 0 26px rgba(251,191,36,0.55)",
+    },
+    {
+      border: "rgba(203,213,225,0.6)",
+      background:
+        "linear-gradient(135deg, rgba(226,232,240,0.45) 0%, rgba(100,116,139,0.22) 50%, rgba(241,245,249,0.38) 100%)",
+      color: "#e2e8f0",
+      glow: "0 0 22px rgba(203,213,225,0.40)",
+    },
+    {
+      border: "rgba(251,146,60,0.6)",
+      background:
+        "linear-gradient(135deg, rgba(249,115,22,0.48) 0%, rgba(146,64,14,0.24) 50%, rgba(251,146,60,0.40) 100%)",
+      color: "#fdba74",
+      glow: "0 0 22px rgba(234,124,58,0.40)",
+    },
+  ];
+  return styles[rank - 1] ?? null;
 }
 
-function Tile({ icon, value, label }: { icon: string; value: string; label: string }) {
+function RankPill({ rank, house }: { rank: number; house?: boolean }) {
+  const podium = rank >= 1 && rank <= 3;
+  const s = podium ? badgeStyle(rank) : null;
   return (
     <div
       style={{
         display: "flex",
+        alignItems: "center",
+        gap: 12,
+        alignSelf: "flex-start",
+        borderRadius: 999,
+        border: `2px solid ${s ? s.border : "rgba(255,255,255,0.14)"}`,
+        background: s ? s.background : "transparent",
+        color: s ? s.color : "#e4e4e7",
+        boxShadow: s ? s.glow : "none",
+        padding: "10px 26px",
+        fontSize: 26,
+        fontWeight: 900,
+        letterSpacing: "0.14em",
+      }}
+    >
+      {podium && <span style={{ display: "flex", fontSize: 28 }}>{MEDALS[rank - 1]}</span>}
+      <span style={{ display: "flex" }}>#{rank}</span>
+      {podium && (
+        <span
+          style={{
+            display: "flex",
+            fontStyle: "italic",
+            fontWeight: 700,
+            textTransform: "none",
+            letterSpacing: 0,
+            opacity: 0.9,
+          }}
+        >
+          · {COURT_TITLES[rank - 1]}
+        </span>
+      )}
+      {house && <span style={{ display: "flex", color: HOT }}>· THE HOUSE</span>}
+    </div>
+  );
+}
+
+function GlassTile({
+  logoDataUri,
+  emoji,
+  microlabel,
+}: {
+  logoDataUri: string | null;
+  emoji: string;
+  microlabel?: string;
+}) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        width: 104,
+        height: 104,
+        display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        flex: 1,
-        height: 118,
+        gap: 4,
+        overflow: "hidden",
+        borderRadius: 29,
+        border: "1px solid rgba(255,255,255,0.16)",
         background:
-          "linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 100%)",
-        border: "1px solid rgba(255,255,255,0.10)",
-        borderRadius: 18,
+          "linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 100%)",
       }}
     >
-      <div style={{ display: "flex", fontSize: 24, marginBottom: 8 }}>{icon}</div>
-      <div style={{ display: "flex", fontSize: 44, fontWeight: 900, letterSpacing: "-0.01em" }}>
+      {logoDataUri ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={logoDataUri}
+          width={78}
+          height={78}
+          style={{ objectFit: "contain" }}
+        />
+      ) : microlabel ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAND_URI} width={44} height={44} />
+          <span style={{ display: "flex", fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.55)" }}>
+            {microlabel}
+          </span>
+        </>
+      ) : (
+        <span style={{ display: "flex", fontSize: 48, lineHeight: 1 }}>{emoji}</span>
+      )}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "50%",
+          display: "flex",
+          background:
+            "linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 100%)",
+          borderRadius: "29px 29px 0 0",
+        }}
+      />
+    </div>
+  );
+}
+
+function StatTile({
+  icon,
+  value,
+  label,
+}: {
+  icon: string;
+  value: string;
+  label: string;
+}) {
+  return (
+    <div
+      style={{
+        flex: 1,
+        height: 112,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
+        borderRadius: 22,
+        border: "1px solid rgba(255,255,255,0.10)",
+        background: "rgba(255,255,255,0.03)",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={icon} width={26} height={26} />
+      <div style={{ display: "flex", fontSize: 32, fontWeight: 900, color: "#fafafa" }}>
         {value}
       </div>
-      <div style={{ display: "flex", fontSize: 15, fontWeight: 800, letterSpacing: "0.14em", color: ZINC, marginTop: 6 }}>
+      <div style={{ display: "flex", fontSize: 16, fontWeight: 900, letterSpacing: "0.18em", color: ZINC }}>
         {label}
       </div>
     </div>
@@ -45,19 +202,27 @@ export interface ProjectOgProps {
   totals: Totals | undefined;
   rank: number;
   onBoard: boolean;
+  logoDataUri: string | null;
 }
 
-/** Premium share-card shell shared by /p/[id] and /details OG routes. */
-export function ProjectOg({ project, totals, rank, onBoard }: ProjectOgProps) {
+/** The /p/ stage card, cloned 1:1 for share crawlers. */
+export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: ProjectOgProps) {
   const votes = totals?.votes ?? 0;
   const chokes = totals?.clicks ?? 0;
   const views = totals?.views ?? 0;
   const links = totals?.linkClicks ?? 0;
   const pumps = totals?.pumpOpens ?? 0;
-  const searches = totals?.searches ?? 0;
   const usd = (totals?.usdCents ?? 0) / 100;
   const score = chokes * 3 + views + links + pumps;
-  const m = medal(rank);
+
+  const tiles = [
+    { icon: ICONS.pumps, value: votes, label: "PUMPS" },
+    { icon: ICONS.chokes, value: chokes, label: "CHOKES" },
+    { icon: ICONS.views, value: views, label: "VIEWS" },
+    { icon: ICONS.links, value: links, label: "LINKS" },
+    { icon: ICONS.pumpOpens, value: pumps, label: "PUMPS" },
+    { icon: ICONS.engagements, value: score, label: "ENGAGEMENTS" },
+  ];
 
   return (
     <div
@@ -65,78 +230,82 @@ export function ProjectOg({ project, totals, rank, onBoard }: ProjectOgProps) {
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
-        padding: "44px 60px 36px",
-        background:
-          "radial-gradient(720px 420px at 8% -10%, rgba(204,255,0,0.13), transparent 60%), radial-gradient(900px 520px at 108% 115%, rgba(64,120,255,0.12), transparent 55%), linear-gradient(135deg, #07070b 45%, #101807 100%)",
-        color: "#fafafa",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: INK,
+        backgroundImage:
+          "radial-gradient(640px 420px at 8% 108%, rgba(204,255,0,0.10), transparent 60%)",
         fontFamily: "sans-serif",
-        position: "relative",
       }}
     >
-      {/* top bar */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-        <div style={{ display: "flex", fontSize: 26, fontWeight: 900, letterSpacing: "0.04em" }}>
-          🫳 OUTCHOKE<span style={{ display: "flex", color: LIME }}>.LOL</span>
+      <div
+        style={{
+          width: 1140,
+          height: 590,
+          display: "flex",
+          flexDirection: "column",
+          borderRadius: 36,
+          border: "2px solid rgba(255,255,255,0.10)",
+          background: "linear-gradient(180deg, #121217 0%, #0b0b10 100%)",
+          padding: "36px 40px",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
+          <GlassTile
+            logoDataUri={logoDataUri}
+            emoji={project?.emoji ?? "📦"}
+            microlabel={project?.house ? "outchoke" : undefined}
+          />
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <RankPill rank={rank} house={project?.house} />
+            <div
+              style={{
+                display: "flex",
+                fontSize: 46,
+                fontWeight: 900,
+                letterSpacing: "-0.045em",
+                color: "#fafafa",
+                textTransform: "uppercase",
+              }}
+            >
+              {project?.name ?? "NOT ON THE BOARD"}
+            </div>
+            <div style={{ display: "flex", fontSize: 23, fontWeight: 700, color: ZINC }}>
+              {(project?.domain ?? "").toLowerCase()}
+            </div>
+          </div>
         </div>
-        <div
-          style={{
-            display: "flex",
-            fontSize: 22,
-            fontWeight: 900,
-            letterSpacing: "0.16em",
-            color: m.color,
-            border: `2px solid ${m.color}`,
-            borderRadius: 999,
-            padding: "8px 22px",
-          }}
-        >
-          {onBoard ? m.label : "NOT ON THE BOARD"}
-        </div>
-      </div>
 
-      {/* identity block */}
-      <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 34 }}>
-        <span style={{ display: "flex", fontSize: 104, lineHeight: 1 }}>{project?.emoji ?? "📦"}</span>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ display: "flex", fontSize: 86, fontWeight: 900, letterSpacing: "-0.045em", lineHeight: 1 }}>
-            {(project?.name ?? "").toUpperCase()}
+        <div style={{ display: "flex", alignItems: "baseline", gap: 20, marginTop: 24 }}>
+          <span
+            style={{
+              display: "flex",
+              fontSize: 64,
+              fontWeight: 900,
+              color: LIME,
+              letterSpacing: "-0.03em",
+              textShadow: "0 0 30px rgba(204,255,0,0.45)",
+            }}
+          >
+            ${usd.toLocaleString("en-US")}
           </span>
-          <span style={{ display: "flex", fontSize: 26, fontWeight: 700, color: ZINC }}>
-            {(project?.domain ?? "").toLowerCase()}
+          <span style={{ display: "flex", fontSize: 24, fontWeight: 900, letterSpacing: "0.14em", color: ZINC }}>
+            PUMPED · SCORE {score.toLocaleString("en-US")}
           </span>
         </div>
-      </div>
 
-      {/* money line */}
-      <div style={{ display: "flex", alignItems: "baseline", gap: 18, margin: "22px 0 24px" }}>
-        <span style={{ display: "flex", fontSize: 58, fontWeight: 900, color: LIME, letterSpacing: "-0.03em" }}>
-          ${usd.toLocaleString("en-US")}
-        </span>
-        <span style={{ display: "flex", fontSize: 26, fontWeight: 800, color: "#d4d4d8" }}>pumped</span>
-        <span style={{ display: "flex", fontSize: 26, fontWeight: 800, color: ZINC }}>
-          · engagement score {score.toLocaleString("en-US")}
-        </span>
-      </div>
-
-      {/* metric strip */}
-      <div style={{ display: "flex", gap: 14, width: "100%" }}>
-        <Tile icon="🚀" value={votes.toLocaleString("en-US")} label="PUMPS" />
-        <Tile icon="🫳" value={chokes.toLocaleString("en-US")} label="CHOKES" />
-        <Tile icon="👁️" value={views.toLocaleString("en-US")} label="VIEWS" />
-        <Tile icon="🔍" value={(searches ?? 0).toLocaleString("en-US")} label="SEARCHES" />
-        <Tile icon="🔗" value={links.toLocaleString("en-US")} label="LINKS" />
-        <Tile icon="🫱" value={score.toLocaleString("en-US")} label="SCORE" />
-      </div>
-
-      {/* footer */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: "auto" }}>
-        <span style={{ display: "flex", fontSize: 22, fontWeight: 700, color: ZINC }}>
-          🫳 outchoke.lol — every product, one leaderboard
-        </span>
-        <span style={{ display: "flex", fontSize: 22, fontWeight: 800, color: "#d4d4d8" }}>
-          money talks, the rest walks
-        </span>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 24 }}>
+          <div style={{ display: "flex", gap: 12 }}>
+            {tiles.slice(0, 3).map((t) => (
+              <StatTile key={t.label + String(t.value)} {...t} value={t.value.toLocaleString("en-US")} />
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 12 }}>
+            {tiles.slice(3).map((t) => (
+              <StatTile key={t.label + String(t.value)} {...t} value={t.value.toLocaleString("en-US")} />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

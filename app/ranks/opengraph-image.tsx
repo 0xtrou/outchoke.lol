@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { HAND_URI } from "@/lib/brand-image";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
@@ -33,8 +34,12 @@ export default async function RanksOgImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 38, fontWeight: 900, letterSpacing: "-0.04em" }}>
-          🫳 THE RANKS <span style={{ color: "#ccff00" }}>.LOL</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 38, fontWeight: 900, letterSpacing: "-0.04em" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAND_URI} width={40} height={40} />
+          <span style={{ display: "flex" }}>
+            THE RANKS <span style={{ color: "#ccff00" }}>.LOL</span>
+          </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 28, alignItems: "center" }}>
           {top.map((p, i) => (

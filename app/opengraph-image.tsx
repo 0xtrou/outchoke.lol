@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { HAND_URI } from "@/lib/brand-image";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
@@ -33,7 +34,8 @@ export default async function OgImage() {
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", fontSize: 130 }}>🫳</div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={HAND_URI} width={120} height={120} />
         <div style={{ display: "flex", fontSize: 96, fontWeight: 900, letterSpacing: "-0.05em" }}>
           OUTCHOKE<span style={{ color: "#ccff00" }}>.LOL</span>
         </div>

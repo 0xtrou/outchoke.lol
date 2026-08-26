@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+export const MEDALS = ["🥇", "🥈", "🥉"];
 
-const COURT_TITLES = ["the king", "the queen", "the fool"];
+export const COURT_TITLES = ["the king", "the queen", "the fool"];
 
 const RANK_STYLES = [
   "border-amber-500/60 bg-gradient-to-br from-amber-300/55 via-amber-500/30 to-amber-400/45 text-amber-800 [--medal-glow-color:rgba(217,119,6,0.35)] dark:border-amber-400/70 dark:bg-gradient-to-br dark:from-amber-400/55 dark:via-amber-600/30 dark:to-amber-300/45 dark:text-amber-200 dark:[--medal-glow-color:rgba(251,191,36,0.55)]",

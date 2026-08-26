@@ -1,5 +1,7 @@
+import { headers } from "next/headers";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { SITE_URL } from "@/lib/site";
 import type { Project, RankedProject, Totals } from "@/lib/types";
 
 export interface OgData {
@@ -7,6 +9,30 @@ export interface OgData {
   totals: Totals | undefined;
   rank: number;
   onBoard: boolean;
+  logoDataUri: string | null;
+}
+
+/** Real site logo as data-URI for satori — raster only (SVGs here carry
+ *  emoji <text> that resvg can't rasterize); misses fall back to the tile
+ *  renderer, same as <Logo>'s fallback branch. */
+async function loadLogoDataUri(projectId: string): Promise<string | null> {
+  try {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const origin = host ? `${h.get("x-forwarded-proto") ?? "http"}://${host}` : SITE_URL;
+    const res = await fetch(
+      `${origin}/api/logo/${encodeURIComponent(projectId)}`,
+      { signal: AbortSignal.timeout(2500), next: { revalidate: 300 } }
+    );
+    if (!res.ok) return null;
+    const type = (res.headers.get("content-type") ?? "").split(";")[0];
+    if (!/^image\/(png|jpeg|jpg|webp|gif)$/.test(type)) return null;
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.byteLength === 0 || buf.byteLength > 900_000) return null;
+    return `data:${type};base64,${buf.toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 export async function loadOgData(id: string): Promise<OgData> {
@@ -32,5 +58,6 @@ export async function loadOgData(id: string): Promise<OgData> {
   } catch {
     /* fallback keeps seed meta */
   }
-  return { project, totals, rank, onBoard: Boolean(found) };
+  const logoDataUri = project ? await loadLogoDataUri(project.id) : null;
+  return { project, totals, rank, onBoard: Boolean(found), logoDataUri };
 }

@@ -17,7 +17,7 @@ const HAND_SVG =
   `<path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/>` +
   `<path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/>` +
   `</svg>`;
-const HAND_URI = `data:image/svg+xml,${encodeURIComponent(HAND_SVG)}`;
+export const HAND_URI = `data:image/svg+xml,${encodeURIComponent(HAND_SVG)}`;
 
 /** "?resolution=400x400" → { w, h }, clamped to sane icon bounds. */
 export function parseResolution(
