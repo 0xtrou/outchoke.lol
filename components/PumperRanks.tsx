@@ -1,0 +1,259 @@
+"use client";
+
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CountUp } from "@/components/CountUp";
+import { cn } from "@/lib/utils";
+
+export interface PumperRow {
+  rank: number;
+  donor_key: string;
+  display: string;
+  handle: string;
+  total_cents: number;
+  votes: number;
+  last_tier: string;
+  last_ts: number;
+}
+
+/** Same zone system as the project ranks — a hand is a hand. */
+function zoneBadge(rank: number, total: number): string {
+  if (rank === 1) return "🏆 the final boss";
+  if (rank === 2) return "🥈 forever second";
+  if (rank === 3) return "🥉 bronze curve";
+  if (rank <= 8) return "📈 mid curve";
+  if (rank === total) return "🪦 last spot";
+  return "💀 ngmi zone";
+}
+
+function avatarLetter(d: PumperRow): string {
+  const base = (d.handle || d.display || "?").trim();
+  return base.charAt(0).toUpperCase();
+}
+
+const PER_PAGE = 8;
+
+function usePerPage(): number {
+  const [n, setN] = useState(PER_PAGE);
+  useEffect(() => {
+    const calc = () => {
+      const h = window.innerHeight;
+      setN(h >= 1200 ? 14 : h >= 1000 ? 10 : h >= 800 ? 8 : PER_PAGE);
+    };
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
+  return n;
+}
+
+const PumperCard = memo(function PumperCard({
+  d,
+  leaderCents,
+  total,
+}: {
+  d: PumperRow;
+  leaderCents: number;
+  total: number;
+}) {
+  const pct = Math.max(3, Math.round((d.total_cents / Math.max(leaderCents, 1)) * 100));
+  const gap = (leaderCents - d.total_cents) / 100;
+  const tierEmoji =
+    { whale: "🐋", king: "👑", moon: "🌙", ice: "🧊", fire: "🔥", spice: "🌶️" }[d.last_tier] ?? "🤝";
+  return (
+    <li className="relative shrink-0 overflow-hidden rounded-xl border bg-card/70 backdrop-blur-sm transition-colors hover:border-muted-foreground/40">
+      <div
+        className="absolute inset-y-0 left-0 bg-primary/10 transition-[width] duration-700 ease-out"
+        style={{ width: `${pct}%` }}
+        aria-hidden
+      />
+      <div className="relative flex items-center gap-2.5 p-2.5 sm:p-3">
+        <div className="w-7 shrink-0 text-center text-sm font-black tabular-nums">#{d.rank}</div>
+        <div className="min-w-0 flex-1">
+          <Link
+            href={`/u/${d.donor_key}`}
+            className="flex min-w-0 items-center gap-1.5"
+            aria-label={`${d.handle || d.display} pumper page`}
+          >
+            <span
+              className="flex size-5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/50 text-[9px] font-black uppercase"
+              aria-hidden
+            >
+              {avatarLetter(d)}
+            </span>
+            <span className="truncate text-[13px] font-black uppercase tracking-tight hover:text-primary">
+              {d.handle || d.display}
+            </span>
+          </Link>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[9px] font-bold text-muted-foreground">
+            <span className="truncate">{d.display}</span>
+            <span className="rounded-full border border-border/60 px-1.5 py-px">
+              {zoneBadge(d.rank, total)}
+            </span>
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-sm font-black tabular-nums text-primary">
+            <CountUp value={d.total_cents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+          </div>
+          <div className="text-[9px] font-bold tabular-nums text-muted-foreground">
+            {tierEmoji} {d.votes} {d.votes === 1 ? "pump" : "pumps"}
+            {gap > 0 && ` · -$${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
+          </div>
+        </div>
+      </div>
+    </li>
+  );
+});
+
+/** Top-3 podium, human edition: initial coins instead of logos. */
+function Podium({ donors }: { donors: PumperRow[] }) {
+  const [first, second, third] = donors;
+  if (!first) return null;
+  const cols: Array<{ d?: PumperRow; height: string; medal: string; label: string }> = [
+    { d: second, height: "h-12 sm:h-16", medal: "🥈", label: "2" },
+    { d: first, height: "h-16 sm:h-24", medal: "👑", label: "1" },
+    { d: third, height: "h-10 sm:h-14", medal: "🥉", label: "3" },
+  ];
+  return (
+    <div className="mb-2 flex shrink-0 items-end justify-center gap-2">
+      {cols.map(({ d, height, medal, label }, i) =>
+        d ? (
+          <Link
+            key={d.donor_key}
+            href={`/u/${d.donor_key}`}
+            className="group flex w-1/3 max-w-36 flex-col items-center"
+            aria-label={`pumper ${d.handle || d.display}`}
+          >
+            <span className={cn("mb-0.5", label === "1" ? "text-xl" : "text-base")} aria-hidden>
+              {medal}
+            </span>
+            <span
+              className={cn(
+                "mb-0.5 flex items-center justify-center rounded-full border-2 border-primary/50 bg-primary/10 font-black uppercase",
+                label === "1" ? "size-11 text-lg sm:size-14 sm:text-xl" : "size-9 text-sm",
+              )}
+              aria-hidden
+            >
+              {avatarLetter(d)}
+            </span>
+            <span className="mb-0.5 max-w-full truncate text-[11px] font-black uppercase tracking-tight">
+              {d.handle || d.display}
+            </span>
+            <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
+              <CountUp value={d.total_cents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+            </span>
+            <div
+              className={cn(
+                "flex w-full items-start justify-center rounded-t-xl border-x-2 border-t-2 pt-0.5 text-[9px] font-black text-muted-foreground",
+                height,
+                label === "1" ? "border-primary/70 bg-primary/15" : "border-border bg-muted/40"
+              )}
+            >
+              #{label}
+            </div>
+          </Link>
+        ) : (
+          <div key={`empty-${i}`} className="w-1/3 max-w-36" />
+        )
+      )}
+    </div>
+  );
+}
+
+/**
+ * THE PUMPER RANKS — same bones as the project leaderboard: stat strip,
+ * podium, paginated rows with live pct-fill. Meme tone, zero finance-speak.
+ */
+export function PumperRanks({ donors }: { donors: PumperRow[] }) {
+  const [page, setPage] = useState(0);
+  const perPage = usePerPage();
+  const rest = useMemo(() => donors.slice(3), [donors]);
+  const pages = Math.max(1, Math.ceil(rest.length / perPage));
+  const safePage = Math.min(page, pages - 1);
+  const pageRows = useMemo(
+    () => rest.slice(safePage * perPage, safePage * perPage + perPage),
+    [rest, safePage, perPage]
+  );
+  const leaderCents = donors[0]?.total_cents ?? 0;
+  const totalCents = donors.reduce((a, d) => a + d.total_cents, 0);
+  const totalPumps = donors.reduce((a, d) => a + d.votes, 0);
+
+  const go = useCallback((dir: -1 | 1) => setPage((p) => Math.min(pages - 1, Math.max(0, p + dir))), [pages]);
+
+  return (
+    <div className="mx-auto flex h-full w-full max-w-2xl flex-col">
+      {/* stat strip — pumper edition of the outchoke index */}
+      <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            🤝 pumper index — the hands behind the wave
+          </span>
+          <span className="text-[10px] font-black tabular-nums text-primary">
+            ${totalCents.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+          </span>
+        </div>
+        <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">
+          {donors.length.toLocaleString("en-US")} certified hands ·{" "}
+          {totalPumps.toLocaleString("en-US")} pumps · emails always truncated, never doxxed
+        </span>
+      </div>
+
+      {!donors.length ? (
+        <div className="flex min-h-40 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border/60 p-6 text-center">
+          <span className="text-2xl" aria-hidden>
+            🪑
+          </span>
+          <p className="text-sm font-black uppercase tracking-tight">podium&apos;s collecting dust</p>
+          <p className="text-xs font-bold text-muted-foreground">be the first legend with hands</p>
+        </div>
+      ) : (
+        <>
+          <Podium donors={donors} />
+
+          {pageRows.length > 0 && (
+            <>
+              <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
+                {pageRows.map((d) => (
+                  <PumperCard key={d.donor_key} d={d} leaderCents={leaderCents} total={donors.length} />
+                ))}
+              </ul>
+
+              {pages > 1 && (
+                <div className="flex shrink-0 items-center justify-between px-1 pt-2">
+                  <button
+                    onClick={() => go(-1)}
+                    disabled={safePage === 0}
+                    className="glass rounded-full border p-1.5 disabled:opacity-30"
+                    aria-label="previous pumpers"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </button>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground tabular-nums">
+                    {safePage + 1} / {pages}
+                  </span>
+                  <button
+                    onClick={() => go(1)}
+                    disabled={safePage >= pages - 1}
+                    className="glass rounded-full border p-1.5 disabled:opacity-30"
+                    aria-label="next pumpers"
+                  >
+                    <ChevronRight className="size-4" />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      <p className="shrink-0 pt-3 text-center text-xs font-bold text-muted-foreground">
+        want your handle up here?{" "}
+        <Link href="/" className="font-black text-primary underline">
+          prove you have hands
+        </Link>
+      </p>
+    </div>
+  );
+}

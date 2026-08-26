@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getOgFonts } from "@/lib/og-font";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import { HAND_URI } from "@/lib/brand-image";
@@ -55,6 +56,6 @@ export default async function OgImage() {
         </div>
       </div>
     ),
-    size
+    { ...size, fonts: await getOgFonts() }
   );
 }

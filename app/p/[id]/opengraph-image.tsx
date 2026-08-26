@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { ProjectOg, OG_SIZE } from "@/components/og/ProjectOg";
 import { loadOgData } from "@/lib/ogData";
+import { getOgFonts } from "@/lib/og-font";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
@@ -22,6 +23,6 @@ export default async function FeedProjectOgImage({
       onBoard={onBoard}
       logoDataUri={logoDataUri}
     />,
-    size
+    { ...size, fonts: await getOgFonts() }
   );
 }

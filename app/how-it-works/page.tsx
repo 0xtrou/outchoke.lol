@@ -7,11 +7,11 @@ import { TIER_PERKS } from "@/lib/tier-perks";
 export const metadata: Metadata = {
   title: "How it works — pumping, choking, tiers, effects, metrics",
   description:
-    "Exactly what happens on OUTCHOKE.LOL: pump with usd, choke with consequences, $/choke candles, the outchoke index, embeds and affiliate flow.",
+    "Exactly what happens on OUTCHOKE.LOL: send a pump, choke with consequences, $/choke candles, the outchoke index, embeds and affiliate flow.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How OUTCHOKE.LOL works",
-    description: "pump with usd. choke with honor. exactly what you get.",
+    description: "send a pump. choke with honor. exactly what you get.",
     type: "website",
     images: [{ url: "/opengraph-image" }],
   },

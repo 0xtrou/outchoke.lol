@@ -1,4 +1,5 @@
 import { HAND_URI } from "@/lib/brand-image";
+import { OG_FAMILY } from "@/lib/og-font";
 
 const ZINC = "#a1a1aa";
 const LIME = "#ccff00";
@@ -51,7 +52,7 @@ export function DonorOg({ name, rank, totalUsd, votes, projectsBacked, lastTier 
         background:
           "radial-gradient(720px 420px at -5% -12%, rgba(204,255,0,0.14), transparent 60%), radial-gradient(900px 520px at 110% 118%, rgba(64,120,255,0.12), transparent 55%), linear-gradient(135deg, #07070b 45%, #101807 100%)",
         color: "#fafafa",
-        fontFamily: "sans-serif",
+        fontFamily: OG_FAMILY,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
