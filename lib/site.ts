@@ -8,9 +8,10 @@
  * emit canonicals pointing at a domain it isn't served from.
  */
 export const SITE_URL = (() => {
+  const strip = (s: string) => s.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
   const explicit = process.env.NEXT_PUBLIC_APP_URL;
-  if (explicit) return explicit.replace(/\/+$/, "");
+  if (explicit) return `https://${strip(explicit)}`;
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercel) return `https://${vercel.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  if (vercel) return `https://${strip(vercel)}`;
   return "http://localhost:3000";
 })();
