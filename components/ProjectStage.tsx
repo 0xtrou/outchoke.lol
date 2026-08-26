@@ -138,7 +138,13 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
             </span>
             <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-              pumped · score <CountUp value={score} />
+              pumped · score <CountUp value={score} />{" "}
+              <span
+                className="font-bold normal-case tracking-normal"
+                title="rank rises with $ pumped"
+              >
+                (paid)
+              </span>
             </span>
           </div>
 

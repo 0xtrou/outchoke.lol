@@ -310,6 +310,9 @@ export function Leaderboard({ projects, onPump, compact }: LeaderboardProps) {
       <p className="mb-2 shrink-0 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
         {projects.length} degens on the board
       </p>
+      <p className="mb-2 shrink-0 text-center text-[10px] leading-relaxed text-muted-foreground">
+        paid board — ranks rise with $ pumped. anyone can climb.
+      </p>
 
       <Podium projects={projects} onPump={onPump} />
 

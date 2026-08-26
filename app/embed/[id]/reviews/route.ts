@@ -110,7 +110,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       ${href ? '<span class="more">read receipt ↗</span>' : ""}
     </div>`;
       return href
-        ? `\n    <a class="card" data-kind="${isPump ? "pump" : "choke"}" style="--d:${i * 40}ms" href="${href}" target="_blank" rel="noopener" title="view receipt">${inner}\n    </a>`
+        ? `\n    <a class="card" data-kind="${isPump ? "pump" : "choke"}" style="--d:${i * 40}ms" href="${href}" target="_blank" rel="noopener nofollow sponsored" title="view receipt">${inner}\n    </a>`
         : `\n    <figure class="card" data-kind="${isPump ? "pump" : "choke"}" style="--d:${i * 40}ms">${inner}\n    </figure>`;
     })
     .join("");

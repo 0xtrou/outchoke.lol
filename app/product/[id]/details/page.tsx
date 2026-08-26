@@ -109,11 +109,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       <h1 className="text-5xl font-black uppercase tracking-tighter">{p.name}</h1>
 
-      {/* dofollow backlink — the whole point */}
       <a
         href={`/r/${p.id}`}
         target="_blank"
-        rel="noopener"
+        rel="noopener nofollow sponsored"
         className="glass rounded-full border px-4 py-1.5 text-sm font-bold text-primary hover:underline"
       >
         {p.domain} ↗
@@ -159,7 +158,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       <div className="mt-8 rounded-2xl border border-border/60 p-4 text-left">
         <p className="mb-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          widget 1 — embed ur rank · backlink included
+          widget 1 — embed ur rank
         </p>
         <div className="mb-3 flex justify-center rounded-xl bg-muted/30 p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -175,6 +174,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           label="rank badge"
           code={`<a href="${SITE_URL}/product/${p.id}/details"><img src="${SITE_URL}/embed/${p.id}" alt="${p.name} rank on OUTCHOKE.LOL" width="460" height="192"></a>`}
         />
+        <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
+          embed shows ur live rank — search engines treat it like any old widget
+        </p>
 
         <p className="mb-3 mt-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           light mode — same badge, flat white
