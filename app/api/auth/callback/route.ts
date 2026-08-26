@@ -27,11 +27,16 @@ function pickString(...vals: unknown[]): string | undefined {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  const qError = url.searchParams.get("error");
+  const qCode = url.searchParams.get("code");
+  const jar = await cookies();
+  const verifier = jar.get(PKCE_COOKIE)?.value;
+  console.log(
+    `[auth] cb enter error=${qError ?? "-"} code=${qCode ? "yes" : "no"} verifier=${verifier ? "yes" : "MISSING"}`
+  );
   const fail = () => NextResponse.redirect(`${url.origin}/?login=failed`);
 
   const code = url.searchParams.get("code");
-  const jar = await cookies();
-  const verifier = jar.get(PKCE_COOKIE)?.value;
   if (!code || !verifier || !process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
     return fail();
   }
@@ -49,7 +54,10 @@ export async function GET(req: Request) {
         cache: "no-store",
       }
     );
-    if (!res.ok) throw new Error(`token ${res.status}`);
+    if (!res.ok) {
+      console.error(`[auth] token exchange ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      throw new Error(`token ${res.status}`);
+    }
     const data = (await res.json()) as SupabaseTokenResponse;
 
     const meta = data.user?.user_metadata ?? {};
