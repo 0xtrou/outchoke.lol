@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
 import { TIERS } from "@/lib/tiers";
 import { SITE_URL } from "@/lib/site";
-import { TimeStamp, receiptHref } from "@/lib/time";
+import { TimeStamp } from "@/lib/time";
+import { receiptHref } from "@/lib/receipts";
 
 export const dynamic = "force-dynamic";
 

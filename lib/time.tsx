@@ -6,13 +6,8 @@ import { useEffect, useState } from "react";
 
 dayjs.extend(relativeTime);
 
-export type ReceiptKind = "vote" | "choke";
-
-/** URL segment: internal 'vote' renders as pump forever. */
-export function receiptHref(kind: ReceiptKind | string | undefined, rid?: number): string | null {
-  if (!rid || (kind !== "vote" && kind !== "choke")) return null;
-  return `/receipts/${kind === "vote" ? "pump" : "choke"}/${rid}`;
-}
+export type { ReceiptKind } from "@/lib/receipts";
+export { receiptHref } from "@/lib/receipts";
 
 export function timeAgo(ts: number | string | Date): string {
   return dayjs(ts).fromNow();
