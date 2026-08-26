@@ -154,7 +154,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
           {theme === "dark" ? "dark" : "light"}
         </button>
 
-        <div className="mt-3 border-t border-border/40 px-1 pt-3 text-[9px] font-bold leading-relaxed text-muted-foreground">
+        <div className="mt-3 border-t border-border/40 px-1 pt-3 text-left text-[9px] font-bold leading-relaxed text-muted-foreground">
           © all rights reserved
           <br />
           built by{" "}
