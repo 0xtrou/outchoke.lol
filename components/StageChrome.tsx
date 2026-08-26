@@ -6,6 +6,7 @@ import { Menu } from "lucide-react";
 import { StageSidebar } from "@/components/StageSidebar";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SearchBox } from "@/components/SearchBox";
+import { termsAccepted, termsDeclined } from "@/components/TermsGate";
 
 // Rarely-opened modal — keep its module (form, inputs, dialog) out of the
 // initial chunk. Loads on first open.
@@ -28,6 +29,19 @@ interface StageChromeProps {
  * the feed uses.
  */
 export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
+  // Undecided consent: no nav of any kind — gate is the only interactive
+  // thing on screen. Decided users get full chrome either way.
+  const [undecided, setUndecided] = useState(true);
+  useEffect(() => {
+    const sync = () => setUndecided(!termsAccepted() && !termsDeclined());
+    sync();
+    window.addEventListener("outchoke-terms-accepted", sync);
+    window.addEventListener("outchoke-terms-declined", sync);
+    return () => {
+      window.removeEventListener("outchoke-terms-accepted", sync);
+      window.removeEventListener("outchoke-terms-declined", sync);
+    };
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [liveStats, setLiveStats] = useState(stats);
@@ -66,6 +80,8 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
       clearInterval(t);
     };
   }, [stats]);
+
+  if (undecided) return null;
 
   return (
     <>
