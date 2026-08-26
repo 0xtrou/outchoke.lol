@@ -1,9 +1,16 @@
 import { ImageResponse } from "next/og";
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
 import { ReceiptOg, OG_SIZE } from "@/components/og/ReceiptOg";
 import { store } from "@/lib/store";
-import { loadOgData } from "@/lib/ogData";
+import { loadOgData, loadAvatarDataUri } from "@/lib/ogData";
 import { TIERS } from "@/lib/tiers";
 import { getOgFonts } from "@/lib/og-font";
+
+// lib/time is a client module ("use client") — invoking timeAgo() during this
+// server render throws at runtime, so format the delta here instead.
+dayjs.extend(relativeTime);
+const agoText = (ts: number) => dayjs(ts).fromNow();
 
 const KINDS = new Set(["pump", "choke"]);
 
@@ -54,7 +61,11 @@ export default async function ReceiptOgImage({
     : receipt.name || receipt.donor || "anon";
   const tierLabel =
     TIERS.find((t) => t.key === receipt.tier)?.label ?? receipt.tier;
-  const { logoDataUri } = await loadOgData(receipt.projectId);
+  // same identity face the live page header shows (twAvatar wins over legacy)
+  const [logoDataUri, whoAvatarDataUri] = await Promise.all([
+    loadOgData(receipt.projectId).then((d) => d.logoDataUri),
+    loadAvatarDataUri(receipt.twAvatar || receipt.avatar),
+  ]);
 
   return new ImageResponse(
     <ReceiptOg
@@ -66,6 +77,8 @@ export default async function ReceiptOgImage({
       tierLabel={tierLabel}
       msg={receipt.msg ?? ""}
       ts={receipt.ts}
+      ago={agoText(receipt.ts)}
+      whoAvatarDataUri={whoAvatarDataUri}
       logoDataUri={logoDataUri}
     />,
     { ...OG_SIZE, fonts: await getOgFonts() }

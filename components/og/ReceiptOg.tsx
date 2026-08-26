@@ -1,6 +1,5 @@
 import { HAND_URI } from "@/lib/brand-image";
 import { OG_FAMILY } from "@/lib/og-font";
-import { timeAgo } from "@/lib/time";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -61,6 +60,31 @@ function LogoTile({ logoDataUri }: { logoDataUri: string | null }) {
   );
 }
 
+/** Choker/pumper identity face — round like the live page header. Rendered
+ *  only from a pre-rasterized data URI (pbs.twimg.com is unreachable from
+ *  satori); absent avatar falls back to the project logo tile. */
+function AvatarTile({ whoAvatarDataUri }: { whoAvatarDataUri: string }) {
+  return (
+    <div
+      style={{
+        width: 96,
+        height: 96,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        borderRadius: 96,
+        border: "2px solid rgba(204,255,0,0.45)",
+        background: "#121217",
+        flexShrink: 0,
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={whoAvatarDataUri} width={96} height={96} style={{ objectFit: "cover" }} />
+    </div>
+  );
+}
+
 function StatCell({ k, v }: { k: string; v: string }) {
   return (
     <div
@@ -112,6 +136,9 @@ export interface ReceiptOgProps {
   tierLabel: string;
   msg: string;
   ts: number;
+  /** precomputed relative delta — lib/time is client-only, can't run in satori */
+  ago: string;
+  whoAvatarDataUri?: string | null;
   logoDataUri: string | null;
 }
 
@@ -124,6 +151,8 @@ export function ReceiptOg({
   tierLabel,
   msg,
   ts,
+  ago,
+  whoAvatarDataUri,
   logoDataUri,
 }: ReceiptOgProps) {
   const isPump = kind === "vote";
@@ -176,7 +205,11 @@ export function ReceiptOg({
             borderBottom: `1px solid ${HAIR}`,
           }}
         >
-          <LogoTile logoDataUri={logoDataUri} />
+          {whoAvatarDataUri ? (
+            <AvatarTile whoAvatarDataUri={whoAvatarDataUri} />
+          ) : (
+            <LogoTile logoDataUri={logoDataUri} />
+          )}
           <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1, minWidth: 0 }}>
             <div
               style={{
@@ -202,7 +235,7 @@ export function ReceiptOg({
                 color: ZINC,
               }}
             >
-              {`receipt #${rid} · ${timeAgo(ts)}`}
+              {`receipt #${rid} · ${ago}`}
             </div>
           </div>
           {isPump && (
