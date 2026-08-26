@@ -33,7 +33,7 @@ export async function GET(req: Request) {
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const authorizeUrl =
     `${process.env.SUPABASE_URL.replace(/\/+$/, "")}/auth/v1/authorize` +
-    `?provider=twitter` +
+    `?provider=x` +
     `&redirect_to=${encodeURIComponent(url.origin + "/api/auth/callback")}` +
     `&code_challenge=${challenge}` +
     `&code_challenge_method=s256`;
