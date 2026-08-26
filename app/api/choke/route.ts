@@ -3,6 +3,7 @@ import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { sanitizeClientId } from "@/lib/validate";
 import { sessionFromCookieHeader } from "@/lib/session";
 import { anonAlias } from "@/lib/donor";
+import { rejectable, REJECT_HINT } from "@/lib/moderation";
 import { after } from "next/server";
 import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
 
@@ -154,6 +155,15 @@ export async function POST(req: Request) {
         ok: false,
         code: "nomsg",
         message: "drop a message first",
+        status: 400,
+      };
+      return finishChoke(isForm, projectId, out);
+    }
+    if (rejectable(msg)) {
+      const out: ChokeOutcome = {
+        ok: false,
+        code: "vibe",
+        message: REJECT_HINT,
         status: 400,
       };
       return finishChoke(isForm, projectId, out);

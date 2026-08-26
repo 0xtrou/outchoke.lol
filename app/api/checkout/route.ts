@@ -7,6 +7,7 @@ import { captchaVerify } from "@/lib/captcha";
 import { WHALE_WORD } from "@/lib/tiers";
 import { sessionFromCookieHeader } from "@/lib/session";
 import { anonAlias } from "@/lib/donor";
+import { rejectable, REJECT_HINT } from "@/lib/moderation";
 import type { TierKey } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +68,9 @@ export async function POST(req: Request) {
     .slice(0, 160);
   if (!message) {
     return Response.json({ error: "drop a message first" }, { status: 400 });
+  }
+  if (rejectable(message)) {
+    return Response.json({ error: REJECT_HINT }, { status: 400 });
   }
   // Star rating: required, real user input only — clamped hard to 1..5.
   const ratingNum = Math.round(Number(body.rating ?? 0));

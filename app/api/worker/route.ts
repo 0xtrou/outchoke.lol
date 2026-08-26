@@ -1,4 +1,4 @@
-import { rpc } from "@/lib/supabase";
+import { call, rpc } from "@/lib/supabase";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +12,16 @@ export const dynamic = "force-dynamic";
  */
 async function run(): Promise<Response> {
   const purged = await rpc<{ events: number }>("purge_expired");
+  let authDebug = false;
+  try {
+    const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    await call(`auth_debug?ts=lt.${cutoff}`, { method: "DELETE" });
+    authDebug = true;
+  } catch (err) {
+    console.error("[worker] auth_debug purge", err);
+  }
   return Response.json(
-    { ok: true, purged, ts: Date.now() },
+    { ok: true, purged, authDebug, ts: Date.now() },
     { headers: { "Cache-Control": "no-store" } }
   );
 }
