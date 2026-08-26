@@ -52,7 +52,8 @@ const CONSEQUENCES = (
 /**
  * CHOKE flow, in order: X login gate (fail-closed server-side too) → solve
  * the server captcha → leave your message + confirm → the choke lands and
- * this tab is escorted straight onto the victim's site (server 302).
+ * this tab is escorted onto the victim's site via location.assign (CSP
+ * form-action blocks cross-domain 302s on form navigations — see choke()).
  * Back-button returns to a live board. One choke per 30s per IP.
  */
 export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModalProps) {
@@ -120,7 +121,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     })();
   }
 
-  function choke() {
+  async function choke() {
     if (!proof || stage !== "confirm") return;
     if (!msg.trim()) {
       toast.error("drop a message first");
@@ -131,32 +132,46 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
       return;
     }
     setStage("sending");
-    // Form POST in THIS tab → server validates session+proof+msg, writes the
-    // receipt, then 302s straight onto the victim's site. One navigation =
-    // one guaranteed visit; no popup to block or lose. Coming back via Back
-    // restores the feed (bfcache) and the live board picks up where it left
-    // off. Action stays RELATIVE so CSP form-action 'self' always passes.
-    const form = document.createElement("form");
-    form.method = "POST";
-    form.action = "/api/choke";
-    const add = (k: string, v: string) => {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = k;
-      input.value = v;
-      form.appendChild(input);
-    };
-    add("projectId", project.id);
-    if (proof) add("proof", proof);
-    add("clientId", getClientIdSafe());
-    add("msg", msg.trim());
-    add("rating", String(rating));
-    if (showIdentity && me?.handle) add("show", "1");
-    document.body.appendChild(form);
-    form.submit();
-    form.remove();
-
-    onEngage?.(project.id, 1, "link");
+    // JSON fetch + location.assign, NOT a form POST navigation. Prod CSP is
+    // form-action 'self' — and form navigations are re-checked on EVERY
+    // redirect hop, so the server 302 to the victim's domain was blocked
+    // after the receipt already wrote: choke recorded, browser never left.
+    // A fetch response isn't a form navigation, and location.assign to an
+    // external site carries no CSP restriction — the visit always lands.
+    let data: { ok?: boolean; url?: string; error?: string; retryAfter?: number };
+    try {
+      const res = await fetch("/api/choke", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: project.id,
+          proof,
+          clientId: getClientIdSafe(),
+          msg: msg.trim(),
+          rating,
+          show: !!(showIdentity && me?.handle),
+        }),
+      });
+      data = (await res.json()) as typeof data;
+    } catch {
+      toast.error("network choked. try again");
+      setStage("confirm");
+      return;
+    }
+    if (data.ok && data.url) {
+      // receipt is already in the ledger + events feed — SSE shows it live
+      // to everyone (including this tab on return via Back/bfcache)
+      onEngage?.(project.id, 1, "link");
+      window.location.assign(data.url);
+      return;
+    }
+    toast.error(data.error || "choke failed");
+    if (data.error === "sign in with x first") {
+      setStage("auth");
+      return;
+    }
+    // tired / hands: the one-time proof is burned server-side — fresh riddle
+    void loadQuiz();
   }
 
   const busy = stage === "sending";
