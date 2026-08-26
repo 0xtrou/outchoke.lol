@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       : `${who} ${verb(r.kind)} ${r.projectId} · receipt #${r.rid}`;
   const description = r.msg
     ? `"${r.msg}" — ${title}`
-    : `on-chain-adjacent proof of work. ${title}`;
+    : `tamper-evident proof-of-pump receipt. ${title}`;
 
   return {
     title,
@@ -193,13 +193,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                       ["amount", `$${(r.amountCents / 100).toLocaleString("en-US")}`],
                       ["tier", tier?.label ?? (r.tier || "—")],
                     ] as const)
-                  : ([
-                      ["target", r.projectId],
-                      // choke receipts only mint through choke_consume — the
-                      // burned one-time proof is the receipt's own idempotency
-                      // key, so "captcha" is receipt data, not decoration
-                      ["proof", "captcha"],
-                    ] as const)),
+                  : ([["target", r.projectId]] as const)),
                 ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
                 // real user rating only — unrated receipts get no rating cell
                 ...(r.rating >= 1 && r.rating <= 5
@@ -253,9 +247,12 @@ export default async function ReceiptPage({ params }: { params: Params }) {
           </section>
 
           <p className="mt-6 text-center text-[10px] leading-relaxed text-muted-foreground">
-            receipts are immutable ledger entries — amounts verified against polar, chokes proven via captcha.
+            receipts are append-only ledger entries — amounts verified against polar, chokes proven via captcha.
             pump = a final leaderboard donation.{" "}
             <a href="/terms" className="underline hover:text-foreground">terms</a>
+          </p>
+          <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground">
+            spot a bad receipt? reports go to reports@outchoke.lol — we act on unlawful stuff fast.
           </p>
         </div>
       </main>
