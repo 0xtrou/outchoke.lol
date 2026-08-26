@@ -9,7 +9,7 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export const supabaseEnabled = Boolean(url && key);
 
-async function call(path: string, init: RequestInit): Promise<Response> {
+export async function call(path: string, init: RequestInit): Promise<Response> {
   if (!supabaseEnabled) throw new Error("supabase not configured");
   return fetch(`${url}/rest/v1/${path}`, {
     ...init,
