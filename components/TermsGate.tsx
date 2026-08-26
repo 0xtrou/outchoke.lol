@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check, Lock, ScrollText, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const TERMS_VERSION = "2026-08-25";
+export const TERMS_VERSION = "2026-08-27";
 const KEY = "outchoke-terms-accepted";
 // Declining is NOT version-scoped: once out, always out (until the user
 // clears site storage themselves). A terms bump must not re-harass people
@@ -124,10 +124,13 @@ export function TermsGate() {
           </span>
           i read + accept the terms of service, privacy policy &amp; disclaimer in
           full. i confirm i am 18 or older and legally eligible to use this
-          platform. this is an internet experiment, not a trading platform. every
-          dollar is a pump: a voluntary leaderboard donation — final, non-refundable.
-          charts are decoration for fun. i am 100% financially responsible for my
-          own actions.
+          platform. this is an internet experiment — the internet&apos;s leaderboard
+          — not a trading platform. no financial decision is encouraged here.
+          every dollar is a pump: a voluntary leaderboard donation — final,
+          non-refundable. charts are decoration for fun. actions require signing
+          in with x; what the public sees of my identity is my choice, anon by
+          default. i spend responsibly and i am 100% financially responsible for
+          my own actions.
         </button>
 
         <Button

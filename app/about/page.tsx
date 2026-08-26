@@ -6,7 +6,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "About — what is OUTCHOKE.LOL",
   description:
-    "OUTCHOKE.LOL ranks every product on the internet by real dollars. born from the outbid.lol clone dynasty. the house starts at $69.42 — dethrone it.",
+    "OUTCHOKE.LOL is the internet's leaderboard: every site ranked by real dollars pumped, dragged down by chokes. money talks, the rest walks.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About OUTCHOKE.LOL — the internet's leaderboard",
@@ -20,12 +20,22 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <LegalPage title="About" icon={Mountain}>
-      <h2>What this is</h2>
+      <h2>The internet&apos;s leaderboard</h2>
       <p>
-        OUTCHOKE.LOL is <strong>the internet&apos;s leaderboard</strong>: a live board
-        that ranks websites by one metric only — <strong>how many real dollars people
-        voluntarily throw at them</strong>. No bot pumps, no upvote brigades, no
-        engagement algorithms. Money talks. Everything walks.
+        OUTCHOKE.LOL ranks websites by one metric only: <strong>how many real
+        dollars people voluntarily pump into them</strong> — and how hard everyone
+        else fights to drag that number back down. No upvote brigades, no
+        engagement algorithms, no mercy. Money talks. The rest walks.
+      </p>
+
+      <h2>Pump. Choke. Repeat.</h2>
+      <p>
+        A <strong>pump</strong> sends real money into a project&apos;s total and
+        rockets it up the board. A <strong>choke</strong> is the counterweight:
+        prove you have hands (captcha), hit their site, and drag their $
+        -per-choke efficiency down while you&apos;re at it. Every action rides on a
+        verified identity and mints a permanent public receipt — receipts are the
+        whole proof-of-work culture here.
       </p>
 
       <h2>The wave</h2>
@@ -35,13 +45,13 @@ export default function AboutPage() {
         everyone&apos;s brains. Within days the internet filled with clones:
         outrank.lol, mapbid.lol, winbid.lol, bidwall.lol, and a few hundred more.
         A whole ecosystem of websites whose entire personality is a domain
-        extension. We call it the wave.
+        extension. We call it the wave — and every wave needs a scoreboard.
       </p>
       <p>
-        OUTCHOKE.LOL is the wave&apos;s leaderboard: one feed where any project —
-        any TLD welcome — fights for the top with actual money, live, with
-        TikTok-style effects when the big tiers land. Get pumped, get choked,
-        pump out of the chokes. That&apos;s the whole meta.
+        OUTCHOKE.LOL is that scoreboard: one live feed where any project on the
+        internet — any TLD welcome — fights for #1 with actual money, rendered as
+        candles, tickers and TikTok-style effects when the big tiers land. Get
+        pumped, get choked, pump out of the chokes. That&apos;s the meta.
       </p>
 
       <h2>The house</h2>
@@ -55,10 +65,19 @@ export default function AboutPage() {
       <ul>
         <li><strong>Rank</strong> = total USD pumped, all-time, live.</li>
         <li><strong>Pumps</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
-        <li><strong>Chokes</strong> push a project&apos;s price DOWN — captcha, site visit, reload and a 30s cooldown. Nothing is free.</li>
-        <li><strong>$ per choke</strong> is each project&apos;s efficiency price: money in ÷ chokes. Watch the candles.</li>
-        <li><strong>The OUTCHOKE INDEX</strong> aggregates that same ratio across every project — the whole wave&apos;s efficiency in one number. A metric for bragging rights, nothing more.</li>
+        <li><strong>Chokes</strong> push a project&apos;s $ per choke DOWN — captcha-gated, escorted visit, 30s cooldown. Nothing is free.</li>
+        <li><strong>$ per choke</strong> = money in ÷ chokes. Pumps push it up; chokes drag it down. Watch the candles bleed magenta.</li>
+        <li><strong>The OUTCHOKE INDEX</strong> rolls that ratio across every project — one number for the whole wave&apos;s efficiency. Bragging rights, nothing more.</li>
       </ul>
+
+      <h2>Identity &amp; receipts</h2>
+      <p>
+        Pumping, choking and listing all start with <strong>sign in with x</strong>.
+        What the public sees stays your call: every action displays as{" "}
+        <strong>anon by default</strong>, or fronts your @handle + avatar if you
+        flip the switch. Either way the action lands on a permanent receipt page —
+        timestamped, message attached, tamper-proof by design.
+      </p>
 
       <h2>The fine print</h2>
       <p>
@@ -67,7 +86,7 @@ export default function AboutPage() {
         what you can lose entirely. Every pump is a final, non-refundable donation and
         buys exactly what the{" "}
         <Link href="/how-it-works" className="text-primary underline">how it works</Link>{" "}
-        page says they buy. Sign in with X to act; display anon by default. 18+.
+        page says they buy. 18+.
       </p>
     </LegalPage>
   );
