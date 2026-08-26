@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Check, Lock, ScrollText, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -96,34 +95,37 @@ export function TermsGate() {
 
         <ul className="mt-5 space-y-2 text-sm">
           <li>
-            <Link
+            <a
               href="/terms"
               target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
               <ScrollText aria-hidden className="inline size-3.5" /> terms — pumps are donations. final. no refunds.
               <span aria-hidden>↗</span>
-            </Link>
+            </a>
           </li>
           <li>
-            <Link
+            <a
               href="/privacy"
               target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
               <Lock aria-hidden className="inline size-3.5" /> privacy — what we collect and what we never do
               <span aria-hidden>↗</span>
-            </Link>
+            </a>
           </li>
           <li>
-            <Link
+            <a
               href="/disclaimer"
               target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
               <TriangleAlert aria-hidden className="inline size-3.5" /> disclaimer — internet experiment, not trading, charts are toys
               <span aria-hidden>↗</span>
-            </Link>
+            </a>
           </li>
         </ul>
 
