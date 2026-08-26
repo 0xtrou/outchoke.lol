@@ -161,8 +161,7 @@ export default function TermsPage() {
         <li>
           <strong>If you decline</strong>, the app switches to read-only mode: you keep
           full browse access to the leaderboard and every public page, but all paying,
-          choking, submitting, and X sign-in stay disabled on that device. Declining
-          is final for the life of this installation of the app.
+          choking, submitting, and X sign-in stay disabled on that device.
         </li>
       </ul>
 

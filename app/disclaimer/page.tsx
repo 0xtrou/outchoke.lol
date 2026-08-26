@@ -86,7 +86,7 @@ export default function DisclaimerPage() {
         The consent dialog at first load is how you accept these rules. If you
         decline it instead, the app stays browsable in read-only mode — the board,
         charts and public pages all work — but pumping, submitting, choking and X
-        sign-in remain disabled on your device. Declining is final.
+        sign-in remain disabled on your device.
       </p>
 
       <h2>User-submitted content</h2>
