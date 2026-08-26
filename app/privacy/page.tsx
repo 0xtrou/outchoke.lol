@@ -70,9 +70,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Consent flags (on your device only)</strong> — whether you accepted the
-          current terms version, or declined the consent dialog. A decline blocks the
-          arena on that device permanently: ranks page only, no pumping or
-          submitting.
+          current terms version, or declined the consent dialog. A decline keeps that
+          device in read-only mode: browsing works, but money features and
+          sign-in stay disabled.
         </li>
         <li>
           <strong>IP address</strong> — every pump and choke receipt keeps the IP it came

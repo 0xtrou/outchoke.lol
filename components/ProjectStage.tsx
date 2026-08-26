@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Banknote, Eye, Hand, Link2, Rocket, Share2, Users, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { RankBadge } from "@/components/RankBadge";
+import { useTermsDeclined } from "@/components/TermsGate";
 import { Logo } from "@/components/Logo";
 import { TimeStamp, receiptHref } from "@/lib/time";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -47,6 +48,7 @@ interface ProjectStageProps {
  * edge, last-pumper strip in flow between the stats tiles and the chart.
  */
 export function ProjectStage({ project, active, onPump, onSpark, onEngage }: ProjectStageProps) {
+  const declined = useTermsDeclined();
   const [tf, setTf] = useState(900);
   const [shareOpen, setShareOpen] = useState(false);
   const [chokeOpen, setChokeOpen] = useState(false);
@@ -219,6 +221,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
         {/* TikTok action rail — hugs the stage column's right edge (desktop;
             mobile gets the bottom action bar instead) */}
         <div className="absolute -right-16 bottom-24 z-[300] hidden flex-col items-center gap-4 lg:flex">
+          {!declined && (
           <div className="flex flex-col items-center gap-1">
             <Button
               onClick={() => {
@@ -232,6 +235,8 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             </Button>
             <span className="text-[10px] font-black tabular-nums text-foreground/90 drop-shadow-md">{fmt(project.votes)}</span>
           </div>
+          )}
+          {!declined && (
           <div className="flex flex-col items-center gap-1">
             <button
               onPointerDown={(e) => {
@@ -249,6 +254,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             </button>
             <span className="text-[10px] font-black tabular-nums text-foreground/90 drop-shadow-md">{fmt(project.clicks)}</span>
           </div>
+          )}
           <div className="flex flex-col items-center gap-1">
             <button
               onClick={() => setShareOpen(true)}

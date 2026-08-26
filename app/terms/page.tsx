@@ -159,11 +159,11 @@ export default function TermsPage() {
           feed, charts, pumps, chokes, and every money feature.
         </li>
         <li>
-          <strong>If you decline</strong>, you are blocked from the arena permanently:
-          you will see the ranks page only, with no pumping, submitting, or any other
-          money feature available to you. The decline is recorded on your
-          device and is final — we do not offer, and will not offer, an in-product way
-          to reverse it.
+          <strong>If you decline</strong>, the app switches to read-only mode: you keep
+          full browse access to the leaderboard and every public page, but all paying,
+          choking, submitting, and X sign-in stay disabled on that device. The decline
+          is recorded locally in your browser and persists until you clear the
+          site&apos;s storage yourself — there is no in-product switch back.
         </li>
       </ul>
 

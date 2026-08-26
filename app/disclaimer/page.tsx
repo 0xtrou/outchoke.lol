@@ -84,10 +84,10 @@ export default function DisclaimerPage() {
       <h2>If you decline consent</h2>
       <p>
         The consent dialog at first load is how you accept these rules. If you
-        decline it instead, you are blocked from the arena permanently: the ranks
-        page remains visible read-only, but no pumping, submitting, or any
-        money feature will ever be available to you on this device. Declining is
-        final and cannot be undone through the product.
+        decline it instead, the app stays browsable in read-only mode — the board,
+        charts and public pages all work — but pumping, submitting, choking and X
+        sign-in remain disabled on your device until you clear this site&apos;s
+        storage yourself. Declining cannot be reversed from inside the product.
       </p>
 
       <h2>User-submitted content</h2>

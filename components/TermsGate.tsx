@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Lock, ScrollText, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const TERMS_VERSION = "2026-08-27";
 const KEY = "outchoke-terms-accepted";
-// Declining is NOT version-scoped: once out, always out (until the user
-// clears site storage themselves). A terms bump must not re-harass people
-// who already said no.
+// Declining is NOT version-scoped: a terms bump must not re-harass people
+// who already said no. Decline = persistent read-only mode on this device
+// (until the user clears site storage themselves).
 const DECLINED_KEY = "outchoke-terms-declined";
 
 export function termsAccepted(): boolean {
@@ -20,8 +20,8 @@ export function termsAccepted(): boolean {
   }
 }
 
-/** Hard-decline flag: the user cancelled the gate — they get the ranks page
- *  only, never the arena, and the gate never re-shows for them. */
+/** Read-only flag: the user cancelled the gate — browsing keeps working,
+ *  but pay/choke/submit actions and X sign-in stay hidden. */
 export function termsDeclined(): boolean {
   try {
     return localStorage.getItem(DECLINED_KEY) === "1";
@@ -30,10 +30,29 @@ export function termsDeclined(): boolean {
   }
 }
 
+/** Live view of the decline flag: reacts if the user re-accepts after
+ *  clearing storage mid-session. Shared by every component that hides
+ *  money/identity surfaces for decliners. */
+export function useTermsDeclined(): boolean {
+  const [declined, setDeclined] = useState(false);
+  useEffect(() => {
+    setDeclined(termsDeclined());
+    const onDeclined = () => setDeclined(true);
+    const onAccepted = () => setDeclined(false);
+    window.addEventListener("outchoke-terms-declined", onDeclined);
+    window.addEventListener("outchoke-terms-accepted", onAccepted);
+    return () => {
+      window.removeEventListener("outchoke-terms-declined", onDeclined);
+      window.removeEventListener("outchoke-terms-accepted", onAccepted);
+    };
+  }, []);
+  return declined;
+}
+
 /**
- * First-load legal gate. The app stays mounted (SEO/SSR content intact),
- * the overlay just blocks interaction until the user confirms — or declines.
- * Decline = hard block: ranks-only mode, no escape hatch in the UI.
+ * First-load legal gate. The app stays mounted (SEO/SSR content intact);
+ * accepting unlocks the full arena, declining keeps the app browsable in
+ * read-only mode with pay/choke/submit and X sign-in hidden. No third path.
  */
 export function TermsGate() {
   const [checked, setChecked] = useState(false);
@@ -146,8 +165,8 @@ export function TermsGate() {
           className="mt-3 w-full text-center text-xs font-bold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           {confirmOut
-            ? "u sure? declining locks u out of the arena permanently — ranks page only. click again to confirm."
-            : "nah, i'm out — show me the ranks only"}
+            ? "u sure? declining keeps the board readable but hides all pay, choke and sign-in actions on this device. click again to confirm."
+            : "nah — just let me browse read-only"}
         </button>
       </div>
     </div>

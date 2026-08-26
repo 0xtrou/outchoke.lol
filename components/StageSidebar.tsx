@@ -7,7 +7,7 @@ import { useTheme } from "next-themes";
 import {
   BarChart3, BookOpen, CircleHelp, Eye, Flame, Handshake, LogOut, Moon, Plus, Search, Sun, TrendingUp, Trophy,
 } from "lucide-react";
-import { termsDeclined } from "@/components/TermsGate";
+import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
 import { XLogo } from "@/components/TwitterButton";
 import { cn } from "@/lib/utils";
@@ -29,13 +29,9 @@ interface XUser {
  *  more-sheet. Nothing duplicated anywhere else. */
 export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarProps) {
   const pathname = usePathname();
-  const [declined, setDeclined] = useState(true);
+  const declined = useTermsDeclined();
   const [user, setUser] = useState<XUser | null>(null);
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
-
-  useEffect(() => {
-    setDeclined(termsDeclined());
-  }, []);
 
   // Auth state follows navigation so the widget flips right after
   // login/logout redirects land back on "/".
@@ -164,7 +160,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
               <LogOut className="size-3.5" aria-hidden />
             </a>
           </div>
-        ) : (
+        ) : !declined ? (
           <button
             onClick={() => {
               window.location.href = "/api/auth/login";
@@ -175,6 +171,10 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             <XLogo className="size-3.5" />
             sign in with x
           </button>
+        ) : (
+          <div className="mb-2 rounded-xl bg-muted/40 px-3 py-2.5 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            read-only mode
+          </div>
         )}
 
         <div className="flex flex-col gap-1">

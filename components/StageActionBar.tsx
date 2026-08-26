@@ -5,6 +5,7 @@ import { Banknote, Hand, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
+import { useTermsDeclined } from "@/components/TermsGate";
 import type { RankedProject } from "@/lib/types";
 
 interface StageActionBarProps {
@@ -17,6 +18,7 @@ interface StageActionBarProps {
 /** Mobile bottom bar on feed screens: choke | PUMP | share. Replaces the
  *  floating right-edge rail below lg — the rail stays desktop-only. */
 export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActionBarProps) {
+  const declined = useTermsDeclined();
   const [shareOpen, setShareOpen] = useState(false);
   const [chokeOpen, setChokeOpen] = useState(false);
 
@@ -33,6 +35,7 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
   return (
     <>
       <div className="fixed inset-x-0 bottom-0 z-[130] flex items-center justify-center gap-3 border-none border-white/10 bg-background/85 px-3 p-3 backdrop-blur-md lg:hidden">
+        {!declined && (
         <button
           onPointerDown={spark}
           onClick={() => setChokeOpen(true)}
@@ -41,6 +44,8 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
         >
           <Hand className="size-4" aria-hidden />
         </button>
+        )}
+        {!declined && (
         <Button
           onClick={() => {
             onEngage(project.id, 1, "pump");
@@ -51,6 +56,7 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
         >
           <Banknote aria-hidden className="size-4" /> pump
         </Button>
+        )}
         <button
           onClick={() => setShareOpen(true)}
           className="glass flex size-10 items-center justify-center rounded-full border-2 border-primary bg-primary/15 text-primary transition-transform duration-75 active:scale-90"
@@ -61,7 +67,7 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
       </div>
 
       {shareOpen && <ShareSheet project={project} onClose={() => setShareOpen(false)} />}
-      <ChokeModal project={project} open={chokeOpen} onOpenChange={setChokeOpen} onEngage={onEngage} />
+      {!declined && <ChokeModal project={project} open={chokeOpen} onOpenChange={setChokeOpen} onEngage={onEngage} />}
     </>
   );
 }

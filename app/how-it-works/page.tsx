@@ -129,10 +129,9 @@ export default function HowItWorksPage() {
         <Link href="/privacy" className="text-primary underline">privacy policy</Link>{" "}
         and <Link href="/disclaimer" className="text-primary underline">disclaimer</Link>.
         Accept — confirming you&apos;re 18+ and legally eligible — and you get the
-        full arena. Decline, and you&apos;re blocked from the arena for good:
-        the ranks page stays visible read-only, but no pumping, choking,
-        submitting, or any money feature will ever be available on that device.
-        Payments themselves are 18+ only.
+        full arena. Decline, and the app goes read-only:
+        the board keeps working, but pay, choke, submit and X sign-in stay hidden
+        on that device until u clear the site storage. Payments themselves are 18+ only.
       </p>
     </LegalPage>
   );

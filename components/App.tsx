@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Hand } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,7 +26,6 @@ export function App({
   initialView?: "feed" | "ranks";
   initialFocusId?: string;
 }) {
-  const router = useRouter();
   const fxRef = useRef<EffectsHandle>(null);
   const [feedIds, setFeedIds] = useState<string[]>([]);
   const [view, setView] = useState<"feed" | "ranks">(initialView);
@@ -36,7 +34,6 @@ export function App({
   const [giftTarget, setGiftTarget] = useState<string | null>(null);
   const [snapshotVersion, setSnapshotVersion] = useState(0);
   const [gateOpen, setGateOpen] = useState(false);
-  const [declined, setDeclined] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(initialFocusId ?? null);
   // Escape hatch: if the first snapshot never lands, offer a retry instead
   // of spinning forever.
@@ -72,20 +69,13 @@ export function App({
     }
   }, []);
 
-  // First-load legal gate. Declined users are hard-blocked: ranks-only view,
-  // no gate re-show, no arena — until they clear site storage themselves.
+  // First-load legal gate: shows only when neither accepted nor declined.
+  // Declined users proceed straight into read-only mode — action surfaces
+  // hide themselves via useTermsDeclined().
   useEffect(() => {
-    const d = termsDeclined();
-    setDeclined(d);
-    setGateOpen(!d && !termsAccepted());
-    const onAccepted = () => {
-      setDeclined(false);
-      setGateOpen(false);
-    };
-    const onDeclined = () => {
-      setDeclined(true);
-      setGateOpen(false);
-    };
+    setGateOpen(!termsAccepted() && !termsDeclined());
+    const onAccepted = () => setGateOpen(false);
+    const onDeclined = () => setGateOpen(false);
     window.addEventListener("outchoke-terms-accepted", onAccepted);
     window.addEventListener("outchoke-terms-declined", onDeclined);
     return () => {
@@ -145,14 +135,6 @@ export function App({
       window.history.replaceState(null, "", target);
     }
   }, [activeId, view]);
-
-  // Declined users: direct hits on feed URLs (/p/{id}) bounce to /ranks.
-  useEffect(() => {
-    if (!declined) return;
-    if (window.location.pathname.startsWith("/p/")) {
-      router.replace("/ranks");
-    }
-  }, [declined, router]);
 
   // Vote-flow tracking: returning from /success with ?voted=id scrolls the
   // feed straight to the project they just pumped — nobody gets lost.
@@ -268,6 +250,7 @@ export function App({
   );
 
   const handlePump = useCallback((p: RankedProject) => {
+    if (termsDeclined()) return; // read-only mode
     setGiftTarget(p.id);
     setGiftOpen(true);
   }, []);
@@ -303,30 +286,6 @@ export function App({
             </Button>
           </>
         )}
-      </main>
-    );
-  }
-
-  // Declined users: ranks page only. No feed, no topbar actions, no gift
-  // bar, no submit, no choke — zero money surfaces. Live board data keeps
-  // flowing so the leaderboard itself stays real-time.
-  if (declined) {
-    return (
-      <main className="flex h-[100dvh] flex-col overflow-hidden">
-        <div className="mx-auto flex h-full w-full max-w-2xl flex-col p-3 pt-6 sm:p-4">
-          <header className="mb-3 shrink-0 rounded-2xl border border-border/60 bg-card/60 p-4 text-center backdrop-blur-sm">
-            <Hand className="size-8 text-primary" aria-hidden />
-            <h1 className="mt-1 text-lg font-black uppercase tracking-tighter">the ranks</h1>
-            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
-              u declined the arena — leaderboard only. this is an internet experiment,
-              not a trading platform. every dollar here is a pump — a voluntary donation — and
-              charts are just decoration.
-            </p>
-          </header>
-          <div className="min-h-0 flex-1 lg:pl-60">
-            <Leaderboard projects={board} />
-          </div>
-        </div>
       </main>
     );
   }

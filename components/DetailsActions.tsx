@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
 import { GiftBar } from "@/components/GiftBar";
 import { ChokeModal } from "@/components/ChokeModal";
-import { termsDeclined } from "@/components/TermsGate";
+import { useTermsDeclined } from "@/components/TermsGate";
 import type { RankedProject } from "@/lib/types";
 
 /**
@@ -22,7 +22,7 @@ export function DetailsActions({ project }: { project: RankedProject }) {
   const [giftOpen, setGiftOpen] = useState(false);
   const [chokeOpen, setChokeOpen] = useState(false);
   const [clientId, setClientId] = useState("");
-  const [declined, setDeclined] = useState(false);
+  const declined = useTermsDeclined();
 
   useEffect(() => {
     try {
@@ -30,7 +30,6 @@ export function DetailsActions({ project }: { project: RankedProject }) {
     } catch {
       /* private mode */
     }
-    if (termsDeclined()) setDeclined(true);
   }, []);
 
   if (declined) {

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Ticker } from "@/components/Ticker";
 import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
 import { isTickerEvent, tickerEntryFrom } from "@/lib/tickerText";
-import { termsDeclined } from "@/components/TermsGate";
 import type { LiveEvent, RankedProject } from "@/lib/types";
 
 // ── per-tab singleton ───────────────────────────────────────────────────────
@@ -121,26 +120,18 @@ function start() {
  * Declined devices get zero money surfaces — component renders nothing there.
  */
 export function SiteTickers() {
-  const [declined, setDeclined] = useState(true);
   const [, bump] = useState(0);
 
   useEffect(() => {
-    setDeclined(termsDeclined());
-    const recheck = () => setDeclined(termsDeclined());
-    window.addEventListener("outchoke-terms-accepted", recheck);
-    window.addEventListener("outchoke-terms-declined", recheck);
 
     const onCommit = () => bump((v) => v + 1);
     listeners.add(onCommit);
     start();
     return () => {
       listeners.delete(onCommit);
-      window.removeEventListener("outchoke-terms-accepted", recheck);
-      window.removeEventListener("outchoke-terms-declined", recheck);
     };
   }, []);
 
-  if (declined) return null;
 
   return (
     <>
