@@ -53,8 +53,8 @@ export default function DisclaimerPage() {
         spend, how much you spend, and why you spend it — all yours, all on you. We
         accept <strong>no responsibility or liability for any financial loss</strong>{" "}
         — direct, indirect, emotional, or inherited — resulting from money spent on
-        this site. If spending $500 on a whale emoji would hurt, do not spend $500
-        on a whale emoji.
+        this site. If spending $500 on a whale would hurt, do not spend $500
+        on a whale.
       </p>
 
       <h2>No refunds</h2>

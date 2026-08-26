@@ -32,9 +32,10 @@ export default function HowItWorksPage() {
 
       <h2>2. Pick a tier and pay once</h2>
       <p>
-        Hit PUMP IT. Six tiers, one-time payments through Polar (we never see
-        your card). The full price is the tier price — no subscriptions, no
-        hidden fees:
+        Hit PUMP IT. First, the identity gate: <strong>sign in with x</strong> — every
+        pump rides on a real account (your display stays anon unless you say otherwise).
+        Then six tiers, one-time payments through Polar (we never see your card). The
+        full price is the tier price — no subscriptions, no hidden fees:
       </p>
       <ul>
         {TIERS.map((t) => (
@@ -51,7 +52,7 @@ export default function HowItWorksPage() {
       <ul>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X added to that project&apos;s public total and rank — instantly, live for everyone</span></li>
         <li>a one-time on-stream animation (sparks at low tiers → full whale takeover at $500)</li>
-        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>your optional handle on the live ticker and activity feed</span></li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur message + stars on a permanent public receipt — fronted by ur @handle + avatar ONLY if u flip the switch; anon is the default</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the $/choke candle moves — more pumps push it up, chokes drag it down</span></li>
         <li>nothing else. no equity, tokens, prizes, or refunds — it&apos;s a pump: a final donation to a leaderboard</li>
       </ul>
@@ -124,7 +125,8 @@ export default function HowItWorksPage() {
         details page: it opens a prefilled X DM with your request.
       </p>
 
-      <h2>9. The consent gate</h2>      <p>
+      <h2>9. The consent gate</h2>
+      <p>
         Your first visit shows a consent dialog covering the{" "}
         <Link href="/terms" className="text-primary underline">terms</Link>,{" "}
         <Link href="/privacy" className="text-primary underline">privacy policy</Link>{" "}

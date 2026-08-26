@@ -56,9 +56,21 @@ export default function TermsPage() {
       </p>
       <ul>
         <li>
+          <strong>You sign in with X first.</strong> Every pump rides on a real identity —
+          this is what makes receipts verifiable and keeps the fights clean. Signing in
+          shares only your public X profile (handle, account id, avatar); we never see
+          passwords and we keep no access tokens.
+        </li>
+        <li>
           <strong>You choose a project and a tier</strong> ($1 SPICE, $3 FIRE, $10 ICE, $25
           MOON, $100 KING, $500 WHALE). The price shown is the full amount you pay. There
           are no recurring charges, no subscriptions, no hidden fees.
+        </li>
+        <li>
+          <strong>You attach a required message and star rating.</strong> Both are real user
+          input, published on your public receipt page — that receipt is what you are
+          buying. Profanity-filled or unlawful messages may get the receipt moderated and
+          the credit reversed without refund.
         </li>
         <li>
           <strong>You pay through Polar (polar.sh)</strong>, our merchant of record. Polar
@@ -76,8 +88,12 @@ export default function TermsPage() {
           <ul>
             <li>the tier amount added to that project&apos;s public total and rank;</li>
             <li>a one-time on-stream animation (icon effects) visible to live viewers;</li>
-            <li>your optional public handle (e.g. &quot;anon&quot;) shown next to the pump in
-              the live activity feed;</li>
+            <li>your message and rating published on a permanent public receipt page;</li>
+            <li>
+              your identity on that receipt <strong>only if you opt in</strong>: by default
+              every pump shows as anonymous — flip the &quot;show me&quot; switch before
+              paying and your @handle and avatar ride the feed and the receipt instead;
+            </li>
             <li>a confirmation on the success page once the pump is credited.</li>
           </ul>
         </li>
@@ -151,8 +167,9 @@ export default function TermsPage() {
       <ul>
         <li>You must be at least 18 years old to make a payment.</li>
         <li>
-          Chokes and submissions both require you to be signed in with your X account —
-          no anonymous chokes, no anonymous listings. One identity, clean fights.
+          Pumps, chokes, and submissions all require you to be signed in with your X
+          account — no anonymous actions at the gate. Display anonymity stays yours:
+          every action defaults to anon unless you flip it public. One identity, clean fights.
         </li>
         <li>No illegal content, impersonation, or abuse of the submit/affiliate systems.</li>
         <li>

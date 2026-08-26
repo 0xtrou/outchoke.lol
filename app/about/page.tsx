@@ -22,8 +22,8 @@ export default function AboutPage() {
     <LegalPage title="About" icon={Mountain}>
       <h2>What this is</h2>
       <p>
-        OUTCHOKE.LOL is a live leaderboard that ranks websites ending in{" "}
-        the internet by one metric only: <strong>how many real dollars people
+        OUTCHOKE.LOL is <strong>the internet&apos;s leaderboard</strong>: a live board
+        that ranks websites by one metric only — <strong>how many real dollars people
         voluntarily throw at them</strong>. No bot pumps, no upvote brigades, no
         engagement algorithms. Money talks. Everything walks.
       </p>
@@ -38,9 +38,10 @@ export default function AboutPage() {
         extension. We call it the wave.
       </p>
       <p>
-        OUTCHOKE.LOL is the wave&apos;s leaderboard: one feed where every .lol
-        project fights for the top with actual money, live, with TikTok-style
-        effects when the big tiers land.
+        OUTCHOKE.LOL is the wave&apos;s leaderboard: one feed where any project —
+        any TLD welcome — fights for the top with actual money, live, with
+        TikTok-style effects when the big tiers land. Get pumped, get choked,
+        pump out of the chokes. That&apos;s the whole meta.
       </p>
 
       <h2>The house</h2>
@@ -56,7 +57,7 @@ export default function AboutPage() {
         <li><strong>Pumps</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
         <li><strong>Chokes</strong> push a project&apos;s price DOWN — captcha, site visit, reload and a 30s cooldown. Nothing is free.</li>
         <li><strong>$ per choke</strong> is each project&apos;s efficiency price: money in ÷ chokes. Watch the candles.</li>
-        <li><strong>The OUTCHOKE INDEX</strong> is the same ratio across every project — the whole wave&apos;s efficiency, trading like one asset.</li>
+        <li><strong>The OUTCHOKE INDEX</strong> aggregates that same ratio across every project — the whole wave&apos;s efficiency in one number. A metric for bragging rights, nothing more.</li>
       </ul>
 
       <h2>The fine print</h2>
@@ -64,7 +65,7 @@ export default function AboutPage() {
         This is an experiment and entertainment, not an investment. Every pump is a
         final, non-refundable donation and buys exactly what the{" "}
         <Link href="/how-it-works" className="text-primary underline">how it works</Link>{" "}
-        page says they buy. 18+.
+        page says they buy. Sign in with X to act; display anon by default. 18+.
       </p>
     </LegalPage>
   );

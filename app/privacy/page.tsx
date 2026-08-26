@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What OUTCHOKE.LOL stores: an anonymous client id, optional handles, public pump records, and your public X profile (handle, id, avatar) if you sign in — plus publicly available info only for user-submitted sites, with no liability for submission accuracy.",
+    "What OUTCHOKE.LOL stores: an anonymous client id, your public X profile when you sign in (display defaults to anon), public pump records — plus publicly available info only for user-submitted sites, with no liability for submission accuracy.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -15,8 +15,9 @@ export default function PrivacyPage() {
       <h2>The short version</h2>
       <p>
         We store the minimum needed to run a live leaderboard. We never see your card
-        details — Polar handles the entire payment. We do not sell data, run ad
-        trackers, or embed third-party analytics.
+        details — Polar handles the entire payment. Signing in shares only your public
+        X profile, and what the public sees of it is your call — anon is the default.
+        We do not sell data, run ad trackers, or embed third-party analytics.
       </p>
 
       <h2>What we store</h2>
@@ -27,17 +28,30 @@ export default function PrivacyPage() {
           It is not tied to your identity.
         </li>
         <li>
-          <strong>Optional handle</strong> — if you type a name before pumping, it is
-          stored with the pump and displayed publicly. Leave it blank to appear as
-          &quot;anon&quot;.
+          <strong>Your X profile (if you sign in)</strong> — every action (pump, choke,
+          submit) requires signing in with X. We receive and store only your public
+          profile: handle, account id, avatar URL. How much of it the public sees is
+          your call per action (see &quot;display choice&quot; below).
+        </li>
+        <li>
+          <strong>Display choice</strong> — every action defaults to anonymous display.
+          Only if you flip the &quot;show me&quot; switch do your @handle and avatar ride
+          the live feed, tickers, and receipt pages. Off = you show as anon.
+        </li>
+        <li>
+          <strong>Moderation copy of your identity</strong> — even when you display as
+          anon, your sign-in identity stays attached to your receipts internally, never
+          shown publicly. It exists for one reason: abuse handling and payment-dispute
+          audit (e.g. reversing credits for unlawful messages). It is not sold, shared,
+          or published.
         </li>
         <li>
           <strong>If you pump: truncated email + one-way hash</strong> — Polar tells us
           the email attached to your checkout. We keep only (a) a one-way hash of it,
           which becomes your private pumper-page address, and (b) a truncated form like{" "}
-          <strong>j***@gmail.com</strong>, shown on leaderboards and feeds. Your full
-          email is never written to our database and never displayed. If you set a
-          handle, that shows next to the truncated email instead.
+          <strong>j***@gmail.com</strong>, shown on legacy donor records that predate
+          sign-in. Your full email is never written to our database and never displayed.
+          If you opted into showing your @handle, that shows instead.
         </li>
         <li>
           <strong>Pumper page data</strong> — your aggregated totals (amount pumped, pump
@@ -132,9 +146,10 @@ export default function PrivacyPage() {
       <ul>
         <li>Stored preferences (theme, client id, referral) live only in your browser and can be removed like any site data.</li>
         <li>
-          Pump with a blank handle to stay anonymous; amounts and project totals remain
-          public by design — a public leaderboard cannot honor deletion of a project&apos;s
-          aggregated total without breaking the product.
+          Display is per-action and defaults to anon: leave the &quot;show me&quot;
+          switch off and nothing public ties the action to you. Amounts and project
+          totals remain public by design — a public leaderboard cannot honor deletion
+          of an aggregated total without breaking the product.
         </li>
         <li>Contact us for anything else and we will do our best within the limits of a
           public experiment.</li>
