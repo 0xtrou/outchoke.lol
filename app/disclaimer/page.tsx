@@ -72,7 +72,8 @@ export default function DisclaimerPage() {
       <p>
         All pumps are final. No refunds, no chargebacks, no takebacks, no undo. The
         tier price is what you pay; the number moving on a public leaderboard is what
-        you get. Full details in the terms.
+        you get. Full details in the terms. Card-network disputes and non-waivable
+        statutory rights are never waived here — full carveouts live in the terms.
       </p>
 
       <h2>Not financial advice</h2>
@@ -112,7 +113,15 @@ export default function DisclaimerPage() {
       <h2>18+</h2>
       <p>
         Payments are restricted to adults (18+) only. By paying, you confirm you are an
-        adult spending your own money of your own free will.
+        adult spending your own money of your own free will. Polar processes payments
+        as merchant of record; age checks ride on your confirmation.
+      </p>
+
+      <h2>Report bad content</h2>
+      <p>
+        Unlawful or false choke or pump messages get acted on fast — email
+        reports@outchoke.lol with the receipt URL. Reports are reviewed promptly and
+        unlawful content comes down.
       </p>
     </LegalPage>
   );

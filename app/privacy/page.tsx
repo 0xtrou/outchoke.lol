@@ -17,7 +17,8 @@ export default function PrivacyPage() {
         We store the minimum needed to run a live leaderboard. We never see your card
         details — Polar handles the entire payment. Signing in shares only your public
         X profile, and what the public sees of it is your call — anon is the default.
-        We do not sell data, run ad trackers, or embed third-party analytics.
+        We never sell data. Analytics, when on, are Vercel&apos;s cookieless aggregate
+        counts — no ad trackers, no cross-site profiling.
       </p>
 
       <h2>What we store</h2>
@@ -75,10 +76,15 @@ export default function PrivacyPage() {
           sign-in stay disabled.
         </li>
         <li>
-          <strong>IP address</strong> — every pump and choke receipt keeps the IP it came
-          from, in a raw server-side ledger used for abuse prevention, audit,
-          and rate limiting. Never shown publicly, never sold, never used to
-          profile you — but it is recorded.
+          <strong>IP address</strong> — IP addresses arrive hashed: a one-way hash of
+          your IP rides receipts for abuse prevention, audit, and rate limiting. Raw
+          IPs never hit the database. Hashed or not, we don&apos;t sell it, publish
+          it, or profile you with it.
+        </li>
+        <li>
+          <strong>Login diagnostics</strong> — OAuth callback outcomes (success handle
+          or provider error string) land in an internal diagnostics table,
+          auto-purged after 30 days. Never public.
         </li>
       </ul>
 
@@ -130,7 +136,8 @@ export default function PrivacyPage() {
           your payment and may store your email/receipt per their own privacy policy.
         </li>
         <li>
-          <strong>Vercel</strong> — hosting and edge CDN (request logs).
+          <strong>Vercel</strong> — hosting and edge CDN (request logs); their
+          Analytics, when enabled, is cookieless and aggregate-only.
         </li>
         <li>
           <strong>X (x.com)</strong> — identity provider when you sign in to choke or
@@ -152,8 +159,13 @@ export default function PrivacyPage() {
           totals remain public by design — a public leaderboard cannot honor deletion
           of an aggregated total without breaking the product.
         </li>
-        <li>Contact us for anything else and we will do our best within the limits of a
-          public experiment.</li>
+        <li>
+          Contact us for anything else and we will do our best within the limits of a
+          public experiment. Sign-in-linked records (the internal identity copy on
+          anonymous receipts and consent logs) can be detached on request — email{" "}
+          <strong>reports@outchoke.lol</strong> and we&apos;ll break the linkage;
+          public aggregate totals themselves stay for board integrity.
+        </li>
       </ul>
 
       <h2>Changes</h2>

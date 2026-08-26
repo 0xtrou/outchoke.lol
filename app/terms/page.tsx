@@ -127,6 +127,12 @@ export default function TermsPage() {
         contact us and we will credit the pump or, at our sole discretion, arrange a
         correction with Polar. This is the only exception.
       </p>
+      <p>
+        Nothing in these terms limits rights that cannot be waived under mandatory law
+        — statutory consumer rights, card-network dispute rights (chargebacks), or
+        claims for fraud, duplicate charges, or non-delivery always survive.
+        Disputes or chargeback questions: reports@outchoke.lol.
+      </p>
 
       <h2>6. You are financially responsible for your actions</h2>
       <p>
@@ -142,7 +148,9 @@ export default function TermsPage() {
         any damages or losses of any kind — direct, indirect, incidental,
         consequential, financial, emotional, or inherited — arising from money you
         choose to spend here. Spend responsibly, and only what you are fully willing
-        to part with.
+        to part with. Where applicable law grants you non-waivable consumer
+        protections, those protections remain yours — these terms never pretend
+        otherwise.
       </p>
 
       <h2>7. Consent gate &amp; declining</h2>
@@ -180,7 +188,17 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>9. Submissions and embeds — public info, zero accuracy liability</h2>
+      <h2>9. Report content &amp; takedowns</h2>
+      <p>
+        Choke and pump messages are user speech published on receipt pages. We do not
+        pre-screen everything, but we act fast on unlawful content: defamation,
+        harassment, impersonation, illegal material. Email reports@outchoke.lol with
+        the receipt URL; unlawful content comes down and repeat abusers lose sign-in
+        privileges. Site owners can request removal of listings or chokes targeting
+        their domain through the same address.
+      </p>
+
+      <h2>10. Submissions and embeds — public info, zero accuracy liability</h2>
       <p>
         Submitting a project requires signing in with X and grants us permission to display
         its name, domain, and public stats on the leaderboard. To build a listing we may read{" "}
@@ -207,7 +225,7 @@ export default function TermsPage() {
         of any kind.
       </p>
 
-      <h2>10. Availability &amp; changes</h2>
+      <h2>11. Availability &amp; changes</h2>
       <p>
         The service is provided &quot;as is&quot; and &quot;as available&quot;, with no
         warranty of uptime, persistence, or data retention. We may change these terms,
