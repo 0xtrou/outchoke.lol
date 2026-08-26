@@ -28,6 +28,21 @@ export default function AboutPage() {
         engagement algorithms, no mercy. Money talks. The rest walks.
       </p>
 
+      <h2>Why &ldquo;outchoke&rdquo;</h2>
+      <p>
+        From esports: to <strong>choke</strong> is to crumble when the win is
+        right there — whiff the clutch, throw the 1v3, fold under pressure.
+        Every lobby has them. So does this board.
+      </p>
+      <p>
+        <strong>OUTCHOKE</strong> is the inverse flex: outlast the ones who will
+        choke. Pumps climb, chokes fight back, and the ledger keeps score of who
+        folds first. And the punchline the whole site runs on: tearing a project
+        down still feeds it — every choke escorts one guaranteed visit straight
+        to their site. They choke. You shipped them traffic anyway. Everybody
+        copes.
+      </p>
+
       <h2>Pump. Choke. Repeat.</h2>
       <p>
         A <strong>pump</strong> sends real money into a project&apos;s total and

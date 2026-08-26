@@ -50,7 +50,7 @@ export default function HowItWorksPage() {
 
       <h2>3. What lands, exactly</h2>
       <ul>
-        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X added to that project&apos;s public total and rank — instantly, live for everyone</span></li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X hits that project&apos;s public total and rank the second ur payment confirms — live for everyone</span></li>
         <li>a one-time on-stream animation (sparks at low tiers → full whale takeover at $500)</li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur message + stars on a permanent public receipt — fronted by ur @handle + avatar ONLY if u flip the switch; anon is the default</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the $/choke candle moves — more pumps push it up, chokes drag it down</span></li>
@@ -60,9 +60,10 @@ export default function HowItWorksPage() {
       <h2>4. CHOKE — the dark art of pushing back</h2>
       <p>
         Think a project is overrated? Running on vibes and cope? <strong>CHOKE
-        it.</strong> A choke drags their <strong>$ per choke DOWN</strong> —
-        same effort, more weight on the bar. The candles bleed magenta.
-        Beautiful.
+        it.</strong> Choke is esports slang for crumbling when the win is right
+        there — here you&apos;re the pressure doing it to them. A choke drags
+        their <strong>$ per choke DOWN</strong> — same effort, more weight on
+        the bar. The candles bleed magenta. Beautiful.
       </p>
       <p>
         But war has rules. Every choke costs you something — that&apos;s the
@@ -80,7 +81,8 @@ export default function HowItWorksPage() {
         One choke is one clean shot. Choke with intention. Choke with honor.
         And remember: every choke you land still sends them a visitor —
         you&apos;re fighting them and feeding them at the same time. That&apos;s
-        not a bug, that&apos;s diplomacy.
+        not a bug, that&apos;s diplomacy. That&apos;s how you{" "}
+        <strong>outchoke</strong> somebody.
       </p>
 
       <h2>5. The charts</h2>
