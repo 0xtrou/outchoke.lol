@@ -1,4 +1,4 @@
-import { rateLimit, clientIp } from "@/lib/ratelimit";
+import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { validDomain } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
@@ -44,10 +44,6 @@ function firstMatch(html: string, patterns: RegExp[]): string | null {
  * HTTPS only, 5s timeout, 512KB cap, HTML content-type only.
  */
 export async function POST(req: Request) {
-  const ip = clientIp(req);
-  if (!(await rateLimit("crawl", ip, 10, 60))) {
-    return Response.json({ error: "too much crawling. wait a bit." }, { status: 429 });
-  }
   let body: { domain?: string };
   try {
     body = await req.json();
@@ -57,6 +53,20 @@ export async function POST(req: Request) {
   const domain = validDomain(body.domain);
   if (!domain) {
     return Response.json({ error: "must be a real root domain (e.g. yourapp.com)" }, { status: 400 });
+  }
+
+  // Per-logic throttles — validation first so garbage burns no budget:
+  // - per (ip, domain): politeness toward the target site
+  // - per ip: generous anti-scanner ceiling across all domains
+  const ip = clientIp(req);
+  if (!(await rateLimit("crawld", ipHash(`${ip}:${domain}`), 3, 60))) {
+    return Response.json(
+      { error: `${domain} needs a breather — try that one again in a minute` },
+      { status: 429 }
+    );
+  }
+  if (!(await rateLimit("crawl", ip, 40, 60))) {
+    return Response.json({ error: "too much crawling. wait a bit." }, { status: 429 });
   }
 
   try {
