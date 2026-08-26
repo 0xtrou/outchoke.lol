@@ -6,9 +6,26 @@ import { Button } from "@/components/ui/button";
 
 export const TERMS_VERSION = "2026-08-27";
 const KEY = "outchoke-terms-accepted";
-// Declining is NOT version-scoped: a terms bump must not re-harass people
-// who already said no. Decline = persistent read-only mode on this device.
+// Declining IS version-scoped: a material terms bump deserves one re-surface
+// even for prior decliners (Art.13 notice duty). Anti-nag spirit intact:
+// same-version decliners are never re-harassed — only new versions knock once.
 const DECLINED_KEY = "outchoke-terms-declined";
+
+/** Best-effort server-side consent evidence (chargeback defense). The device
+ *  store above stays the UX truth; this ping is additive fire-and-forget and
+ *  must never block or surface errors. */
+function logConsent(declined: boolean): void {
+  try {
+    void fetch("/api/consent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(declined ? { v: TERMS_VERSION, d: 1 } : { v: TERMS_VERSION }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* evidence only — silent by design */
+  }
+}
 
 export function termsAccepted(): boolean {
   try {
@@ -22,7 +39,7 @@ export function termsAccepted(): boolean {
  *  but pay/choke/submit actions and X sign-in stay hidden. */
 export function termsDeclined(): boolean {
   try {
-    return localStorage.getItem(DECLINED_KEY) === "1";
+    return localStorage.getItem(DECLINED_KEY) === TERMS_VERSION;
   } catch {
     return false; // storage broken — fail open to the normal flow
   }
@@ -63,15 +80,17 @@ export function TermsGate() {
     } catch {
       /* private mode — session-only gate */
     }
+    logConsent(false);
     window.dispatchEvent(new Event("outchoke-terms-accepted"));
   }
 
   function decline() {
     try {
-      localStorage.setItem(DECLINED_KEY, "1");
+      localStorage.setItem(DECLINED_KEY, TERMS_VERSION);
     } catch {
       /* private mode — can't persist; nothing to block */
     }
+    logConsent(true);
     window.dispatchEvent(new Event("outchoke-terms-declined"));
   }
 
