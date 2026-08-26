@@ -337,6 +337,22 @@ export function ReceiptOg({
             <StatCell key={c.k} k={c.k} v={c.v} />
           ))}
         </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gap: 8,
+            padding: "16px 44px 20px",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAND_URI} width={20} height={20} />
+          <span style={{ display: "flex", fontSize: 14, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
+            OUTCHOKE<span style={{ display: "flex", color: LIME }}>.LOL</span>
+          </span>
+        </div>
       </div>
     </div>
   );

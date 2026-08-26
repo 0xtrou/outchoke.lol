@@ -33,6 +33,7 @@ export default async function RanksOgImage() {
           background: "linear-gradient(160deg, #07070b 55%, #12210a 100%)",
           color: "#f4f4f5",
           fontFamily: "sans-serif",
+          position: "relative",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 38, fontWeight: 900, letterSpacing: "-0.04em" }}>
@@ -65,6 +66,22 @@ export default async function RanksOgImage() {
         </div>
         <div style={{ display: "flex", marginTop: 30, fontSize: 22, color: "#a1a1aa", fontWeight: 700 }}>
           ranked by usd pumped · money talks, the rest walks
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            bottom: 28,
+            right: 36,
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAND_URI} width={20} height={20} />
+          <span style={{ display: "flex", fontSize: 14, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
+            OUTCHOKE<span style={{ display: "flex", color: "#ccff00" }}>.LOL</span>
+          </span>
         </div>
       </div>
     ),
