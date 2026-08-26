@@ -212,7 +212,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             <ul className="space-y-2 text-xs font-semibold leading-relaxed">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                +${tier.amount} added to {project?.name ?? "the project"}&apos;s public total &amp; rank — instantly, live for everyone
+                +${tier.amount} hits {project?.name ?? "the project"}&apos;s public total &amp; rank the second ur payment confirms — live for everyone
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
