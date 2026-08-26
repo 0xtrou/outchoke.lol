@@ -1,8 +1,6 @@
-import { createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 
 export const SESSION_COOKIE = "ock_session";
-export const PKCE_COOKIE = "ock_pkce";
-export const RETURN_TO_COOKIE = "ock_return";
 
 const SESSION_TTL_SEC = 60 * 60 * 24 * 30;
 
@@ -81,8 +79,4 @@ export function sessionCookieOptions(maxAgeSec = SESSION_TTL_SEC) {
     path: "/",
     maxAge: maxAgeSec,
   };
-}
-
-export function newCodeVerifier(): string {
-  return randomBytes(48).toString("base64url");
 }
