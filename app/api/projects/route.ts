@@ -44,8 +44,7 @@ async function loadBoard(): Promise<BoardSnapshot> {
     store.listProjects(),
     store.latestEventId().catch(() => 0),
   ]);
-  if (!projects.length) return seedBoard("empty board");
-  // CDN absorbs burst traffic (10s fresh, 30s stale).
+  // empty board is REAL data post-purge — only a thrown fetch falls back to SEED
   return {
     body: JSON.stringify({
       projects,

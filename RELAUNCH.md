@@ -149,6 +149,15 @@ HTTP probes: home renders a real slide · `/api/stream` emits · one seeded slug
 
 ## Caveats (read once, sleep fine)
 
+- **Empty board ≠ seed board (fixed 2026-08-27)**: SSR surfaces used to treat
+  `projects.length === 0` as a failed fetch and rendered the static
+  `lib/seed.ts` RAW_SEED board — home, ranks, stats, p/[id], /api/projects,
+  ranks/stats OG, ogData. A purged DB therefore showed 17 fake projects even
+  though the DB was empty (looks like a purge failure; it isn't). The SEED
+  fallback now lives ONLY in the fetch-error catch. Post-relaunch, verify
+  emptiness via `/api/projects` (expect `"projects":[]`), not by eyeballing
+  the homepage HTML.
+
 - **Idempotency indexes reset**: purged unique indexes mean a replayed OLD
   Polar webhook COULD mint new power post-wipe. Non-issue in sandbox eras;
   in a real-money era, audit Polar webhooks before purging.

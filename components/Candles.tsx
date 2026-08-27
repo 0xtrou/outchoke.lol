@@ -82,6 +82,16 @@ async function fetchCandles(projectId: string, metric: string, tf: number): Prom
   }
 }
 
+/** Fill the OHLCV read-through cache BEFORE a chart mounts — the feed calls
+ *  this for neighbor slides so a swipe paints candles from the precache
+ *  instead of awaiting the network (stale-but-present entries still block
+ *  getBars on a revalidation round-trip). Defaults are the identity every
+ *  embedded slide chart boots with; fire-and-forget, failures are swallowed
+ *  by fetchCandles. */
+export function warmCandles(projectId: string, metric: "usd" | "taps" | "ppc" = "ppc", tf = 900): void {
+  void fetchCandles(projectId, metric, tf);
+}
+
 /**
  * Candle chart (KLineCharts v10). "Power" = cumulative
  * metric, so every candle is the pump. Live pumps/taps nudge the last bar

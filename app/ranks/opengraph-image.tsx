@@ -15,7 +15,8 @@ export default async function RanksOgImage() {
   try {
     await store.ensureInit();
     const live = await store.listProjects();
-    if (live.length) projects = live;
+    // empty board is REAL data post-purge — only a thrown fetch may fall back to SEED
+    projects = live;
   } catch {
     /* demo fallback */
   }

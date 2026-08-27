@@ -19,7 +19,8 @@ async function boardSnapshot(): Promise<Snapshot> {
       store.listProjects(),
       store.latestEventId().catch(() => 0),
     ]);
-    if (projects.length) return { projects, viewers: 0, lastEventId, ts: Date.now() };
+    // empty board is REAL data post-purge — only a thrown fetch may fall back to SEED
+    return { projects, viewers: 0, lastEventId, ts: Date.now() };
   } catch {
     /* seed fallback */
   }

@@ -27,7 +27,8 @@ async function board(): Promise<RankedProject[]> {
   try {
     await store.ensureInit();
     const live = await store.listProjects();
-    if (live.length) return live;
+    // empty board is REAL data post-purge — only a thrown fetch may fall back to SEED
+    return live;
   } catch {
     /* demo fallback */
   }

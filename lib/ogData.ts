@@ -62,8 +62,11 @@ export async function loadAvatarDataUri(avatarUrl: string | null | undefined): P
 }
 
 export async function loadOgData(id: string): Promise<OgData> {
-  let project = SEED.find((s) => s.project.id === id)?.project ?? null;
-  let totals = SEED.find((s) => s.project.id === id)?.totals;
+  // SEED identity is an ERROR fallback only — an empty board (or a missing
+  // project on a live board) must render as "not on the board", not as the
+  // fake seed entry (post-purge boards start truly empty).
+  let project = null as OgData["project"];
+  let totals: OgData["totals"] = undefined;
   let rank = 0;
   let found: RankedProject | undefined;
   try {
@@ -82,7 +85,12 @@ export async function loadOgData(id: string): Promise<OgData> {
       };
     }
   } catch {
-    /* fallback keeps seed meta */
+    /* fetch failed — seed meta fallback keeps OG cards renderable */
+    const seed = SEED.find((s) => s.project.id === id);
+    if (seed) {
+      project = seed.project;
+      totals = seed.totals;
+    }
   }
   const [logoDataUri, rating] = await Promise.all([
     project ? loadLogoDataUri(project.id) : Promise.resolve(null),

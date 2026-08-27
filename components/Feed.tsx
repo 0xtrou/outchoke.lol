@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Hand, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProjectSlide } from "@/components/ProjectSlide";
+import { warmCandles } from "@/components/Candles";
 import { LegalNote } from "@/components/LegalNote";
 import type { RankedProject } from "@/lib/types";
 
@@ -330,6 +331,17 @@ export function Feed({
       if (best !== lastReported) {
         lastReported = best;
         if (best) onActiveChange(best);
+      }
+      // Warm neighbor OHLCV series (ppc/15m — the identity every embedded
+      // chart boots with) so landing on a slide paints candles from the
+      // precache instead of awaiting the network. Distinct-index guard —
+      // rAF fires every frame, but only a NEW center slide re-warms.
+      if (idx !== warmedIdxRef.current) {
+        warmedIdxRef.current = idx;
+        for (const n of [idx + 1, idx - 1]) {
+          const neighbor = list[n];
+          if (neighbor) warmCandles(neighbor.id);
+        }
       }
     };
 
