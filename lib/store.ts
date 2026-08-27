@@ -531,6 +531,22 @@ export const store = {
     }>("donor_page", { p_key: key });
   },
 
+  /** Session-owned listings for the /projects console page — projects joined
+   *  to their submit receipt (twId = X sub), live stats folded in. */
+  async myProjects(sub: string, page = 1, per = 10) {
+    return rpc<{
+      total: number;
+      pages: number;
+      page: number;
+      rows: {
+        rid: number; ts: number;
+        id: string; name: string; domain: string;
+        tagline: string; icon: string;
+        usdCents: number; votes: number; chokes: number; views: number;
+      }[];
+    }>("my_projects", { p_sub: sub, p_page: page, p_per: per });
+  },
+
   async projectDonors(project: string, page = 1, per = 10) {
     return rpc<{
       total: number;

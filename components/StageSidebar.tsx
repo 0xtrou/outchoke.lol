@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
-  BarChart3, CalendarDays, CircleHelp, Eye, Flame, Gift, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy, Zap,
+  BarChart3, CalendarDays, CircleHelp, Eye, Flame, FolderKanban, Gift, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy, Zap,
 } from "lucide-react";
 import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -156,7 +156,23 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
 
       <div>
         {user ? (
-          <AccountMenu onAction={onAction} />
+          <>
+            <AccountMenu onAction={onAction} />
+            {/* session-private listings — sits directly under the console */}
+            <Link
+              href="/projects"
+              onClick={onAction}
+              className={cn(
+                "mb-2 flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wider transition-colors",
+                pathname.startsWith("/projects")
+                  ? "bg-primary/15 text-primary"
+                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+              )}
+            >
+              <FolderKanban className="size-3.5 shrink-0" aria-hidden />
+              my projects
+            </Link>
+          </>
         ) : !declined ? (
           <button
             onClick={() => {

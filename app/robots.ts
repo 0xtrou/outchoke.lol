@@ -5,6 +5,8 @@ const BLOCKED = [
   "/api/",
   "/console",
   "/console/",
+  "/projects",
+  "/projects/",
   "/success",
   "/embed",
   "/r/",
