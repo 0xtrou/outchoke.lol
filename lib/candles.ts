@@ -81,6 +81,11 @@ export function buildCandles(points: { t: number; c: number }[], tfSec: number, 
  * cumulative taps, walked event by event. Votes push the ratio up, tap
  * bursts push it down — real two-direction price action, not a staircase.
  * Volume = amount added in the bucket.
+ *
+ * Vote points arrive ALREADY in POWER — chart_buckets 'usd' folds
+ * stored/10 at aggregation time (migration 20260829000003) — so the ratio
+ * is PWR/choke with no further conversion. The old /100 here was the
+ * legacy-USD leftover and read every candle 100x small (380 → 3.8).
  */
 export function buildRatioCandles(
   votes: { t: number; c: number }[],
@@ -89,8 +94,8 @@ export function buildRatioCandles(
   max = 160
 ): Candle[] {
   const evs = [
-    ...votes.map((v) => ({ t: v.t, cents: v.c, n: 0 })),
-    ...taps.map((tp) => ({ t: tp.t, cents: 0, n: tp.c })),
+    ...votes.map((v) => ({ t: v.t, pwr: v.c, n: 0 })),
+    ...taps.map((tp) => ({ t: tp.t, pwr: 0, n: tp.c })),
   ].sort((a, b) => a.t - b.t);
   if (!evs.length) return [];
 
@@ -99,13 +104,13 @@ export function buildRatioCandles(
   const lastBucket = Math.floor(evs[evs.length - 1].t / tfMs);
   if (lastBucket - firstBucket + 1 > max) firstBucket = lastBucket - (max - 1);
 
-  let cumCents = 0;
+  let cumPwr = 0;
   let cumTaps = 0;
   let i = 0;
-  const ratio = () => cumCents / Math.max(cumTaps, 1) / 100; // power value
+  const ratio = () => cumPwr / Math.max(cumTaps, 1); // PWR per choke
 
   while (i < evs.length && Math.floor(evs[i].t / tfMs) < firstBucket) {
-    cumCents += evs[i].cents;
+    cumPwr += evs[i].pwr;
     cumTaps += evs[i].n;
     i++;
   }
@@ -117,9 +122,9 @@ export function buildRatioCandles(
     let low = open;
     let volume = 0;
     while (i < evs.length && Math.floor(evs[i].t / tfMs) === bucket) {
-      cumCents += evs[i].cents;
+      cumPwr += evs[i].pwr;
       cumTaps += evs[i].n;
-      volume += evs[i].cents;
+      volume += evs[i].pwr;
       const r = ratio();
       if (r > high) high = r;
       if (r < low) low = r;

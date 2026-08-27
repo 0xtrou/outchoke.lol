@@ -13,6 +13,7 @@
 import type { LiveEvent, RankedProject } from "./types";
 import { tickerEntryFrom } from "./tickerText";
 import { cleanLegacyDonor } from "./anon";
+import { toPower } from "./power";
 
 // ── board fold engine ───────────────────────────────────────────────────────
 
@@ -99,7 +100,9 @@ export function createBoardEngineState() {
       cents += p.usdCents;
       chokes += p.clicks;
     }
-    return { totalViews: views, ppc: cents / Math.max(chokes, 1) / 100, listed: board.length };
+    // ppc speaks POWER like every other surface: toPower(Σstored)/Σchokes —
+    // the legacy /100 USD fold rendered the sidebar 10x small.
+    return { totalViews: views, ppc: toPower(cents) / Math.max(chokes, 1), listed: board.length };
   }
 
   // One id-ring across live folding AND history replay — the replay window can
