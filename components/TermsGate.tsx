@@ -113,8 +113,11 @@ export function TermsGate() {
             Before you continue
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-            OUTCHOKE.LOL is an entertainment leaderboard financed by voluntary user purchases.
-            Continue reading this notice and the three documents below before agreeing.
+            OUTCHOKE.LOL is an independent internet experiment created in the spirit
+            of the satirical software wave begun by outbit.lol — not affiliated with
+            it or any similar project. It offers a public entertainment board where
+            community-submitted websites are ordered by voluntary credit purchases.
+            Review this notice and the three documents below before agreeing.
           </p>
         </header>
 
@@ -130,19 +133,19 @@ export function TermsGate() {
                   href: "/terms",
                   Icon: FileText,
                   name: "Terms of Service",
-                  blurb: "The agreement: accounts, POWER credits, spending, finality.",
+                  blurb: "The offer and its limits: credits, eligibility, finality, conduct, disputes.",
                 },
                 {
                   href: "/privacy",
                   Icon: Lock,
                   name: "Privacy Policy",
-                  blurb: "What is collected, stored, shown publicly — and what never leaves your account.",
+                  blurb: "Minimal processing at category level; what stays personal vs. what is public by design.",
                 },
                 {
                   href: "/disclaimer",
                   Icon: ShieldAlert,
                   name: "Disclaimer",
-                  blurb: "No trading, no advice; charts are decoration; you bear your own risk.",
+                  blurb: "Entertainment only — no financial product, no advice, your decision, your responsibility.",
                 },
               ].map(({ href, Icon, name, blurb }) => (
                 <a
@@ -175,10 +178,10 @@ export function TermsGate() {
               What agreeing means
             </p>
             <ul className="space-y-1.5 text-xs leading-relaxed text-neutral-400">
-              <li className="flex gap-2"><span className="text-neutral-600">—</span> POWER is a prepaid, closed-loop site credit purchased through Polar. Purchases are final and non-refundable.</li>
-              <li className="flex gap-2"><span className="text-neutral-600">—</span> Spending credit on a project (a “pump”) publishes a permanent public receipt. Deposits and balances stay private to your account.</li>
-              <li className="flex gap-2"><span className="text-neutral-600">—</span> Public display of identity is opt-in per action; records show a stable anonymous tag by default.</li>
-              <li className="flex gap-2"><span className="text-neutral-600">—</span> This is not a trading or investment product. Charts are decorative. Nothing here is financial advice.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> Credit is a prepaid, closed-loop entertainment facility acquired through our payment processor. Acquisitions are final and non-refundable.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> Directing credit toward a submission creates a public record on the board. Your balance and purchase history remain private to your account.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> Identity appears alongside a record only when you elect it per action; otherwise records stand unattributed.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> This experiment is not a trading or investment product. Charts are decorative, and nothing here constitutes advice.</li>
             </ul>
           </section>
 
