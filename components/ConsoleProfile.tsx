@@ -112,7 +112,7 @@ export function ConsoleProfile({
       if (data.ok || data.alreadyClaimed) {
         setClaimed(true);
         if (typeof data.power === "number") setPower(data.power);
-        toast.success(`Welcome credit activated — ${SIGNUP_CLAIM_POWER} POWER added.`);
+        toast.success(`Welcome credit claimed — ${SIGNUP_CLAIM_POWER} POWER added.`);
         // surface the grant row without waiting for a manual filter poke
         await load({ page: 1, q: qLive.trim() });
       }
@@ -171,14 +171,13 @@ export function ConsoleProfile({
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-primary">
-                  <Sparkles className="size-3" aria-hidden /> welcome offer · single claim · non-expiring
+                  <Sparkles className="size-3" aria-hidden /> welcome offer
                 </p>
                 <p className="mt-3 text-xl font-black uppercase tracking-tight sm:text-2xl">
-                  activate your complimentary <span className="text-glow text-primary">{SIGNUP_CLAIM_POWER} POWER</span>
+                  claim your free <span className="text-glow text-primary">{SIGNUP_CLAIM_POWER} POWER</span>
                 </p>
                 <p className="mt-1 max-w-md text-xs font-semibold leading-relaxed text-neutral-400">
-                  A starting credit issued by the platform at no charge. It is applied only when you choose to
-                  pump a project and does not expire.
+                  A starting credit issued by the platform at no charge.
                 </p>
               </div>
               <Button
@@ -187,7 +186,7 @@ export function ConsoleProfile({
                 size="lg"
                 className="h-12 shrink-0 rounded-full bg-gradient-to-r from-primary to-hot px-8 text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
               >
-                {claiming ? <Loader2 className="size-4 animate-spin" /> : `Activate ${SIGNUP_CLAIM_POWER}`}
+                {claiming ? <Loader2 className="size-4 animate-spin" /> : `Claim FREE ${SIGNUP_CLAIM_POWER} POWER`}
               </Button>
             </div>
           </div>
