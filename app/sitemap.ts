@@ -8,6 +8,7 @@ const base = SITE_URL;
 
 const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: `${base}/ranks`, changeFrequency: "hourly", priority: 0.9 },
+  { url: `${base}/day`, changeFrequency: "daily", priority: 0.8 },
   { url: `${base}/u`, changeFrequency: "hourly", priority: 0.8 },
   { url: `${base}/stats`, changeFrequency: "hourly", priority: 0.7 },
   { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
