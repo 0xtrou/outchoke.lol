@@ -27,7 +27,7 @@ export interface TickerEntryOut {
   hot: boolean;
   projectId: string;
   rid?: number;
-  receiptKind?: "vote" | "choke";
+  receiptKind?: "vote" | "choke" | "submit";
   ts?: number;
   silent?: boolean; // history replay rows render without the slide-in pop
 }
