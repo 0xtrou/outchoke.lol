@@ -1,0 +1,118 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronDown, LogOut, Zap } from "lucide-react";
+import { XLogo } from "@/components/TwitterButton";
+import { useSession } from "@/components/SessionProvider";
+import { xAvatarSrc } from "@/lib/validate";
+
+/**
+ * The authed account chip + its dropdown — lives once in THE nav
+ * (StageSidebar) and inherits both the desktop rail and the mobile sheet.
+ * Clicking your X account opens account actions instead of silently
+ * linking out; manage (power wallet) is the primary destination.
+ */
+export function AccountMenu({ onAction }: { onAction?: () => void }) {
+  const { user } = useSession();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const close = useCallbackRef(() => {
+    setOpen(false);
+    onAction?.();
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!user) return null;
+
+  return (
+    <div className="relative mb-2" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex w-full items-center justify-between gap-2 rounded-xl bg-muted/40 px-2.5 py-2 transition-colors hover:bg-muted/60"
+      >
+        <span className="flex min-w-0 items-center gap-2 text-xs font-black tracking-wide">
+          {user.avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={xAvatarSrc(user.avatar)} alt="" className="size-5 shrink-0 rounded-full" />
+          ) : (
+            <XLogo className="size-3.5 shrink-0" />
+          )}
+          <span className="truncate">@{user.handle}</span>
+        </span>
+        <ChevronDown
+          className={`size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          aria-hidden
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label="account"
+          className="absolute bottom-full left-0 z-[130] mb-1 w-full overflow-hidden rounded-xl border border-border/60 bg-background shadow-lg shadow-black/20"
+        >
+          <a
+            role="menuitem"
+            href={`https://x.com/${user.handle}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={close}
+            className="flex items-center gap-2 border-b border-border/40 px-3 py-2.5 text-[11px] font-bold text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+          >
+            {user.avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={xAvatarSrc(user.avatar)} alt="" className="size-4 shrink-0 rounded-full" />
+            ) : (
+              <XLogo className="size-3 shrink-0" />
+            )}
+            view ur x profile
+          </a>
+          <Link
+            role="menuitem"
+            href="/manage"
+            onClick={close}
+            className="flex items-center gap-2 px-3 py-2.5 text-xs font-black uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
+          >
+            <Zap className="size-4 shrink-0" aria-hidden />
+            manage power
+          </Link>
+          <a
+            role="menuitem"
+            href="/api/auth/logout"
+            onClick={close}
+            className="flex items-center gap-2 border-t border-border/40 px-3 py-2.5 text-xs font-black uppercase tracking-wider text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
+          >
+            <LogOut className="size-3.5 shrink-0" aria-hidden />
+            log out
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function useCallbackRef(fn: () => void): () => void {
+  const ref = useRef(fn);
+  ref.current = fn;
+  return () => ref.current();
+}
+

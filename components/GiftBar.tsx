@@ -485,7 +485,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           </Button>
           <div className="text-center">
             <a
-              href="/u"
+              href="/manage"
               className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-muted-underline transition-colors hover:text-foreground"
             >
               <Download className="size-3" aria-hidden /> ur power history &amp; statement

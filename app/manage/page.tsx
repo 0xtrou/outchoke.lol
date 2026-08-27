@@ -10,11 +10,11 @@ import { toPower } from "@/lib/power";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ur wallet",
+  title: "manage",
   robots: { index: false },
 };
 
-/** Private profile — total power, welcome claim, own-ledger history w/
+/** Manage — total power, welcome claim, own-ledger history w/
  *  receipt links and a downloadable statement. */
 export default async function WalletPage() {
   const jar = await cookies();
@@ -27,12 +27,12 @@ export default async function WalletPage() {
         <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-20 sm:px-6">
           {!session ? (
             <div className="glass mt-24 rounded-3xl border border-white/10 p-8 text-center">
-              <h1 className="text-3xl font-black uppercase tracking-tighter">ur wallet</h1>
+              <h1 className="text-3xl font-black uppercase tracking-tighter">manage</h1>
               <p className="mx-auto mt-3 max-w-sm text-sm font-bold text-muted-foreground">
                 sign in to see ur power balance, spending history, receipts and ur downloadable statement.
               </p>
               <div className="mt-6 flex justify-center">
-                <TwitterButton label="sign in to open ur wallet" />
+                <TwitterButton label="sign in to open manage" />
               </div>
             </div>
           ) : (

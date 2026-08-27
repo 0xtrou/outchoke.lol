@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-  BarChart3, BookOpen, CalendarDays, CircleHelp, Eye, Flame, Handshake, LogOut, Moon, Plus, Search, Sun, TrendingUp, Trophy,
+  BarChart3, BookOpen, CalendarDays, CircleHelp, Eye, Flame, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy,
 } from "lucide-react";
 import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
 import { XLogo } from "@/components/TwitterButton";
+import { AccountMenu } from "@/components/AccountMenu";
 import { useSession } from "@/components/SessionProvider";
 import { cn } from "@/lib/utils";
-import { xAvatarSrc } from "@/lib/validate";
 
 interface StageSidebarProps {
   stats?: { totalViews: number; ppc: number };
@@ -116,33 +116,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
 
       <div>
         {user ? (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-2.5 py-2">
-            <a
-              href={`https://x.com/${user.handle}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onAction}
-              className="flex min-w-0 items-center gap-2 text-xs font-black tracking-wide hover:text-primary"
-              title="your x profile"
-            >
-              {user.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={xAvatarSrc(user.avatar)} alt="" className="size-5 shrink-0 rounded-full" />
-              ) : (
-                <XLogo className="size-3.5 shrink-0" />
-              )}
-              <span className="truncate">@{user.handle}</span>
-            </a>
-            <a
-              href="/api/auth/logout"
-              onClick={onAction}
-              aria-label="log out"
-              title="log out"
-              className="flex size-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground"
-            >
-              <LogOut className="size-3.5" aria-hidden />
-            </a>
-          </div>
+          <AccountMenu onAction={onAction} />
         ) : !declined ? (
           <button
             onClick={() => {
