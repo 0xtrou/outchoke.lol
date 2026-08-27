@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     return Response.json({ error: "bad key" }, { status: 400 });
   }
   try {
-    const data = await store.donorReceipts(key, page, 20);
+    const data = await store.donorReceipts(key, page, 10);
     return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("[user-receipts]", err);

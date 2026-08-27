@@ -69,7 +69,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
       <h2 className="mt-8 text-xs font-black uppercase tracking-widest text-muted-foreground">
         receipt history ({donations.length} pumped)
       </h2>
-      <div className="mt-2 flex h-[520px] min-h-0 flex-col">
+      <div className="mt-2 min-h-0">
         <UserReceiptHistory donorKey={key} />
       </div>
 
