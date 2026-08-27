@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { toast } from "sonner";
 import {
   BarChart3, CalendarDays, CircleHelp, Eye, Flame, FolderKanban, Gift, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy, Zap,
 } from "lucide-react";
@@ -12,6 +11,7 @@ import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
 import { XLogo } from "@/components/TwitterButton";
 import { AccountMenu } from "@/components/AccountMenu";
+import { ClaimSheet } from "@/components/ClaimSheet";
 import { useSession } from "@/components/SessionProvider";
 import { SIGNUP_CLAIM_POWER } from "@/lib/power";
 import { cn } from "@/lib/utils";
@@ -35,40 +35,11 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
   // Claim offer visibility rides the SERVER-derived profile flag
   // (layout/auth-me enrichment). No client cache — the ledger is truth;
   // unknown flag = show the offer, the claim POST is fail-closed anyway.
+  // The button itself only opens the sheet; the whole grant flow (X gate →
+  // pour → premium success confirm) lives in ClaimSheet.
   const [welcomeHidden, setWelcomeHidden] = useState(false);
-  const [claiming, setClaiming] = useState(false);
+  const [claimOpen, setClaimOpen] = useState(false);
   const welcomeClaimed = user?.signupGrantClaimed === true || welcomeHidden;
-
-  const claimWelcomePower = async () => {
-    if (!user) {
-      window.location.href = "/api/auth/login";
-      onAction?.();
-      return;
-    }
-    if (claiming) return;
-    setClaiming(true);
-    try {
-      const res = await fetch("/api/power/claim", { method: "POST" });
-      const data = (await res.json().catch(() => null)) as
-        | { ok?: boolean; alreadyClaimed?: boolean; granted?: number; error?: string }
-        | null;
-      if (res.status === 401) {
-        window.location.href = "/api/auth/login";
-        onAction?.();
-        return;
-      }
-      if (data?.ok || data?.alreadyClaimed) {
-        setWelcomeHidden(true);
-        toast.success(data.ok ? `+${data.granted ?? SIGNUP_CLAIM_POWER} POWER poured into your wallet` : "welcome pack already claimed");
-      } else {
-        toast.error(data?.error ?? "claim failed. try again.");
-      }
-    } catch {
-      toast.error("network choked. try again");
-    } finally {
-      setClaiming(false);
-    }
-  };
 
   const links = [
     { href: "/", label: "for you", Icon: Flame },
@@ -171,20 +142,6 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
         {user ? (
           <>
             <AccountMenu onAction={onAction} />
-            {/* session-private listings — sits directly under the console */}
-            <Link
-              href="/projects"
-              onClick={onAction}
-              className={cn(
-                "mb-2 flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wider transition-colors",
-                pathname.startsWith("/projects")
-                  ? "bg-primary/15 text-primary"
-                  : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
-              )}
-            >
-              <FolderKanban className="size-3.5 shrink-0" aria-hidden />
-              my projects
-            </Link>
           </>
         ) : !declined ? (
           <button
@@ -236,8 +193,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
 
         {!declined && !welcomeClaimed && (
           <button
-            onClick={claimWelcomePower}
-            disabled={claiming}
+            onClick={() => setClaimOpen(true)}
             aria-label={`claim ${SIGNUP_CLAIM_POWER} power free — once per account`}
             className="cursor-pointer group mt-3 flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-dashed border-primary/50 bg-primary/[0.07] px-3 py-3 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60"
           >
@@ -249,7 +205,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[11px] font-black uppercase text-primary">
-                {claiming ? "pouring your pack…" : `claim ${SIGNUP_CLAIM_POWER} power`}
+                {`claim ${SIGNUP_CLAIM_POWER} power`}
               </span>
               <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
                 free
@@ -284,6 +240,13 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
           </a>
         </div>
       </div>
+
+      <ClaimSheet
+        open={claimOpen}
+        onOpenChange={setClaimOpen}
+        resume
+        onClaimed={() => setWelcomeHidden(true)}
+      />
     </nav>
   );
 }

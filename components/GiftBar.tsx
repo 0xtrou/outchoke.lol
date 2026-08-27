@@ -14,6 +14,7 @@ import { StarPicker } from "@/components/StarPicker";
 import { TierGlyph } from "@/components/IconGlyph";
 import { Logo } from "@/components/Logo";
 import { TwitterButton } from "@/components/TwitterButton";
+import { ClaimSheet } from "@/components/ClaimSheet";
 import type { Project } from "@/lib/types";
 import {
   BANDS,
@@ -57,7 +58,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [captchaNonce, setCaptchaNonce] = useState(0);
   const [wallet, setWallet] = useState<{ power: number; claimed: boolean } | null>(null);
-  const [claiming, setClaiming] = useState(false);
+  const [claimOpen, setClaimOpen] = useState(false);
   // balance is null when the 402 lands before /api/power/balance ever resolved
   const [shortfall, setShortfall] = useState<{ balance: number | null; needed: number } | null>(null);
   const [pendingPack, setPendingPack] = useState<string | null>(null);
@@ -119,27 +120,6 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       dead = true;
     };
   }, [needConfirm, spendPower, open, captchaNonce]);
-
-  async function claim() {
-    if (claiming) return;
-    setClaiming(true);
-    try {
-      const res = await fetch("/api/power/claim", { method: "POST" });
-      const data = (await res.json()) as { ok?: boolean; alreadyClaimed?: boolean; granted?: number; power?: number };
-      if (data.ok) {
-        setWallet({ power: data.power ?? 0, claimed: true });
-        toast.success(`+${fmtInt(data.granted ?? SIGNUP_CLAIM_POWER)} power landed`);
-        blipBig();
-      } else if (data.alreadyClaimed) {
-        setWallet((w) => (w ? { ...w, claimed: true } : w));
-        toast.error("already claimed");
-      }
-    } catch {
-      toast.error("claim failed. try again.");
-    } finally {
-      setClaiming(false);
-    }
-  }
 
   async function send() {
     if (!project || loading) return;
@@ -384,11 +364,13 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               {wallet && !wallet.claimed && (
                 <Button
                   size="sm"
-                  onClick={claim}
-                  disabled={claiming}
+                  onClick={() => {
+                    setClaimOpen(true);
+                    onOpenChange(false); // the claim sheet owns the stage now
+                  }}
                   className="h-8 rounded-full bg-gradient-to-r from-primary to-hot px-3 text-[11px] font-black uppercase tracking-widest text-black"
                 >
-                  {claiming ? <Loader2 className="size-3 animate-spin" /> : `+${SIGNUP_CLAIM_POWER} free`}
+                  {`+${SIGNUP_CLAIM_POWER} free`}
                 </Button>
               )}
               <Button
@@ -598,6 +580,17 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         </div>
         )}
       </SheetContent>
+
+      {/* welcome-grant sheet — opened from the wallet-strip chip; the gift
+          sheet steps aside so the claim flow owns the stage */}
+      <ClaimSheet
+        open={claimOpen}
+        onOpenChange={setClaimOpen}
+        onClaimed={(_granted, balance) => {
+          setWallet({ power: balance, claimed: true });
+          blipBig();
+        }}
+      />
     </Sheet>
   );
 }
