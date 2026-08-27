@@ -14,21 +14,33 @@ const MEDAL_PATHS = [
   '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
   '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
 ];
-const MEDAL_SVG = (rank: number, stroke: string) =>
-  `<svg x="372" y="19" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${
-    MEDAL_PATHS[Math.min(Math.max(rank, 1), 3) - 1]
-  }</svg>`;
 const COURT_TITLES = ["the king", "the queen", "the knight"];
 const STAR_PATH =
   '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 1 1.597-1.16z"/>';
 
 /**
  * Palettes mapped from the app's canonical tokens (globals.css oklch values,
- * flattened to hex for standalone SVG). Dark = the original badge. Light
- * follows the app-wide flat-solid rule: solid fills + borders only — no
- * glow filters, no sheen overlay, no shadows.
+ * flattened to hex for standalone SVG). Dark = glowing metal with SMIL shimmer
+ * + breathing halo (mirrors `.medal` in globals.css). Light follows the
+ * app-wide flat-solid rule: gradients/fills + crisp borders only — no glow
+ * filters, no halo, no shadows; the shimmer sweep stays (same as in-app).
  */
+type Metal = {
+  /** 4-stop diagonal ramp — light/dark alternation reads as brushed metal */
+  grad?: [string, string, string, string];
+  ring: string;
+  /** engraved foreground ON the metal pill (icon + rank number + title) */
+  ink: string;
+  /** RANK cell accent on the card background */
+  accent: string;
+  /** translucent chip fill for non-podium (the wave) pills */
+  chipFill?: string;
+  /** breathing halo behind the pill (dark theme only) */
+  halo: string | null;
+};
+
 type Chrome = {
+  dark: boolean;
   defs: string;
   bgFill: string;
   borderStroke: string;
@@ -44,11 +56,12 @@ type Chrome = {
   brandText: string;
   brandAccent: string;
   footRight: string;
-  rankThemes: { stroke: string; glow: string; fill: string; text: string }[];
-  plebTheme: { stroke: string; glow: string; fill: string; text: string };
+  metals: Metal[];
+  wave: Metal;
 };
 
 const DARK: Chrome = {
+  dark: true,
   defs: `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#101016"/>
       <stop offset="0.55" stop-color="#0a0a0f"/>
@@ -88,15 +101,16 @@ const DARK: Chrome = {
   brandText: "#8b8b94",
   brandAccent: "#ccff00",
   footRight: "#71717a",
-  rankThemes: [
-    { stroke: "#fbbf24", glow: "rgba(251,191,36,0.45)", fill: "rgba(251,191,36,0.14)", text: "#fde68a" },
-    { stroke: "#cbd5e1", glow: "rgba(203,213,225,0.35)", fill: "rgba(203,213,225,0.10)", text: "#e2e8f0" },
-    { stroke: "#f59e42", glow: "rgba(245,158,66,0.35)", fill: "rgba(245,158,66,0.12)", text: "#fed7aa" },
+  metals: [
+    { grad: ["#fffbeb", "#fbbf24", "#b45309", "#78350f"], ring: "#fde68a", ink: "#451a03", accent: "#fde68a", halo: "rgba(251,191,36,0.55)" },
+    { grad: ["#ffffff", "#cbd5e1", "#64748b", "#334155"], ring: "#e2e8f0", ink: "#1e293b", accent: "#e2e8f0", halo: "rgba(203,213,225,0.45)" },
+    { grad: ["#ffedd5", "#fb923c", "#c2410c", "#7c2d12"], ring: "#fdba74", ink: "#431407", accent: "#fed7aa", halo: "rgba(249,115,22,0.45)" },
   ],
-  plebTheme: { stroke: "#ccff00", glow: "rgba(204,255,0,0.22)", fill: "rgba(204,255,0,0.06)", text: "#d9f99d" },
+  wave: { grad: ["#ccff00", "#a3e635", "#65a30d", "#3f6212"], ring: "#ccff00", ink: "#ecfccb", accent: "#d9f99d", halo: "rgba(204,255,0,0.22)", chipFill: "rgba(204,255,0,0.07)" },
 };
 
 const LIGHT: Chrome = {
+  dark: false,
   // flat white card on transparent, solid border — depth by contrast, never shadow
   defs: `<linearGradient id="usd" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#84cc16"/>
@@ -116,21 +130,99 @@ const LIGHT: Chrome = {
   brandText: "#6b6b76",
   brandAccent: "#65a30d",
   footRight: "#a1a1aa",
-  rankThemes: [
-    { stroke: "#d97706", glow: "", fill: "rgba(217,119,6,0.12)", text: "#92400e" },
-    { stroke: "#64748b", glow: "", fill: "rgba(100,116,139,0.10)", text: "#334155" },
-    { stroke: "#b45309", glow: "", fill: "rgba(180,83,9,0.10)", text: "#7c2d12" },
+  metals: [
+    { grad: ["#fef3c7", "#fbbf24", "#d97706", "#92400e"], ring: "#92400e", ink: "#451a03", accent: "#b45309", halo: null },
+    { grad: ["#f8fafc", "#e2e8f0", "#94a3b8", "#475569"], ring: "#475569", ink: "#1e293b", accent: "#475569", halo: null },
+    { grad: ["#ffedd5", "#fdba74", "#ea580c", "#9a3412"], ring: "#7c2d12", ink: "#7c2d12", accent: "#9a3412", halo: null },
   ],
-  plebTheme: { stroke: "#65a30d", glow: "", fill: "rgba(101,163,13,0.10)", text: "#3f6212" },
+  wave: { ring: "#65a30d", ink: "#3f6212", accent: "#3f6212", chipFill: "rgba(101,163,13,0.08)", halo: null },
+};
+
+const PILL = { x: 358, y: 14, w: 88, h: 34 };
+
+/** Metal ramp gradients (m0..m2), pill bevel, sweep band and halo filter. */
+const metalDefs = (theme: Chrome): string => {
+  const grads = theme.metals
+    .map(
+      (m, i) =>
+        `<linearGradient id="m${i}" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="${m.grad![0]}"/>
+      <stop offset="0.32" stop-color="${m.grad![1]}"/>
+      <stop offset="0.62" stop-color="${m.grad![2]}"/>
+      <stop offset="1" stop-color="${m.grad![3]}"/>
+    </linearGradient>`
+    )
+    .join("\n");
+  return `${grads}
+    <linearGradient id="pbevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="${theme.dark ? "0.5" : "0.6"}"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="${theme.dark ? "0.28" : "0.14"}"/>
+    </linearGradient>
+    <linearGradient id="shim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="pillclip"><rect x="${PILL.x}" y="${PILL.y}" width="${PILL.w}" height="${PILL.h}" rx="17"/></clipPath>
+    <filter id="halo" x="-90%" y="-140%" width="280%" height="380%"><feGaussianBlur stdDeviation="6"/></filter>`;
+};
+
+/**
+ * The rank badge — a real metal medal chip mirroring the app's `.medal`
+ * treatment: brushed-metal gradient, white top bevel + dark bottom shade,
+ * engraved icon/number ink, 3.8s shimmer sweep inside a clip, dark-only
+ * breathing halo (globals.css `medal-glow`) and floating crown on #1.
+ * Non-podium = translucent acid chip with gradient rank number.
+ */
+const rankPill = (theme: Chrome, m: Metal, podium: boolean, rank: number, title: string): string => {
+  const { x, y, w, h } = PILL;
+  const numSize = rank > 99 ? 12 : 15;
+
+  const fill = podium ? `url(#m${rank - 1})` : m.chipFill ?? "transparent";
+  const ringOp = podium ? (theme.dark ? 0.9 : 1) : theme.dark ? 0.6 : 0.9;
+  const iconStroke = podium ? m.ink : theme.dark ? "#ccff00" : "#65a30d";
+  const iconPaths = podium ? MEDAL_PATHS[rank - 1] : STAR_PATH;
+  const numFill = podium ? m.ink : "url(#usd)";
+
+  const crownFloat =
+    podium && rank === 1
+      ? `<animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="2.6s" repeatCount="indefinite"/>`
+      : "";
+  const glowBg =
+    theme.dark && m.halo
+      ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" fill="${m.halo}" filter="url(#halo)">
+      <animate attributeName="opacity" values="0.35;0.85;0.35" dur="3.2s" repeatCount="indefinite"/>
+    </rect>`
+      : "";
+
+  return `${glowBg}
+  <!-- metal rank pill -->
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" fill="${fill}" stroke="${m.ring}" stroke-opacity="${ringOp}" stroke-width="${podium ? 1.5 : 1}"/>
+  <g clip-path="url(#pillclip)">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" fill="url(#pbevel)"/>
+    <g transform="skewX(-15)">
+      <rect x="${x - 40}" y="${y - 4}" width="26" height="${h + 8}" fill="url(#shim)" opacity="${podium ? 0.9 : 0.35}">
+        <animateTransform attributeName="transform" type="translate" values="-60 0;190 0" dur="3.8s" begin="1s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+  </g>
+  ${crownFloat ? `<g>${crownFloat}` : ""}
+    <g transform="translate(${x + 9},${y + 7}) scale(0.8333)" fill="none" stroke="${iconStroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${iconPaths}</g>
+  ${crownFloat ? "</g>" : ""}
+  <text x="416" y="${y + 18}" text-anchor="middle" font-family="system-ui, sans-serif" font-size="${numSize}" font-weight="900" fill="${numFill}" letter-spacing="-0.02em">#${rank}</text>
+  <text x="402" y="${y + 29}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="${m.ink}" fill-opacity="0.85">${esc(title)}</text>`;
 };
 
 /**
  * Embeddable rank badge (SVG) — the backlink flywheel. Founders drop this on
- * their site; it links back to their OUTCHOKE.LOL project page. Metal rank
- * pill + court title + hero USD + a 3x2 stat-block grid (PUMPS CHOKES VIEWS /
- * SEARCHES SCORE RANK), matching the in-app podium badges. Pure inline SVG
- * (no remote sub-resources) so it survives strict CSPs and email/GitHub
- * proxying; SMIL shimmer runs wherever SVG animation does.
+ * their site; it links back to their OUTCHOKE.LOL project page. Metal medal
+ * chip (brushed gradient + bevel + engraved ink; shimmer/halo mirror the
+ * app's `.medal` CSS) + court title + hero USD + a 3x2 stat-block grid
+ * (PUMPS CHOKES VIEWS / SEARCHES SCORE RANK), matching the in-app podium
+ * badges. Pure inline SVG (no remote sub-resources) so it survives strict
+ * CSPs and email/GitHub proxying; SMIL runs wherever SVG animation does.
  * ?theme=light|dark selects the palette (default dark). CDN-cached.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -174,9 +266,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const score = p.clicks * 3 + views + links + pumps;
 
   const podium = p.rank >= 1 && p.rank <= 3;
-  const t = podium ? theme.rankThemes[p.rank - 1] : theme.plebTheme;
+  const m = podium ? theme.metals[p.rank - 1] : theme.wave;
   const title = podium ? COURT_TITLES[p.rank - 1] : "the wave";
   const mono = esc(p.name.charAt(0).toUpperCase());
+  const pill = rankPill(theme, m, podium, p.rank, title);
+  // logo tile picks up the medal's ring for a matched set
+  const tileFill = podium && theme.dark ? "rgba(255,255,255,0.04)" : podium ? "#f8f8f7" : m.chipFill;
 
   const stats: { v: string; label: string; accent?: string }[] = [
     { v: p.votes.toLocaleString("en-US"), label: "PUMPS" },
@@ -184,7 +279,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     { v: views.toLocaleString("en-US"), label: "VIEWS" },
     { v: (p.searches ?? 0).toLocaleString("en-US"), label: "SEARCHES" },
     { v: score.toLocaleString("en-US"), label: "SCORE" },
-    { v: `#${p.rank}`, label: "RANK", accent: t.text },
+    { v: `#${p.rank}`, label: "RANK", accent: m.accent },
   ];
   const COLS = [16, 164, 312];
   const cell = (c: (typeof stats)[number], x: number, vy: number) =>
@@ -197,20 +292,25 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="192" viewBox="0 0 460 192" role="img" aria-label="${esc(p.name)} is ranked #${p.rank} on OUTCHOKE.LOL">
   <defs>
     ${theme.defs}
+    ${metalDefs(theme)}
   </defs>
 
   <rect width="460" height="192" rx="16" fill="${theme.bgFill}"/>
-  <rect x="0.5" y="0.5" width="459" height="191" rx="15.5" fill="none" stroke="${t.stroke}" stroke-opacity="0.35"/>
+  ${
+    podium
+      ? `<rect x="0.5" y="0.5" width="459" height="191" rx="15.5" fill="none" stroke="${m.ring}" stroke-opacity="${theme.dark ? "0.45" : "1"}" stroke-width="${theme.dark ? "1" : "1.25"}"/>`
+      : `<rect x="0.5" y="0.5" width="459" height="191" rx="15.5" fill="none" stroke="${theme.dark ? "#ccff00" : "#e2e2e8"}" stroke-opacity="${theme.dark ? "0.35" : "1"}"/>`
+  }
   ${theme.innerHighlight}
 
   ${theme.sheenGroup}
 
   <!-- brand tile: the project's REAL favicon/logo, monogram fallback -->
-  <rect x="14" y="14" width="34" height="34" rx="9" fill="${t.fill}" stroke="${t.stroke}" stroke-opacity="0.45"/>
+  <rect x="14" y="14" width="34" height="34" rx="9" fill="${tileFill}" stroke="${m.ring}" stroke-opacity="0.45"/>
   ${
     logoDataUri
       ? `<image x="18" y="18" width="26" height="26" preserveAspectRatio="xMidYMid meet" href="${logoDataUri}"/>`
-      : `<text x="31" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="900" fill="${t.text}">${mono}</text>`
+      : `<text x="31" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="900" fill="${m.accent}">${mono}</text>`
   }
 
   <!-- identity -->
@@ -225,11 +325,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       : ""
   }
 
-  <!-- rank pill -->
-  <rect x="358" y="14" width="88" height="34" rx="17" fill="${t.fill}" stroke="${t.stroke}" stroke-opacity="0.55"${t.glow ? ` style="filter: drop-shadow(0 0 6px ${t.glow})"` : ""}/>
-  ${MEDAL_SVG(podium ? p.rank : 0, t.stroke)}
-  <text x="394" y="31" font-family="system-ui, sans-serif" font-size="13" font-weight="900" fill="${t.text}">#${p.rank}</text>
-  <text x="402" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="8.5" font-style="italic" fill="${t.text}" fill-opacity="0.85">${esc(title)}</text>
+  <!-- rank pill: metal medal chip -->
+  ${pill}
 
   <!-- usd hero -->
   <text x="16" y="84"${theme.usdGlowAttr} font-family="system-ui, sans-serif" font-size="24" font-weight="900" fill="${theme.usdFill}" letter-spacing="-0.02em">${esc(usd)}</text>
