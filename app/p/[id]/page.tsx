@@ -60,7 +60,6 @@ export async function generateMetadata({
       description: `${pwrVal} power pumped. live feed view with effects and candles.`,
       type: "video.other",
       url: `/p/${p.id}`,
-      images: [{ url: `/product/${p.id}/details/opengraph-image` }],
     },
     twitter: { card: "summary_large_image" },
   };
