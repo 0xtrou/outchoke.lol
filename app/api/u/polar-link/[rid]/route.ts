@@ -18,9 +18,11 @@ export async function GET(
   req: Request,
   ctx: { params: Promise<{ rid: string }> }
 ) {
+  // Auth semantics: 401 without a session, 404 for anything not owned by the
+  // session. "Not found" carries no existence signal — ever.
   const session = sessionFromCookieHeader(req.headers.get("cookie"));
   if (!session) {
-    return Response.redirect(new URL("/console", req.url), 302);
+    return Response.json({ error: "sign in" }, { status: 401 });
   }
   if (!(await rateLimit("polarlink", clientIp(req), 20, 60))) {
     return Response.json({ error: "slow down" }, { status: 429 });

@@ -70,7 +70,8 @@ export default function TermsPage() {
           <strong>You top up POWER in fixed sizes.</strong> The price shown at checkout is
           the full amount you pay, one time. There are no recurring charges, no
           subscriptions, no hidden fees. Credit lands in your wallet instantly after the
-          payment provider confirms.
+          payment provider confirms. Deposits, grants and balances are private
+          account records — public receipts cover pumps, chokes and listings only.
         </li>
         <li>
           <strong>Pumping spends power from that wallet.</strong> You choose any multiple
