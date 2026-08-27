@@ -14,8 +14,6 @@ import { anonProfileHref } from "@/lib/anon";
 
 export const revalidate = 300;
 
-const KINDS = new Set(["pump", "choke", "submit"]);
-
 function verb(kind: string): string {
   if (kind === "choke") return "choked";
   if (kind === "submit") return "listed";
@@ -37,14 +35,15 @@ function StarsRow({ value }: { value: number }) {
   );
 }
 
-type Params = Promise<{ kind: string; rid: string }>;
+// flat URL shape: /receipts/:rid — kind resolved server-side off the ledger.
+type Params = Promise<{ rid: string }>;
 
 async function loadReceipt(params: Params) {
-  const { kind, rid } = await params;
-  if (!KINDS.has(kind) || !/^\d{1,12}$/.test(rid)) return null;
+  const { rid } = await params;
+  if (!/^\d{1,12}$/.test(rid)) return null;
   const num = Number(rid);
   if (num < 1) return null;
-  return store.receiptPublic(kind as "pump" | "choke", num).catch(() => null);
+  return store.receiptPublicById(num).catch(() => null);
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -60,23 +59,25 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     ? `"${r.msg}" — ${title}`
     : `tamper-evident proof-of-pump receipt. ${title}`;
 
+  const canonical = `${SITE_URL}/receipts/${r.rid}`;
+
   return {
     title,
     description,
-    alternates: { canonical: `${SITE_URL}/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}` },
+    alternates: { canonical },
     openGraph: {
       type: "article",
-      url: `${SITE_URL}/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}`,
+      url: canonical,
       title,
       description,
       siteName: "OUTCHOKE.LOL",
-      images: [{ url: `/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}/opengraph-image` }],
+      images: [{ url: `/receipts/${r.rid}/opengraph-image` }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}/opengraph-image`],
+      images: [`/receipts/${r.rid}/opengraph-image`],
     },
   };
 }
@@ -115,7 +116,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
             "@type": "ListItem",
             position: 3,
             name: `receipt #${r.rid}`,
-            item: `${SITE_URL}/receipts/${publicKind}/${r.rid}`,
+            item: `${SITE_URL}/receipts/${r.rid}`,
           },
         ],
       },

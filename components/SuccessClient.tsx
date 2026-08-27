@@ -30,14 +30,20 @@ export function SuccessClient() {
   const [status, setStatus] = useState<"counting" | "counted" | "slow">("counting");
   const [grant, setGrant] = useState<Grant | null>(null);
   const fxRef = useRef<EffectsHandle>(null);
+  const forwardedRef = useRef(false);
 
   const confirm = useCallback((g: Grant | null) => {
-    if (!g) return;
+    if (!g || forwardedRef.current) return;
+    forwardedRef.current = true;
     setGrant(g);
     setStatus("counted");
     fxRef.current?.whale();
     blipBig();
     buzz([60, 80, 60, 80, 200]);
+    // brief celebration beat before the receipt hand-off
+    window.setTimeout(() => {
+      window.location.href = `/console/receipt/${g.rid}`;
+    }, 1800);
   }, []);
 
   useEffect(() => {

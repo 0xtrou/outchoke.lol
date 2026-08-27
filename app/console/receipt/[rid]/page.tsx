@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowLeft, Hand } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { store } from "@/lib/store";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { fmtInt, toPower } from "@/lib/power";
@@ -118,13 +119,12 @@ export default async function ConsoleReceiptPage({
           {/* letterhead */}
           <header className="flex items-start justify-between border-b-2 border-black pb-6">
             <div>
-              <p className="flex items-center gap-2 text-lg font-black uppercase tracking-tight">
-                <span className="inline-flex size-7 items-center justify-center rounded-md bg-black text-white">
-                  <Hand className="size-4" aria-hidden />
-                </span>
-                OUTCHOKE.LOL
-              </p>
-              <p className="mt-1 text-[11px] uppercase tracking-widest text-neutral-500">
+              {/* official wordmark, unchanged — sits on its own ink tile so the
+                  original colors stay exact on white paper */}
+              <span className="inline-flex items-center rounded-lg bg-[#0a0a0f] px-3 py-2 text-white">
+                <BrandLogo />
+              </span>
+              <p className="mt-1.5 text-[11px] uppercase tracking-widest text-neutral-500">
                 The internet&apos;s scoreboard
               </p>
             </div>

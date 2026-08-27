@@ -22,7 +22,7 @@ function who(r: ReceiptRow): string {
 }
 
 function buildItem(r: ReceiptRow): string {
-  const path = `/receipts/${r.kind === "vote" ? "pump" : r.kind}/${r.seq}`;
+  const path = `/receipts/${r.seq}`;
   const link = `${BASE}${path}`;
   const power = toPower(r.amount_cents).toLocaleString("en-US");
   const title =

@@ -426,6 +426,20 @@ export const store = {
     } | null>("receipt_public", { p_kind: kind, p_rid: rid });
   },
 
+  // Flat receipt URLs carry no kind — resolve it off the ledger first (same
+  // allowlist receipt_public enforces; sitemaps publish this mapping already),
+  // then reuse the whitelisted projection so nothing private leaks.
+  async receiptPublicById(rid: number) {
+    const rows = await rest<Array<{ kind: string }>>("receipts", {
+      seq: `eq.${rid}`,
+      kind: "in.(vote,choke,submit)",
+      select: "kind",
+    });
+    const kind = rows[0]?.kind;
+    if (!kind) return null;
+    return this.receiptPublic(kind === "vote" ? "pump" : (kind as "choke"), rid);
+  },
+
   async newChallenge(): Promise<{
     challengeId: string;
     question: string;

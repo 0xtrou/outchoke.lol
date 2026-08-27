@@ -7,8 +7,8 @@ export const INDEXNOW_KEY = createHash("sha256")
   .slice(0, 32);
 
 export function receiptUrl(kind: "vote" | "choke" | "submit", rid: number): string {
-  if (kind === "vote") return `${SITE_URL}/receipts/pump/${rid}`;
-  return `${SITE_URL}/receipts/${kind}/${rid}`;
+  void kind;
+  return `${SITE_URL}/receipts/${rid}`;
 }
 
 export async function pingIndexNow(urls: string[]): Promise<void> {

@@ -40,6 +40,17 @@ const csp =
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // Legacy kinded receipt URLs → flat /receipts/:rid (SEO continuity).
+      { source: "/receipts/:kind(pump|choke|submit)/:rid", destination: "/receipts/:rid", permanent: true },
+      {
+        source: "/receipts/:kind(pump|choke|submit)/:rid/opengraph-image",
+        destination: "/receipts/:rid/opengraph-image",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [

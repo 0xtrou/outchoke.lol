@@ -78,7 +78,7 @@ export default async function DayPage({
       itemListElement: digest.rows.slice(0, 30).map((r, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        url: `${SITE_URL}${receiptHref(r.kind, r.rid) ?? `/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}`}`,
+        url: `${SITE_URL}${receiptHref(r.kind, r.rid) ?? `/receipts/${r.rid}`}`,
         name: `${r.who} pumped ${fmtInt(toPower(r.cents))} power into ${r.projectId} — "${r.msg.slice(0, 60)}"`,
       })),
     },

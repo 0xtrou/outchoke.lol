@@ -8,9 +8,7 @@ const PAGE_SIZE = 10000;
 type ReceiptRow = Awaited<ReturnType<typeof store.receiptsPublicPage>>[number];
 
 function locFor(r: ReceiptRow, base: string): string {
-  // internal 'vote' renders as pump forever; listings own /receipts/submit/
-  const kind = r.kind === "vote" ? "pump" : r.kind;
-  return `${base}/receipts/${kind}/${r.seq}`;
+  return `${base}/receipts/${r.seq}`;
 }
 
 function esc(s: string): string {

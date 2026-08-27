@@ -7,11 +7,14 @@ import {
   ArrowUpFromLine,
   ChevronLeft,
   ChevronRight,
+  Check,
   ExternalLink,
   FileText,
   Loader2,
   Search,
+  ShieldCheck,
   Sparkles,
+  X,
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -67,6 +70,7 @@ export function ConsoleProfile({
   const [loadingList, setLoadingList] = useState(false);
   const firstRender = useRef(true);
   const [buying, setBuying] = useState<string | null>(null);
+  const [pendingPack, setPendingPack] = useState<string | null>(null);
 
   // ── server query (filters + search + page) ──────────────────────────────
   const load = useCallback(
@@ -210,9 +214,16 @@ export function ConsoleProfile({
           {BANDS.map((b) => (
             <button
               key={b.key}
-              onClick={() => topup(b.key)}
+              onClick={() => {
+                setPendingPack(b.key);
+                blip();
+                buzz(20);
+              }}
               disabled={buying !== null}
-              className="group glass-hint flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 p-3 pt-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 disabled:opacity-60 active:scale-95"
+              className={cn(
+                "group glass-hint flex flex-col items-center gap-1.5 rounded-2xl border p-3 pt-4 transition-all duration-200 hover:-translate-y-0.5 disabled:opacity-60 active:scale-95",
+                pendingPack === b.key ? "border-primary ring-2 ring-primary" : "border-white/10 hover:border-primary/40"
+              )}
             >
               {buying === b.key ? (
                 <Loader2 className="my-3 size-5 animate-spin text-primary" />
@@ -228,6 +239,43 @@ export function ConsoleProfile({
             </button>
           ))}
         </div>
+        {pendingPack && (() => {
+          const pack = BANDS.find((b) => b.key === pendingPack);
+          if (!pack) return null;
+          return (
+            <div className="mx-4 mb-2 space-y-3 rounded-2xl border-2 border-primary/50 bg-primary/5 p-4">
+              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+                <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
+                confirm ur {fmtInt(pack.power)} power pack
+              </p>
+              <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
+                  one-time purchase of {fmtInt(pack.power)} power, processed by polar (merchant of record)
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
+                  credits land on ur balance automatically the moment payment clears — a formal deposit receipt is issued under ur account
+                </li>
+                <li className="flex items-start gap-2">
+                  <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
+                  final purchase — non-refundable closed-loop site credit, no cash-out, disputes void remaining balance
+                </li>
+              </ul>
+              <Button
+                onClick={() => topup(pack.key)}
+                disabled={buying !== null}
+                size="lg"
+                className="h-12 w-full rounded-full bg-gradient-to-r from-primary to-hot text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
+              >
+                {buying === pack.key ? <Loader2 className="size-5 animate-spin" /> : "confirm — go to checkout →"}
+              </Button>
+              <Button variant="outline" size="sm" disabled={buying !== null} className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => setPendingPack(null)}>
+                pick a different size
+              </Button>
+            </div>
+          );
+        })()}
         <p className="px-4 pb-4 text-center text-[10px] leading-snug text-muted-foreground">
           Checkout is processed by Polar. Credits are applied to your balance automatically upon confirmation.
         </p>

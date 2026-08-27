@@ -1,5 +1,7 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { useEffect, useState } from "react";
 import { Ticker } from "@/components/Ticker";
 import { ActivityTicker, type TickerEntry } from "@/components/ActivityTicker";
@@ -178,8 +180,16 @@ export function suspendPrivateTicker(on: boolean): void {
  */
 export function SiteTickers() {
   const [, bump] = useState(0);
+  // Private-space policy:
+  //   • /console/receipt/*  → standalone document: NOTHING renders
+  //   • /console            → rank marquee stays, activity bubbles stay out
+  //   • everywhere else     → full chrome
+  const pathname = usePathname();
+  const isReceiptDoc = pathname.startsWith("/console/receipt");
+  const isConsole = !isReceiptDoc && pathname.startsWith("/console");
 
   useEffect(() => {
+    if (isReceiptDoc) return;
 
     const onCommit = () => bump((v) => v + 1);
     listeners.add(onCommit);
@@ -187,13 +197,21 @@ export function SiteTickers() {
     return () => {
       listeners.delete(onCommit);
     };
-  }, []);
+  }, [isReceiptDoc]);
+
+  if (isReceiptDoc) return null;
 
 
   return (
     <>
-      <div data-chromehide="print"><Ticker board={board} activity={entries.slice(0, 8)} /></div>
-      <div data-chromehide="print"><ActivityTicker entries={entries} /></div>
+      <div data-chromehide="print">
+        <Ticker board={board} activity={isConsole ? [] : entries.slice(0, 8)} />
+      </div>
+      {!isConsole && (
+        <div data-chromehide="print">
+          <ActivityTicker entries={entries} />
+        </div>
+      )}
     </>
   );
 }

@@ -11,8 +11,6 @@ import { getOgFonts } from "@/lib/og-font";
 dayjs.extend(relativeTime);
 const agoText = (ts: number) => dayjs(ts).fromNow();
 
-const KINDS = new Set(["pump", "choke", "submit"]);
-
 export const revalidate = 300;
 export const alt = "receipt on OUTCHOKE.LOL";
 export const size = OG_SIZE;
@@ -41,18 +39,19 @@ function NotFoundCard() {
   );
 }
 
+// flat URL shape: /receipts/:rid/opengraph-image — kind resolved off the ledger.
 export default async function ReceiptOgImage({
   params,
 }: {
-  params: Promise<{ kind: string; rid: string }>;
+  params: Promise<{ rid: string }>;
 }) {
-  const { kind, rid } = await params;
+  const { rid } = await params;
 
-  if (!KINDS.has(kind) || !/^\d{1,12}$/.test(rid)) return NotFoundCard();
+  if (!/^\d{1,12}$/.test(rid)) return NotFoundCard();
+  const num = Number(rid);
+  if (num < 1) return NotFoundCard();
 
-  const receipt = await store
-    .receiptPublic(kind as "pump" | "choke", Number(rid))
-    .catch(() => null);
+  const receipt = await store.receiptPublicById(num).catch(() => null);
   if (!receipt) return NotFoundCard();
 
   const who = receipt.twHandle

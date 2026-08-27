@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 /**
  * Iframe-target reviews widget styled like a SaaS product-review wall:
  * header with project identity + verified-receipt count, star-rated cards,
- * verified pills and whole-card links to /receipts/pump|choke/:rid.
+ * verified pills and whole-card links to /receipts/:rid.
  * Card links ship rel="nofollow sponsored" ON PURPOSE — receipts embed on
  * third-party pages and we never promise followed juice for user actions;
  * the footer "live on outchoke.lol" credit stays followable (plain branding).
@@ -93,7 +93,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       const rawWho = r.who || "anon";
       const who = esc(rawWho);
       const initial = esc(rawWho.replace(/^@/, "").charAt(0).toUpperCase() || "?");
-      const href = r.rid ? `${SITE_URL}/receipts/${isPump ? "pump" : "choke"}/${r.rid}` : null;
+      const href = r.rid ? `${SITE_URL}/receipts/${r.rid}` : null;
       const msg = r.msg || (isPump ? "pump. choke. cope." : "hands were thrown.");
       const pill = isPump
         ? "verified pump"

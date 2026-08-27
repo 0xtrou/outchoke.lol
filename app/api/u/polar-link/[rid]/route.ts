@@ -1,15 +1,18 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { sessionFromCookieHeader } from "@/lib/session";
-import { resolveCheckoutUrl } from "@/lib/polar";
+import { resolvePolarPortalUrl } from "@/lib/polar";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Paid transactions link to Polar's own hosted invoice view: ownership is
- * verified against the ledger first, then the checkout's live URL resolves
- * server-side with our confidential token and hands off via 302. Unresolvable
- * (expired/purged on Polar's side) falls back to our printable receipt page.
+ * Paid transactions route straight to the POLAR CUSTOMER PORTAL in a new
+ * tab (the ledger UI opens it with target=_blank): ownership is verified
+ * against our ledger first, then the destination resolves server-side with
+ * our confidential token. We never interpose ourselves after payment —
+ * Polar owns the post-checkout experience and redirects back to the app
+ * itself. Only when Polar cannot serve anything does this surface an error
+ * the console renders inline.
  */
 export async function GET(
   req: Request,
@@ -31,10 +34,12 @@ export async function GET(
     return Response.json({ error: "not a paid transaction" }, { status: 404 });
   }
 
-  const url = await resolveCheckoutUrl(row.checkoutId);
-  if (url) {
-    return Response.redirect(url, 302);
+  const url = await resolvePolarPortalUrl(row.checkoutId);
+  if (!url) {
+    return Response.json(
+      { error: "polar portal unavailable for this transaction" },
+      { status: 502 }
+    );
   }
-  // Polar no longer serves this checkout — our formal printable document covers it.
-  return Response.redirect(new URL(`/console/receipt/${row.rid}`, req.url), 302);
+  return Response.redirect(url, 302);
 }

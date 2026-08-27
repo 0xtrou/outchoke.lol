@@ -3,7 +3,7 @@ import { Check, Settings } from "lucide-react";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal";
 import { TierGlyph } from "@/components/IconGlyph";
-import { BANDS, SIGNUP_CLAIM_POWER, fmtInt } from "@/lib/power";
+import { BANDS, SIGNUP_CLAIM_POWER, STORAGE_PER_POWER, fmtInt } from "@/lib/power";
 
 export const metadata: Metadata = {
   title: "How it works — pumping, choking, power, effects, metrics",
@@ -59,6 +59,7 @@ export default function HowItWorksPage() {
           <thead>
             <tr className="border-b border-border/60 bg-card/60 text-[10px] uppercase tracking-widest text-muted-foreground">
               <th className="px-3 py-2 font-black">size</th>
+              <th className="px-3 py-2 text-right font-black">price (usd)</th>
               <th className="px-3 py-2 text-right font-black">power</th>
               <th className="px-3 py-2 font-black">effect band when pumped</th>
             </tr>
@@ -69,6 +70,9 @@ export default function HowItWorksPage() {
                 <td className="px-3 py-2.5 font-bold">
                   <TierGlyph tier={b.key} aria-hidden className="mr-1 inline size-4 align-[-2px]" />{" "}
                   {b.key}
+                </td>
+                <td className="px-3 py-2.5 text-right font-black tabular-nums">
+                  ${fmtInt(b.power / STORAGE_PER_POWER)}
                 </td>
                 <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
                   {fmtInt(b.power)}

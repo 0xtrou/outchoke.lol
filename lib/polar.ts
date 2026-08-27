@@ -81,19 +81,48 @@ export async function createTopupCheckout(args: TopupArgs): Promise<{ url: strin
   return { url: data.url, id: data.id };
 }
 
-/** Resolve a paid checkout's live hosted URL via the Polar API — used by the
- *  console so paid transactions link to Polar's own invoice view. Returns
- *  null when Polar no longer serves it (expired / purged). */
-export async function resolveCheckoutUrl(checkoutId: string): Promise<string | null> {
+/**
+ * Resolve the POLAR CUSTOMER PORTAL destination for a paid checkout. Polar
+ * redirects customers back to our app from payment flows, so post-payment
+ * links must land ON polar.sh (never bounce through us). Strategy:
+ *   1. GET /checkouts/{id} — live hosted URL (payment status visible).
+ *   2. When an order id is attached, prefer the order/invoice URLs — those
+ *      survive long after a checkout expires.
+ */
+export async function resolvePolarPortalUrl(
+  checkoutId: string
+): Promise<string | null> {
   if (!polarEnabled || !/^[A-Za-z0-9_-]{4,80}$/.test(checkoutId)) return null;
-  const res = await fetch(`${API}/checkouts/${encodeURIComponent(checkoutId)}`, {
-    headers: { Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
+  const auth = { Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` };
+
   try {
-    const data = (await res.json()) as { url?: string };
-    return typeof data.url === "string" && data.url.startsWith("https://") ? data.url : null;
+    const coRes = await fetch(`${API}/checkouts/${encodeURIComponent(checkoutId)}`, {
+      headers: auth,
+      cache: "no-store",
+    });
+    if (!coRes.ok) return null;
+    const co = (await coRes.json()) as {
+      url?: string;
+      order_id?: string;
+      order?: { id?: string; url?: string; invoice_url?: string };
+    };
+    const fallback = typeof co.url === "string" && co.url.startsWith("https://") ? co.url : null;
+
+    const orderId = co.order?.id ?? co.order_id;
+    if (orderId) {
+      const ordRes = await fetch(`${API}/orders/${encodeURIComponent(orderId)}`, {
+        headers: auth,
+        cache: "no-store",
+      });
+      if (ordRes.ok) {
+        const ord = (await ordRes.json()) as { url?: string; invoice_url?: string };
+        const pick =
+          (typeof ord.invoice_url === "string" && ord.invoice_url.startsWith("https://") && ord.invoice_url) ||
+          (typeof ord.url === "string" && ord.url.startsWith("https://") && ord.url);
+        if (pick) return pick;
+      }
+    }
+    return fallback;
   } catch {
     return null;
   }

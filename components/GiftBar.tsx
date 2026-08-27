@@ -22,6 +22,7 @@ import {
   CONFIRM_THRESHOLD_POWER,
   CONFIRM_WORD,
   SIGNUP_CLAIM_POWER,
+  STORAGE_PER_POWER,
   bandForPower,
   fmtInt,
   toStored,
@@ -56,6 +57,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [captchaNonce, setCaptchaNonce] = useState(0);
   const [wallet, setWallet] = useState<{ power: number; claimed: boolean } | null>(null);
   const [claiming, setClaiming] = useState(false);
+  // balance is null when the 402 lands before /api/power/balance ever resolved
+  const [shortfall, setShortfall] = useState<{ balance: number | null; needed: number } | null>(null);
+  const [pendingPack, setPendingPack] = useState<string | null>(null);
+  const [buying, setBuying] = useState(false);
   const { user: sessionUser, refresh } = useSession();
   const authed = Boolean(sessionUser);
   const me = sessionUser?.handle ? { handle: sessionUser.handle } : null;
@@ -87,6 +92,12 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
     void refresh();
     loadWallet();
   }, [open, authed, refresh, loadWallet]);
+
+  useEffect(() => {
+    if (open) return;
+    setShortfall(null);
+    setPendingPack(null);
+  }, [open]);
 
   useEffect(() => {
     if (!needConfirm) {
@@ -141,8 +152,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       return;
     }
     if (wallet !== null && wallet.power < spendPower) {
-      toast.error("not enough power — grab some first");
-      setMode("topup");
+      setShortfall({ balance: wallet.power, needed: spendPower });
       return;
     }
     setLoading(true);
@@ -172,6 +182,11 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; code?: string; balance?: number; rid?: number };
       if (!res.ok || !data.ok) {
+        if (data.code === "broke") {
+          setShortfall({ balance: typeof data.balance === "number" ? data.balance : (wallet?.power ?? null), needed: spendPower });
+          void loadWallet();
+          return;
+        }
         if (needConfirm) {
           setCaptcha(null);
           setCaptchaNonce((n) => n + 1);
@@ -201,18 +216,21 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
     }
   }
 
-  async function topup(bandKey: string) {
+  async function confirmPack() {
+    if (!pendingPack || buying) return;
+    setBuying(true);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ band: bandKey }),
+        body: JSON.stringify({ band: pendingPack }),
       });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error ?? "checkout failed");
       window.location.href = data.url;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "checkout failed. try again.");
+      setBuying(false);
     }
   }
 
@@ -222,7 +240,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-[1.75rem] border-white/10 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 sm:px-8 sm:pt-3 max-h-[92dvh] overflow-y-auto no-scrollbar max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-t-none">
+      <SheetContent side="bottom" className="relative rounded-t-[1.75rem] border-white/10 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 sm:px-8 sm:pt-3 max-h-[92dvh] overflow-y-auto no-scrollbar max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-t-none">
         <div className="mx-auto mb-2 h-0.5 w-8 rounded-full bg-muted-foreground/40 max-sm:hidden" aria-hidden />
         <SheetHeader className="space-y-1 pb-0 text-left">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">spend power · move the board</p>
@@ -231,6 +249,42 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             <span className="text-primary">{project?.name ?? "it"}</span>
           </SheetTitle>
         </SheetHeader>
+
+        {shortfall && (
+          <div className="absolute inset-0 z-[140] flex items-center justify-center bg-background/80 px-6 backdrop-blur-sm">
+            <div className="glass w-full max-w-sm rounded-3xl border border-hot/40 p-6 text-center shadow-2xl shadow-black/30">
+              <Zap className="mx-auto size-8 text-hot" aria-hidden />
+              <h2 className="mt-2 text-xl font-black uppercase tracking-tighter">not enough power</h2>
+              {shortfall.balance !== null ? (
+                <p className="mt-1 text-xs font-bold text-muted-foreground">
+                  ur balance <span className="tabular-nums text-foreground">{fmtInt(shortfall.balance)}</span> · this move
+                  needs <span className="tabular-nums text-foreground">{fmtInt(shortfall.needed)}</span>
+                </p>
+              ) : (
+                <p className="mt-1 text-xs font-bold text-muted-foreground">top up and come back swinging.</p>
+              )}
+              <Button
+                onClick={() => {
+                  setShortfall(null);
+                  setPendingPack(null);
+                  setMode("topup");
+                  blip([520], 0.08, 0.04);
+                }}
+                className="mt-5 h-12 w-full rounded-full bg-gradient-to-r from-primary to-hot text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
+                size="lg"
+              >
+                <Plus className="size-4" aria-hidden /> get more
+              </Button>
+              <button
+                type="button"
+                onClick={() => setShortfall(null)}
+                className="mt-3 block w-full text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+              >
+                maybe later
+              </button>
+            </div>
+          </div>
+        )}
 
         {!authed ? (
           <div className="space-y-4 px-1 py-6">
@@ -253,19 +307,62 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               {BANDS.map((b) => (
                 <button
                   key={b.key}
-                  onClick={() => topup(b.key)}
-                  className="group glass-hint flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 p-3 pt-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 active:scale-95"
+                  onClick={() => {
+                    setPendingPack(b.key);
+                    blip([520], 0.08, 0.04);
+                  }}
+                  className={cn(
+                    "group glass-hint flex flex-col items-center gap-1.5 rounded-2xl border p-3 pt-4 transition-all duration-200 hover:-translate-y-0.5 active:scale-95",
+                    pendingPack === b.key ? "border-primary ring-2 ring-primary" : "border-white/10 hover:border-primary/40"
+                  )}
                 >
                   <TierGlyph tier={b.key} aria-hidden className="size-6 transition-transform duration-200 group-hover:scale-110" />
                   <span className="text-base font-black tabular-nums leading-none">{fmtInt(b.power)}</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">power</span>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">power · ${fmtInt(b.power / STORAGE_PER_POWER)}</span>
                 </button>
               ))}
             </div>
+            {pendingPack && (() => {
+              const pack = BANDS.find((b) => b.key === pendingPack);
+              if (!pack) return null;
+              return (
+                <div className="space-y-3 rounded-2xl border-2 border-primary/50 bg-primary/5 p-4">
+                  <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+                    <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
+                    confirm ur {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
+                  </p>
+                  <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
+                      one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, processed by polar (merchant of record)
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
+                      credits land on ur balance automatically the moment payment clears
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
+                      final purchase — non-refundable closed-loop site credit, no cash-out, disputes void remaining balance
+                    </li>
+                  </ul>
+                  <Button
+                    onClick={confirmPack}
+                    disabled={buying}
+                    className="h-12 w-full rounded-full bg-gradient-to-r from-primary to-hot text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
+                    size="lg"
+                  >
+                    {buying ? <Loader2 className="size-5 animate-spin" /> : "confirm — go to checkout →"}
+                  </Button>
+                  <Button variant="outline" size="sm" disabled={buying} className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => setPendingPack(null)}>
+                    pick a different size
+                  </Button>
+                </div>
+              );
+            })()}
             <p className="text-center text-[10px] leading-snug text-muted-foreground">
               top-ups are one-time, powered by polar checkout. credits land back here automatically.
             </p>
-            <Button variant="outline" size="sm" className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => setMode("spend")}>
+            <Button variant="outline" size="sm" className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => { setPendingPack(null); setMode("spend"); }}>
               back to pumping
             </Button>
           </div>
@@ -293,6 +390,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                 size="sm"
                 variant="outline"
                 onClick={() => {
+                  setPendingPack(null);
                   setMode("topup");
                   blip([520], 0.08, 0.04);
                 }}
