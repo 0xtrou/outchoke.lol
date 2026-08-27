@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, Zap } from "lucide-react";
+import { ChevronDown, FolderKanban, LogOut, Zap } from "lucide-react";
 import { XLogo } from "@/components/TwitterButton";
 import { useSession } from "@/components/SessionProvider";
 import { xAvatarSrc } from "@/lib/validate";
 import { fmtInt } from "@/lib/power";
+import { cn } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 
 /**
  * The authed account chip + its dropdown — lives once in THE nav
@@ -19,6 +21,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
   const [open, setOpen] = useState(false);
   const [balance, setBalance] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   // live balance: fetch on mount, refresh every time the menu opens so a
   // fresh pump/top-up elsewhere in the tab reflects within one click
@@ -29,7 +32,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
       .then((w) => {
         if (!dead && w && typeof w.power === "number") setBalance(w.power as number);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       dead = true;
     };
@@ -118,6 +121,20 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
           >
             <Zap className="size-4 shrink-0" aria-hidden />
             Console
+          </Link>
+          {/* session-private listings — sits directly under the console */}
+          <Link
+            href="/projects"
+            onClick={onAction}
+            className={cn(
+              "mb-2 flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wider transition-colors",
+              pathname.startsWith("/projects")
+                ? "bg-primary/15 text-primary"
+                : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+            )}
+          >
+            <FolderKanban className="size-3.5 shrink-0" aria-hidden />
+            my projects
           </Link>
           <a
             role="menuitem"
