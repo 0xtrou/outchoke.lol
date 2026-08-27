@@ -5,252 +5,189 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. POWER credits are final, non-refundable and hold no cash value. You are financially responsible for your own actions.",
+    "OUTCHOKE.LOL Terms of Service: accounts, POWER credits (purchase, spending, validity), billing through Polar, public receipt rules, prohibited conduct, enforcement and termination.",
   alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms" icon={ScrollText}>
-      <h2>1. What this is</h2>
+      <h2>1. Agreement</h2>
       <p>
-        OUTCHOKE.LOL (&quot;we&quot;, &quot;the house&quot;) is an internet experiment and
-        entertainment leaderboard that ranks websites by voluntary pumps. It is a
-        joke that accepts money — nothing more.
+        These Terms of Service (&quot;Terms&quot;) are a binding agreement between you and
+        the operator of OUTCHOKE.LOL (&quot;we&quot;, &quot;us&quot;, &quot;the house&quot;).
+        By creating an account, purchasing POWER, or otherwise using the site, you accept
+        these Terms in full. If you do not agree, do not use the site.
       </p>
       <p>
-        <strong>
-          OUTCHOKE.LOL is not a trading platform, exchange, brokerage, marketplace,
-          investment product, savings product, or gambling service.
-        </strong>{" "}
-        There is no asset of any kind here: nothing to buy, sell, trade, hold,
-        withdraw, or redeem. No market exists on this site and none can be created
-        from it. By using the site or sending a payment, you accept these terms in
-        full.
+        OUTCHOKE.LOL is an entertainment leaderboard: users purchase a prepaid site credit
+        called POWER and spend it to promote or deflate the ranking of listed projects.
+        Two other documents are part of this agreement and incorporated by reference: the{" "}
+        <a href="/privacy" className="text-primary underline">Privacy Policy</a> (what we
+        collect, store, and show) and the{" "}
+        <a href="/disclaimer" className="text-primary underline">Disclaimer</a> (risk,
+        no-advice, and liability language). Read all three — this page sets out the deal;
+        those set out its edges.
       </p>
 
-      <h2>2. Every payment buys POWER; every pump spends it</h2>
+      <h2>2. Eligibility and accounts</h2>
+      <ul>
+        <li>You must be at least 18 years old and legally permitted to use the site.</li>
+        <li>Every action requires signing in with X. One human, one account.</li>
+        <li>
+          Signing in grants us your public X profile (handle, account id, avatar) only. We
+          store no passwords and keep no X access tokens. You are responsible for activity
+          on your account and for the device you leave signed in on.
+        </li>
+        <li>Selling, sharing, or automating accounts is prohibited.</li>
+      </ul>
+
+      <h2>3. What the service does</h2>
+      <p>
+        The site ranks submitted projects by POWER spent on them (pumps raise the total)
+        and by choke pressure against them. Every pump, choke and listing produces a
+        permanent public record; every credit balance is private to its account. Charts,
+        tickers and index numbers visualize that activity and nothing more.
+      </p>
+
+      <h2>4. POWER — purchase and properties</h2>
       <ul>
         <li>
-          Payments on this site buy one thing: <strong>POWER</strong>, a prepaid
-          site credit for an entertainment experiment. POWER does one thing: when
-          you spend it on a pump, your chosen project&apos;s number on a public
-          novelty leaderboard goes up.
+          POWER is the single spendable unit of the site. You buy it in fixed sizes; the
+          price shown at checkout (processed by our merchant of record,{" "}
+          <strong>Polar (polar.sh)</strong>) is the entire charge. No subscriptions, no
+          recurring billing, no hidden fees.
         </li>
         <li>
-          <strong>POWER is a closed-loop credit.</strong> It has no cash value, cannot be
-          redeemed, sold, transferred, traded or withdrawn anywhere — it exists only on
-          OUTCHOKE.LOL and only for pumping. Top-up payments are pooled solely to operate
-          the experiment — hosting, payment processing, and keeping the joke alive.
+          New accounts may claim a one-time promotional grant (25 POWER). Grants are issued
+          at no charge, carry the same terms as purchased POWER, and never expire.
         </li>
         <li>
-          Free accounts may claim a small one-time welcome grant of POWER (25) at any time;
-          grants carry the same zero cash value as purchased power.
+          POWER <strong>never expires</strong>, but it is a closed-loop credit: no cash
+          value, not redeemable, not transferable between accounts, not sellable, and not
+          withdrawable. Its only function is to be spent on the board.
         </li>
         <li>
-          If you cannot afford to lose the entire amount with zero expectation of
-          getting anything back, do not top up. That is the honest summary of this
-          whole document.
+          Your balance and full transaction history are private account records visible
+          only in your console. Public records are described in §6.
+        </li>
+        <li>
+          Taxes on purchases, where applicable, are handled by Polar as merchant of record
+          per its own policies.
         </li>
       </ul>
 
-      <h2>3. The flow — exactly what you get</h2>
-      <p>
-        From top-up to pumped board entry, here is the entire transaction, step by step,
-        with nothing left out:
-      </p>
+      <h2>5. Spending POWER — pumps are final</h2>
       <ul>
         <li>
-          <strong>You sign in with X first.</strong> Every pump rides on a real identity —
-          this is what makes receipts verifiable and keeps the fights clean. Signing in
-          shares only your public X profile (handle, account id, avatar); we never see
-          passwords and we keep no access tokens.
+          A pump moves the chosen amount of POWER from your balance onto a project&apos;s
+          public total immediately. Spends cannot be paused, recalled, redirected, or
+          reversed once confirmed.
         </li>
         <li>
-          <strong>You top up POWER in fixed sizes.</strong> The price shown at checkout is
-          the full amount you pay, one time. There are no recurring charges, no
-          subscriptions, no hidden fees. Credit lands in your wallet instantly after the
-          payment provider confirms. Deposits, grants and balances are private
-          account records — public receipts cover pumps, chokes and listings only.
+          Large spends require typed confirmation. That confirmation exists so you cannot
+          claim surprise: it repeats that pumps are final.
         </li>
         <li>
-          <strong>Pumping spends power from that wallet.</strong> You choose any multiple
-          of 10 up to your balance and hit send — no redirect, no second charge. Each
-          pump debits exactly the power you chose from your balance and nothing else.
+          Each pump publishes a permanent receipt (project, power, size band, timestamp,
+          required lore-deck quote, star rating). Anonymous display is the default; your
+          @handle and avatar appear only if you enable &quot;show me&quot; for that action.
         </li>
         <li>
-          <strong>You pick a required quote and a star rating.</strong> The quote is
-          not typed by you: you pull a pre-written line from our fixed lore deck,
-          and the stars are your real user input. Both publish together on your
-          public receipt page — that receipt is what you are buying. The lore deck
-          is written and screened by us; ratings stay yours, so ratings aimed at
-          harassment or other unlawful use may get the receipt moderated and the
-          receipt moderated and the power involved reversed without refund.
-        </li>
-        <li>
-          <strong>You pay through Polar (polar.sh)</strong>, our merchant of record. Polar
-          processes your card and your payment details — we never see, store, or touch
-          your card information.
-        </li>
-        <li>
-          <strong>The moment you confirm a pump</strong>, your chosen project&apos;s
-          total on the leaderboard increases by the exact power you spent, displayed
-          publicly. Ranking is by total power pumped; a higher total means a higher rank.
-        </li>
-        <li>
-          <strong>You receive all of the following and nothing more:</strong>
-          <ul>
-            <li>the exact power you spent added to that project&apos;s public total and rank;</li>
-            <li>a one-time on-stream animation (icon effects) visible to live viewers;</li>
-            <li>your chosen quote and rating published on a permanent public receipt page;</li>
-            <li>
-              your identity on that receipt <strong>only if you opt in</strong>: by default
-              every pump shows as anonymous — flip the &quot;show me&quot; switch before
-              sending and your @handle and avatar ride the feed and the receipt instead;
-            </li>
-            <li>an instant confirmation with its receipt link once the pump lands.</li>
-          </ul>
-        </li>
-        <li>
-          <strong>You do NOT receive:</strong> ownership, equity, tokens, credits,
-          digital assets, securities, advertising rights of any contractual kind,
-          prizes, payouts, refunds, or any financial return whatsoever. A pump is a
-          final spend of a prepaid entertainment credit that moves a number on a
-          novelty leaderboard. That is the whole product.
+          You receive exactly what §3–5 describe: the ranking effect, one live animation,
+          and the receipt. Nothing else — no equity, tokens, prizes, payouts, ownership,
+          advertising rights, or financial return of any kind.
         </li>
       </ul>
 
-      <h2>4. The charts are toys</h2>
-      <p>
-        All charts, candles, tickers, and price-looking graphics on this site are{" "}
-        <strong>
-          decorative entertainment generated from pump history
-        </strong>
-        . They are not market data. They show no bid, ask, spread, order book, or
-        liquidity. There is no price discovery because there is no price. Nothing
-        displayed can be bought, sold, shorted, or traded anywhere, by anyone, ever.
-        Any resemblance to a financial chart is the joke working as intended.
-      </p>
-
-      <h2>5. No refunds — power included</h2>
-      <p>
-        All payments are final and non-refundable. POWER is a prepaid credit:
-        purchases cannot be reversed, undone, or transferred — including in cases of
-        typo, regret, rage, or &quot;I thought this was an investment&quot;. Spent power
-        moves the board instantly and cannot be recalled, so disputed packs whose power
-        has been spent cannot be unwound. Claiming a dispute or chargeback voids the
-        remaining power balance on the account used. Power never expires though — an
-        unspent balance is yours forever, in the arena only. If a payment was charged but
-        the credit never landed due to a technical failure on our side, contact us and we
-        will grant the credit or, at our sole discretion, arrange a correction with Polar.
-        This is the only exception.
-      </p>
-      <p>
-        Nothing in these terms limits rights that cannot be waived under mandatory law
-        — statutory consumer rights, card-network dispute rights (chargebacks), or
-        claims for fraud, duplicate charges, or non-delivery always survive.
-        Disputes or chargeback questions: dm <strong>@_trou3</strong> on x.
-      </p>
-
-      <h2>6. You are financially responsible for your actions</h2>
-      <p>
-        This is an internet experiment: <strong>no financial decision is ever
-        encouraged, recommended, or solicited here</strong> — including the decision to
-        pump. By making a payment you expressly consent to the following: you are acting of
-        your own free will, on your own judgment, with your own money; you understand
-        power is a closed-loop credit with zero expectation of return; and you accept{" "}
-        <strong>
-          full and sole financial responsibility for your decision to spend
-        </strong>
-        . To the fullest extent permitted by applicable law, we accept no liability for
-        any damages or losses of any kind — direct, indirect, incidental,
-        consequential, financial, emotional, or inherited — arising from money you
-        choose to spend here. Spend responsibly, and only what you are fully willing
-        to part with. Where applicable law grants you non-waivable consumer
-        protections, those protections remain yours — these terms never pretend
-        otherwise.
-      </p>
-
-      <h2>7. Consent gate &amp; declining</h2>
-      <p>
-        Your first visit shows a consent dialog linking these terms, the privacy
-        policy, and the disclaimer.
-      </p>
+      <h2>6. No refunds; disputes void balances</h2>
       <ul>
         <li>
-          <strong>If you accept</strong>, you declare and confirm that you are at
-          least 18 years old, that you are legally eligible to use this platform
-          under the laws that apply to you, and that you accept every part of these
-          terms, the privacy policy, and the disclaimer. You get the full arena:
-          feed, charts, pumps, chokes, and every money feature.
+          All POWER purchases are final and non-refundable, including in cases of mistake,
+          regret, boredom, or changed opinion about a project. Because spends settle
+          instantly to a public total, partially spent balances cannot be unwound after a
+          payment complaint.
         </li>
         <li>
-          <strong>If you decline</strong>, the app switches to read-only mode: you keep
-          full browse access to the leaderboard and every public page, but all paying,
-          choking, submitting, and X sign-in stay disabled on that device.
+          <strong>Filing a payment dispute or chargeback voids the remaining POWER balance
+          on the account used</strong> and may result in permanent suspension.
+        </li>
+        <li>
+          If a payment succeeded but credit failed to land due to a technical fault on our
+          side, contact us and we will grant the credit (or arrange a correction with
+          Polar). This is the sole exception to finality.
+        </li>
+        <li>
+          Card-network dispute rights and non-waivable statutory consumer rights survive
+          everything above to the extent law allows nothing else.
         </li>
       </ul>
 
-      <h2>8. Conduct</h2>
+      <h2>7. Conduct</h2>
       <ul>
-        <li>You must be at least 18 years old to make a payment.</li>
+        <li>No fraud, stolen cards, or payments you are not authorized to make.</li>
+        <li>No bots, automation, captcha-solving services, or multi-accounting.</li>
         <li>
-          Pumps, chokes, and submissions all require you to be signed in with your X
-          account — no anonymous actions at the gate. Display anonymity stays yours:
-          every action defaults to anon unless you flip it public. One identity, clean fights.
+          No coordinated rating or display abuse, harassment through public records,
+          impersonation, illegal content, or attacks on the site&apos;s infrastructure.
         </li>
-        <li>No illegal content, impersonation, or abuse of the submission system.</li>
+        <li>Submissions must concern domains you may lawfully point at; no spam listings.</li>
         <li>
-          We may remove projects or void remaining power balances (without refund) that violate these
-          terms, and rate-limit or ban abusive traffic.
+          We enforce at our discretion: refusing/moderating receipts, removing listings,
+          voiding POWER connected to abuse (without refund), rate-limiting, or suspending
+          accounts.
         </li>
       </ul>
 
-      <h2>9. Report content &amp; takedowns</h2>
-      <p>
-        Receipt quotes are pulled from our fixed lore deck — the lines are written
-        and pre-screened by us, so no receipt text is user-authored speech. What
-        remains yours on a receipt is the star rating and the display choice, and we
-        still act fast on any abuse of it: coordinated rating attacks, harassment
-        through public display, impersonation, illegal material. DM
-        <strong> @_trou3</strong> on x with the receipt URL; unlawful content comes down and
-        repeat abusers lose sign-in privileges. Site owners can request removal of
-        listings or chokes targeting their domain through the same channel.
-      </p>
+      <h2>8. Content and intellectual property</h2>
+      <ul>
+        <li>
+          The site&apos;s software, brand, and design are ours. Receipt quotes come from
+          our pre-written lore deck; star ratings and display choices remain yours.
+        </li>
+        <li>
+          Listings are third-party submissions describing third-party sites; see the{" "}
+          <a href="/privacy" className="text-primary underline">Privacy Policy</a>{" "}
+          declaration on submission accuracy. Listing owners can request corrections or
+          removal via the contact channel below.
+        </li>
+        <li>
+          Public receipts may be embedded or linked anywhere; that is their design. Private
+          wallet data must never be published — it was never public, so there is nothing
+          to license.
+        </li>
+      </ul>
 
-      <h2>10. Submissions and embeds — public info, zero accuracy liability</h2>
-      <p>
-        Submitting a project requires signing in with X and grants us permission to display
-        its name, domain, and public stats on the leaderboard. To build a listing we may read{" "}
-        <strong>publicly available information only</strong> from the submitted
-        domain (page title, meta description, favicon). We never access private,
-        authenticated, or paywalled content.
-      </p>
-      <p>
-        <strong>
-          Binding declaration: all project information on this site originates
-          from voluntary third-party submissions. We act as a passive host of
-          that data. We do not verify, warrant, or continuously monitor the
-          accuracy, truthfulness, completeness, legality, or ownership of any
-          submission, and we accept no liability whatsoever for any error in,
-          misrepresentation in, or consequence of relying on user-submitted
-          content.
-        </strong>{" "}
-        Anyone relying on a listing does so at their own risk. Claims of
-        inaccurate or infringing submissions may be sent to us; removal is at our
-        sole discretion and not guaranteed.
-      </p>
-      <p>
-        Embed badges and links are provided as-is; we give no performance guarantee
-        of any kind.
-      </p>
+      <h2>9. Suspension and termination</h2>
+      <ul>
+        <li>You may stop using the site or sign out at any time.</li>
+        <li>
+          We may suspend or terminate access for conduct under §7, legal compliance, or
+          operational security. Fraud- or dispute-linked terminations void remaining
+          balances; other terminations leave balances intact but non-refundable.
+        </li>
+        <li>
+          We may also modify sizes, mechanics, features, or shut the service down. On
+          shutdown, unspent POWER loses its only function along with the arena — that risk
+          is inherent to a closed-loop credit and non-refundable.
+        </li>
+      </ul>
 
-      <h2>11. Availability &amp; changes</h2>
+      <h2>10. Disclaimers, liability, governing law</h2>
       <p>
-        The service is provided &quot;as is&quot; and &quot;as available&quot;, with no
-        warranty of uptime, persistence, or data retention. We may change these terms,
-        sizes, mechanics, or shut the whole thing down at any time. Continued use after
-        changes means acceptance.
+        The service is provided &quot;as is&quot; without warranty of uptime, persistence,
+        accuracy, or fitness for any purpose. To the maximum extent permitted by law, our
+        aggregate liability to you is limited to the amount you paid us in the thirty (30)
+        days before the event giving rise to the claim — which, given §6, is usually zero
+        by then. Nothing here excludes liability that cannot be excluded under mandatory
+        law. The separate{" "}
+        <a href="/disclaimer" className="text-primary underline">Disclaimer</a> expands on
+        all of this and forms part of these Terms.
+      </p>
+      <p>
+        These Terms are governed by the laws applicable at the operator&apos;s principal
+        place of operation, without prejudice to non-waivable consumer protections where
+        you live. Questions, reports, takedowns: dm <strong>@_trou3 on x</strong>.
       </p>
     </LegalPage>
   );

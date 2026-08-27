@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { toast } from "sonner";
 import {
-  BarChart3, BookOpen, CalendarDays, CircleHelp, Eye, Flame, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy,
+  BarChart3, BookOpen, CalendarDays, CircleHelp, Eye, Flame, Gift, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy, Zap,
 } from "lucide-react";
 import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -28,6 +30,71 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
   // root layout re-verifies the cookie per request) — no post-mount fetch.
   const { user } = useSession();
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
+
+  // server is truth for claimed — localStorage is only a re-check cache
+  const [welcomeClaimed, setWelcomeClaimed] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      setWelcomeClaimed(false);
+      return;
+    }
+    try {
+      if (window.localStorage.getItem("outchoke-welcome-claimed") === "1") {
+        setWelcomeClaimed(true);
+        return;
+      }
+    } catch {
+      /* private mode — fall through to the balance check */
+    }
+    let dead = false;
+    fetch("/api/power/balance", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((w) => {
+        if (!dead && w?.claimed) setWelcomeClaimed(true);
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [user]);
+
+  const claimWelcomePower = async () => {
+    if (!user) {
+      window.location.href = "/api/auth/login";
+      onAction?.();
+      return;
+    }
+    if (claiming) return;
+    setClaiming(true);
+    try {
+      const res = await fetch("/api/power/claim", { method: "POST" });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; alreadyClaimed?: boolean; granted?: number; error?: string }
+        | null;
+      if (res.status === 401) {
+        window.location.href = "/api/auth/login";
+        onAction?.();
+        return;
+      }
+      if (data?.ok || data?.alreadyClaimed) {
+        try {
+          window.localStorage.setItem("outchoke-welcome-claimed", "1");
+        } catch {
+          /* storage unavailable — state still updates for this tab */
+        }
+        setWelcomeClaimed(true);
+        toast.success(data.ok ? "+25 PWR poured into ur wallet" : "welcome pack already claimed");
+      } else {
+        toast.error(data?.error ?? "claim failed. try again.");
+      }
+    } catch {
+      toast.error("network choked. try again");
+    } finally {
+      setClaiming(false);
+    }
+  };
 
   const links = [
     { href: "/", label: "for you", Icon: Flame },
@@ -162,6 +229,31 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
           >
             <Plus className="size-4" aria-hidden />
             submit your site
+          </button>
+        )}
+
+        {!declined && !welcomeClaimed && (
+          <button
+            onClick={claimWelcomePower}
+            disabled={claiming}
+            aria-label="claim 25 power free — once per account"
+            className="group mt-2 flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-dashed border-primary/50 bg-primary/[0.07] px-3 py-2.5 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60"
+          >
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
+              <Gift
+                className="size-4 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110"
+                aria-hidden
+              />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[11px] font-black uppercase tracking-wider text-primary">
+                {claiming ? "pouring ur pack…" : "claim 25 power free"}
+              </span>
+              <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+                welcome pack · once per account
+              </span>
+            </span>
+            <Zap className="size-3.5 shrink-0 animate-pulse text-primary/70" aria-hidden />
           </button>
         )}
 
