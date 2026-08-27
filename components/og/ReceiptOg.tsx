@@ -240,7 +240,7 @@ export function ReceiptOg({
     ...(isPump
       ? [
           { k: "pumped", v: usd },
-          { k: "tier", v: tierLabel || "—" },
+          { k: "perk", v: tierLabel || "—" },
         ]
       : [{ k: "target", v: projectId, width: 300 }]),
     { k: "when (utc)", v: when, width: 340 },

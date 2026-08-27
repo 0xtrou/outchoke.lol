@@ -182,7 +182,7 @@ export function DonorOg({ name, sub, rank, totalUsd, votes, projectsBacked, last
         <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>
           <StatTile icon={ICONS.pumps} value={votes.toLocaleString("en-US")} label="PUMPS" />
           <StatTile icon={ICONS.products} value={projectsBacked.toLocaleString("en-US")} label="PRODUCTS" />
-          <StatTile icon={ICONS.tier} value={(lastTier || "—").toUpperCase()} label="LAST TIER" />
+          <StatTile icon={ICONS.tier} value={(lastTier || "—").toUpperCase()} label="TOP PERK" />
         </div>
 
         <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 14 }}>
