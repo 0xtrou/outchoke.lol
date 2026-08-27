@@ -14,6 +14,14 @@
 
 export const ANON_ALIAS_RE = /^anon#[0-9a-f]{6}$/;
 
+/** Pumper-profile URL for a stable anon# tag, else null (dkey profiles are
+ *  linked by their own callers). '#'/-safe via percent-encoding. */
+export function anonProfileHref(label: string | undefined | null): string | null {
+  return ANON_ALIAS_RE.test(String(label ?? "").trim())
+    ? `/u/${encodeURIComponent(label!.trim())}`
+    : null;
+}
+
 /** True for legacy display junk that must never render:
  *  masked emails ("g***@gmail.com"), "anon (…)" blobs, bare hex keys. */
 export function isMaskedLegacy(raw: string | undefined | null): boolean {

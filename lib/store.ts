@@ -321,6 +321,7 @@ export const store = {
       amountCents: number;
       who: string; // ready-to-render label — show-gated, never an email mask
       dkey: string;
+      uid: string; // anon# tag, present only on anonymous rows
       twHandle: string;
       avatar: string;
       twAvatar: string;
@@ -438,7 +439,7 @@ export const store = {
       rows: {
         rid?: number;
         kind: "vote" | "choke" | "submit"; ts: number; who: string;
-        dkey: string; tier: string; amountCents: number;
+        dkey: string; uid?: string; tier: string; amountCents: number;
         msg?: string; rating?: number;
       }[];
     }>("project_history", { p_project: project, p_page: page, p_per: per });

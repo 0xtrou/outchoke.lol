@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Banknote, ChevronLeft, ChevronRight, Hand, Sparkles, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimeStamp, receiptHref } from "@/lib/time";
+import { anonProfileHref } from "@/lib/anon";
 
 export interface ReceiptRow {
   rid?: number;
@@ -13,6 +14,7 @@ export interface ReceiptRow {
   /** resolved identity label — only surfaces carry it when the projection sends it */
   who?: string;
   dkey?: string;
+  uid?: string;
   tier: string;
   amountCents: number;
   msg?: string;
@@ -162,8 +164,8 @@ export function ReceiptHistoryTable({
         <table className="w-full table-fixed text-left text-sm">
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
-              <th className={cn("px-3 py-2", mode === "donor" && "w-[26%]")}>event</th>
-              <th className="hidden w-[45%] px-3 py-2 sm:table-cell">said</th>
+              <th className={cn("px-3 py-2", mode === "donor" ? "w-[26%]" : "w-[24%]")}>event</th>
+              <th className="hidden w-[28%] px-3 py-2 sm:table-cell">said</th>
               <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">rated</th>
               <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">perk</th>
               <th className="w-20 px-3 py-2 text-right">amount</th>
@@ -185,15 +187,26 @@ export function ReceiptHistoryTable({
                     {mode === "project" ? (
                       <>
                         <KindIcon kind={r.kind} />{" "}
-                        {r.kind === "vote" && r.dkey ? (
+                        {r.dkey ? (
                           <Link href={`/u/${r.dkey}`} className="font-bold text-primary hover:underline">
+                            {r.who || "anon"}
+                          </Link>
+                        ) : anonProfileHref(r.uid ?? r.who) ? (
+                          <Link
+                            href={anonProfileHref(r.uid ?? r.who)!}
+                            title="anon profile"
+                            className={cn(
+                              "inline-flex items-center gap-1 font-bold underline-offset-2 hover:text-primary hover:underline",
+                              r.kind === "choke" ? "text-hot" : "text-primary"
+                            )}
+                          >
                             {r.who || "anon"}
                           </Link>
                         ) : (
                           <span
                             className={cn(
                               "inline-flex items-center gap-1 font-bold",
-                              r.kind === "choke" ? "text-hot" : r.kind === "submit" ? "text-primary" : "text-primary"
+                              r.kind === "choke" ? "text-hot" : "text-primary"
                             )}
                           >
                             {r.who || "anon"}

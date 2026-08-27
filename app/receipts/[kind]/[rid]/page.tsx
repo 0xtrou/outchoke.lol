@@ -10,6 +10,7 @@ import { Banknote, Hand, Handshake, Sparkles, Star, Trophy } from "lucide-react"
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
 import { xAvatarSrc } from "@/lib/validate";
+import { anonProfileHref } from "@/lib/anon";
 
 export const revalidate = 300;
 
@@ -90,6 +91,8 @@ export default async function ReceiptPage({ params }: { params: Params }) {
   // opted in, else the stable anon# tag / legacy nickname, else "anon"
   const who = r.twHandle ? `@${r.twHandle}` : r.who || "anon";
   const isPublicHandle = Boolean(r.twHandle);
+  // anonymous actors keep their pseudonymous anchor — the tag IS the profile
+  const anonHref = r.uid ? anonProfileHref(r.uid) : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -167,6 +170,10 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                     >
                       @{r.twHandle}
                     </a>
+                  ) : anonHref ? (
+                    <Link href={anonHref} title="anon profile" className="underline-offset-4 hover:text-primary hover:underline">
+                      {who}
+                    </Link>
                   ) : (
                     who
                   )}{" "}
@@ -253,14 +260,14 @@ export default async function ReceiptPage({ params }: { params: Params }) {
               >
                 <Handshake aria-hidden className="inline size-3.5 align-[-2px]" /> pumper ranks
               </Link>
-              {r.dkey ? (
+              {(r.dkey || anonHref) && (
                 <Link
-                  href={`/u/${r.dkey}`}
+                  href={r.dkey ? `/u/${r.dkey}` : anonHref!}
                   className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
                 >
                   <Banknote aria-hidden className="inline size-3.5 align-[-2px]" /> pumper page
                 </Link>
-              ) : null}
+              )}
             </div>
           </section>
 

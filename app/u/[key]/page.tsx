@@ -25,8 +25,16 @@ export async function generateMetadata({
 }
 
 export default async function DonorPage({ params }: { params: Promise<{ key: string }> }) {
-  const { key } = await params;
-  if (!/^[a-f0-9]{8,64}$/i.test(key)) notFound();
+  const { key: rawKey } = await params;
+  // anon# tags arrive percent-encoded (%23) in the path segment
+  const key = (() => {
+    try {
+      return decodeURIComponent(rawKey);
+    } catch {
+      return rawKey;
+    }
+  })();
+  if (!/^[a-f0-9]{8,64}$/i.test(key) && !/^anon#[0-9a-f]{6}$/.test(key)) notFound();
 
   const page = await store.donorPage(key).catch(() => null);
   if (!page?.donor) notFound();
