@@ -453,6 +453,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               id="pump-custom-power"
               value={custom}
               onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, ""))}
+              onFocus={() => setPower(0)}
               placeholder={`${MIN_SPEND_POWER} – ${fmtInt(MAX_SPEND_POWER)}`}
               inputMode="numeric"
               autoComplete="off"
