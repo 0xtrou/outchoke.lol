@@ -6,7 +6,6 @@ import { headers } from "next/headers";
 import { DetailsChart } from "@/components/DetailsChart";
 import { DetailsActions } from "@/components/DetailsActions";
 import { LegalNote } from "@/components/LegalNote";
-import { ProjectRecap } from "@/components/ProjectRecap";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
@@ -165,10 +164,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       </section>
 
-      {/* chart (3/5) + live history/top-pumpers (2/5), one shared fixed panel
-          height so both columns match exactly; stacked on mobile, chart first */}
-      <section className="mx-auto mt-8 grid w-full max-w-5xl items-stretch gap-5 px-4 sm:px-6 lg:grid-cols-5">
-        <div className="chart-details-panel-h min-w-0 lg:col-span-3">
+      {/* chart — own standalone full-width breakout panel (sized wrapper,
+          island fills it via `fill`; the wrapper carries the height utility
+          because h-full on the chart root would out-rank it in CSS order) */}
+      <section className="mt-8 w-full">
+        <div className="chart-details-panel-h left-1/2 w-[min(96vw,1180px)] min-w-0 -translate-x-1/2">
           <DetailsChart
             fill
             projectId={p.id}
@@ -176,13 +176,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             ppc={(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}
           />
         </div>
-        <div className="chart-details-panel-h min-h-0 lg:col-span-2">
-          <ProjectDonors projectId={p.id} />
-        </div>
       </section>
 
-      <section className="mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6">
-        <ProjectRecap projectId={p.id} />
+      {/* tabbed live history + top pumpers — full-width section under the chart */}
+      <section className="chart-details-panel-h mx-auto mt-8 flex w-full max-w-5xl flex-col px-4 sm:px-6">
+        <ProjectDonors projectId={p.id} />
       </section>
 
       <section className="mx-auto mt-8 w-full max-w-3xl px-4 text-center sm:px-6">

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Banknote, ChevronLeft, ChevronRight, Hand, Sparkles } from "lucide-react";
+import { Banknote, ChevronLeft, ChevronRight, Hand, Sparkles, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimeStamp, receiptHref } from "@/lib/time";
 import { RankBadge } from "@/components/RankBadge";
@@ -42,6 +42,39 @@ function WhenCell({ kind, ts, rid }: { kind: "vote" | "choke" | "submit"; ts: nu
   );
 }
 
+/** Read-only star row off a receipt's rating; unrated renders as a dash. */
+function Stars({ value }: { value?: number }) {
+  const n = Math.min(Math.max(value ?? 0, 0), 5);
+  if (n < 1) return <span className="text-muted-foreground/40">—</span>;
+  return (
+    <span className="inline-flex items-center gap-0.5" title={`${n}/5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star
+          key={i}
+          aria-hidden
+          className={cn("size-3", i <= n ? "fill-primary text-primary" : "text-muted-foreground/30")}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** Receipt-content cell: truncated action message, whole cell deep-links to
+ *  the receipt page when an rid exists. Empty messages stay quiet. */
+function MsgCell({ kind, msg, rid }: { kind: "vote" | "choke" | "submit"; msg?: string; rid?: number }) {
+  if (!msg) return <span className="text-muted-foreground/40">—</span>;
+  const body = <span className="line-clamp-1 italic">“{msg}”</span>;
+  const href = receiptHref(kind, rid);
+  if (!href) {
+    return <span className="text-muted-foreground" title={msg}>{body}</span>;
+  }
+  return (
+    <Link href={href} className="text-muted-foreground underline-offset-2 hover:text-foreground hover:underline" title={msg}>
+      {body}
+    </Link>
+  );
+}
+
 function Pager({
   page,
   pages,
@@ -75,10 +108,39 @@ function Pager({
   );
 }
 
-/** Live activity feed — every pump and choke as individual rows, newest
- *  first. Identity is the per-receipt, show-gated `who` label (@handle,
- *  anon# tag or legacy nickname) straight off the projection; chokes link
- *  nowhere, pumps deep-link their pumper page when a key exists. */
+function WhoLabel({ row }: { row: HistoryRow }) {
+  const icon =
+    row.kind === "choke" ? (
+      <Hand aria-hidden className="size-3.5 text-hot" />
+    ) : row.kind === "submit" ? (
+      <Sparkles aria-hidden className="size-3.5 text-primary" />
+    ) : (
+      <Banknote aria-hidden className="size-3.5 text-primary" />
+    );
+  const verb =
+    row.kind === "choke" ? "choked it" : row.kind === "submit" ? "listed it" : "pumped";
+  const tone = row.kind === "choke" ? "text-hot" : "text-primary";
+  return (
+    <>
+      <span className={cn("inline-flex items-center gap-1 font-bold", tone)}>
+        {icon}
+        {row.kind === "vote" && row.dkey ? (
+          <Link href={`/u/${row.dkey}`} className="hover:underline">
+            {row.who || "anon"}
+          </Link>
+        ) : (
+          row.who || "anon"
+        )}
+      </span>{" "}
+      <span className="text-muted-foreground">{verb}</span>
+    </>
+  );
+}
+
+/** Live activity feed — every pump/choke/listing receipt as its own row,
+ *  newest first, including what was said and how it was rated. The message
+ *  column is the wide one and always links through to the receipt page when
+ *  one exists. Identity stays show-gated server-side (`who` comes resolved). */
 function HistoryTable({ projectId }: { projectId: string }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ total: number; pages: number; rows: HistoryRow[] }>({
@@ -112,71 +174,58 @@ function HistoryTable({ projectId }: { projectId: string }) {
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
               <th className="px-3 py-2">event</th>
-              <th className="hidden w-14 px-3 py-2 text-center sm:table-cell">perk</th>
-              <th className="w-24 px-3 py-2 text-right">amount</th>
+              <th className="hidden w-[45%] px-3 py-2 sm:table-cell">said</th>
+              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">rated</th>
+              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">perk</th>
+              <th className="w-20 px-3 py-2 text-right">amount</th>
               <th className="w-28 px-3 py-2 text-right">when</th>
             </tr>
           </thead>
           <tbody>
             {data.rows.map((r, i) => {
-              const when = <WhenCell kind={r.kind} ts={r.ts} rid={r.rid} />;
-              return r.kind === "submit" ? (
-                <tr key={`s-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
-                  <td className="truncate px-3 py-2.5 font-bold">
-                    <span className="inline-flex items-center gap-1 text-primary">
-                      <Sparkles aria-hidden className="size-3.5" />
-                      {r.who || "anon"}
-                    </span>{" "}
-                    <span className="text-muted-foreground">listed it</span>
+              const key = `r-${r.rid ?? `${r.ts}-${i}`}`;
+              const perks =
+                r.kind === "vote" ? (
+                  <td className="hidden px-3 py-2.5 text-center uppercase sm:table-cell">{r.tier}</td>
+                ) : (
+                  <td className="hidden px-3 py-2.5 text-center text-muted-foreground sm:table-cell">—</td>
+                );
+              return (
+                <tr key={key} className="border-t border-border/40">
+                  <td className="max-w-0 truncate px-3 py-2.5 font-bold">
+                    <WhoLabel row={r} />
+                    {/* xs: quote rides under the identity; ≥sm it gets its own wide column */}
+                    <span className="block truncate text-xs font-normal sm:hidden">
+                      <MsgCell kind={r.kind} msg={r.msg} rid={r.rid} />
+                    </span>
                   </td>
-                  <td className="hidden px-3 py-2 text-center text-muted-foreground sm:table-cell">—</td>
-                  <td className="px-3 py-2.5 text-right text-[10px] uppercase tracking-wide text-muted-foreground">listing</td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
-                    {when}
+                  <td className="hidden px-3 py-2.5 sm:table-cell">
+                    <MsgCell kind={r.kind} msg={r.msg} rid={r.rid} />
                   </td>
-                </tr>
-              ) : r.kind === "choke" ? (
-                <tr key={`c-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
-                  <td className="truncate px-3 py-2.5 font-bold">
-                    <span className="inline-flex items-center gap-1 text-hot">
-                      <Hand aria-hidden className="size-3.5" />
-                      {r.who || "anon"}
-                    </span>{" "}
-                    <span className="text-muted-foreground">choked it</span>
+                  <td className="hidden px-3 py-2.5 sm:table-cell">
+                    <Stars value={r.rating} />
                   </td>
-                  <td className="hidden px-3 py-2 text-center text-muted-foreground sm:table-cell">—</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">—</td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
-                    {when}
-                  </td>
-                </tr>
-              ) : (
-                <tr key={`v-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
-                  <td className="truncate px-3 py-2.5 font-bold">
-                    <Banknote aria-hidden className="inline size-3.5 text-primary" />{" "}
-                    {r.dkey ? (
-                      <Link href={`/u/${r.dkey}`} className="hover:text-primary">
-                        {r.who}
-                      </Link>
+                  {perks}
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                    {r.kind === "vote" ? (
+                      <span className="font-black tabular-nums text-primary">
+                        ${(r.amountCents / 100).toLocaleString("en-US")}
+                      </span>
+                    ) : r.kind === "submit" ? (
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">listing</span>
                     ) : (
-                      r.who
+                      <span className="tabular-nums text-muted-foreground">—</span>
                     )}
-                    {" "}
-                    <span className="text-muted-foreground">pumped</span>
-                  </td>
-                  <td className="hidden px-3 py-2 text-center uppercase sm:table-cell">{r.tier}</td>
-                  <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
-                    ${(r.amountCents / 100).toLocaleString("en-US")}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
-                    {when}
+                    <WhenCell kind={r.kind} ts={r.ts} rid={r.rid} />
                   </td>
                 </tr>
               );
             })}
             {!data.rows.length && (
               <tr>
-                <td colSpan={4} className="px-3 py-6 text-center text-muted-foreground">
+                <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
                   no moves yet — be the first
                 </td>
               </tr>
@@ -190,7 +239,8 @@ function HistoryTable({ projectId }: { projectId: string }) {
 }
 
 /** All-time per-pump leaderboard. One resolved identity label per pumper
- *  (latest opted-in name, else their stable anon# tag). */
+ *  (latest opted-in name, else their stable anon# tag), plus volume, receipt
+ *  count, perk tier and recency now that the table owns full page width. */
 function TopPumpersTable({ projectId }: { projectId: string }) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ total: number; pages: number; rows: DonorRow[] }>({
@@ -224,10 +274,12 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
               <th className="w-12 px-3 py-2">#</th>
-              <th className="px-3 py-2">pumper</th>
+              <th className="min-w-[140px] px-3 py-2">pumper</th>
+              <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">receipts</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">pumps</th>
-              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">top perk</th>
-              <th className="w-28 px-3 py-2 text-right">pumped</th>
+              <th className="hidden w-24 px-3 py-2 text-center md:table-cell">top perk</th>
+              <th className="hidden w-28 px-3 py-2 text-right lg:table-cell">last active</th>
+              <th className="w-24 px-3 py-2 text-right">pumped</th>
             </tr>
           </thead>
           <tbody>
@@ -236,16 +288,20 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
                 <td className="px-3 py-2.5">
                   <RankBadge rank={r.rank} />
                 </td>
-                <td className="truncate px-3 py-2.5 font-bold">
-                  <Link href={`/u/${r.dkey}`} className="hover:text-primary">
+                <td className="px-3 py-2.5 font-bold">
+                  <Link href={`/u/${r.dkey}`} className="block truncate hover:text-primary hover:underline">
                     {r.who}
+                    <span className="ml-1.5 text-[10px] font-normal text-muted-foreground sm:hidden">
+                      ×{r.donations}
+                    </span>
                   </Link>
-                  <span className="ml-1.5 text-[10px] text-muted-foreground">
-                    ×{r.donations}
-                  </span>
                 </td>
+                <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{r.donations}</td>
                 <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{r.votes}</td>
-                <td className="hidden px-3 py-2 text-center uppercase sm:table-cell">{r.tier}</td>
+                <td className="hidden px-3 py-2.5 text-center uppercase md:table-cell">{r.tier}</td>
+                <td className="hidden whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground lg:table-cell">
+                  <TimeStamp ts={r.lastTs} kind="both" />
+                </td>
                 <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
                   ${(r.totalCents / 100).toLocaleString("en-US")}
                 </td>
@@ -253,7 +309,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
             ))}
             {!data.rows.length && (
               <tr>
-                <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
+                <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
                   no pumpers yet — the board is waiting
                 </td>
               </tr>
