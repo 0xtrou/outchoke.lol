@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export interface SessionUser {
   handle: string;
@@ -13,6 +13,12 @@ export interface SessionUser {
   signupGrantClaimed?: boolean;
 }
 
+export interface WalletState {
+  /** display PWR (already ÷10 of ledger stored) */
+  power: number;
+  claimed: boolean;
+}
+
 interface SessionCtxValue {
   user: SessionUser | null;
   /** Re-check /api/auth/me and adopt the result. Returns the identity it
@@ -20,11 +26,25 @@ interface SessionCtxValue {
    *  state without waiting for the next render — covers logins that
    *  happened in another tab between renders. */
   refresh: () => Promise<SessionUser | null>;
+  /** Session wallet mirror for chrome display. Null = unknown/signed out.
+   *  Wallet ops are ledger-private (no SSE), so this updates only when a
+   *  surface that MADE a change patches it, or refreshWallet() re-reads. */
+  wallet: WalletState | null;
+  /** Re-read /api/power/balance — the ledger is truth. */
+  refreshWallet: () => Promise<WalletState | null>;
+  /** Optimistic local write after a confirmed action (claim pour, pump
+   *  spend, topup confirm). Accepts a value or an updater. */
+  patchWallet: (
+    value: WalletState | null | ((prev: WalletState | null) => WalletState | null)
+  ) => void;
 }
 
 const SessionCtx = createContext<SessionCtxValue>({
   user: null,
   refresh: async () => null,
+  wallet: null,
+  refreshWallet: async () => null,
+  patchWallet: () => {},
 });
 
 /**
@@ -41,6 +61,7 @@ export function SessionProvider({
   children: React.ReactNode;
 }) {
   const [current, setCurrent] = useState<SessionUser | null>(user);
+  const [wallet, setWallet] = useState<WalletState | null>(null);
   const refresh = useCallback(async (): Promise<SessionUser | null> => {
     try {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
@@ -52,7 +73,32 @@ export function SessionProvider({
       return null; // offline — keep last known identity
     }
   }, []);
-  return <SessionCtx.Provider value={{ user: current, refresh }}>{children}</SessionCtx.Provider>;
+  const refreshWallet = useCallback(async (): Promise<WalletState | null> => {
+    try {
+      const res = await fetch("/api/power/balance", { cache: "no-store" });
+      if (!res.ok) return null;
+      const w = (await res.json()) as { power?: number; claimed?: boolean };
+      if (typeof w.power !== "number") return null;
+      const next = { power: w.power, claimed: Boolean(w.claimed) };
+      setWallet(next);
+      return next;
+    } catch {
+      return null; // offline — keep last known balance
+    }
+  }, []);
+  const patchWallet = useCallback(
+    (value: WalletState | null | ((prev: WalletState | null) => WalletState | null)) => {
+      setWallet(value);
+    },
+    []
+  );
+  // Signed-in chrome (sidebar balance chip) needs a balance without waiting
+  // for the gift sheet to open. Signed out → nothing to mirror.
+  useEffect(() => {
+    if (current) void refreshWallet();
+    else setWallet(null);
+  }, [current, refreshWallet]);
+  return <SessionCtx.Provider value={{ user: current, refresh, wallet, refreshWallet, patchWallet }}>{children}</SessionCtx.Provider>;
 }
 
 export function useSession(): SessionCtxValue {

@@ -13,7 +13,8 @@ import { XLogo } from "@/components/TwitterButton";
 import { AccountMenu } from "@/components/AccountMenu";
 import { ClaimSheet } from "@/components/ClaimSheet";
 import { useSession } from "@/components/SessionProvider";
-import { SIGNUP_CLAIM_POWER } from "@/lib/power";
+import { CountUp } from "@/components/CountUp";
+import { SIGNUP_CLAIM_POWER, fmtInt } from "@/lib/power";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
@@ -29,7 +30,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
   const declined = useTermsDeclined();
   // Identity is seeded server-side and re-seeds on every navigation (the
   // root layout re-verifies the cookie per request) — no post-mount fetch.
-  const { user } = useSession();
+  const { user, wallet } = useSession();
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
 
   // Claim offer visibility rides the SERVER-derived profile flag
@@ -101,6 +102,20 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
         {/* live system stats */}
         {stats && (
           <div className="mt-4 flex flex-col gap-1.5">
+            {user && wallet && (
+              <Link
+                href="/console"
+                onClick={onAction}
+                aria-label={`your balance is ${fmtInt(wallet.power)} power`}
+                className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/[0.07] px-3 py-2 text-xs font-black tabular-nums transition-colors hover:bg-primary/15"
+              >
+                <span className="flex items-center gap-2">
+                  <Zap className="size-3.5 text-primary" aria-hidden />
+                  <CountUp value={wallet.power} format={fmtInt} />
+                </span>
+                <span className="text-[8px] font-black uppercase tracking-widest text-primary/80">balance</span>
+              </Link>
+            )}
             {(stats.listed ?? 0) > 0 && (
               <Link
                 href="/ranks"

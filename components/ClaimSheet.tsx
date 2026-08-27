@@ -56,7 +56,7 @@ interface ClaimSheetProps {
  * as the choke modal mirrors.
  */
 export function ClaimSheet({ open, onOpenChange, onClaimed, resume = false }: ClaimSheetProps) {
-  const { user, refresh } = useSession();
+  const { user, refresh, patchWallet } = useSession();
   const [stage, setStage] = useState<Stage>("offer");
   const [result, setResult] = useState<ClaimResult | null>(null);
   const busy = stage === "claiming";
@@ -70,6 +70,8 @@ export function ClaimSheet({ open, onOpenChange, onClaimed, resume = false }: Cl
       if (data?.ok) {
         setResult(data);
         setStage("success");
+        // feed every listening surface (sidebar chip, gift sheet strip)
+        patchWallet({ power: data.power ?? 0, claimed: true });
         onClaimed?.(data.granted ?? SIGNUP_CLAIM_POWER, data.power ?? 0);
         void refresh();
       } else if (data?.alreadyClaimed) {
@@ -83,7 +85,7 @@ export function ClaimSheet({ open, onOpenChange, onClaimed, resume = false }: Cl
       toast.error("claim failed. try again.");
       setStage("offer");
     }
-  }, [onClaimed, refresh]);
+  }, [onClaimed, refresh, patchWallet]);
 
   // Post-login resume: the X callback lands on `/` with the intent flag set.
   // Claimed accounts and flagless loads never see the sheet.

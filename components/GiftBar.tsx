@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Check, X, ShieldCheck, Zap, Plus, Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -57,13 +57,12 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [captchaNonce, setCaptchaNonce] = useState(0);
-  const [wallet, setWallet] = useState<{ power: number; claimed: boolean } | null>(null);
   const [claimOpen, setClaimOpen] = useState(false);
   // balance is null when the 402 lands before /api/power/balance ever resolved
   const [shortfall, setShortfall] = useState<{ balance: number | null; needed: number } | null>(null);
   const [pendingPack, setPendingPack] = useState<string | null>(null);
   const [buying, setBuying] = useState(false);
-  const { user: sessionUser, refresh } = useSession();
+  const { user: sessionUser, refresh, wallet, refreshWallet, patchWallet } = useSession();
   const authed = Boolean(sessionUser);
   const me = sessionUser?.handle ? { handle: sessionUser.handle } : null;
   const [showIdentity, setShowIdentity] = useState(false);
@@ -80,20 +79,11 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const needConfirm = spendPower >= CONFIRM_THRESHOLD_POWER;
   const band = bandForPower(spendPower);
 
-  const loadWallet = useCallback(() => {
-    fetch("/api/power/balance", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((w) => {
-        if (w && typeof w.power === "number") setWallet({ power: w.power, claimed: Boolean(w.claimed) });
-      })
-      .catch(() => {});
-  }, []);
-
   useEffect(() => {
     if (!open || !authed) return;
     void refresh();
-    loadWallet();
-  }, [open, authed, refresh, loadWallet]);
+    void refreshWallet();
+  }, [open, authed, refresh, refreshWallet]);
 
   useEffect(() => {
     if (open) return;
@@ -169,7 +159,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       if (!res.ok || !data.ok) {
         if (data.code === "broke") {
           setShortfall({ balance: typeof data.balance === "number" ? data.balance : (wallet?.power ?? null), needed: spendPower });
-          void loadWallet();
+          void refreshWallet();
           return;
         }
         if (needConfirm) {
@@ -178,7 +168,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         }
         throw new Error(data.error ?? "pump failed");
       }
-      setWallet((w) => ({ power: typeof data.balance === "number" ? data.balance : (w?.power ?? 0), claimed: w?.claimed ?? true }));
+      patchWallet((w) => ({ power: typeof data.balance === "number" ? data.balance : (w?.power ?? 0), claimed: w?.claimed ?? true }));
       onOpenChange(false);
       try {
         localStorage.setItem("outchoke-last-vote", project.id);
@@ -586,10 +576,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       <ClaimSheet
         open={claimOpen}
         onOpenChange={setClaimOpen}
-        onClaimed={(_granted, balance) => {
-          setWallet({ power: balance, claimed: true });
-          blipBig();
-        }}
+        onClaimed={() => blipBig()} // wallet patch happens inside ClaimSheet
       />
     </Sheet>
   );
