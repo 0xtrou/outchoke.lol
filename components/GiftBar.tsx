@@ -261,7 +261,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               <h2 className="mt-2 text-xl font-black uppercase tracking-tighter">not enough power</h2>
               {shortfall.balance !== null ? (
                 <p className="mt-1 text-xs font-bold text-muted-foreground">
-                  ur balance <span className="tabular-nums text-foreground">{fmtInt(shortfall.balance)}</span> · this move
+                  your balance <span className="tabular-nums text-foreground">{fmtInt(shortfall.balance)}</span> · this move
                   needs <span className="tabular-nums text-foreground">{fmtInt(shortfall.needed)}</span>
                 </p>
               ) : (
@@ -293,7 +293,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         {!authed ? (
           <div className="space-y-4 px-1 py-6">
             <p className="text-center text-sm font-bold text-muted-foreground">
-              pumps ride an x identity now. claim ur free {SIGNUP_CLAIM_POWER} power after sign-in — anon by default.
+              pumps ride an x identity now. claim your free {SIGNUP_CLAIM_POWER} power after sign-in — anon by default.
             </p>
             <TwitterButton label="sign in to pump" />
           </div>
@@ -301,7 +301,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           /* ── top-up sheet ── power sizes only — prices never render here ── */
           <div className="space-y-4 px-1">
             <div className="glass flex items-center justify-between rounded-2xl border border-white/10 p-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">ur power</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">your power</span>
               <span className="flex items-center gap-1.5 text-xl font-black tabular-nums">
                 <Zap className="size-4 text-primary" aria-hidden />
                 {wallet ? fmtInt(wallet.power) : "…"}
@@ -333,7 +333,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                 <div className="space-y-3 rounded-2xl border-2 border-primary/50 bg-primary/5 p-4">
                   <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
                     <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
-                    confirm ur {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
+                    confirm your {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
                   </p>
                   <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
                     <li className="flex items-start gap-2">
@@ -342,7 +342,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                      credits land on ur balance automatically the moment payment clears
+                      credits land on your balance automatically the moment payment clears
                     </li>
                     <li className="flex items-start gap-2">
                       <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
@@ -376,7 +376,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           <div className="glass flex items-center justify-between gap-2 rounded-2xl border border-white/10 p-3">
             <span className="flex min-w-0 items-center gap-2">
               <Zap className="size-4 shrink-0 text-primary" aria-hidden />
-              <span className="truncate text-xs font-bold uppercase tracking-widest text-muted-foreground">ur power</span>
+              <span className="truncate text-xs font-bold uppercase tracking-widest text-muted-foreground">your power</span>
               <span className="text-lg font-black tabular-nums">{wallet ? fmtInt(wallet.power) : "…"}</span>
             </span>
             <span className="flex shrink-0 items-center gap-2">
@@ -447,7 +447,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           {/* custom size — any multiple of 10 within range */}
           <div className="space-y-1">
             <Label htmlFor="pump-custom-power" className="text-[11px] text-muted-foreground">
-              or pour ur own size — multiples of 5, max {fmtInt(MAX_SPEND_POWER)}
+              or pour your own size — multiples of 5, max {fmtInt(MAX_SPEND_POWER)}
             </Label>
             <Input
               id="pump-custom-power"
@@ -464,7 +464,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           <div className="glass rounded-2xl border border-white/10 p-4">
             <p className="mb-3 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
               <ShieldCheck className="size-3.5 shrink-0 text-primary" />
-              exactly what u get for {fmtInt(spendPower)} power
+              exactly what you get for {fmtInt(spendPower)} power
             </p>
             <ul className="space-y-2 text-xs font-semibold leading-relaxed">
               <li className="flex items-start gap-2">
@@ -477,7 +477,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                ride anon by default — flip the switch below to front ur @handle on feed + receipt
+                ride anon by default — flip the switch below to front your @handle on feed + receipt
               </li>
               <li className="flex items-start gap-2">
                 <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
@@ -566,7 +566,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             </label>
             {!showIdentity && (
               <p className="text-[10px] text-muted-foreground/70">
-                staying anon — u ride as ur stable anon# tag, nothing else
+                staying anon — you ride as your stable anon# tag, nothing else
               </p>
             )}
           </div>

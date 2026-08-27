@@ -90,10 +90,10 @@ export function SuccessClient() {
         <>
           <Zap className="floaty size-20 text-primary/70" aria-hidden />
           <h1 className="text-3xl font-black uppercase tracking-tighter">
-            charging ur power<span className="animate-pulse">…</span>
+            charging your power<span className="animate-pulse">…</span>
           </h1>
           <p className="max-w-xs text-sm text-muted-foreground">
-            this page updates itself the second ur top-up lands.
+            this page updates itself the second your top-up lands.
           </p>
         </>
       )}
@@ -113,10 +113,10 @@ export function SuccessClient() {
             className="rounded-full px-6 font-black uppercase"
             onClick={() => (window.location.href = "/console")}
           >
-            <ReceiptText aria-hidden className="size-4" /> ur wallet history
+            <ReceiptText aria-hidden className="size-4" /> your wallet history
           </Button>
           <p className="max-w-xs text-sm text-muted-foreground">
-            now go dump it on something. u just refueled.
+            now go dump it on something. you just refueled.
           </p>
         </>
       )}
@@ -126,8 +126,8 @@ export function SuccessClient() {
           <Snail className="size-20" aria-hidden />
           <h1 className="text-3xl font-black uppercase tracking-tighter">slow confirmation</h1>
           <p className="max-w-xs text-sm text-muted-foreground">
-            payment providers get sleepy. ur power lands the second the webhook hits — check{" "}
-            <a href="/console" className="underline hover:text-foreground">ur wallet</a>.
+            payment providers get sleepy. your power lands the second the webhook hits — check{" "}
+            <a href="/console" className="underline hover:text-foreground">your wallet</a>.
           </p>
         </>
       )}
@@ -151,7 +151,7 @@ export function SuccessClient() {
       </div>
 
       <p className="mt-6 max-w-md text-[10px] leading-relaxed text-muted-foreground">
-        what you paid for: power credits added to ur account, spendable only here.
+        what you paid for: power credits added to your account, spendable only here.
         non-refundable, non-transferable, no cash-out. disputes void the remaining balance.{" "}
         <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
         <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}

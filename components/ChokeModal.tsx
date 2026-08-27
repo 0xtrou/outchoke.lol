@@ -215,8 +215,8 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
                 chokes need receipts now
               </p>
               <p className="mt-1.5 text-xs font-bold leading-relaxed">
-                sign in with x to throw hands. u choose anon or front ur @handle —
-                default keeps u ghost.
+                sign in with x to throw hands. you choose anon or front your @handle —
+                default keeps you ghost.
               </p>
             </div>
             <TwitterButton />
@@ -233,7 +233,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           <div className="flex flex-col items-center gap-3 py-10" aria-live="polite">
             <Loader2 className="size-7 animate-spin text-hot" />
             <p className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-              locking in ur choke…
+              locking in your choke…
             </p>
           </div>
         ) : stage !== "confirm" ? (
@@ -305,7 +305,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
             )}
             {!showIdentity && (
               <p className="text-center text-[10px] text-muted-foreground/70">
-                staying anon — the choke lands tagged anon#, ur name doesn&apos;t
+                staying anon — the choke lands tagged anon#, your name doesn&apos;t
               </p>
             )}
             <div className="flex gap-2">

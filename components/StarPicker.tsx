@@ -27,7 +27,7 @@ export function StarPicker({
   return (
     <div className="space-y-1.5">
       <Label htmlFor={`stars-${kind}`} className="text-xs text-muted-foreground">
-        rate ur {hot ? "choke" : "pump"} (required — rides the receipt)
+        rate your {hot ? "choke" : "pump"} (required — rides the receipt)
       </Label>
       <div
         id={`stars-${kind}`}

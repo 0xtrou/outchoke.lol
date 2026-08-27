@@ -112,7 +112,7 @@ async function runChoke(
     };
   }
   if (!out.ok) {
-    return { ok: false, code: "hands", message: "prove ur hands first", status: 401 };
+    return { ok: false, code: "hands", message: "prove your hands first", status: 401 };
   }
   return { ok: true, url: out.url! };
 }

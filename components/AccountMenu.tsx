@@ -76,7 +76,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
           <span className="truncate">@{user.handle}</span>
           <span
             className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-black tabular-nums text-primary"
-            title="ur power balance"
+            title="your power balance"
           >
             <Zap className="size-3" aria-hidden />
             {balance === null ? "…" : fmtInt(balance)}
@@ -108,7 +108,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
             ) : (
               <XLogo className="size-3 shrink-0" />
             )}
-            view ur x profile
+            view your x profile
           </a>
           <Link
             role="menuitem"

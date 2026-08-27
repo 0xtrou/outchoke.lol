@@ -349,7 +349,7 @@ function AppInner({
         {slowLoad && (
           <>
             <p className="mt-2 max-w-xs text-xs text-muted-foreground">
-              the wave is unreachable. check ur connection — or the server is napping.
+              the wave is unreachable. check your connection — or the server is napping.
             </p>
             <Button
               onClick={() => window.location.reload()}

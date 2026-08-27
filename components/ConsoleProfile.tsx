@@ -243,7 +243,7 @@ export function ConsoleProfile({
             <div className="mx-4 mb-2 space-y-3 rounded-2xl border-2 border-primary/50 bg-primary/5 p-4">
               <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
                 <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
-                confirm ur {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
+                confirm your {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
               </p>
               <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
                 <li className="flex items-start gap-2">
@@ -252,7 +252,7 @@ export function ConsoleProfile({
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                  credits land on ur balance automatically the moment payment clears — a formal deposit receipt is issued under ur account
+                  credits land on your balance automatically the moment payment clears — a formal deposit receipt is issued under your account
                 </li>
                 <li className="flex items-start gap-2">
                   <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />

@@ -58,7 +58,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
       }
       if (data?.ok || data?.alreadyClaimed) {
         setWelcomeHidden(true);
-        toast.success(data.ok ? "+25 POWER poured into ur wallet" : "welcome pack already claimed");
+        toast.success(data.ok ? "+25 POWER poured into your wallet" : "welcome pack already claimed");
       } else {
         toast.error(data?.error ?? "claim failed. try again.");
       }
@@ -219,7 +219,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[11px] font-black uppercase text-primary">
-                {claiming ? "pouring ur pack…" : "claim 25 power"}
+                {claiming ? "pouring your pack…" : "claim 25 power"}
               </span>
               <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
                 free

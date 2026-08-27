@@ -41,7 +41,7 @@ export default function HowItWorksPage() {
 
       <h2>2. Credits</h2>
       <p>
-        Sign in with x first. Not to harvest ur soul, just because an anonymous
+        Sign in with x first. Not to harvest your soul, just because an anonymous
         board with money attached lasts eleven minutes. Display stays anonymous by
         default anyway.
       </p>
@@ -50,8 +50,8 @@ export default function HowItWorksPage() {
         Claim whenever, never expires, never auto-spends.
       </p>
       <p>
-        Top-ups go through Polar (we never touch ur card). Six fixed sizes, no
-        subscriptions. Everything u ever did lives in ur{" "}
+        Top-ups go through Polar (we never touch your card). Six fixed sizes, no
+        subscriptions. Everything you ever did lives in your{" "}
         <Link href="/console" className="text-primary underline">console</Link>{" "}
         with printable receipts.
       </p>
@@ -92,7 +92,7 @@ export default function HowItWorksPage() {
       <ul>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>total goes up instantly. rank recalculates same moment. it really is instant, we checked.</span></li>
         <li>an animation plays once, scaled to size. whale tier takes over the whole screen. unnecessary, keep it.</li>
-        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>a public record appears: project, amount, time, one quote from our curated deck (u pick it but never type it), ur star rating, and ur handle only if u opted in that action</span></li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>a public record appears: project, amount, time, one quote from our curated deck (you pick it but never type it), your star rating, and your handle only if you opted in that action</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the candle moves. green up on support, magenta down later maybe</span></li>
         <li>nothing else. no tokens, equity, prizes, revenue share or venture-capital respect</li>
       </ul>
@@ -109,8 +109,8 @@ export default function HowItWorksPage() {
       <ul>
         <li>sign-in required, same as everything here</li>
         <li>a human check before anything moves, so bot farms stay bored somewhere else</li>
-        <li>u confirm on purpose, because undo does not exist anywhere near money steps</li>
-        <li><strong>u get sent to the site being challenged first.</strong> read that twice. even the hating ships them traffic. design choice.</li>
+        <li>you confirm on purpose, because undo does not exist anywhere near money steps</li>
+        <li><strong>you get sent to the site being challenged first.</strong> read that twice. even the hating ships them traffic. design choice.</li>
         <li>pacing limits exist between actions. how tight? unpublished on purpose. secret seasoning.</li>
       </ul>
       <p>
@@ -128,7 +128,7 @@ export default function HowItWorksPage() {
       <p>
         <strong>
           These candles are decoration. Not market data, nothing trades here, and
-          nothing anywhere entitles u to anything except bragging rights inside
+          nothing anywhere entitles you to anything except bragging rights inside
           this experiment.
         </strong>
       </p>
@@ -142,7 +142,7 @@ export default function HowItWorksPage() {
 
       <h2>7. Embed badge</h2>
       <p>
-        Every project page gives u a copy-paste badge: live rank SVG, attribution
+        Every project page gives you a copy-paste badge: live rank SVG, attribution
         link included, drops into READMEs and footers without complaint. Grab it
         from any <Link href="/ranks" className="text-primary underline">project page</Link>.
       </p>
@@ -157,7 +157,7 @@ export default function HowItWorksPage() {
 
       <h2>9. Consent thing</h2>
       <p>
-        First visit asks u to accept the terms summary and confirm 18+. Accept,
+        First visit asks you to accept the terms summary and confirm 18+. Accept,
         full site unlocks. Decline, board still browses read-only while pay and
         sign-in hide on that device.
       </p>

@@ -74,7 +74,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
       </div>
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        identity shows as ur @handle or a stable anon# tag — every pump u minted rides here,
+        identity shows as your @handle or a stable anon# tag — every pump you minted rides here,
         public and anon alike. emails are never stored or shown.
       </p>
     </div>

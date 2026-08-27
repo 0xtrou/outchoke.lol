@@ -104,7 +104,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
       <DialogContent className="rounded-3xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-black uppercase tracking-tight">
-            submit ur site
+            submit your site
           </DialogTitle>
           <DialogDescription>
             auto-live on the board. no review. no mercy. site must be online over https — dead links get bounced. 3/hour max.

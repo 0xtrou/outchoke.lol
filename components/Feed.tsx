@@ -357,13 +357,13 @@ export function Feed({
       <section className="flex h-[100dvh] snap-start snap-always flex-col items-center justify-center gap-4 px-6 pb-32 text-center">
         <Hand aria-hidden className="size-16 text-primary sm:size-24" />
         <h2 className="text-3xl font-black uppercase tracking-tighter sm:text-4xl">
-          ur site not on the board?
+          your site not on the board?
         </h2>
         <p className="max-w-xs text-sm text-muted-foreground">
-          the wave is undefeated. submit ur project. let the board judge.
+          the wave is undefeated. submit your project. let the board judge.
         </p>
         <Button onClick={onSubmit} size="lg" className="rounded-full px-8 font-black uppercase">
-          <Plus className="size-5" /> submit ur site
+          <Plus className="size-5" /> submit your site
         </Button>
         <LegalNote className="mt-6 max-w-sm" />
       </section>
