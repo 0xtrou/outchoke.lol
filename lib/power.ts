@@ -65,8 +65,7 @@ export function bandForPower(power: number): PowerBand {
 
 export const MIN_SPEND_POWER = 10;
 export const MAX_SPEND_POWER = 50000;
-/** every pour is a multiple of this (keeps stored integers lossless, and the
- *  25-PWR welcome claim pours cleanly) */
+/** every pour is a multiple of this (keeps stored integers lossless) */
 export const POWER_MULTIPLE = 5;
 
 /** Spends at/above this need the typed confirmation word (informed consent —
@@ -75,8 +74,10 @@ export const CONFIRM_THRESHOLD_POWER = 1000;
 
 export const CONFIRM_WORD = "final";
 
-/** The once-per-account welcome claim. Claimable anytime, never expires. */
-export const SIGNUP_CLAIM_POWER = 25;
+/** The once-per-account welcome claim. Claimable anytime, never expires.
+ *  Display mirror of the server-side amount inside grant_signup_power — the
+ *  DB rule is authoritative; keep this in step with it. */
+export const SIGNUP_CLAIM_POWER = 100;
 
 /** legacy helpers — some deep surfaces still speak "TierKey"; same union */
 export type TierKey = BandKey;

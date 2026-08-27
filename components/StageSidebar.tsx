@@ -13,6 +13,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { XLogo } from "@/components/TwitterButton";
 import { AccountMenu } from "@/components/AccountMenu";
 import { useSession } from "@/components/SessionProvider";
+import { SIGNUP_CLAIM_POWER } from "@/lib/power";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
@@ -58,7 +59,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
       }
       if (data?.ok || data?.alreadyClaimed) {
         setWelcomeHidden(true);
-        toast.success(data.ok ? "+25 POWER poured into your wallet" : "welcome pack already claimed");
+        toast.success(data.ok ? `+${data.granted ?? SIGNUP_CLAIM_POWER} POWER poured into your wallet` : "welcome pack already claimed");
       } else {
         toast.error(data?.error ?? "claim failed. try again.");
       }
