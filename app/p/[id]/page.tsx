@@ -48,9 +48,11 @@ export async function generateMetadata({
   const p = (await boardSnapshot()).projects.find((x) => x.id === id) ?? null;
   if (!p) return { title: "not on the board" };
   const usd = (p.usdCents / 100).toLocaleString("en-US");
+  const rating = (await store.projectRating(p.id).catch(() => null)) ?? { n: 0, avg: 0 };
+  const stars = rating.n >= 3 ? ` rated ${rating.avg.toFixed(1)}/5 across ${rating.n.toLocaleString("en-US")} real-receipt ratings —` : "";
   return {
     title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-    description: `watch ${p.name}'s pump on the OUTCHOKE.LOL feed — live candles, live effects, live ranks.`,
+    description: `watch ${p.name}'s pump on the OUTCHOKE.LOL feed — live candles, live effects, live ranks.${stars}`,
     alternates: { canonical: `/p/${p.id}` },
     openGraph: {
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,

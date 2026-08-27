@@ -17,6 +17,12 @@ const lucide = (body: string, stroke = ZINC) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
   )}`;
 
+const STAR_PATH =
+  '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 1 1.597-1.16z"/>';
+const STAR_URI = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#fbbf24">${STAR_PATH}</svg>`
+)}`;
+
 const HAND_PATHS =
   '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="m7 15-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8V7a2 2 0 0 0-2-2a2 2 0 0 0-2 2v4"/>';
 
@@ -212,10 +218,11 @@ export interface ProjectOgProps {
   rank: number;
   onBoard: boolean;
   logoDataUri: string | null;
+  rating?: { n: number; avg: number } | null;
 }
 
 /** The /p/ stage card, cloned 1:1 for share crawlers. */
-export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: ProjectOgProps) {
+export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating }: ProjectOgProps) {
   const votes = totals?.votes ?? 0;
   const chokes = totals?.clicks ?? 0;
   const views = totals?.views ?? 0;
@@ -324,6 +331,29 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
             ))}
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 4 }}>
+            {rating ? (
+              <span
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  marginRight: "auto",
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  border: "1px solid rgba(251,191,36,0.45)",
+                  background: "rgba(251,191,36,0.10)",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={STAR_URI} width={18} height={18} alt="" />
+                <span style={{ display: "flex", fontSize: 15, fontWeight: 900, color: "#fbbf24" }}>
+                  {rating.avg.toFixed(1)}
+                </span>
+                <span style={{ display: "flex", fontSize: 12, fontWeight: 700, color: ZINC }}>
+                  / 5 · {rating.n.toLocaleString("en-US")} real-receipt ratings
+                </span>
+              </span>
+            ) : null}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={HAND_URI} width={20} height={20} />
             <span style={{ fontSize: 14, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
