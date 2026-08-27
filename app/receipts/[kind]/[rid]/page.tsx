@@ -21,6 +21,21 @@ function verb(kind: string): string {
   return "pumped";
 }
 
+/** Filled-vs-hollow star row for a receipt's user rating (1-5). */
+function StarsRow({ value }: { value: number }) {
+  return (
+    <span className="flex items-center gap-0.5" role="img" aria-label={`${value} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star
+          key={i}
+          aria-hidden
+          className={`size-3.5 ${i <= value ? "fill-primary text-primary" : "text-muted-foreground/40"}`}
+        />
+      ))}
+    </span>
+  );
+}
+
 type Params = Promise<{ kind: string; rid: string }>;
 
 async function loadReceipt(params: Params) {
@@ -200,12 +215,12 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                 ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
                 // real user rating only — unrated receipts get no rating cell
                 ...(r.rating >= 1 && r.rating <= 5
-                  ? ([["rating", `${r.rating} / 5`]] as const)
+                  ? ([["rating", <StarsRow key="stars" value={r.rating} />]] as const)
                   : []),
               ].map(([k, v]) => (
                 <div key={k} className="bg-background px-4 py-3">
                   <dt className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{k}</dt>
-                  <dd className="mt-0.5 truncate text-sm font-black uppercase">{v}</dd>
+                  <dd className={`mt-0.5 text-sm font-black uppercase ${k === "rating" ? "" : "truncate"}`}>{v}</dd>
                 </div>
               ))}
             </dl>
