@@ -331,17 +331,26 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
-  // Overlay fallback (iOS Safari has no element fullscreen): ESC + scroll lock
+  // Overlay fallback (iOS Safari has no element fullscreen): ESC + scroll
+  // lock + touch guard. The touchmove guard (non-passive, document-level)
+  // kills page scroll/rubber-band for touches OUTSIDE the chart stage so a
+  // swipe can never chain into the feed or toggle Safari's UI; the chart's
+  // own pan/pinch inside .fs-stage is untouched.
   useEffect(() => {
     if (!overlayFs) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOverlayFs(false);
     };
     window.addEventListener("keydown", onKey);
+    const guard = (e: TouchEvent) => {
+      if (!(e.target as HTMLElement | null)?.closest?.(".fs-stage")) e.preventDefault();
+    };
+    document.addEventListener("touchmove", guard, { passive: false });
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("touchmove", guard);
       document.body.style.overflow = prev;
     };
   }, [overlayFs]);
@@ -403,7 +412,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
   if (overlayFs) {
     return createPortal(
       <div
-        className="chart-fs chart-fs-overlay fixed inset-0 z-[130] flex h-dvh flex-col gap-2 overflow-hidden bg-background/95 p-3 backdrop-blur sm:p-6"
+        className="chart-fs chart-fs-overlay fixed inset-0 z-[130] flex h-dvh flex-col gap-2 overflow-hidden bg-background/95 backdrop-blur"
       >
         <div className="flex shrink-0 items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
@@ -422,7 +431,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
             <Minimize2 className="size-4" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border">{chartNode}</div>
+        <div className="fs-stage min-h-0 flex-1 overflow-hidden rounded-2xl border">{chartNode}</div>
       </div>,
       document.body
     );

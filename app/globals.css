@@ -261,10 +261,28 @@ html:not(.dark) .pump-pulse {
 /* OVERLAY fallback only (iOS): touches over the open chart belong to the
    chart, never chain into the feed's snap scroller — without this a
    swipe-down pages to the next slide and unmounts the open chart. Scoped
-   so the inline feed chart keeps normal page swipes. */
+   so the inline feed chart keeps normal page swipes. Safe-area padding:
+   viewport-fit=cover means inset-0 spans under the dynamic island/home
+   indicator — the overlay must live INSIDE the safe viewport or iOS
+   top-edge system gestures (notification center) fire over the header.
+   Plain CSS, not Tailwind arbitrary values (v4 drops nested max()). */
 .chart-fs-overlay {
   touch-action: none;
   overscroll-behavior: contain;
+  padding:
+    max(0.75rem, env(safe-area-inset-top))
+    max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
+}
+@media (min-width: 640px) {
+  .chart-fs-overlay {
+    padding:
+      max(1.5rem, env(safe-area-inset-top))
+      max(1.5rem, env(safe-area-inset-right))
+      max(1.5rem, env(safe-area-inset-bottom))
+      max(1.5rem, env(safe-area-inset-left));
+  }
 }
 .chart-fs .fs-host {
   min-height: 0;
