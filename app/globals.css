@@ -150,7 +150,10 @@ html:not(.dark) .pump-pulse {
   min-height: 100dvh;
 }
 @media (min-width: 64rem) {
-  .page-shell {
+  /* Rail padding ONLY when the StageSidebar rail is actually in the DOM —
+     undecided terms-gate and chrome-less surfaces render no nav, so their
+     content must not inherit a ghost 15rem gutter. */
+  body:has(nav[aria-label="primary"]) .page-shell {
     padding-left: 15rem; /* StageSidebar rail */
   }
 }
