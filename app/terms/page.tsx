@@ -40,13 +40,18 @@ export default function TermsPage() {
           on your account and for the device you leave signed in on.
         </li>
         <li>Selling, sharing, or automating accounts is prohibited.</li>
+        <li>
+          Sessions can be signed out from your device; we may also invalidate sessions,
+          revoke sign-ins, or demand fresh verification at any time, including for
+          security reasons.
+        </li>
       </ul>
 
       <h2>3. What the service does</h2>
       <p>
         The site ranks submitted projects by POWER spent on them (pumps raise the total)
         and by choke pressure against them. Every pump, choke and listing produces a
-        permanent public record; every credit balance is private to its account. Charts,
+        public record; every credit balance is private to its account. Charts,
         tickers and index numbers visualize that activity and nothing more.
       </p>
 
@@ -85,11 +90,10 @@ export default function TermsPage() {
           reversed once confirmed.
         </li>
         <li>
-          Large spends require typed confirmation. That confirmation exists so you cannot
-          claim surprise: it repeats that pumps are final.
+          Large spends ask you to type a confirmation phrase before they go through.
         </li>
         <li>
-          Each pump publishes a permanent receipt (project, power, size band, timestamp,
+          Each pump publishes a public receipt (project, power, size band, timestamp,
           required lore-deck quote, star rating). Anonymous display is the default; your
           @handle and avatar appear only if you enable &quot;show me&quot; for that action.
         </li>
@@ -103,23 +107,25 @@ export default function TermsPage() {
       <h2>6. No refunds; disputes void balances</h2>
       <ul>
         <li>
-          All POWER purchases are final and non-refundable, including in cases of mistake,
-          regret, boredom, or changed opinion about a project. Because spends settle
-          instantly to a public total, partially spent balances cannot be unwound after a
-          payment complaint.
+          All POWER purchases are final and non-refundable — including in cases of
+          mistake, regret, boredom, changed opinion about a project, or any other
+          reason. Because spends settle instantly to a public total, partially spent
+          balances cannot be unwound after a payment complaint.
         </li>
         <li>
           <strong>Filing a payment dispute or chargeback voids the remaining POWER balance
           on the account used</strong> and may result in permanent suspension.
         </li>
         <li>
-          If a payment succeeded but credit failed to land due to a technical fault on our
-          side, contact us and we will grant the credit (or arrange a correction with
-          Polar). This is the sole exception to finality.
+          If a payment succeeded but credit failed to land due to a technical fault we
+          confirm on our side, contact us and we will grant the credit (or arrange a
+          correction with Polar). Confirmed-fault crediting is the only exception we make
+          to finality; it does not create any refund right.
         </li>
         <li>
-          Card-network dispute rights and non-waivable statutory consumer rights survive
-          everything above to the extent law allows nothing else.
+          Nothing in these Terms limits non-waivable statutory consumer rights, or
+          dispute processes offered by your card network, where applicable law provides
+          them.
         </li>
       </ul>
 
@@ -127,6 +133,8 @@ export default function TermsPage() {
       <ul>
         <li>No fraud, stolen cards, or payments you are not authorized to make.</li>
         <li>No bots, automation, captcha-solving services, or multi-accounting.</li>
+        <li>No bulk collection of site content, automated extraction of receipt data,
+          or attempts to deanonymize anonymous actors.</li>
         <li>
           No coordinated rating or display abuse, harassment through public records,
           impersonation, illegal content, or attacks on the site&apos;s infrastructure.
@@ -134,8 +142,8 @@ export default function TermsPage() {
         <li>Submissions must concern domains you may lawfully point at; no spam listings.</li>
         <li>
           We enforce at our discretion: refusing/moderating receipts, removing listings,
-          voiding POWER connected to abuse (without refund), rate-limiting, or suspending
-          accounts.
+          voiding POWER connected to abuse (without refund), rate-limiting, suspending
+          accounts, or holding wallet activity while an abuse matter is assessed.
         </li>
       </ul>
 
@@ -152,7 +160,8 @@ export default function TermsPage() {
           removal via the contact channel below.
         </li>
         <li>
-          Public receipts may be embedded or linked anywhere; that is their design. Private
+          Public receipts may be embedded or linked anywhere in lawful contexts; that is
+          their design. Private
           wallet data must never be published — it was never public, so there is nothing
           to license.
         </li>
@@ -189,6 +198,38 @@ export default function TermsPage() {
         place of operation, without prejudice to non-waivable consumer protections where
         you live. Questions, reports, takedowns: dm <strong>@_trou3 on x</strong>.
       </p>
+
+      <h2>11. General terms</h2>
+      <ul>
+        <li>
+          <strong>Entire agreement.</strong> These Terms, the Privacy Policy, and the
+          Disclaimer are the complete agreement between you and us. No statement in DMs,
+          support replies, social posts, or elsewhere creates any additional promise,
+          obligation, or right beyond these documents — no matter who appears to make it.
+        </li>
+        <li>
+          <strong>Changes.</strong> We may update these documents; material changes are
+          posted here. Continued use after a change means you accept it. If a change is
+          unacceptable to you, stop using the site.
+        </li>
+        <li>
+          <strong>Severability &amp; waiver.</strong> If any provision is found
+          unenforceable, the rest stays in force at maximum effect permitted; failing to
+          enforce a provision once never waives enforcing it later.
+        </li>
+        <li>
+          <strong>Assignment.</strong> You may not transfer your account or rights. We may
+          assign or delegate this agreement and site operations (in whole or part) to a
+          successor or service provider.
+        </li>
+        <li>
+          <strong>Headings</strong> exist for navigation only and do not limit any section.
+        </li>
+        <li>
+          <strong>Beyond our control.</strong> We are not liable for failures caused by
+          events outside our reasonable control.
+        </li>
+      </ul>
     </LegalPage>
   );
 }
