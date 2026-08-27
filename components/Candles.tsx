@@ -8,6 +8,7 @@ import type { AxisCreateRangeParams, AxisRange, Chart, KLineData } from "klinech
 import type { Candle } from "@/lib/candles";
 import { subscribeChartTick } from "@/lib/chartTick";
 import { FQ, cachedFetch } from "@/lib/fastquery";
+import { ChartDisclaimer } from "@/components/ChartDisclaimer";
 import { cn } from "@/lib/utils";
 
 interface CandlesProps {
@@ -441,7 +442,10 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
             <Minimize2 className="size-4" />
           </button>
         </div>
-        <div className="fs-stage min-h-0 flex-1 overflow-hidden rounded-2xl border">{chartNode}</div>
+        <div className="fs-stage relative min-h-0 flex-1 overflow-hidden rounded-2xl border">
+          {chartNode}
+          <ChartDisclaimer className="bottom-5 left-2.5" />
+        </div>
       </div>,
       document.body
     );
@@ -471,6 +475,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
         )}
       </div>
       {chartNode}
+      <ChartDisclaimer className="bottom-5 left-2.5" />
       {empty && (
         <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center">
           <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
