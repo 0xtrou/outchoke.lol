@@ -155,6 +155,16 @@ HTTP probes: home renders a real slide · `/api/stream` emits · one seeded slug
 - **Google-indexed rids die**: accept it, or keep `receipts.seq` high by never
   resetting sequences (step 2 keeps future ids non-colliding).
 
+## Era log
+
+- **Era 2 — 2026-08-27**: wiped + Flavor A reseed done. Backup
+  `~/db-backups/pre_purge_20260827-2105.sql` (12MB, all 15 tables verified).
+  Verified: 17 seed projects / 30 baseline receipts / 0 sub-keyed rows /
+  2000 prompts. `pg_dump`+`psql` via `brew install libpq` (no Docker daemon);
+  session pooler `postgresql://postgres.<ref>@aws-0-us-east-1.pooler.supabase.com:5432/postgres`.
+  Deploy hit Vercel free-tier daily cap — prod kept serving live board (SSE);
+  ISR pages refreshed on next deploy.
+
 ## Commit discipline
 
 Commit + push a `docs(relaunch):` note (dates + flavor used) or bump this
