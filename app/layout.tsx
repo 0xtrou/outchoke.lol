@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SwRegister } from "@/components/SwRegister";
+import { Beacon } from "@/components/Beacon";
 import { Analytics } from "@vercel/analytics/next";
 import { SiteTickers } from "@/components/SiteTickers";
 import { SITE_URL } from "@/lib/site";
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <Toaster position="top-center" richColors />
           <SwRegister />
+          <Beacon />
           <Analytics />
         </ThemeProvider>
       </body>

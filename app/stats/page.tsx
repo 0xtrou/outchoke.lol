@@ -52,6 +52,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 
 export default async function StatsPage() {
   const projects = await board();
+  const sources = await store.visitSources(7).catch(() => [] as { src: string; n: number }[]);
   const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
   const totalVotes = projects.reduce((a, p) => a + p.votes, 0);
   const totalTaps = projects.reduce((a, p) => a + p.clicks, 0);
@@ -97,6 +98,23 @@ export default async function StatsPage() {
           value={top?.name ?? "—"}
           sub={top ? `${usd(top.usdCents)} · rank held` : ""}
         />
+      </div>
+
+      <h2 className="mt-10 text-lg font-black uppercase tracking-tight">where traffic came from · 7d</h2>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {sources.length === 0 && (
+          <span className="text-xs font-bold text-muted-foreground">
+            beacon went live recently — sources show up as visits land
+          </span>
+        )}
+        {sources.map((s) => (
+          <span
+            key={s.src}
+            className="rounded-full border border-border/60 bg-card/60 px-3 py-1 text-[11px] font-bold text-muted-foreground"
+          >
+            {s.src} <span className="tabular-nums text-primary">{s.n.toLocaleString("en-US")}</span>
+          </span>
+        ))}
       </div>
 
       <h2 className="mt-10 text-lg font-black uppercase tracking-tight">every project</h2>

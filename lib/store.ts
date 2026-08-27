@@ -192,6 +192,41 @@ export const store = {
     return rpc("credit_lookup", { p_checkout_id: checkoutId });
   },
 
+  /** First-party attribution beacon — one quiet ledger row per session-bucket. */
+  async recordVisit(v: {
+    project?: string;
+    path: string;
+    refHost?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    utmTerm?: string;
+    dedupeKey?: string;
+    ipHash?: string;
+  }): Promise<boolean> {
+    return rpc<boolean>("record_visit", {
+      p_project: v.project ?? "site",
+      p_path: v.path,
+      p_rh: v.refHost ?? "",
+      p_us: v.utmSource ?? "",
+      p_um: v.utmMedium ?? "",
+      p_uc: v.utmCampaign ?? "",
+      p_ut: v.utmTerm ?? "",
+      p_dk: v.dedupeKey ?? "",
+      p_ip_hash: v.ipHash ?? "",
+    }).catch(() => false);
+  },
+
+  /** Traffic-source rollup for /stats — utm:<source> / ref:<host> / direct. */
+  async visitSources(days = 7): Promise<{ src: string; n: number }[]> {
+    try {
+      const rows = await rpc<{ src: string; n: number }[]>("visit_sources", { p_days: days });
+      return Array.isArray(rows) ? rows : [];
+    } catch {
+      return [];
+    }
+  },
+
   async receiptPublic(kind: "pump" | "choke", rid: number) {
     return rpc<{
       rid: number;
