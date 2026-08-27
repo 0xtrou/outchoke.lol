@@ -28,7 +28,7 @@ If something renders wrong for no reason, do this FIRST before debugging.
 
 ## Stack
 
-Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Supabase Postgres via raw-fetch REST (`lib/supabase.ts`, service-key only, no SDK) · Polar (raw fetch, no SDK) · dayjs+relativeTime for all time deltas (`lib/time.tsx` — moment-format output; do NOT add moment.js, it's legacy/maintenance). Zero other runtime deps.
+Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Supabase Postgres via raw-fetch REST (`lib/supabase.ts`, service-key only, no SDK) · Polar (raw fetch, no SDK) · dayjs+relativeTime for all time deltas (`lib/time.tsx` — moment-format output; do NOT add moment.js, it's legacy/maintenance). Zero other runtime deps on the client; server exception: `postgres` driver (`lib/pgbus.ts`) for LISTEN/NOTIFY realtime push.
 
 ## Architecture principles (the WHY behind the map)
 

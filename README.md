@@ -109,7 +109,7 @@ Event cursors are monotonic bigserial ids so reconnects never miss or replay. Vi
 
 Every dollar and every interaction lands in an **append-only receipts table** first — polar checkout receipts from the webhook path, choke/view/link/pump receipts with hashed IPs. Unique partial indexes make every write idempotent by natural key (checkout id, captcha proof, dedupe window).
 
-There is no reconciliation worker anymore: **counters don't exist as stored state** — the board is computed live from the ledger (`board()` RPC), so totals can never drift from what was actually paid. `/api/worker` (Vercel cron) is just a janitor expiring transient rows.
+Totals are served from additive **projections** (`project_stats`, `chart_buckets`) folded off the ledger by pg_cron aggregators every 5 seconds with advisory-lock + checkpoint transactions — real-time reads stay cheap, and the ledger remains the source of truth they fold from. `/api/worker` (Vercel cron, daily) is the retention janitor.
 
 `GET /api/ohlcv?project={id|system}&metric=ppc&tf={60|900|3600|86400}` is the standard OHLCV endpoint (`{timestamp,open,high,low,close,volume}`) — built from receipt history (`chart_history`), memoized briefly per instance, fail-open on errors. Live last-bar updates ride the SSE tick channel.
 

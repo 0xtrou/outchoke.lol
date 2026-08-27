@@ -22,7 +22,8 @@ Living system map. Read this before extending anything. Pairs with `AGENTS.md` (
            │                        │                        │
 ┌──────────▼────────────────────────▼────────────────────────▼────────────────┐
 │ EDGE (Vercel functions, Next App Router)                                     │
-│   stream: 900ms hot / 2.5s idle poll of read_events(since) [400ms μ-cache,   │
+│   stream: DB push via LISTEN/NOTIFY (lib/pgbus.ts) — drain read_events       │
+│   on wake; fallback poll 900ms/2.5s when bus down [400ms μ-cache,            │
 │   single-flight]   ·   projects: ISR10 + 3s μ-cache + single-flight          │
 │   ohlcv: 30s instance cache + single-flight   ·   x-deploy-id header         │
 └──────────┬──────────────────────────────────────────────────────────────────┘
@@ -60,18 +61,28 @@ Living system map. Read this before extending anything. Pairs with `AGENTS.md` (
 - Heavy surfaces gated: charts `next/dynamic ssr:false` + active-slide-only mount; Leaderboard lazy chunk; adjacent logos warmed via `new Image()`; dayjs kept off hot loops where possible; formatters hoisted to module scope.
 - Realtime fan-in side-channels stay granular: `lib/chartTick.ts` per-project throttled pub/sub (NOT a global counter), ticker store module-level with listener bumps — SSE bursts never re-render the feed tree wholesale.
 
-## 2. Realtime chain (verified end-to-end)
+## 2. Realtime chain (verified end-to-end, PUSH-PRIMARY)
 
 ```
-action → edge route gate → atomic RPC writes receipts + events (same tx)
-events.id bigserial = monotonic cursor
-read_events(since) ascending ⇒ reconnects never miss / never replay
-SSE loop: ACTIVE_POLL_MS=900 → IDLE_POLL_MS=2500 after ~7s quiet
-client ingest: id>cursor guard + seen-id ring → engine.pushEvents
-200ms burst buffer → worker fold → single commit → ticker/banner/chart FX
+receipt written ─┬─ receipts row (atomic)
+                 └─ events row ──► AFTER INSERT trigger → pg_notify('outchoke_events', id-hint)
+                                        │  (payload hints only — truth re-read via cursor)
+        edge lambda: ONE shared LISTEN socket per instance (lib/pgbus.ts)
+        notify wakes ALL in-flight streams (~8ms after commit measured)
+                                        │
+        wake → drain read_events(cursor) immediately (μ-cache shared per instance)
+                                        │
+        client useLive: id>cursor guard + seen-ring dedupe
+                                        │
+        engine.pushEvents → 200ms burst buffer → WORKER board:fold
+        (re-rank, tiles, ticker copy built off-thread) → ONE React commit
+                                        │
+        USER SEES IT — commit→app-frame ≈ 0.3s incl. drain+wire
 ```
 
-Measured (local prod build, injected through the real SSE handler): **event → visible ticker bubble in 213ms**. Worst-case steady-state ≈ SSE poll (900ms) + burst buffer (200ms) + fold/render (<50ms) ⇒ ~1.1–1.2s tail. Presence (`viewers`) rides the same stream every 10s touch; heartbeat + `retry:3000`; client falls back to `/api/events?since=` polling after 4 failed reconnects (1.5s cadence), resyncs on visibility + 45s timer. Deploy self-invalidation: any `/api/projects` response carries `x-deploy-id: GIT_SHA`; mismatch forces one reload onto the new bundle (also mirrored by public/sw.js watchdog, 60s).
+**Fallback ladder (safe by construction)**: push bus dead/unconfigured (`DIRECT_PG_URL` unset or pooler unreachable) ⇒ route reverts to timed polling — 900ms hot / 2.5s idle — the exact pre-push behavior; `ensureBus()` retries with exponential backoff each loop tick so recovery is automatic. Listener socket: ONE per lambda instance, waiter list bounded by active streams; secrets never logged (redacted user@host only). Function wall-clock still capped (`maxDuration=60`) — stream hands off to the EventSource retry cycle at ~55s with the cursor intact.
+
+Measured (linked DB → local prod build): trigger→raw-notify **+8ms**, notify→app-frame **~0.3s**. Client-side injected-event full path remains 213ms.
 
 Event writers (all atomic inside their RPC): `credit_vote` → `vote` (+ `overtake` on rank climb) · `choke_consume` → `clicks` w/ rid · `record_interaction` → `metric` (dupe-suppressed) · `submit_project` → `submit` w/ rid. Visit beacon intentionally writes NO event (high volume).
 
@@ -132,7 +143,8 @@ Event writers (all atomic inside their RPC): `credit_vote` → `vote` (+ `overta
 
 - `receipts_kind_check` (live): `{vote, choke, view, link, pump, search, visit, submit}` ✓ superset of writers
 - pg_cron (live): jobid 1 `agg_stats_job()` 5s, jobid 2 `agg_buckets_job()` 5s
-- Client realtime: synthetic live event → ticker bubble 213ms through full pipeline (SSE handler → dedupe/cursor → burst buffer → worker fold → store prime → DOM)
+- Push bus: trigger `trg_events_notify` on events live; edge listener via session-pooler `aws-0-us-east-1.pooler.supabase.com:5432` (region from `SUPABASE_REGION`, url override `DIRECT_PG_URL`). Client realtime full path 213ms; server tail commit→frame ~0.3s.
+- ⚠️ `20260827000017_events_notify.sql` was applied to the live DB ad-hoc (`db query`) because two unrelated local-only migrations share earlier timestamps and a blanket push would have run someone else's pending file. The file is idempotent (create-or-replace + drop-if-exists); the next clean `db push` that picks it up is a safe no-op re-apply.
 
 ## 6. Known hazards (do not re-trip)
 

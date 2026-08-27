@@ -1,25 +1,35 @@
 import { store } from "@/lib/store";
 import { sanitizeClientId } from "@/lib/validate";
+import { pgbusHealthy, waitForPush, pushGeneration, ensureBus } from "@/lib/pgbus";
 import type { LiveEvent } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 // Serverless functions can't hold sockets forever — EventSource on the client
-// reconnects automatically with its cursor, so a 60s cycle is seamless.
+// reconnects automatically with its cursor, so a ~55s cycle is seamless.
 export const maxDuration = 60;
 
-// Adaptive cadence: poll fast while events flow, relax once the connection
-// has been quiet for a while. Idle connections (most of a launch-day crowd
-// most of the time) cut database read volume ~3x.
-const ACTIVE_POLL_MS = 900;
-const IDLE_POLL_MS = 2500;
-const IDLE_AFTER_ROUNDS = 8; // ~7s without events → idle cadence
+// ── delivery modes ──────────────────────────────────────────────────────────
+// PRIMARY: DB push. An AFTER INSERT trigger on `events` fires pg_notify; one
+// shared LISTEN socket per instance wakes every stream instantly, which then
+// drains read_events(cursor). Typical insert→frame latency ≈ single-digit ms.
+//
+// FALLBACK (bus unhealthy): timed polling, exactly the pre-push behavior
+// (900ms hot / 2500ms idle). Never worse than yesterday.
+const FALLBACK_ACTIVE_MS = 900;
+const DEAD_BUS_IDLE_MS = 2500;
+const IDLE_AFTER_ROUNDS = 8;
+// Healthy-bus quiet wait between safety sweeps — a drift-net that ALSO bounds
+// this loop when nothing is happening. Clamped by heartbeat timing below.
+const QUIET_SWEEP_MS = 30_000;
+
 const VIEWER_MS = 10_000;
 const HEARTBEAT_MS = 15_000;
+const MAX_LIFETIME_MS = 55_000;
 
 // Per-instance event micro-cache: every SSE connection on one lambda converges
-// to the same cursor inside the same poll window — sharing one read_events RPC
-// across them cuts DB read volume ~N× under concurrent viewers.
+// to the same cursor inside the same drain window — sharing one read_events RPC
+// across them cuts DB read volume ~N× under concurrent viewers (both modes).
 const EVENTS_TTL_MS = 400;
 let eventsCache: { since: number; at: number; rows: LiveEvent[] } | null = null;
 let eventsInflight: Promise<LiveEvent[]> | null = null;
@@ -42,10 +52,14 @@ async function sharedReadEvents(since: number): Promise<LiveEvent[]> {
   return eventsInflight;
 }
 
+// Boots/references the shared LISTEN singleton lazily on first stream (the
+// loop's ensureBus() tick owns recovery; nothing module-level to hold here).
+
 /**
- * SSE stream: server polls the events feed and pushes new rows the moment
- * they appear; the client never misses anything thanks to its numeric
- * `since` cursor (last event id) on reconnect.
+ * SSE stream: pushes each new `events` row the moment Postgres notifies the
+ * instance's LISTEN socket; falls back to timed polling whenever the push bus
+ * is unavailable. The client-side `since` cursor (last event id) makes every
+ * reconnect miss-proof and replay-proof either way.
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -54,7 +68,7 @@ export async function GET(req: Request) {
   let cursor = Number.isFinite(since) && since >= 0 ? since : 0;
 
   // Abortable sleep: client disconnects wake the loop immediately instead of
-  // after the remainder of the poll interval.
+  // after the remainder of the wait.
   const sleep = (ms: number) =>
     new Promise<void>((resolve) => {
       const finish = () => {
@@ -82,6 +96,7 @@ export async function GET(req: Request) {
         closed = true;
       };
       req.signal.addEventListener("abort", onAbort);
+      const startedAt = Date.now();
 
       send(`retry: 3000\n\n`);
       send(`event: hello\ndata: ${JSON.stringify({ type: "hello", ts: cursor })}\n\n`);
@@ -93,6 +108,8 @@ export async function GET(req: Request) {
       try {
         while (!closed) {
           const now = Date.now();
+          if (now - startedAt > MAX_LIFETIME_MS) break; // hand off to EventSource retry
+          ensureBus(); // lazy boot / backoff-retry — every tick, so the bus can recover
 
           if (clientId && now - lastViewerTouch > VIEWER_MS) {
             lastViewerTouch = now;
@@ -100,6 +117,7 @@ export async function GET(req: Request) {
             send(`data: ${JSON.stringify({ id: `v-${now}`, ts: now, type: "viewers", viewers })}\n\n`);
           }
 
+          // Drain whatever arrived (push wake or scheduled sweep).
           const events = await sharedReadEvents(cursor);
           for (const e of events) {
             const numericId = Number(e.id);
@@ -113,7 +131,23 @@ export async function GET(req: Request) {
             send(`: hb ${now}\n\n`);
           }
 
-          await sleep(idleRounds >= IDLE_AFTER_ROUNDS ? IDLE_POLL_MS : ACTIVE_POLL_MS);
+          if (!closed) {
+            if (pgbusHealthy()) {
+              // Push-primary: wake on notify, bounded by the quieter of the
+              // next heartbeat and the safety-sweep interval.
+              const hbIn = Math.max(0, HEARTBEAT_MS - (Date.now() - lastHeartbeat));
+              const quietWait = Math.min(QUIET_SWEEP_MS, Math.max(hbIn, 50));
+              const genAtCall = pushGeneration();
+              const pushed = await Promise.race([
+                waitForPush(genAtCall, req.signal),
+                sleep(quietWait),
+              ]);
+              if (pushed && !closed) continue; // instant re-drain (storm-safe: latch re-fires)
+            } else {
+              // Dead bus → yesterday's adaptive poll cadence.
+              await sleep(idleRounds >= IDLE_AFTER_ROUNDS ? DEAD_BUS_IDLE_MS : FALLBACK_ACTIVE_MS);
+            }
+          }
         }
       } catch (err) {
         console.error("[stream]", err);
