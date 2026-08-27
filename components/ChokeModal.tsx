@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { TwitterButton } from "@/components/TwitterButton";
 import { useSession } from "@/components/SessionProvider";
-import { MessageField } from "@/components/MessageField";
+import { MessageField, type QuotePick } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
 import { cn } from "@/lib/utils";
 import type { RankedProject } from "@/lib/types";
@@ -62,7 +62,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   const [stage, setStage] = useState<Stage>("quiz");
   const [proof, setProof] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
-  const [prompt, setPrompt] = useState<{ promptId: number; text: string } | null>(null);
+  const [prompt, setPrompt] = useState<QuotePick | null>(null);
   const [rating, setRating] = useState(0);
   const [showIdentity, setShowIdentity] = useState(false);
   // Identity is seeded server-side (no post-mount fetch → no flicker).
@@ -132,8 +132,8 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
 
   async function choke() {
     if (!proof || stage !== "confirm") return;
-    if (!prompt) {
-      toast.error("tap the deck for a quote first");
+    if (prompt === null) {
+      toast.error("tap the deck for a quote first — or ride bare");
       return;
     }
     if (!rating) {
@@ -160,7 +160,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           projectId: project.id,
           proof,
           clientId: getClientIdSafe(),
-          promptId: prompt.promptId,
+          ...(prompt === "none" ? { noQuote: true } : { promptId: prompt.promptId }),
           rating,
           show: !!(showIdentity && me?.handle),
         }),
@@ -282,9 +282,8 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
             <StarPicker kind="choke" value={rating} onChange={setRating} />
             <MessageField
               kind="choke"
-              promptId={prompt?.promptId ?? null}
               onChange={setPrompt}
-              label="pick a quote from the deck (required — hits the receipt)"
+              label="lore for the receipt — deck it or ride bare"
             />
             {me?.handle && (
               <label
@@ -320,7 +319,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               </Button>
               <Button
                 onClick={choke}
-                disabled={busy || !prompt || !rating}
+                disabled={busy}
                 className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground disabled:opacity-50"
               >
                 {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it"}

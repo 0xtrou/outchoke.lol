@@ -35,6 +35,7 @@ export async function POST(req: Request) {
     clientId?: string;
     ref?: string;
     promptId?: number;
+    noQuote?: boolean;
     rating?: number;
     security?: string;
     captchaId?: string;
@@ -88,11 +89,13 @@ export async function POST(req: Request) {
     return Response.json({ error: "bad project" }, { status: 400 });
   }
 
-  const message = await resolvePromptText(body.promptId, "pump");
-  if (!message) {
+  // 2026-08-27 product change: explicit no-quote opt-in beats old required-quote rule
+  const noQuote = body.noQuote === true;
+  const message = noQuote ? "" : await resolvePromptText(body.promptId, "pump");
+  if (!noQuote && !message) {
     return Response.json({ error: "pick a line from the deck first" }, { status: 400 });
   }
-  if (rejectable(message)) {
+  if (message && rejectable(message)) {
     return Response.json({ error: REJECT_HINT }, { status: 400 });
   }
   const ratingNum = Math.round(Number(body.rating ?? 0));

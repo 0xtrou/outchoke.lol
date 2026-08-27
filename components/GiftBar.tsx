@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useSession } from "@/components/SessionProvider";
-import { MessageField } from "@/components/MessageField";
+import { MessageField, type QuotePick } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
 import { ProjectGlyph, TierGlyph } from "@/components/IconGlyph";
 import { TwitterButton } from "@/components/TwitterButton";
@@ -48,7 +48,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [mode, setMode] = useState<Mode>("spend");
   const [power, setPower] = useState(30);
   const [custom, setCustom] = useState("");
-  const [prompt, setPrompt] = useState<{ promptId: number; text: string } | null>(null);
+  const [prompt, setPrompt] = useState<QuotePick | null>(null);
   const [rating, setRating] = useState(0);
   const [loading, setLoading] = useState(false);
   const [security, setSecurity] = useState("");
@@ -142,17 +142,21 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
 
   async function send() {
     if (!project || loading) return;
-    if (needConfirm && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
-    if (!prompt) {
+    // broke checks outrank field validation — the money problem IS the banner
+    if (wallet !== null && wallet.power < spendPower) {
+      setShortfall({ balance: wallet.power, needed: spendPower });
+      return;
+    }
+    if (needConfirm && (!captcha || !security.trim() || !captchaAnswer.trim())) {
+      toast.error("confirm the big pour below first");
+      return;
+    }
+    if (prompt === null) {
       toast.error("tap the deck for a quote first");
       return;
     }
     if (!rating) {
       toast.error("tap some stars first");
-      return;
-    }
-    if (wallet !== null && wallet.power < spendPower) {
-      setShortfall({ balance: wallet.power, needed: spendPower });
       return;
     }
     setLoading(true);
@@ -176,7 +180,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           show: showIdentity,
           clientId,
           ref,
-          promptId: prompt.promptId,
+          ...(prompt === "none" ? { noQuote: true } : { promptId: prompt.promptId }),
           rating,
         }),
       });
@@ -251,7 +255,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         </SheetHeader>
 
         {shortfall && (
-          <div className="absolute inset-0 z-[140] flex items-center justify-center bg-background/80 px-6 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[140] flex items-center justify-center bg-background/80 px-6 backdrop-blur-sm">
             <div className="glass w-full max-w-sm rounded-3xl border border-hot/40 p-6 text-center shadow-2xl shadow-black/30">
               <Zap className="mx-auto size-8 text-hot" aria-hidden />
               <h2 className="mt-2 text-xl font-black uppercase tracking-tighter">not enough power</h2>
@@ -434,7 +438,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                     className="size-6 transition-transform duration-200 group-hover:scale-110"
                   />
                   <span className="text-base font-black tabular-nums leading-none">{fmtInt(b.power)}</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">pwr</span>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">power</span>
                 </button>
               );
             })}
@@ -536,9 +540,8 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           <div className="space-y-1.5">
             <MessageField
               kind="pump"
-              promptId={prompt?.promptId ?? null}
               onChange={setPrompt}
-              label="pick a quote from the deck (required — hits the receipt)"
+              label="lore for the receipt — deck it or ride bare"
             />
           </div>
 
@@ -569,7 +572,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
 
           <Button
             onClick={send}
-            disabled={loading || !project || spendPower < MIN_SPEND_POWER || (wallet !== null && wallet.power < spendPower)}
+            disabled={loading || !project || spendPower < MIN_SPEND_POWER}
             className="h-14 w-full rounded-2xl bg-gradient-to-r from-primary to-hot text-base font-black uppercase tracking-wide text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
             size="lg"
           >

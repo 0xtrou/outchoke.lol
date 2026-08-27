@@ -124,6 +124,7 @@ export async function POST(req: Request) {
   let projectId = "";
   let clientId = "";
   let promptId: number | null = null;
+  let noQuote = false;
   let proof = "";
   let rating = 0;
   let show = false;
@@ -145,6 +146,7 @@ export async function POST(req: Request) {
         proof?: string;
         clientId?: string;
         promptId?: number;
+        noQuote?: boolean;
         rating?: number;
         show?: boolean | string;
       };
@@ -152,14 +154,15 @@ export async function POST(req: Request) {
       proof = body.proof ?? "";
       clientId = sanitizeClientId(body.clientId ?? "");
       promptId = Number(body.promptId) || null;
+      noQuote = body.noQuote === true;
       rating = sanitizeRating(body.rating);
       show = wantsIdentity(body.show);
     }
 
     // Pool-only: client sends a deck id, the server resolves the text itself.
     // No user-typed words ever reach a receipt. Empty resolve = reject.
-    const msg = await resolvePromptText(promptId, "choke");
-    if (!msg) {
+    const msg = noQuote ? "" : await resolvePromptText(promptId, "choke");
+    if (!noQuote && !msg) {
       const out: ChokeOutcome = {
         ok: false,
         code: "nomsg",
