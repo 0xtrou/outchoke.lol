@@ -31,18 +31,6 @@ const BAND_FX: Record<string, string> = {
 export default function HowItWorksPage() {
   return (
     <LegalPage title="How it works" icon={Settings}>
-      <h2>Tour first, rules second</h2>
-      <p>
-        This page explains what happens when u press buttons. It does not explain
-        what u agree to; that&apos;s the{" "}
-        <Link href="/terms" className="text-primary underline">terms</Link> job,
-        plus the{" "}
-        <Link href="/privacy" className="text-primary underline">privacy</Link>{" "}
-        and <Link href="/disclaimer" className="text-primary underline">disclaimer</Link>.
-        If this page and those documents ever disagree, they win. Built after the
-        outbid.lol wave, changed what gets ranked and who can push back.
-      </p>
-
       <h2>1. The feed is the whole site</h2>
       <p>
         Community-submitted websites sit in a vertical feed. Each one shows a live
