@@ -5,38 +5,49 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "OUTCHOKE.LOL is an internet experiment, not a trading platform. POWER credits are final purchases with no cash value. Charts are toys. You are financially responsible for your own actions.",
+    "What OUTCHOKE.LOL delivers: a novelty leaderboard ranked by voluntarily spent credits, plus public proof-of-action receipts. As-is entertainment — no trading, no advice, no refunds.",
   alternates: { canonical: "/disclaimer" },
 };
 
 export default function DisclaimerPage() {
   return (
     <LegalPage title="Disclaimer" icon={TriangleAlert}>
+      <h2>What we deliver</h2>
+      <p>
+        Exactly three things, all cosmetic: (1) a{" "}
+        <strong>novelty leaderboard</strong> whose ordering reflects how much
+        credit people have voluntarily spent promoting each listed site;
+        (2) a <strong>public receipt</strong> minted for each action so anyone
+        can see when a pump, choke or listing happened; (3){" "}
+        <strong>decoration</strong> — animations and chart-shaped graphics drawn
+        from that same history. That is the entire product. Nothing else is
+        offered, promised, warranted, or implied.
+      </p>
+
       <h2>This is an experiment</h2>
       <p>
-        OUTCHOKE.LOL is a novelty internet experiment built for entertainment. It is a
-        leaderboard that ranks websites by how much power people voluntarily dump
-        on them. It is not a business service, not an investment vehicle, and not a
-        promise of anything.
+        OUTCHOKE.LOL is a novelty internet experiment built for entertainment.
+        It is an entertainment product — not a utility, financial, investment,
+        brokerage or professional service of any kind, and not a promise of
+        anything.
       </p>
 
       <h2>Not a trading platform</h2>
       <p>
-        This site is <strong>not a trading platform, exchange, brokerage, marketplace,
-        or investment product</strong>. There is nothing here to buy, sell, trade,
-        hold, withdraw, or redeem — no coins, no shares, no assets, no positions.
-        No market exists on this site and none can be created from it. If you
-        arrived expecting to trade something, you are in the wrong place: the only
-        thing that ever moves on OUTCHOKE.LOL is a pump number on a public joke
-        leaderboard.
+        This site is <strong>not a trading platform, exchange, marketplace,
+        or investment product</strong>. There is nothing here to buy, sell,
+        trade, hold, withdraw, or redeem — no coins, no shares, no assets, no
+        positions, no prices. If you arrived expecting to trade something, you
+        are in the wrong place: the only thing that ever moves on OUTCHOKE.LOL
+        is a number on a public joke leaderboard.
       </p>
 
       <h2>Every purchase is power; every pump spends it</h2>
       <p>
         Money only enters this site as POWER — a prepaid, closed-loop site credit that
-        exists solely to pump projects on the board. It has no cash value, cannot be
-        redeemed or transferred anywhere, and nothing of financial value comes back out,
-        ever.
+        exists solely to affect project rankings. It has no cash value, cannot be
+        redeemed or transferred anywhere, and confers no ownership, stake, claim or
+        entitlement in this site, its data, or anything listed on it.
       </p>
 
       <h2>No financial decisions are encouraged</h2>
@@ -80,19 +91,27 @@ export default function DisclaimerPage() {
         never waived here.
       </p>
 
-      <h2>Not financial advice</h2>
+      <h2>Provided as-is — no uptime promises</h2>
       <p>
-        Nothing here is financial, investment, trading, or gambling advice. Ranks,
-        charts, and pump effects are cosmetic entertainment.
+        The site and every feature on it are provided <strong>&quot;as is&quot; and
+        &quot;as available&quot;</strong>, with no warranty of any kind. Features may be
+        added, changed, limited, suspended, rate-restricted, or discontinued entirely
+        at our sole discretion, and the experiment itself may end. We owe no uptime,
+        response time, or continuation of any feature. Rankings and aggregates reflect
+        ledger state; they may temporarily look inconsistent while systems reconcile.
       </p>
 
-      <h2>If you decline consent</h2>
-      <p>
-        The consent dialog at first load is how you accept these rules. If you
-        decline it instead, the app stays browsable in read-only mode — the board,
-        charts and public pages all work — but pumping, submitting, choking and X
-        sign-in remain disabled on your device.
-      </p>
+      <h2>No affiliation, no endorsement</h2>
+      <ul>
+        <li>X handles, avatars, project names, domains and logos shown anywhere on
+          this site belong to their respective owners; their appearance is{" "}
+          <strong>nominative use only</strong>, never a statement of partnership,
+          sponsorship, affiliation, or approval.</li>
+        <li>A listing or a receipt does not mean we, or anyone, vouches for the target
+          site.</li>
+        <li>Outbound links, embedded views, and profile links lead to third-party
+          property whose content is entirely outside our control.</li>
+      </ul>
 
       <h2>User-submitted content</h2>
       <p>
@@ -114,20 +133,48 @@ export default function DisclaimerPage() {
         Report a bad submission and we may remove it at our sole discretion.
       </p>
 
-      <h2>18+</h2>
+      <h2>Where attributed identities come from</h2>
       <p>
-        Payments are restricted to adults (18+) only. By paying, you confirm you are an
-        adult spending your own money of your own free will. Polar processes payments
-        as merchant of record; age checks ride on your confirmation.
+        Any @handle or avatar shown next to a pump, choke or listing exists because the{" "}
+        <strong>signed-in account performing that action chose to make it public</strong>.
+        We authenticate who performs an action; we do not certify what someone&apos;s
+        handle represents, whom they speak for, or why they acted. Seeing a name beside an
+        action is an attribute of that action — not testimony about the person named, and
+        not something we asserted.
       </p>
 
-      <h2>Report bad content</h2>
+      <h2>Abuse handling</h2>
       <p>
-        Unlawful choke or pump activity gets acted on fast — dm
-        @_trou3 on x with the receipt URL. Receipt quotes themselves come
-        from our own pre-screened lore deck, but abuse of anything else on a receipt
-        (ratings, identity display) is reviewed promptly and unlawful content comes
-        down.
+        We maintain layered anti-abuse measures — technical gating, behavioral limits and
+        manual review — and we tune them continuously against real attack patterns. Their
+        mechanics stay undisclosed on purpose: publishing them protects attackers more
+        than users. Where these terms or our terms of service allow it, we may warn,
+        throttle, restrict features, or close accounts, and suspend suspect wallet
+        activity while abuse is assessed.
+      </p>
+      <p>
+        To report unlawful material, send the receipt URL to <strong>@_trou3 on x</strong>.
+        Reports are considered at our discretion — contacting us requests review,{" "}
+        <strong>it does not create any obligation, timeline, or outcome guarantee</strong>,
+        and nothing obliges us to pre-screen content, notify reporters, or explain decisions.
+        Quotes attached to receipts come from our own curated deck rather than free-form
+        input, which is one of several reasons most abuse vectors never exist here in the
+        first place.
+      </p>
+
+      <h2>If you decline consent</h2>
+      <p>
+        The consent dialog at first load is how you accept these rules. If you
+        decline it instead, the app stays browsable in read-only mode — the board,
+        charts and public pages all work — but pumping, submitting, choking and X
+        sign-in remain disabled on your device.
+      </p>
+
+      <h2>18+</h2>
+      <p>
+        Payments are restricted to adults (18+) only. By paying you represent and warrant
+        that you are an adult spending your own money of your own free will, and Polar
+        processes payments as merchant of record.
       </p>
     </LegalPage>
   );
