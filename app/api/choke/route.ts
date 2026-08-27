@@ -1,6 +1,6 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
-import { sanitizeClientId } from "@/lib/validate";
+import { sanitizeClientId, validDomain } from "@/lib/validate";
 import { sessionFromCookieHeader } from "@/lib/session";
 import { anonAlias } from "@/lib/donor";
 import { rejectable, REJECT_HINT } from "@/lib/moderation";
@@ -78,6 +78,19 @@ async function runChoke(
   if (!handle || !sub) {
     return { ok: false, code: "login", message: "sign in with x first", status: 401 };
   }
+
+  // every ledger write keys on the registrable ROOT domain — normalize here
+  // and refuse ghosts so choke receipts can never fork off-registry ids
+  const rootDomain = validDomain(projectId);
+  if (!rootDomain || !(await store.projectExists(rootDomain))) {
+    return {
+      ok: false,
+      code: "broken",
+      message: "that project isn't on the board",
+      status: 400,
+    };
+  }
+  projectId = rootDomain;
 
   const out = await store.consumeChoke(proof, projectId, ip, COOLDOWN_SEC, clientId, {
     msg,
