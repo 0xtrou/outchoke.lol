@@ -227,7 +227,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
     { icon: ICONS.chokes, value: chokes, label: "CHOKES" },
     { icon: ICONS.views, value: views, label: "VIEWS" },
     { icon: ICONS.links, value: links, label: "LINKS" },
-    { icon: ICONS.pumpOpens, value: pumps, label: "PUMPS" },
+    { icon: ICONS.pumpOpens, value: pumps, label: "OPENS" },
     { icon: ICONS.engagements, value: score, label: "ENGAGEMENTS" },
   ];
 
