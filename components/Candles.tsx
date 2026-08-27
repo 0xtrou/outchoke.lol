@@ -223,7 +223,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
       const down = cssVar("--hot"); // degen magenta
       chart.setStyles({
         grid: {
-          // Price ticks on $/tap scales are dense — horizontal gridlines
+          // Power-scale ticks are dense — horizontal gridlines
           // turned into noise. Off entirely; crosshair carries the reading.
           horizontal: { show: false },
           vertical: { show: false },
@@ -380,7 +380,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
             <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
             <span className="truncate">
-              {title ?? "OUTCHOKE"} <span className="text-primary">· $/choke</span>
+              {title ?? "OUTCHOKE"} <span className="text-primary">· POWER</span>
             </span>
             {value && <span className="text-primary tabular-nums">{value}</span>}
           </div>
@@ -407,7 +407,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
         <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
           <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
           <span className="truncate">
-            {title ?? "OUTCHOKE"} <span className="text-primary">· $/choke</span>
+            {title ?? "OUTCHOKE"} <span className="text-primary">· POWER</span>
           </span>
           {value && <span className="text-primary tabular-nums">{value}</span>}
         </div>

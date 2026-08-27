@@ -47,7 +47,7 @@ export default function AboutPage() {
         A <strong>pump</strong> adds what someone chose to spend to a
         project&apos;s total and moves its rank. A <strong>choke</strong> is the
         counterweight: prove you have hands (captcha), hit their site, and drag
-        their $-per-choke efficiency down while you&apos;re at it. Every action
+        their <strong>outchoke power</strong> down while you&apos;re at it. Every action
         rides on a verified identity and mints a permanent public receipt —
         receipts are the whole proof-of-work culture here.
       </p>
@@ -72,17 +72,17 @@ export default function AboutPage() {
 
       <h2>The house</h2>
       <p>
-        outchoke.lol seeds itself at <strong>$69.42</strong> — rank #1 from day one.
-        Every other project starts at $0. Dethroning the house is the whole game.
+        outchoke.lol seeds itself at <strong>rank #1</strong> from day one.
+        Every other project starts at zero. Dethroning the house is the whole game.
         The house does not pump back. Probably.
       </p>
 
       <h2>How ranking works</h2>
       <ul>
         <li><strong>Rank</strong> = total amount pumped, all-time, live.</li>
-        <li><strong>Pumps</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE. Real spending from real funds; treat every one like a serious purchase.</li>
-        <li><strong>Chokes</strong> push a project&apos;s $ per choke DOWN — captcha-gated, escorted visit, 30s cooldown. Nothing is free.</li>
-        <li><strong>$ per choke</strong> = total pumped ÷ chokes. Pumps push it up; chokes drag it down. Watch the candles bleed magenta.</li>
+        <li><strong>Pumps</strong> are one-time payments through Polar, in six tiers from SPICE to WHALE. Real spending from real funds; treat every one like a serious purchase.</li>
+        <li><strong>Chokes</strong> drain a project&apos;s OUTCHOKE POWER — captcha-gated, escorted visit, 30s cooldown. Nothing is free.</li>
+        <li><strong>Outchoke power</strong> = total pumped ÷ chokes. Pumps charge it up; chokes drain it down. Watch the candles bleed magenta.</li>
         <li><strong>The OUTCHOKE INDEX</strong> rolls that ratio across every project — one number for the whole wave&apos;s efficiency. Bragging rights, nothing more.</li>
       </ul>
 

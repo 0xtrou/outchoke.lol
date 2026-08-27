@@ -44,18 +44,18 @@ export async function generateMetadata({
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   return {
     title: `${p.name} (${p.domain}) — #${p.rank} on OUTCHOKE.LOL`,
-    description: `${p.name} is ranked #${p.rank} on the internet's leaderboard with $${usd} pumped. choke with honor, outlast the rest.`,
+    description: `${p.name} is ranked #${p.rank} on the internet's scoreboard with ${usd} pumped. choke with honor, outlast the rest.`,
     alternates: { canonical: `/product/${p.id}/details` },
     openGraph: {
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-      description: `$${usd} pumped. ranked by pump totals. dethrone the house.`,
+      description: `${usd} pumped. ranked by pump totals. dethrone the house.`,
       type: "profile",
       url: `/product/${p.id}/details`,
     },
     twitter: {
       card: "summary_large_image",
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-      description: `$${usd} pumped. the internet's leaderboard. outlast the ones who fold.`,
+      description: `${usd} pumped. the internet's scoreboard. outlast the ones who fold.`,
     },
   };
 }

@@ -47,7 +47,7 @@ export async function generateMetadata({
     alternates: { canonical: `/p/${p.id}` },
     openGraph: {
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-      description: `$${usd} pumped. live feed view with effects and candles.`,
+      description: `${usd} pumped. live feed view with effects and candles.`,
       type: "video.other",
       url: `/p/${p.id}`,
       images: [{ url: `/product/${p.id}/details/opengraph-image` }],

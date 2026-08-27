@@ -42,7 +42,7 @@ type Stage = "auth" | "quiz" | "confirm" | "sending";
 
 const CONSEQUENCES = (
   <ul className="space-y-1.5 rounded-2xl border border-border/60 p-4 text-[11px] font-bold text-muted-foreground">
-    <li className="flex items-start gap-1.5"><Hand aria-hidden className="mt-0.5 size-3 shrink-0" /> their $/choke drops — the candles bleed</li>
+    <li className="flex items-start gap-1.5"><Hand aria-hidden className="mt-0.5 size-3 shrink-0" /> their outchoke power drains — the candles bleed</li>
     <li className="flex items-start gap-1.5"><DoorOpen aria-hidden className="mt-0.5 size-3 shrink-0" /> you get escorted to their site (they get the visit — win win)</li>
     <li className="flex items-start gap-1.5"><RotateCcw aria-hidden className="mt-0.5 size-3 shrink-0" /> board updates live. no reload needed</li>
     <li className="flex items-start gap-1.5"><Hourglass aria-hidden className="mt-0.5 size-3 shrink-0" /> 30s cooldown before your next choke, same IP</li>
@@ -195,7 +195,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
             <Skull className="size-5 text-hot" /> choke {project.name}?
           </DialogTitle>
           <DialogDescription className="text-[11px] font-bold uppercase tracking-widest">
-            pushes their $ per choke DOWN. it costs you something too.
+            drains their OUTCHOKE POWER. it costs you something too.
           </DialogDescription>
         </DialogHeader>
 

@@ -19,7 +19,7 @@ export async function generateMetadata({
   const { key } = await params;
   const page = await store.donorPage(key).catch(() => null);
   const d = page?.donor;
-  const total = d ? `$${(d.totalCents / 100).toLocaleString("en-US")}` : "pumper";
+  const total = d ? (d.totalCents / 100).toLocaleString("en-US") : "pumper";
   return {
     title: `${d?.who || "pumper"} — ${total} pumped on OUTCHOKE.LOL`,
     description: `pumper page: ${total} across ${page?.donations.length ?? 0} pumps. anon by default, receipts forever.`,
@@ -49,7 +49,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
         </div>
         <h1 className="mt-2 break-all text-3xl font-black uppercase tracking-tighter">{name}</h1>
         <p className="mt-3 text-4xl font-black tabular-nums text-primary">
-          ${(donor.totalCents / 100).toLocaleString("en-US")}{" "}
+          {(donor.totalCents / 100).toLocaleString("en-US")}{" "}
           <span className="text-base font-bold text-muted-foreground">pumped</span>
         </p>
         <p className="mt-1 text-sm font-bold text-muted-foreground">
@@ -85,7 +85,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
                     )}
                   </td>
                   <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
-                    ${(d.amountCents / 100).toLocaleString("en-US")}
+                    {(d.amountCents / 100).toLocaleString("en-US")}
                   </td>
                 </tr>
               );

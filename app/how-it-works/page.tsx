@@ -9,7 +9,7 @@ import { TIER_PERKS } from "@/lib/tier-perks";
 export const metadata: Metadata = {
   title: "How it works — pumping, choking, tiers, effects, metrics",
   description:
-    "Exactly what happens on OUTCHOKE.LOL: send a pump, choke with consequences, $/choke candles, the outchoke index and embeds.",
+    "Exactly what happens on OUTCHOKE.LOL: send a pump, choke with consequences, outchoke power candles, the outchoke index and embeds.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How OUTCHOKE.LOL works",
@@ -26,7 +26,7 @@ export default function HowItWorksPage() {
       <h2>1. Pick a project</h2>
       <p>
         Scroll the feed. Every card is one product with its live totals,
-        views, engagements and its own <strong>$-per-choke candle chart</strong>.
+        views, engagements and its own <strong>outchoke power candle chart</strong>.
         Every card is its own URL — share it straight from the share button.
       </p>
 
@@ -42,7 +42,7 @@ export default function HowItWorksPage() {
         {TIERS.map((t) => (
           <li key={t.key}>
             <strong>
-              <TierGlyph tier={t.key} aria-hidden className="mr-1 inline size-4 align-[-2px]" /> {t.label} ${t.amount}
+              <TierGlyph tier={t.key} aria-hidden className="mr-1 inline size-4 align-[-2px]" /> {t.label}
             </strong>{" "}
             — {TIER_PERKS[t.key]}
           </li>
@@ -52,9 +52,9 @@ export default function HowItWorksPage() {
       <h2>3. What lands, exactly</h2>
       <ul>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X hits that project&apos;s public total and rank the second ur payment confirms — live for everyone</span></li>
-        <li>a one-time on-stream animation (sparks at low tiers → full whale takeover at $500)</li>
+        <li>a one-time on-stream animation (sparks at low tiers → full whale takeover on the biggest tier)</li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur quote + stars on a permanent public receipt — the quote comes off our lore deck (u never type it), and ur @handle + avatar front it ONLY if u flip the switch; anon is the default</span></li>
-        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the $/choke candle moves — more pumps push it up, chokes drag it down</span></li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the power candle moves — more pumps charge it up, chokes drain it down</span></li>
         <li>nothing else. no equity, tokens, prizes, or refunds — it&apos;s a pump: a final donation to a leaderboard</li>
       </ul>
 
@@ -63,7 +63,7 @@ export default function HowItWorksPage() {
         Think a project is overrated? Running on vibes and cope? <strong>CHOKE
         it.</strong> Choke is esports slang for crumbling when the win is right
         there — here you&apos;re the pressure doing it to them. A choke drags
-        their <strong>$ per choke DOWN</strong> — same effort, more weight on
+        drains their <strong>OUTCHOKE POWER</strong> — same effort, more weight on
         the bar. The candles bleed magenta. Beautiful.
       </p>
       <p>
@@ -88,8 +88,8 @@ export default function HowItWorksPage() {
 
       <h2>5. The charts</h2>
       <p>
-        Every project carries a fun <strong>$ per choke</strong> number = total
-        amount pumped ÷ total chokes. Pumps push it up; chokes drag it down. Candles run
+        Every project carries a fun <strong>outchoke power</strong> number = total
+        amount pumped ÷ total chokes. Pumps charge it up; chokes drain it. Candles run
         both directions — pump green, choke magenta. The <strong>OUTCHOKE
         INDEX</strong> aggregates the whole wave into one system-wide
         efficiency number. Every chart goes fullscreen — hit the expand button.

@@ -23,13 +23,13 @@ export default async function Page() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: `the wave ranked by pump totals. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
+    description: `the wave ranked by pump totals. ${(totalCents / 100).toLocaleString("en-US")} pumped in the game.`,
     numberOfItems: projects.length,
     itemListElement: projects.slice(0, 10).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: `https://${p.domain}`,
-      name: `${p.name} (${p.domain}) — $${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
+      name: `${p.name} (${p.domain}) — ${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
     })),
   };
   return (

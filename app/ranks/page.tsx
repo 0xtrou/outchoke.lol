@@ -37,12 +37,12 @@ export default async function RanksPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "THE RANKS — every product, one leaderboard",
-    description: `every site ranked by pump totals. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
+    description: `every site ranked by pump totals. ${(totalCents / 100).toLocaleString("en-US")} pumped in the game.`,
     itemListElement: projects.slice(0, 30).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: `https://${p.domain}`,
-      name: `#${i + 1} ${p.name} (${"$"}${(p.usdCents / 100).toLocaleString("en-US")})`,
+      name: `#${i + 1} ${p.name} — ${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
     })),
   };
   return (

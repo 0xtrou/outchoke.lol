@@ -305,7 +305,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri }: Proje
               textShadow: "0 0 30px rgba(204,255,0,0.45)",
             }}
           >
-            ${usd.toLocaleString("en-US")}
+            {usd.toLocaleString("en-US")}
           </span>
           <span style={{ display: "flex", fontSize: 23, fontWeight: 900, letterSpacing: "0.12em", color: ZINC, lineHeight: 1 }}>
             PUMPED · SCORE {score.toLocaleString("en-US")}

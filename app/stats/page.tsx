@@ -12,7 +12,7 @@ export const revalidate = 15;
 export const metadata: Metadata = {
   title: "STATS — the whole wave in numbers",
   description:
-    "system-wide metrics for the internet's scoreboard: total pumped, pumps, taps, views, engagements, $ per tap index, and every project's numbers.",
+    "system-wide metrics for the internet's scoreboard: total pumped, pumps, taps, views, engagements, the power index, and every project's numbers.",
   alternates: { canonical: "/stats" },
   openGraph: {
     title: "STATS · OUTCHOKE.LOL",
@@ -90,7 +90,7 @@ export default async function StatsPage() {
           value={totalEngagements.toLocaleString("en-US")}
           sub="chokes + pumps + links + opens"
         />
-        <Stat label="$ per choke" value={`$${ppc.toFixed(2)}`} sub="outchoke index" />
+        <Stat label="outchoke power" value={ppc.toFixed(2)} sub="outchoke index" />
         <Stat label="projects" value={String(projects.length)} sub="on the board" />
         <Stat
           label="#1"

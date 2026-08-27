@@ -11,7 +11,7 @@ import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
 export const dynamic = "force-dynamic";
 
 /**
- * CHOKE — the counter-action to pumping. Pushes a project's $/choke price
+ * CHOKE — the counter-action to pumping. Drains a project's outchoke power
  * DOWN, but it is never free: sign in with X, solve a server-verified
  * captcha, pick a lore-deck quote, confirm the consequences, get bounced to the
  * victim's site through THIS server (the 302 IS the observation point), and

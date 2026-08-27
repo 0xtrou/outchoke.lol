@@ -93,7 +93,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       const href = r.rid ? `${SITE_URL}/receipts/${isPump ? "pump" : "choke"}/${r.rid}` : null;
       const msg = r.msg || (isPump ? "pump. choke. cope." : "hands were thrown.");
       const pill = isPump
-        ? `verified pump · $${(r.amountCents / 100).toLocaleString("en-US")}`
+        ? "verified pump"
         : "verified choke";
       const inner = `
     <div class="head">

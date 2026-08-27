@@ -227,9 +227,9 @@ export function ReceiptOg({
   logoDataUri,
 }: ReceiptOgProps) {
   const isPump = kind === "vote";
-  const usd = `$${(amountCents / 100).toLocaleString("en-US")}`;
+  const usd = (amountCents / 100).toLocaleString("en-US");
   // hero title truncates hard in satori (no auto-fit) — shrink font as the
-  // full "X pumped it" string grows; chip + usd block leave ~560px for the row
+  // chip + power block leave ~560px for the row
   const heroText = `${who} ${verb(kind)} it`;
   const heroSize = heroText.length > 26 ? 28 : heroText.length > 20 ? 32 : heroText.length > 16 ? 37 : 42;
   // minute precision — seconds+TZ blow past the stat cell width in satori
@@ -239,7 +239,7 @@ export function ReceiptOg({
     { k: "action", v: isPump ? "pump" : "choke" },
     ...(isPump
       ? [
-          { k: "amount", v: usd },
+          { k: "pumped", v: usd },
           { k: "tier", v: tierLabel || "—" },
         ]
       : [{ k: "target", v: projectId, width: 300 }]),

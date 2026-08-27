@@ -135,13 +135,13 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
           {/* money + score */}
           <div className="flex items-baseline gap-3 px-4 pb-2">
             <span className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
-              <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
+              <CountUp value={usd} format={(n) => n.toLocaleString("en-US")} />
             </span>
             <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
               pumped · score <CountUp value={score} />{" "}
               <span
                 className="font-bold normal-case tracking-normal"
-                title="rank rises with $ pumped"
+                title="rank rises with pumps"
               >
                 (paid)
               </span>
@@ -198,7 +198,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 tfs={TFS}
                 onTfChange={setTf}
                 title={project.name}
-                value={`$${(usd / Math.max(project.clicks, 1)).toFixed(2)}`}
+                value={(usd / Math.max(project.clicks, 1)).toFixed(2)}
               />
             ) : (
               <div className="flex h-full items-center justify-center text-[9px] font-black uppercase tracking-widest text-muted-foreground">
@@ -235,7 +235,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 onPump(project);
               }}
               className="pump-pulse flex size-14 items-center justify-center rounded-full border-2 border-primary bg-primary p-0 text-2xl text-black hover:bg-primary/90 max-sm:size-12"
-              aria-label={`pump ${project.name} with usd`}
+              aria-label={`pump ${project.name} up the board`}
             >
               <Banknote aria-hidden className="size-6" />
             </Button>
@@ -254,7 +254,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               }}
               onClick={() => setChokeOpen(true)}
               className="flex size-14 items-center justify-center rounded-full border-2 border-hot bg-hot text-black transition-transform duration-75 hover:bg-hot/90 active:scale-90 max-sm:size-12"
-              aria-label={`choke ${project.name} — push its price down`}
+              aria-label={`choke ${project.name} — drain its power`}
             >
               <Hand className="size-6" aria-hidden />
             </button>

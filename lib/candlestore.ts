@@ -48,7 +48,7 @@ export async function computeCandles(
   tf: number
 ): Promise<Candle[]> {
   if (metric === "ppc") {
-    // $/choke ratio walk over bucket-granular points — cumulative $ vs
+    // outchoke power walk over bucket-granular points — cumulative pumped vs
     // cumulative chokes, identical algorithm to the event-level original.
     const [usd, taps] = await Promise.all([
       readBuckets(project, "usd", tf),

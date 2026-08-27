@@ -172,7 +172,7 @@ export function DonorOg({ name, sub, rank, totalUsd, votes, projectsBacked, last
               textShadow: "0 0 30px rgba(204,255,0,0.45)",
             }}
           >
-            ${totalUsd.toLocaleString("en-US")}
+            {totalUsd.toLocaleString("en-US")}
           </span>
           <span style={{ display: "flex", fontSize: 23, fontWeight: 900, letterSpacing: "0.12em", color: ZINC, lineHeight: 1 }}>
             PUMPED

@@ -9,7 +9,7 @@ import { RankBadge } from "@/components/RankBadge";
 import type { RankedProject } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** OUTCHOKE INDEX — aggregate $-per-choke across every project on the board. */
+/** OUTCHOKE INDEX — aggregate outchoke power across every project on the board. */
 const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProject[] }) {
   const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
   const totalChokes = projects.reduce((a, p) => a + p.clicks, 0);
@@ -19,10 +19,10 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
     <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-          <TrendingUp aria-hidden className="size-3" /> outchoke index — system $ per choke
+          <TrendingUp aria-hidden className="size-3" /> outchoke index — system-wide outchoke power
         </span>
         <div className="flex items-center gap-2 text-[10px] font-black tabular-nums">
-          <span className="text-primary">${ppc.toFixed(2)}</span>
+          <span className="text-primary">{ppc.toFixed(2)}</span>
           <span className="text-muted-foreground">
             · ${(totalCents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} total
           </span>
@@ -152,12 +152,12 @@ const LeaderboardRow = memo(function LeaderboardRow({
         </div>
         <div className="shrink-0 text-right">
           <div className="text-sm font-black tabular-nums text-primary">
-            <CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+            <CountUp value={p.usdCents / 100} format={(n) => n.toLocaleString("en-US")} />
           </div>
           <div className="text-[9px] font-bold text-muted-foreground tabular-nums">
             {p.votes}p · <Zap className="inline size-2 text-hot" aria-hidden />{" "}
             {p.clicks.toLocaleString("en-US")}
-            {gap > 0 && ` · -$${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
+            {gap > 0 && ` · -${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })} to #1`}
           </div>
         </div>
         {onPump && (
@@ -206,7 +206,7 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: 
               {p.name}
             </span>
             <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
-              <CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+              <CountUp value={p.usdCents / 100} format={(n) => n.toLocaleString("en-US")} />
             </span>
             <div
               className={cn(
@@ -236,7 +236,7 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: 
                 {p.name}
               </span>
               <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
-                <CountUp value={p.usdCents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+                <CountUp value={p.usdCents / 100} format={(n) => n.toLocaleString("en-US")} />
               </span>
               <div
                 className={cn(

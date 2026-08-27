@@ -33,11 +33,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const r = await loadReceipt(params);
   if (!r) return { title: "receipt not found — OUTCHOKE.LOL", robots: { index: false } };
 
-  const usd = `$${(r.amountCents / 100).toLocaleString("en-US")}`;
   const who = r.twHandle ? `@${r.twHandle}` : r.who || "anon";
   const title =
     r.kind === "vote"
-      ? `${who} ${verb(r.kind)} ${usd} on ${r.projectId} · receipt #${r.rid}`
+      ? `${who} ${verb(r.kind)} on ${r.projectId} · receipt #${r.rid}`
       : `${who} ${verb(r.kind)} ${r.projectId} · receipt #${r.rid}`;
   const description = r.msg
     ? `"${r.msg}" — ${title}`

@@ -15,7 +15,7 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
   const pages = Math.max(1, Math.ceil(projects.length / PER_PAGE));
   const safePage = Math.min(page, pages - 1);
   const rows = projects.slice(safePage * PER_PAGE, safePage * PER_PAGE + PER_PAGE);
-  const usd = (n: number) => `$${(n / 100).toLocaleString("en-US")}`;
+  const usd = (n: number) => (n / 100).toLocaleString("en-US");
 
   return (
     <div>
@@ -25,14 +25,14 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
             <tr className="border-b border-border/60 text-[10px] uppercase tracking-widest text-muted-foreground">
               <th className="px-3 py-2.5 font-black">#</th>
               <th className="px-3 py-2.5 font-black">project</th>
-              <th className="px-3 py-2.5 text-right font-black">usd</th>
+              <th className="px-3 py-2.5 text-right font-black">pumped</th>
               <th className="px-3 py-2.5 text-right font-black">pumps</th>
               <th className="px-3 py-2.5 text-right font-black">chokes</th>
               <th className="px-3 py-2.5 text-right font-black">
                 <span className="inline-flex items-center gap-1"><Eye aria-hidden className="size-3" /> views</span>
               </th>
               <th className="px-3 py-2.5 text-right font-black">eng</th>
-              <th className="px-3 py-2.5 text-right font-black">$/choke</th>
+              <th className="px-3 py-2.5 text-right font-black">power</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">

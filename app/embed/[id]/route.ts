@@ -157,7 +157,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     });
   }
 
-  const usd = `$${(p.usdCents / 100).toLocaleString("en-US")}`;
+  const usd = (p.usdCents / 100).toLocaleString("en-US");
   const views = p.views ?? 0;
   const links = p.linkClicks ?? 0;
   const pumps = p.pumpOpens ?? 0;
