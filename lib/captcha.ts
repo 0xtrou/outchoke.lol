@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { WHALE_WORD } from "./tiers";
+import { CONFIRM_WORD as WHALE_WORD } from "./power";
 
 /**
  * Stateless math-captcha for whale-tier checkout gating. The challenge

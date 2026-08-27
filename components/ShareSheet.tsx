@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { AtSign, Check, Link2, MessageCircle, MessagesSquare, Send, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import type { RankedProject } from "@/lib/types";
+import { fmtInt, toPower } from "@/lib/power";
 
 interface ShareSheetProps {
   project: RankedProject;
@@ -12,8 +13,8 @@ interface ShareSheetProps {
 }
 
 function shareText(project: RankedProject): string {
-  const usd = (project.usdCents / 100).toLocaleString("en-US");
-  return `${project.name} is #${project.rank} on OUTCHOKE.LOL with ${usd} pumped — the internet's scoreboard. choke with honor.`;
+  const pwr = fmtInt(toPower(project.usdCents));
+  return `${project.name} is #${project.rank} on OUTCHOKE.LOL with ${pwr} power pumped — the internet's scoreboard. choke with honor.`;
 }
 
 function shareUrl(project: RankedProject): string {

@@ -7,6 +7,7 @@ import { CountUp } from "@/components/CountUp";
 import { Logo } from "@/components/Logo";
 import { RankBadge } from "@/components/RankBadge";
 import type { RankedProject } from "@/lib/types";
+import { fmtInt, toPower } from "@/lib/power";
 import { cn } from "@/lib/utils";
 
 /** OUTCHOKE INDEX — aggregate outchoke power across every project on the board. */
@@ -14,7 +15,7 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
   const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
   const totalChokes = projects.reduce((a, p) => a + p.clicks, 0);
   const totalVotes = projects.reduce((a, p) => a + p.votes, 0);
-  const ppc = totalCents / Math.max(totalChokes, 1) / 100;
+  const ppc = toPower(totalCents) / Math.max(totalChokes, 1);
   return (
     <div className="mb-2 shrink-0 rounded-2xl border border-primary/30 bg-primary/5 px-3 py-2">
       <div className="flex items-center justify-between gap-2">
@@ -22,9 +23,9 @@ const IndexPanel = memo(function IndexPanel({ projects }: { projects: RankedProj
           <TrendingUp aria-hidden className="size-3" /> outchoke index — system-wide outchoke power
         </span>
         <div className="flex items-center gap-2 text-[10px] font-black tabular-nums">
-          <span className="text-primary">{ppc.toFixed(2)}</span>
+          <span className="text-primary">{fmtInt(ppc)}</span>
           <span className="text-muted-foreground">
-            · ${(totalCents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })} total
+            · {fmtInt(toPower(totalCents))} power total
           </span>
           {/* same search palette the navbar opens */}
           <button
@@ -99,7 +100,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
   registerRow,
 }: RowProps) {
   const pct = Math.max(3, Math.round((p.usdCents / Math.max(leaderCents, 1)) * 100));
-  const gap = (leaderCents - p.usdCents) / 100;
+  const gap = toPower(leaderCents - p.usdCents);
   return (
     <li
       ref={(el) => registerRow(p.id, el)}
@@ -152,12 +153,12 @@ const LeaderboardRow = memo(function LeaderboardRow({
         </div>
         <div className="shrink-0 text-right">
           <div className="text-sm font-black tabular-nums text-primary">
-            <CountUp value={p.usdCents / 100} format={(n) => n.toLocaleString("en-US")} />
+            <CountUp value={toPower(p.usdCents)} format={(n) => fmtInt(n)} />
           </div>
           <div className="text-[9px] font-bold text-muted-foreground tabular-nums">
             {p.votes}p · <Zap className="inline size-2 text-hot" aria-hidden />{" "}
             {p.clicks.toLocaleString("en-US")}
-            {gap > 0 && ` · -${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })} to #1`}
+            {gap > 0 && ` · -${fmtInt(gap)} to #1`}
           </div>
         </div>
         {onPump && (
@@ -206,7 +207,7 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: 
               {p.name}
             </span>
             <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
-              <CountUp value={p.usdCents / 100} format={(n) => n.toLocaleString("en-US")} />
+              <CountUp value={toPower(p.usdCents)} format={(n) => fmtInt(n)} />
             </span>
             <div
               className={cn(
@@ -236,7 +237,7 @@ function Podium({ projects, onPump }: { projects: RankedProject[]; onPump?: (p: 
                 {p.name}
               </span>
               <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
-                <CountUp value={p.usdCents / 100} format={(n) => n.toLocaleString("en-US")} />
+                <CountUp value={toPower(p.usdCents)} format={(n) => fmtInt(n)} />
               </span>
               <div
                 className={cn(
@@ -311,7 +312,7 @@ export function Leaderboard({ projects, onPump, compact }: LeaderboardProps) {
         {projects.length} degens on the board
       </p>
       <p className="mb-2 shrink-0 text-center text-[10px] leading-relaxed text-muted-foreground">
-        paid board — ranks rise with $ pumped. anyone can climb.
+        paid board — ranks rise with power pumped. anyone can climb.
       </p>
 
       <Podium projects={projects} onPump={onPump} />

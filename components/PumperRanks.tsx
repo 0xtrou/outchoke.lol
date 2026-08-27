@@ -7,6 +7,7 @@ import { CountUp } from "@/components/CountUp";
 import { RankBadge } from "@/components/RankBadge";
 import { TierGlyph } from "@/components/IconGlyph";
 import { cn } from "@/lib/utils";
+import { fmtInt, toPower } from "@/lib/power";
 import type { TierKey } from "@/lib/types";
 
 export interface PumperRow {
@@ -60,7 +61,7 @@ const PumperCard = memo(function PumperCard({
   total: number;
 }) {
   const pct = Math.max(3, Math.round((d.total_cents / Math.max(leaderCents, 1)) * 100));
-  const gap = (leaderCents - d.total_cents) / 100;
+  const gap = toPower(leaderCents - d.total_cents);
   return (
     <li className="relative shrink-0 overflow-hidden rounded-xl border bg-card/70 backdrop-blur-sm transition-colors hover:border-muted-foreground/40">
       <div
@@ -94,12 +95,12 @@ const PumperCard = memo(function PumperCard({
         </div>
         <div className="shrink-0 text-right">
           <div className="text-sm font-black tabular-nums text-primary">
-            <CountUp value={d.total_cents / 100} format={(n) => n.toLocaleString("en-US")} />
+            <CountUp value={toPower(d.total_cents)} format={(n) => fmtInt(n)} />
           </div>
           <div className="flex items-center justify-end gap-1 text-[9px] font-bold tabular-nums text-muted-foreground">
             <TierGlyph tier={(d.last_tier as TierKey) || "spice"} aria-hidden className="size-3" />
             {d.votes} {d.votes === 1 ? "pump" : "pumps"}
-            {gap > 0 && ` · -$${gap.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
+            {gap > 0 && ` · -${fmtInt(gap)} to #1`}
           </div>
         </div>
       </div>
@@ -140,7 +141,7 @@ function Podium({ donors }: { donors: PumperRow[] }) {
               {d.who}
             </span>
             <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
-              <CountUp value={d.total_cents / 100} format={(n) => n.toLocaleString("en-US")} />
+              <CountUp value={toPower(d.total_cents)} format={(n) => fmtInt(n)} />
             </span>
             <div
               className={cn(
@@ -176,7 +177,7 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
     [rest, safePage, perPage]
   );
   const leaderCents = donors[0]?.total_cents ?? 0;
-  const totalUsd = donors.reduce((a, d) => a + d.total_cents, 0) / 100;
+  const totalPwr = toPower(donors.reduce((a, d) => a + d.total_cents, 0));
   const totalPumps = donors.reduce((a, d) => a + d.votes, 0);
 
   const go = useCallback((dir: -1 | 1) => setPage((p) => Math.min(pages - 1, Math.max(0, p + dir))), [pages]);
@@ -208,7 +209,7 @@ export function PumperRanks({ donors }: { donors: PumperRow[] }) {
                 <Handshake aria-hidden className="size-3.5" /> pumper index — the hands behind the wave
               </span>
               <span className="text-[10px] font-black tabular-nums text-primary">
-                ${totalUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+                {fmtInt(totalPwr)} power
               </span>
             </div>
             <span className="mt-0.5 block text-[9px] font-bold tabular-nums text-muted-foreground">

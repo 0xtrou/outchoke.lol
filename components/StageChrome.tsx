@@ -7,6 +7,7 @@ import { StageSidebar } from "@/components/StageSidebar";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SearchBox } from "@/components/SearchBox";
 import { termsAccepted, termsDeclined } from "@/components/TermsGate";
+import { toPower } from "@/lib/power";
 
 // Rarely-opened modal — keep its module (form, inputs, dialog) out of the
 // initial chunk. Loads on first open.
@@ -68,7 +69,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
         const views = ps.reduce((a, p) => a + (p.views ?? 0), 0);
         const cents = ps.reduce((a, p) => a + (p.usdCents ?? 0), 0);
         const chokes = ps.reduce((a, p) => a + (p.clicks ?? 0), 0);
-        setLiveStats({ totalViews: views, ppc: cents / Math.max(chokes, 1) / 100 });
+        setLiveStats({ totalViews: views, ppc: toPower(cents) / Math.max(chokes, 1) });
       } catch {
         /* fail-open — chips just stay hidden */
       }

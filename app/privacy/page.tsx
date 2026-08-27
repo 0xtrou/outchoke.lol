@@ -56,12 +56,12 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Pumper page data</strong> — your aggregated totals (amount pumped, pump
-          count, top perk, last pump time) and the list of projects you pumped.
+          count, last size band, last pump time) and the list of projects you pumped.
           Public by design, same as the board itself.
         </li>
         <li>
           <strong>Public pump records</strong> — for every paid pump: the project, the
-          perk level, the amount, and the time. These power the leaderboard and charts and
+          the size band, the amount of power, and the time. These power the leaderboard and charts and
           are visible to everyone. That is the point of the site.
         </li>
         <li>

@@ -11,7 +11,7 @@ export function LegalNote({ className = "" }: { className?: string }) {
       className={`text-[10px] leading-relaxed text-muted-foreground ${className}`}
     >
       Entertainment experiment · not a trading platform · pumps are final
-      contributions, non-refundable · charts are decorative only · strictly 18+
+      credits have no cash value · non-refundable · charts decorative · 18+
       · you are financially responsible for your own actions.{" "}
       <Link href="/terms" className="underline hover:text-foreground">
         terms

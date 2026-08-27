@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalendarDays, ChevronRight, Hand } from "lucide-react";
 import { StageChrome } from "@/components/StageChrome";
 import { store } from "@/lib/store";
+import { fmtInt, toPower } from "@/lib/power";
 
 export const revalidate = 300;
 
@@ -94,7 +95,7 @@ export default async function DayIndexPage() {
                     <span className="flex items-center gap-3">
                       {e.pumped > 0 && (
                         <span className="font-black tabular-nums text-primary">
-                          {(e.pumped / 100).toLocaleString("en-US")}
+                          {fmtInt(toPower(e.pumped))} power
                         </span>
                       )}
                       <ChevronRight aria-hidden className="size-4 text-muted-foreground" />

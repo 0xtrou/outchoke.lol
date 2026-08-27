@@ -84,7 +84,7 @@ receipt written ─┬─ receipts row (atomic)
 
 Measured (linked DB → local prod build): trigger→raw-notify **+8ms**, notify→app-frame **~0.3s**. Client-side injected-event full path remains 213ms.
 
-Event writers (all atomic inside their RPC): `credit_vote` → `vote` (+ `overtake` on rank climb) · `choke_consume` → `clicks` w/ rid · `record_interaction` → `metric` (dupe-suppressed) · `submit_project` → `submit` w/ rid. Visit beacon intentionally writes NO event (high volume).
+Event writers (all atomic inside their RPC): `spend_power` → `vote` (+ `overtake` on rank climb) · `choke_consume` → `clicks` w/ rid · `record_interaction` → `metric` (dupe-suppressed) · `submit_project` → `submit` w/rid. Wallet ops (`grant_pack_power`, `grant_signup_power`) intentionally write NO events — like the visit beacon, they are account-private ledger rows, not feed content.
 
 ## 3. Backend shape (Supabase Postgres)
 
@@ -92,11 +92,14 @@ Event writers (all atomic inside their RPC): `credit_vote` → `vote` (+ `overta
 - `receipts` append-only; `seq bigserial` IS the public rid (`/receipts/:kind/:rid`). Kind allowlist (LIVE-VERIFIED incl. submit/view/search/visit/pump/link): the live `receipts_kind_check` is a SUPERSET of every runtime writer — but the repo's migration files disagree among themselves (see §6 hazards); the DATABASE is the source of truth here, healed out-of-band.
 - Projections folded from ledger by pg_cron **(live: jobid 1 `agg_stats_job()`, jobid 2 `agg_buckets_job()`, both `5 seconds`)**: `project_stats` additive delta-fold w/ advisory lock + checkpoint tx; `chart_buckets` full-truth recompute of touched series across tfs 60/900/3600/86400. Repo does NOT contain the `cron.schedule()` DDL — treat live dashboard config as canonical, and never assume a fresh DB replica has them scheduled.
 - Reads: `board_v3(p_limit)` (board snapshot incl. lastDonor cascade), `chart_series/_system` via lib/candlestore.ts (30s memo, stale-max 10min, projection-only, fail-open empty), `receipt_public` whitelist projection (checkout ids/proofs/ip_hash NEVER leave), donor/history pages, `project_ratings` read-time aggregate, `day_digest` archives, `visit_sources` attribution rollup, prompt pool by ids.
+- Receipt-kind allowlist additions (POWER refactor): `pack`, `grant` (+ reserved `void`). Both are account-private: excluded from receipt_public/enumeration/sitemap gates (closed lists), never in events, retention = money-forever.
 - Retention janitor: Vercel cron daily 03:00 → `/api/worker` → `purge_expired()`: events >24h, ops tables, auth_debug >30d, consent_log >180d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever. Optional WORKER_SECRET on POST.
-- Idempotency keys: uniq vote checkout id, choke proof single-use, pump checkout payload id, visit dk `{sid}:{path}:{30min bucket}` — Polar retries safe (webhook 500s on dup until unique-index bounce absorbs it).
+- Idempotency keys: uniq payload.id per kind — spend nonces reuse the vote index, packs use their own checkout ids, grants dedupe on grantId (`signup` once-per-account forever), choke proof single-use, visit dk `{sid}:{path}:{30min bucket}`. Polar retries safe (webhook 500s on dup until unique-index bounce absorbs it).
 
 ### Money + choke ingestion gates (order matters, fail-closed)
-- Pump: checkout route (RL 10/60s, X session, whale $100+ word+captcha, prompt id resolve, ref validate) → lib/polar.ts createCheckout (amount from OUR tier config server-side) → webhook verify (Standard Webhooks HMAC ±5min) → `credit_vote(...)`. Client NEVER talks to Polar/Supabase directly (CSP connect-src 'self').
+- POWER is the single currency (1 PWR = 10 stored cents-scale units; display always integer via lib/power.ts). Two rails:
+- Top-up rail: `/api/checkout` (RL 10/60s, X session) → createTopupCheckout (size from OUR band config server-side, metadata.kind=power+session sub stamped server-side) → webhook verify (Standard Webhooks HMAC ±5min) → `grant_pack_power(...)` idempotent on checkout id. Legacy direct-pump webhook path removed.
+- Spend rail: `/api/pump` (RL 30/60s, X session fail-closed, integer-power multiples-of-10 validation, ≥1000 PWR typed confirm word, prompt id resolve, ref validate) → `spend_power(...)`: per-sub pg advisory lock → nonce-dedup insert → folded-balance overdraft abort → vote receipt + vote/overtake events atomically. Client NEVER talks to Polar/Supabase directly (CSP connect-src 'self').
 - Choke: challenge (TTL 120s) → answer (RL'd) → single-use proof (TTL 300s) → POST with X session (fail-closed HMAC cookie) + non-empty msg → `choke_consume` (proof burn → 30s/IP cooldown claim → receipt → clicks event in ONE tx) → 302 transit to victim.
 - Rate limits (lib/ratelimit.ts → `rate_limit_check` fixed windows keyed salted ipHash): notable scopes chokequiz/chokeverify 30·60, beacon 60·60, crawl 40·60 + per-domain 3·60, submit 3/3600, search 120·60, ohlcv 300·60.
 

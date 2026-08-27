@@ -3,6 +3,7 @@ import { StageChrome } from "@/components/StageChrome";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
+import { fmtInt, toPower } from "@/lib/power";
 import { TimeStamp } from "@/lib/time";
 import { UserReceiptHistory } from "@/components/UserReceiptHistory";
 
@@ -16,7 +17,7 @@ export async function generateMetadata({
   const { key } = await params;
   const page = await store.donorPage(key).catch(() => null);
   const d = page?.donor;
-  const total = d ? (d.totalCents / 100).toLocaleString("en-US") : "pumper";
+  const total = d ? `${fmtInt(toPower(d.totalCents))} power` : "pumper";
   return {
     title: `${d?.who || "pumper"} — ${total} pumped on OUTCHOKE.LOL`,
     description: `pumper page: ${total} across ${page?.donations.length ?? 0} pumps. anon by default, receipts forever.`,
@@ -54,11 +55,11 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
         </div>
         <h1 className="mt-2 break-all text-3xl font-black uppercase tracking-tighter">{name}</h1>
         <p className="mt-3 text-4xl font-black tabular-nums text-primary">
-          {(donor.totalCents / 100).toLocaleString("en-US")}{" "}
-          <span className="text-base font-bold text-muted-foreground">pumped</span>
+          {fmtInt(toPower(donor.totalCents))}{" "}
+          <span className="text-base font-bold text-muted-foreground">power pumped</span>
         </p>
         <p className="mt-1 text-sm font-bold text-muted-foreground">
-          {donor.votes} pumps · top perk {donor.lastTier.toUpperCase()} · last seen{" "}
+          {donor.votes} pumps · top size {donor.lastTier.toUpperCase()} · last seen{" "}
           <TimeStamp ts={donor.lastTs} kind="full" />
         </p>
       </div>

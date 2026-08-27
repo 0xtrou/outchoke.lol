@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Banknote, ChevronLeft, ChevronRight, Hand, Sparkles, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hand, Sparkles, Star, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fmtInt, toPower } from "@/lib/power";
 import { TimeStamp, receiptHref } from "@/lib/time";
 import { anonProfileHref } from "@/lib/anon";
 
@@ -51,7 +52,7 @@ function KindIcon({ kind }: { kind: ReceiptRow["kind"] }) {
   // onto its own row inside these plain-flow cells
   if (kind === "choke") return <Hand aria-hidden className="inline-block size-3.5 text-hot" />;
   if (kind === "submit") return <Sparkles aria-hidden className="inline-block size-3.5 text-primary" />;
-  return <Banknote aria-hidden className="inline-block size-3.5 text-primary" />;
+  return <Zap aria-hidden className="inline-block size-3.5 text-primary" />;
 }
 
 const VERB: Record<ReceiptRow["kind"], string> = {
@@ -169,7 +170,7 @@ export function ReceiptHistoryTable({
               <th className={cn("px-3 py-2", mode === "donor" ? "w-[26%]" : "w-[24%]")}>event</th>
               <th className="hidden w-[28%] px-3 py-2 sm:table-cell">said</th>
               <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">rated</th>
-              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">perk</th>
+              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">size</th>
               <th className="w-20 px-3 py-2 text-right">amount</th>
               <th className="w-28 px-3 py-2 text-right">when</th>
             </tr>
@@ -240,7 +241,7 @@ export function ReceiptHistoryTable({
                   <td className="whitespace-nowrap px-3 py-2.5 text-right">
                     {r.kind === "vote" ? (
                       <span className="font-black tabular-nums text-primary">
-                        ${(r.amountCents / 100).toLocaleString("en-US")}
+                        {fmtInt(toPower(r.amountCents))}
                       </span>
                     ) : r.kind === "submit" ? (
                       <span className="text-[10px] uppercase tracking-wide text-muted-foreground">listing</span>

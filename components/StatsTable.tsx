@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import type { RankedProject } from "@/lib/types";
+import { fmtInt, toPower } from "@/lib/power";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
   const pages = Math.max(1, Math.ceil(projects.length / PER_PAGE));
   const safePage = Math.min(page, pages - 1);
   const rows = projects.slice(safePage * PER_PAGE, safePage * PER_PAGE + PER_PAGE);
-  const usd = (n: number) => (n / 100).toLocaleString("en-US");
+  const fmtPwr = (n: number) => fmtInt(toPower(n));
 
   return (
     <div>
@@ -25,14 +26,14 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
             <tr className="border-b border-border/60 text-[10px] uppercase tracking-widest text-muted-foreground">
               <th className="px-3 py-2.5 font-black">#</th>
               <th className="px-3 py-2.5 font-black">project</th>
-              <th className="px-3 py-2.5 text-right font-black">pumped</th>
+              <th className="px-3 py-2.5 text-right font-black">power</th>
               <th className="px-3 py-2.5 text-right font-black">pumps</th>
               <th className="px-3 py-2.5 text-right font-black">chokes</th>
               <th className="px-3 py-2.5 text-right font-black">
                 <span className="inline-flex items-center gap-1"><Eye aria-hidden className="size-3" /> views</span>
               </th>
               <th className="px-3 py-2.5 text-right font-black">eng</th>
-              <th className="px-3 py-2.5 text-right font-black">power</th>
+              <th className="px-3 py-2.5 text-right font-black">ppc</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
@@ -53,7 +54,7 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
                     {p.name}
                   </Link>
                 </td>
-                <td className="px-3 py-2.5 text-right font-black text-primary">{usd(p.usdCents)}</td>
+                <td className="px-3 py-2.5 text-right font-black text-primary">{fmtPwr(p.usdCents)}</td>
                 <td className="px-3 py-2.5 text-right">{p.votes.toLocaleString("en-US")}</td>
                 <td className="px-3 py-2.5 text-right">{p.clicks.toLocaleString("en-US")}</td>
                 <td className="px-3 py-2.5 text-right">{(p.views ?? 0).toLocaleString("en-US")}</td>
@@ -61,7 +62,7 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
                   {(p.engagements ?? 0).toLocaleString("en-US")}
                 </td>
                 <td className="px-3 py-2.5 text-right font-bold">
-                  ${(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}
+                  {fmtInt(toPower(p.usdCents) / Math.max(p.clicks, 1))}
                 </td>
               </tr>
             ))}

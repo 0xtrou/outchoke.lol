@@ -14,6 +14,7 @@ import { RankBadge } from "@/components/RankBadge";
 import { CopyBlock } from "@/components/CopyBlock";
 import { Hand, Star } from "lucide-react";
 import { store } from "@/lib/store";
+import { fmtInt, toPower } from "@/lib/power";
 import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
 import { SITE_URL } from "@/lib/site";
@@ -42,7 +43,7 @@ export async function generateMetadata({
   const { id } = await params;
   const p = await getRanked(id);
   if (!p) return { title: "not on the board" };
-  const usd = (p.usdCents / 100).toLocaleString("en-US");
+  const pwrVal = fmtInt(toPower(p.usdCents));
   const rating = (await store.projectRating(p.id).catch(() => null)) ?? { n: 0, avg: 0 };
   const stars =
     rating.n >= 3
@@ -50,18 +51,18 @@ export async function generateMetadata({
       : "";
   return {
     title: `${p.name} (${p.domain}) — #${p.rank} on OUTCHOKE.LOL`,
-    description: `${p.name} is ranked #${p.rank} on the internet's scoreboard with ${usd} pumped.${stars} choke with honor, outlast the rest.`,
+    description: `${p.name} is ranked #${p.rank} on the internet's scoreboard with ${pwrVal} power pumped.${stars} choke with honor, outlast the rest.`,
     alternates: { canonical: `/product/${p.id}/details` },
     openGraph: {
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-      description: `${usd} pumped. ranked by pump totals. dethrone the house.`,
+      description: `${pwrVal} power pumped. ranked by pump totals. dethrone the house.`,
       type: "profile",
       url: `/product/${p.id}/details`,
     },
     twitter: {
       card: "summary_large_image",
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-      description: `${usd} pumped. the internet's scoreboard. outlast the ones who fold.`,
+      description: `${pwrVal} power pumped. the internet's scoreboard. outlast the ones who fold.`,
     },
   };
 }
@@ -74,8 +75,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   after(() => void countView(p.id, ip));
   // real user ratings off the receipts ledger; n>=3 before we show or mark up
   const rating = await store.projectRating(p.id);
-
-  const usd = (p.usdCents / 100).toLocaleString("en-US");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -173,7 +172,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             fill
             projectId={p.id}
             name={p.name}
-            ppc={(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}
+            ppc={fmtInt(toPower(p.usdCents) / Math.max(p.clicks, 1))}
           />
         </div>
       </section>

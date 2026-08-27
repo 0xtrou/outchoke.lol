@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { headers } from "next/headers";
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
+import { fmtInt, toPower } from "@/lib/power";
 import { countView, countSearchClick, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
 import type { Snapshot } from "@/lib/types";
@@ -47,7 +48,7 @@ export async function generateMetadata({
   const { id } = await params;
   const p = (await boardSnapshot()).projects.find((x) => x.id === id) ?? null;
   if (!p) return { title: "not on the board" };
-  const usd = (p.usdCents / 100).toLocaleString("en-US");
+  const pwrVal = fmtInt(toPower(p.usdCents));
   const rating = (await store.projectRating(p.id).catch(() => null)) ?? { n: 0, avg: 0 };
   const stars = rating.n >= 3 ? ` rated ${rating.avg.toFixed(1)}/5 across ${rating.n.toLocaleString("en-US")} real-receipt ratings —` : "";
   return {
@@ -56,7 +57,7 @@ export async function generateMetadata({
     alternates: { canonical: `/p/${p.id}` },
     openGraph: {
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
-      description: `${usd} pumped. live feed view with effects and candles.`,
+      description: `${pwrVal} power pumped. live feed view with effects and candles.`,
       type: "video.other",
       url: `/p/${p.id}`,
       images: [{ url: `/product/${p.id}/details/opengraph-image` }],

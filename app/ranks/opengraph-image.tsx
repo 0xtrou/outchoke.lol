@@ -1,3 +1,4 @@
+import { fmtInt, toPower } from "@/lib/power";
 import { ImageResponse } from "next/og";
 import { getOgFonts } from "@/lib/og-font";
 import { store } from "@/lib/store";
@@ -59,7 +60,7 @@ export default async function RanksOgImage() {
               <span style={{ display: "flex", width: 60 }}>{medals[i]}</span>
               <span style={{ display: "flex", letterSpacing: "-0.03em" }}>{p.name.toUpperCase()}</span>
               <span style={{ display: "flex", color: "#ccff00" }}>
-                {(p.usdCents / 100).toLocaleString("en-US")}
+                {fmtInt(toPower(p.usdCents))}
               </span>
             </div>
           ))}

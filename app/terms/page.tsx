@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description:
-    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. Pumps are final, non-refundable donations. You are financially responsible for your own actions.",
+    "OUTCHOKE.LOL terms: an internet experiment, not a trading platform. POWER credits are final, non-refundable and hold no cash value. You are financially responsible for your own actions.",
   alternates: { canonical: "/terms" },
 };
 
@@ -29,30 +29,35 @@ export default function TermsPage() {
         full.
       </p>
 
-      <h2>2. Every payment is a pump</h2>
+      <h2>2. Every payment buys POWER; every pump spends it</h2>
       <ul>
         <li>
-          Everything paid to this site is a <strong>voluntary pump</strong> — a final
-          donation to an entertainment experiment. It buys one thing and one thing only:
-          your chosen project&apos;s number on a public novelty leaderboard goes up.
+          Payments on this site buy one thing: <strong>POWER</strong>, a prepaid
+          site credit for an entertainment experiment. POWER does one thing: when
+          you spend it on a pump, your chosen project&apos;s number on a public
+          novelty leaderboard goes up.
         </li>
         <li>
-          Pump donations are pooled solely to operate the experiment — hosting, payment
-          processing, and keeping the joke alive. No pumper receives goods, services,
-          returns, or consideration beyond the cosmetic leaderboard effect described
-          below.
+          <strong>POWER is a closed-loop credit.</strong> It has no cash value, cannot be
+          redeemed, sold, transferred, traded or withdrawn anywhere — it exists only on
+          OUTCHOKE.LOL and only for pumping. Top-up payments are pooled solely to operate
+          the experiment — hosting, payment processing, and keeping the joke alive.
+        </li>
+        <li>
+          Free accounts may claim a small one-time welcome grant of POWER (25) at any time;
+          grants carry the same zero cash value as purchased power.
         </li>
         <li>
           If you cannot afford to lose the entire amount with zero expectation of
-          getting anything back, do not pump. That is the honest summary of this
+          getting anything back, do not top up. That is the honest summary of this
           whole document.
         </li>
       </ul>
 
-      <h2>3. The payment flow — exactly what you get</h2>
+      <h2>3. The flow — exactly what you get</h2>
       <p>
-        When you buy a &quot;pump&quot;, here is the entire transaction, step by step, with
-        nothing left out:
+        From top-up to pumped board entry, here is the entire transaction, step by step,
+        with nothing left out:
       </p>
       <ul>
         <li>
@@ -62,9 +67,15 @@ export default function TermsPage() {
           passwords and we keep no access tokens.
         </li>
         <li>
-          <strong>You choose a project and a perk</strong> (SPICE, FIRE, ICE, MOON,
-          KING, or WHALE). The amount shown at checkout is the full amount you pay,
-          one time. There are no recurring charges, no subscriptions, no hidden fees.
+          <strong>You top up POWER in fixed sizes.</strong> The price shown at checkout is
+          the full amount you pay, one time. There are no recurring charges, no
+          subscriptions, no hidden fees. Credit lands in your wallet instantly after the
+          payment provider confirms.
+        </li>
+        <li>
+          <strong>Pumping spends power from that wallet.</strong> You choose any multiple
+          of 10 up to your balance and hit send — no redirect, no second charge. Each
+          pump debits exactly the power you chose from your balance and nothing else.
         </li>
         <li>
           <strong>You pick a required quote and a star rating.</strong> The quote is
@@ -73,7 +84,7 @@ export default function TermsPage() {
           public receipt page — that receipt is what you are buying. The lore deck
           is written and screened by us; ratings stay yours, so ratings aimed at
           harassment or other unlawful use may get the receipt moderated and the
-          credit reversed without refund.
+          receipt moderated and the power involved reversed without refund.
         </li>
         <li>
           <strong>You pay through Polar (polar.sh)</strong>, our merchant of record. Polar
@@ -81,31 +92,30 @@ export default function TermsPage() {
           your card information.
         </li>
         <li>
-          <strong>After payment succeeds, and only then</strong>, your chosen project&apos;s
-          total on the leaderboard increases by the exact perk amount (for
-          example, 25.00), displayed publicly. Ranking is by total amount pumped;
-          a higher total means a higher rank.
+          <strong>The moment you confirm a pump</strong>, your chosen project&apos;s
+          total on the leaderboard increases by the exact power you spent, displayed
+          publicly. Ranking is by total power pumped; a higher total means a higher rank.
         </li>
         <li>
           <strong>You receive all of the following and nothing more:</strong>
           <ul>
-            <li>the perk amount added to that project&apos;s public total and rank;</li>
+            <li>the exact power you spent added to that project&apos;s public total and rank;</li>
             <li>a one-time on-stream animation (icon effects) visible to live viewers;</li>
             <li>your chosen quote and rating published on a permanent public receipt page;</li>
             <li>
               your identity on that receipt <strong>only if you opt in</strong>: by default
               every pump shows as anonymous — flip the &quot;show me&quot; switch before
-              paying and your @handle and avatar ride the feed and the receipt instead;
+              sending and your @handle and avatar ride the feed and the receipt instead;
             </li>
-            <li>a confirmation on the success page once the pump is credited.</li>
+            <li>an instant confirmation with its receipt link once the pump lands.</li>
           </ul>
         </li>
         <li>
           <strong>You do NOT receive:</strong> ownership, equity, tokens, credits,
           digital assets, securities, advertising rights of any contractual kind,
           prizes, payouts, refunds, or any financial return whatsoever. A pump is a
-          final donation that moves a number on a novelty leaderboard. That is the whole
-          product.
+          final spend of a prepaid entertainment credit that moves a number on a
+          novelty leaderboard. That is the whole product.
         </li>
       </ul>
 
@@ -121,14 +131,18 @@ export default function TermsPage() {
         Any resemblance to a financial chart is the joke working as intended.
       </p>
 
-      <h2>5. No refunds</h2>
+      <h2>5. No refunds — power included</h2>
       <p>
-        All payments are final and non-refundable. Pumps are credited instantly by
-        automated webhook and cannot be reversed, undone, or transferred — including in
-        cases of typo, regret, rage, or &quot;I thought this was an investment&quot;. If
-        a payment was charged but never credited due to a technical failure on our side,
-        contact us and we will credit the pump or, at our sole discretion, arrange a
-        correction with Polar. This is the only exception.
+        All payments are final and non-refundable. POWER is a prepaid credit:
+        purchases cannot be reversed, undone, or transferred — including in cases of
+        typo, regret, rage, or &quot;I thought this was an investment&quot;. Spent power
+        moves the board instantly and cannot be recalled, so disputed packs whose power
+        has been spent cannot be unwound. Claiming a dispute or chargeback voids the
+        remaining power balance on the account used. Power never expires though — an
+        unspent balance is yours forever, in the arena only. If a payment was charged but
+        the credit never landed due to a technical failure on our side, contact us and we
+        will grant the credit or, at our sole discretion, arrange a correction with Polar.
+        This is the only exception.
       </p>
       <p>
         Nothing in these terms limits rights that cannot be waived under mandatory law
@@ -143,7 +157,7 @@ export default function TermsPage() {
         encouraged, recommended, or solicited here</strong> — including the decision to
         pump. By making a payment you expressly consent to the following: you are acting of
         your own free will, on your own judgment, with your own money; you understand
-        the money is a pump — a donation with zero expectation of return; and you accept{" "}
+        power is a closed-loop credit with zero expectation of return; and you accept{" "}
         <strong>
           full and sole financial responsibility for your decision to spend
         </strong>
@@ -186,7 +200,7 @@ export default function TermsPage() {
         </li>
         <li>No illegal content, impersonation, or abuse of the submission system.</li>
         <li>
-          We may remove projects or reverse credits (without refund) that violate these
+          We may remove projects or void remaining power balances (without refund) that violate these
           terms, and rate-limit or ban abusive traffic.
         </li>
       </ul>
@@ -234,7 +248,7 @@ export default function TermsPage() {
       <p>
         The service is provided &quot;as is&quot; and &quot;as available&quot;, with no
         warranty of uptime, persistence, or data retention. We may change these terms,
-        perks, mechanics, or shut the whole thing down at any time. Continued use after
+        sizes, mechanics, or shut the whole thing down at any time. Continued use after
         changes means acceptance.
       </p>
     </LegalPage>

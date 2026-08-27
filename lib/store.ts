@@ -78,27 +78,43 @@ function toRanked(r: BoardRow): RankedProject {
   };
 }
 
-export interface CreditVoteArgs {
+export interface SpendPowerArgs {
   projectId: string;
-  amountCents: number;
-  tier: string;
+  sub: string;
+  /** idempotency nonce minted client-side pre-flight */
+  nonce: string;
+  /** power in STORED scale (legacy cents) */
+  powerStored: number;
+  band: string;
   name?: string;
-  forClient?: string;
-  ref?: string;
-  idempotencyKey: string;
-  donorKey?: string;
-  donorDisplay?: string;
-  message?: string;
+  avatar?: string;
+  anonUid?: string;
+  clientId?: string;
+  refDomain?: string;
+  msg?: string;
   rating?: number;
-  avatar?: string; // pbs.twimg.com URL — only stored when a display name rides along
-  uid?: string; // anon# tag — only accepted when the pump rides anon (no name)
 }
 
-export interface CreditResult {
+export interface SpendResult {
   ok: boolean;
-  duplicate?: boolean;
+  code?: "bad" | "size" | "dup" | "broke";
+  balance?: number;
+  rid?: number;
   from?: number;
   to?: number;
+}
+
+export interface LedgerRow {
+  rid: number;
+  kind: string;
+  projectId: string;
+  ts: number;
+  /** power in STORED scale (legacy cents) */
+  powerStored: number;
+  flow: "in" | "out";
+  label: string;
+  msg: string;
+  who: string;
 }
 
 export interface SubmitInput {
@@ -126,22 +142,106 @@ export const store = {
     return rows.length > 0;
   },
 
-  async creditVote(args: CreditVoteArgs): Promise<CreditResult> {
-    return rpc<CreditResult>("credit_vote", {
+  async spendPower(args: SpendPowerArgs): Promise<SpendResult> {
+    return rpc<SpendResult>("spend_power", {
       p_project: args.projectId,
-      p_checkout_id: args.idempotencyKey,
-      p_amount_cents: Math.round(args.amountCents),
-      p_tier: args.tier,
+      p_sub: args.sub,
+      p_nonce: args.nonce,
+      p_power: args.powerStored,
+      p_label: args.band,
       p_name: args.name ?? "",
-      p_ref: args.ref ?? "",
-      p_client_id: args.forClient ?? "",
-    p_dkey: args.donorKey ?? "",
-    p_donor: args.donorDisplay ?? "",
-    p_msg: args.message ?? "",
-    p_rating: args.rating ?? 0,
-    p_avatar: args.avatar ?? "",
-    p_uid: args.uid ?? "",
+      p_avatar: args.avatar ?? "",
+      p_anon_uid: args.anonUid ?? "",
+      p_client_id: args.clientId ?? "",
+      p_ref: args.refDomain ?? "",
+      p_msg: args.msg ?? "",
+      p_rating: args.rating ?? 0,
     });
+  },
+
+  /** Balance in STORED scale + whether the welcome claim is still unspent. */
+  async powerWallet(sub: string): Promise<{ power: number; claimed: boolean }> {
+    const v = await rpc<{ power: number; claimed: boolean }>("power_wallet", { p_sub: sub });
+    return { power: Number(v?.power ?? 0), claimed: Boolean(v?.claimed) };
+  },
+
+  /** One-time welcome claim. Server dedupes forever via uniq_grant_id. */
+  async claimSignupPower(sub: string): Promise<{ ok: boolean; code?: string; rid?: number }> {
+    return rpc("grant_signup_power", { p_sub: sub });
+  },
+
+  /** Polar webhook side of a top-up — idempotent on checkout id. */
+  async grantPackPower(
+    checkoutId: string,
+    sub: string,
+    powerStored: number,
+    paidCents: number
+  ): Promise<{ ok: boolean; duplicate?: boolean; rid?: number }> {
+    return rpc("grant_pack_power", {
+      p_checkout_id: checkoutId,
+      p_sub: sub,
+      p_power: powerStored,
+      p_paid_cents: paidCents,
+    });
+  },
+
+  /** Post-topup confirmation lookup for the success page poll. */
+  async packLookup(
+    checkoutId: string
+  ): Promise<{ rid: number; sub: string; power: number; paidCents: number; ts: number } | null> {
+    const v = await rpc<{
+      rid: number;
+      sub: string;
+      power: number;
+      paid_cents: number;
+      ts: string;
+    } | null>("pack_lookup", { p_checkout_id: checkoutId });
+    if (!v) return null;
+    return {
+      rid: Number(v.rid),
+      sub: v.sub,
+      power: Number(v.power),
+      paidCents: Number(v.paid_cents),
+      ts: new Date(v.ts).getTime(),
+    };
+  },
+
+  /** Own-wallet history — credits (packs/grants) and spends, newest first. */
+  async powerLedger(
+    sub: string,
+    page = 1,
+    per = 20
+  ): Promise<{ total: number; rows: LedgerRow[] }> {
+    const [rows, total] = await Promise.all([
+      rpc<
+        {
+          rid: number;
+          kind: string;
+          project_id: string;
+          ts: string;
+          power: number;
+          flow: "in" | "out";
+          label: string;
+          msg: string;
+          who: string;
+        }[]
+      >("power_ledger", { p_sub: sub, p_page: page, p_per: per }),
+      rpc<number>("power_ledger_count", { p_sub: sub }).catch(() => 0),
+    ]);
+    return {
+      total: Number(total ?? 0),
+      rows: (rows ?? []).map((r) => ({
+        rid: Number(r.rid),
+        kind: r.kind,
+        projectId: r.project_id ?? "",
+        ts: new Date(r.ts).getTime(),
+        powerStored: Number(r.power),
+        flow: r.flow,
+        label: r.label ?? "",
+        msg: r.msg ?? "",
+        who: r.who ?? "",
+      })),
+    };
   },
 
   /** Views/links/pumps. Returns receipt seq, or null when the dedupe key
@@ -183,13 +283,6 @@ export const store = {
 
   async latestEventId(): Promise<number> {
     return rpc<number>("latest_event_id");
-  },
-
-  /** Authoritative post-payment lookup — what did THIS checkout credit? */
-  async lookupCredit(
-    checkoutId: string
-  ): Promise<{ rid?: number; projectId: string; tier: string; amountCents: number; name: string; ts?: number } | null> {
-    return rpc("credit_lookup", { p_checkout_id: checkoutId });
   },
 
   /** First-party attribution beacon — one quiet ledger row per session-bucket. */

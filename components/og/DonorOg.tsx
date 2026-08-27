@@ -57,14 +57,14 @@ export interface DonorOgProps {
   name: string;
   sub?: string;
   rank?: number;
-  totalUsd: number;
+  totalPower: number;
   votes: number;
   projectsBacked: number;
   lastTier?: string;
 }
 
 /** The /u/ pumper card, cloned from the /p/ stage layout for crawlers. */
-export function DonorOg({ name, sub, rank, totalUsd, votes, projectsBacked, lastTier }: DonorOgProps) {
+export function DonorOg({ name, sub, rank, totalPower, votes, projectsBacked, lastTier }: DonorOgProps) {
   const heroSize = name.length > 18 ? 54 : 72;
   return (
     <div
@@ -172,17 +172,17 @@ export function DonorOg({ name, sub, rank, totalUsd, votes, projectsBacked, last
               textShadow: "0 0 30px rgba(204,255,0,0.45)",
             }}
           >
-            {totalUsd.toLocaleString("en-US")}
+            {totalPower.toLocaleString("en-US")}
           </span>
           <span style={{ display: "flex", fontSize: 23, fontWeight: 900, letterSpacing: "0.12em", color: ZINC, lineHeight: 1 }}>
-            PUMPED
+            POWER PUMPED
           </span>
         </div>
 
         <div style={{ display: "flex", gap: 12, marginTop: "auto" }}>
           <StatTile icon={ICONS.pumps} value={votes.toLocaleString("en-US")} label="PUMPS" />
           <StatTile icon={ICONS.products} value={projectsBacked.toLocaleString("en-US")} label="PRODUCTS" />
-          <StatTile icon={ICONS.tier} value={(lastTier || "—").toUpperCase()} label="TOP PERK" />
+          <StatTile icon={ICONS.tier} value={(lastTier || "—").toUpperCase()} label="TOP SIZE" />
         </div>
 
         <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 14 }}>

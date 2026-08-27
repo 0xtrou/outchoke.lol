@@ -1,13 +1,12 @@
 /**
- * Polar (polar.sh) integration — raw fetch against the REST API, no SDK, so
- * there are no version surprises. Checkout sessions are created server-side
- * only; votes are credited exclusively from the signed webhook, never from
- * client calls.
+ * Polar (polar.sh) integration — raw fetch against the REST API, no SDK.
+ * Power top-ups are created server-side only and credited exclusively from
+ * the signed webhook (`grant_pack_power`) — never from client calls.
  */
 
 import crypto from "node:crypto";
-import type { TierKey } from "./types";
-import { TIERS } from "./tiers";
+import type { BandKey } from "./power";
+import { BANDS } from "./power";
 
 // Polar REST base. Production is the default; sandbox testing only overrides
 // POLAR_API_BASE — tokens, products and webhook secrets are per-environment.
@@ -17,22 +16,22 @@ export const polarEnabled = Boolean(process.env.POLAR_ACCESS_TOKEN);
 
 export const webhookSecretSet = Boolean(process.env.POLAR_WEBHOOK_SECRET);
 
-/** tier -> polar product id, from POLAR_PRODUCTS JSON env. */
-export const products: Partial<Record<TierKey, string>> = (() => {
+/** band key -> polar price id, from POLAR_PRODUCTS JSON env. */
+export const products: Partial<Record<BandKey, string>> = (() => {
   const raw = process.env.POLAR_PRODUCTS;
   if (!raw) return {};
   try {
     const parsed = JSON.parse(raw) as Record<string, string>;
-    const out: Partial<Record<TierKey, string>> = {};
-    for (const t of TIERS) if (parsed[t.key]) out[t.key] = parsed[t.key];
+    const out: Partial<Record<BandKey, string>> = {};
+    for (const b of BANDS) if (parsed[b.key]) out[b.key] = parsed[b.key];
     return out;
   } catch {
     return {};
   }
 })();
 
-export function tierForProduct(productId: string): TierKey | undefined {
-  for (const [tier, id] of Object.entries(products)) if (id === productId) return tier as TierKey;
+export function bandForProduct(productId: string): BandKey | undefined {
+  for (const [key, id] of Object.entries(products)) if (id === productId) return key as BandKey;
   return undefined;
 }
 
@@ -45,20 +44,13 @@ export function originFrom(req: Request): string {
   return new URL(req.url).origin;
 }
 
-export interface CheckoutArgs {
-  tier: TierKey;
-  projectId: string;
-  name?: string;
-  avatar?: string;
-  clientId?: string;
-  ref?: string;
-  message?: string;
-  rating?: number;
-  uid?: string; // anon# tag — rides metadata only when the pump is anon
+export interface TopupArgs {
+  band: BandKey;
+  sub: string;
   origin: string;
 }
 
-export async function createCheckout(args: CheckoutArgs): Promise<{ url: string; id: string }> {
+export async function createTopupCheckout(args: TopupArgs): Promise<{ url: string; id: string }> {
   const res = await fetch(`${API}/checkouts/`, {
     method: "POST",
     headers: {
@@ -67,25 +59,16 @@ export async function createCheckout(args: CheckoutArgs): Promise<{ url: string;
     },
     body: JSON.stringify({
       // Polar checkouts reference a product's PRICE object, not the product
-      // itself — POLAR_PRODUCTS maps tier → price id.
-      product_price_id: products[args.tier],
+      // itself — POLAR_PRODUCTS maps band key → price id.
+      product_price_id: products[args.band],
       // {CHECKOUT_ID} (uppercase!) is substituted by Polar on redirect —
       // lowercase variants pass through literally.
       success_url: `${args.origin}/success?co={CHECKOUT_ID}`,
-      // Polar validates metadata values as non-empty strings — omit blanks.
-      metadata: Object.fromEntries(
-        Object.entries({
-          projectId: args.projectId,
-          tier: args.tier,
-          name: args.name ?? "",
-          avatar: args.avatar ?? "",
-          uid: args.uid ?? "",
-          clientId: args.clientId ?? "",
-          ref: args.ref ?? "",
-          message: args.message ?? "",
-          rating: args.rating ? String(args.rating) : "",
-        }).filter(([, v]) => v !== "")
-      ),
+      metadata: {
+        kind: "power",
+        sub: args.sub,
+        band: args.band,
+      },
     }),
     cache: "no-store",
   });

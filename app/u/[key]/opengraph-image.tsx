@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getOgFonts } from "@/lib/og-font";
 import { DonorOg, DONOR_OG_SIZE } from "@/components/og/DonorOg";
 import { store } from "@/lib/store";
+import { toPower } from "@/lib/power";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
@@ -22,7 +23,7 @@ export default async function DonorOgImage({ params }: { params: Promise<{ key: 
     (
       <DonorOg
         name={name}
-        totalUsd={(d?.totalCents ?? 0) / 100}
+        totalPower={toPower(d?.totalCents ?? 0)}
         votes={d?.votes ?? 0}
         projectsBacked={backed}
         lastTier={d?.lastTier}

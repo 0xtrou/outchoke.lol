@@ -1,3 +1,4 @@
+import { toPower } from "@/lib/power";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import { loadLogoDataUri } from "@/lib/ogData";
@@ -46,8 +47,8 @@ type Chrome = {
   borderStroke: string;
   innerHighlight: string;
   sheenGroup: string;
-  usdFill: string;
-  usdGlowAttr: string;
+  powerFill: string;
+  powerGlowAttr: string;
   nameText: string;
   domainText: string;
   statText: string;
@@ -72,7 +73,7 @@ const DARK: Chrome = {
       <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.07"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="usd" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="pw" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#e8ff6a"/>
       <stop offset="1" stop-color="#b8e000"/>
     </linearGradient>
@@ -91,8 +92,8 @@ const DARK: Chrome = {
     </rect>
     <animateTransform attributeName="transform" type="translate" values="0 0; 0 0" dur="4.2s" repeatCount="indefinite"/>
   </g>`,
-  usdFill: "url(#usd)",
-  usdGlowAttr: ` filter="url(#softglow)"`,
+  powerFill: "url(#pw)",
+  powerGlowAttr: ` filter="url(#softglow)"`,
   nameText: "#fafafa",
   domainText: "#8b8b94",
   statText: "#c7c7cf",
@@ -112,7 +113,7 @@ const DARK: Chrome = {
 const LIGHT: Chrome = {
   dark: false,
   // flat white card on transparent, solid border — depth by contrast, never shadow
-  defs: `<linearGradient id="usd" x1="0" y1="0" x2="0" y2="1">
+  defs: `<linearGradient id="pw" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#84cc16"/>
       <stop offset="1" stop-color="#4d7c0f"/>
     </linearGradient>`,
@@ -120,8 +121,8 @@ const LIGHT: Chrome = {
   borderStroke: `<rect x="0.5" y="0.5" width="459" height="191" rx="15.5" fill="none" stroke="#e2e2e8"/>`,
   innerHighlight: "",
   sheenGroup: "",
-  usdFill: "url(#usd)",
-  usdGlowAttr: "",
+  powerFill: "url(#pw)",
+  powerGlowAttr: "",
   nameText: "#17171c",
   domainText: "#6b6b76",
   statText: "#3f3f46",
@@ -184,7 +185,7 @@ const rankPill = (theme: Chrome, m: Metal, podium: boolean, rank: number, title:
   const ringOp = podium ? (theme.dark ? 0.9 : 1) : theme.dark ? 0.6 : 0.9;
   const iconStroke = podium ? m.ink : theme.dark ? "#ccff00" : "#65a30d";
   const iconPaths = podium ? MEDAL_PATHS[rank - 1] : STAR_PATH;
-  const numFill = podium ? m.ink : "url(#usd)";
+  const numFill = podium ? m.ink : "url(#pw)";
 
   const crownFloat =
     podium && rank === 1
@@ -259,7 +260,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   // stars ride only once a few receipts back them — same n>=3 bar as /details
   const rated = rating.n >= 3 && rating.avg >= 1;
 
-  const usd = (p.usdCents / 100).toLocaleString("en-US");
+  const power = toPower(p.usdCents).toLocaleString("en-US");
   const views = p.views ?? 0;
   const links = p.linkClicks ?? 0;
   const pumps = p.pumpOpens ?? 0;
@@ -329,7 +330,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   ${pill}
 
   <!-- usd hero -->
-  <text x="16" y="84"${theme.usdGlowAttr} font-family="system-ui, sans-serif" font-size="24" font-weight="900" fill="${theme.usdFill}" letter-spacing="-0.02em">${esc(usd)}</text>
+  <text x="16" y="84"${theme.powerGlowAttr} font-family="system-ui, sans-serif" font-size="24" font-weight="900" fill="${theme.powerFill}" letter-spacing="-0.02em">${esc(power)}</text>
 
   <!-- stats grid 3x2 -->
   ${grid}

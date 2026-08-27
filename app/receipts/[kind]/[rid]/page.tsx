@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StageChrome } from "@/components/StageChrome";
 import { store } from "@/lib/store";
-import { TIERS } from "@/lib/tiers";
 import type { TierKey } from "@/lib/types";
 import { TierGlyph } from "@/components/IconGlyph";
-import { Banknote, Hand, Handshake, Sparkles, Star, Trophy } from "lucide-react";
+import { Hand, Handshake, Sparkles, Star, Trophy, UserRound, Zap } from "lucide-react";
+import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
 import { xAvatarSrc } from "@/lib/validate";
@@ -85,7 +85,6 @@ export default async function ReceiptPage({ params }: { params: Params }) {
   const r = await loadReceipt(params);
   if (!r) notFound();
 
-  const tier = TIERS.find((t) => t.key === r.tier);
   const publicKind = r.kind === "vote" ? "pump" : r.kind;
   // ready-to-render label straight off receipt_public — @handle only when
   // opted in, else the stable anon# tag / legacy nickname, else "anon"
@@ -187,10 +186,10 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                 {r.kind === "vote" && (
                   <>
                     <div className="text-2xl font-black tabular-nums text-primary sm:text-3xl">
-                      ${(r.amountCents / 100).toLocaleString("en-US")}
+                      {fmtInt(toPower(r.amountCents))}
                     </div>
-                    <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                      {tier?.label ?? r.tier}
+                    <div className="flex items-center justify-end gap-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                      <Zap aria-hidden className="size-3" /> power · {r.tier || "spice"} size
                     </div>
                   </>
                 )}
@@ -215,8 +214,8 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                 ["action", publicKind],
                 ...(r.kind === "vote"
                   ? ([
-                      ["pumped", (r.amountCents / 100).toLocaleString("en-US")],
-                      ["perk", tier?.label ?? (r.tier || "—")],
+                      ["power", `${fmtInt(toPower(r.amountCents))} PWR`],
+                      ["size", r.tier ? `${r.tier} size` : "—"],
                     ] as const)
                   : ([["target", r.projectId]] as const)),
                 ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
@@ -265,15 +264,15 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                   href={r.dkey ? `/u/${r.dkey}` : anonHref!}
                   className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
                 >
-                  <Banknote aria-hidden className="inline size-3.5 align-[-2px]" /> pumper page
+                  <UserRound aria-hidden className="inline size-3.5 align-[-2px]" /> pumper page
                 </Link>
               )}
             </div>
           </section>
 
           <p className="mt-6 text-center text-[10px] leading-relaxed text-muted-foreground">
-            receipts are append-only ledger entries — amounts verified against polar, chokes proven via captcha.
-            every quote is a line from our lore deck, never a typed note. pump = a final leaderboard donation.{" "}
+            receipts are append-only ledger entries — power amounts verified against the ledger, chokes proven via captcha.
+            every quote is a line from our lore deck, never a typed note. pump = a final entry on the board.{" "}
             <a href="/terms" className="underline hover:text-foreground">terms</a>
           </p>
           <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground">

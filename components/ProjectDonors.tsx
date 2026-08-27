@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { fmtInt, toPower } from "@/lib/power";
 import { TimeStamp } from "@/lib/time";
 import { RankBadge } from "@/components/RankBadge";
 import { Pager, ReceiptHistoryTable } from "@/components/ReceiptHistoryTable";
@@ -57,9 +58,9 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
               <th className="px-3 py-2">pumper</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">receipts</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">pumps</th>
-              <th className="hidden w-24 px-3 py-2 text-center md:table-cell">top perk</th>
+              <th className="hidden w-24 px-3 py-2 text-center md:table-cell">top size</th>
               <th className="hidden w-28 px-3 py-2 text-right lg:table-cell">last active</th>
-              <th className="w-24 px-3 py-2 text-right">pumped</th>
+              <th className="w-24 px-3 py-2 text-right">power</th>
             </tr>
           </thead>
           <tbody>
@@ -85,7 +86,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
                   <TimeStamp ts={r.lastTs} kind="both" />
                 </td>
                 <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
-                  ${(r.totalCents / 100).toLocaleString("en-US")}
+                  ${fmtInt(toPower(r.totalCents))}
                 </td>
               </tr>
             ))}

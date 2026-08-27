@@ -6,6 +6,7 @@ import { StageChrome } from "@/components/StageChrome";
 import { TimeStamp } from "@/lib/time";
 import { receiptHref } from "@/lib/receipts"; // server-clean source — time.tsx re-export is client-tagged
 import { store } from "@/lib/store";
+import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
@@ -64,7 +65,7 @@ export default async function DayPage({
   // an empty day is a real 404 — never ship a blank recap template
   if (!digest || digest.rows.length === 0) notFound();
 
-  const usd = (digest.totals.usd / 100).toLocaleString("en-US");
+  const pwrTotal = fmtInt(toPower(digest.totals.usd));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -78,7 +79,7 @@ export default async function DayPage({
         "@type": "ListItem",
         position: i + 1,
         url: `${SITE_URL}${receiptHref(r.kind, r.rid) ?? `/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.rid}`}`,
-        name: `${r.who} pumped $${(r.cents / 100).toFixed(2)} into ${r.projectId} — "${r.msg.slice(0, 60)}"`,
+        name: `${r.who} pumped ${fmtInt(toPower(r.cents))} power into ${r.projectId} — "${r.msg.slice(0, 60)}"`,
       })),
     },
   };
@@ -100,7 +101,7 @@ export default async function DayPage({
             <CalendarDays aria-hidden className="inline size-6" /> the day · {date}
           </h1>
           <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            {usd} pumped · {digest.totals.pumps.toLocaleString("en-US")} pumps ·{" "}
+            {pwrTotal} power pumped · {digest.totals.pumps.toLocaleString("en-US")} pumps ·{" "}
             {digest.totals.chokes.toLocaleString("en-US")} chokes — every number a receipt
           </p>
 
@@ -114,7 +115,7 @@ export default async function DayPage({
                 >
                   {p.id}{" "}
                   <span className="tabular-nums text-primary">
-                    ${(p.cents / 100).toFixed(0)}
+                    {fmtInt(toPower(p.cents))}
                   </span>{" "}
                   ×{p.n}
                 </Link>
@@ -132,7 +133,7 @@ export default async function DayPage({
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-sm font-black">
                       {r.kind === "vote" ? (
-                        <>pumped ${(r.cents / 100).toFixed(2)}</>
+                        <>pumped {fmtInt(toPower(r.cents))} power</>
                       ) : (
                         <>choked</>
                       )}

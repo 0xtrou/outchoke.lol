@@ -1,3 +1,4 @@
+import { fmtInt, toPower } from "@/lib/power";
 import { ImageResponse } from "next/og";
 import { getOgFonts } from "@/lib/og-font";
 import { store } from "@/lib/store";
@@ -21,7 +22,7 @@ export default async function StatsOgImage() {
   const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
   const totalTaps = projects.reduce((a, p) => a + p.clicks, 0);
   const totalViews = projects.reduce((a, p) => a + (p.views ?? 0), 0);
-  const ppc = totalCents / Math.max(totalTaps, 1) / 100;
+  const ppc = toPower(totalCents) / Math.max(totalTaps, 1);
   return new ImageResponse(
     (
       <div
@@ -46,11 +47,11 @@ export default async function StatsOgImage() {
           </span>
         </div>
         <div style={{ display: "flex", fontSize: 64, fontWeight: 900, color: "#ccff00", marginTop: 22 }}>
-          {(totalCents / 100).toLocaleString("en-US")}
+          {fmtInt(toPower(totalCents))}
         </div>
         <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: "#a1a1aa", marginTop: 14 }}>
           {projects.length} projects · {totalTaps.toLocaleString("en-US")} chokes ·{" "}
-          {totalViews.toLocaleString("en-US")} views · power {ppc.toFixed(2)}
+          {totalViews.toLocaleString("en-US")} views · {fmtInt(ppc)} PWR per choke
         </div>
         <div
           style={{

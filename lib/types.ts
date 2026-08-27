@@ -1,13 +1,9 @@
 import type { IconToken, ProjectIconKey } from "./icons";
+import type { BandKey } from "./power";
 
-export type TierKey = "spice" | "fire" | "ice" | "moon" | "king" | "whale";
-
-export interface Tier {
-  key: TierKey;
-  icon: IconToken;
-  label: string;
-  amount: number; // whole USD
-}
+/** Historical name kept ON PURPOSE across internal surfaces; semantically
+ *  it is a POWER band ("spice"…"whale"), never a price tier. */
+export type TierKey = BandKey;
 
 export interface Project {
   id: string;

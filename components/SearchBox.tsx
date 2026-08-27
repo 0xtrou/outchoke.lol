@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { blip } from "@/lib/sfx";
+import { fmtInt, toPower } from "@/lib/power";
 import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
@@ -174,7 +175,7 @@ export function SearchBox() {
                 </span>
               </span>
               <span className="shrink-0 text-sm font-black tabular-nums text-primary">
-                ${(r.usdCents / 100).toLocaleString("en-US")}
+                {fmtInt(toPower(r.usdCents))}
               </span>
             </button>
           ))}

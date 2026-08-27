@@ -4,6 +4,7 @@ import Link from "next/link";
 import { StatsTable } from "@/components/StatsTable";
 import { StageChrome } from "@/components/StageChrome";
 import { store } from "@/lib/store";
+import { fmtInt, toPower } from "@/lib/power";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
 
@@ -58,9 +59,9 @@ export default async function StatsPage() {
   const totalTaps = projects.reduce((a, p) => a + p.clicks, 0);
   const totalViews = projects.reduce((a, p) => a + (p.views ?? 0), 0);
   const totalEngagements = projects.reduce((a, p) => a + (p.engagements ?? 0), 0);
-  const ppc = totalCents / Math.max(totalTaps, 1) / 100;
+  const ppc = toPower(totalCents) / Math.max(totalTaps, 1);
   const top = projects[0];
-  const usd = (n: number) => (n / 100).toLocaleString("en-US");
+  const fmtPwr = (n: number) => fmtInt(toPower(n));
 
   return (
     <>
@@ -82,7 +83,7 @@ export default async function StatsPage() {
       </p>
 
       <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        <Stat label="total pumped" value={usd(totalCents)} sub="all-time" />
+        <Stat label="total power" value={fmtPwr(totalCents)} sub="all-time" />
         <Stat label="pumps" value={totalVotes.toLocaleString("en-US")} sub="all-time" />
         <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="price pressure" />
         <Stat label="views" value={totalViews.toLocaleString("en-US")} sub="impressions + page loads" />
@@ -91,12 +92,12 @@ export default async function StatsPage() {
           value={totalEngagements.toLocaleString("en-US")}
           sub="chokes + pumps + links + opens"
         />
-        <Stat label="outchoke power" value={ppc.toFixed(2)} sub="outchoke index" />
+        <Stat label="outchoke power" value={fmtInt(ppc)} sub="outchoke index" />
         <Stat label="projects" value={String(projects.length)} sub="on the board" />
         <Stat
           label="#1"
           value={top?.name ?? "—"}
-          sub={top ? `${usd(top.usdCents)} · rank held` : ""}
+          sub={top ? `${fmtPwr(top.usdCents)} power · rank held` : ""}
         />
       </div>
 

@@ -1,3 +1,4 @@
+import { fmtInt, toPower } from "@/lib/power";
 import { ImageResponse } from "next/og";
 import { getOgFonts } from "@/lib/og-font";
 import { store } from "@/lib/store";
@@ -41,7 +42,7 @@ export default async function OgImage() {
           OUTCHOKE<span style={{ color: "#ccff00" }}>.LOL</span>
         </div>
         <div style={{ display: "flex", fontSize: 42, fontWeight: 800, color: "#ccff00", marginTop: 12 }}>
-          {(totalCents / 100).toLocaleString("en-US")} TOTAL PUMPED
+          {fmtInt(toPower(totalCents))} TOTAL POWER
         </div>
         <div
           style={{

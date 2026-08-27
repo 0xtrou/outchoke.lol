@@ -1,5 +1,6 @@
 import { HAND_URI } from "@/lib/brand-image";
 import { OG_FAMILY } from "@/lib/og-font";
+import { toPower } from "@/lib/power";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -230,7 +231,7 @@ export function ReceiptOg({
 }: ReceiptOgProps) {
   const isPump = kind === "vote";
   const isListing = kind === "submit";
-  const usd = (amountCents / 100).toLocaleString("en-US");
+  const powerLabel = toPower(amountCents).toLocaleString("en-US");
   // hero title truncates hard in satori (no auto-fit) — shrink font as the
   // chip + power block leave ~560px for the row
   const heroText = `${who} ${verb(kind)} it`;
@@ -242,8 +243,8 @@ export function ReceiptOg({
     { k: "action", v: isPump ? "pump" : isListing ? "listing" : "choke" },
     ...(isPump
       ? [
-          { k: "pumped", v: usd },
-          { k: "perk", v: tierLabel || "—" },
+          { k: "power", v: powerLabel },
+          { k: "size", v: tierLabel || "—" },
         ]
       : [{ k: isListing ? "listed" : "target", v: projectId, width: 300 }]),
     { k: "when (utc)", v: when, width: 340 },
@@ -338,7 +339,7 @@ export function ReceiptOg({
                   lineHeight: 1,
                 }}
               >
-                {usd}
+                {powerLabel}
               </div>
               <div
                 style={{

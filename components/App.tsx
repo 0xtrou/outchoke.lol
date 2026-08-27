@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Hand } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { toPower } from "@/lib/power";
 import { Button } from "@/components/ui/button";
 import { StageChrome } from "@/components/StageChrome";
 import { StageActionBar } from "@/components/StageActionBar";
@@ -169,8 +170,8 @@ function AppInner({
     }
 
     if (p) {
-      const usd = (p.usdCents / 100).toLocaleString("en-US");
-      const desc = `${p.name} (${p.domain}) is #${p.rank} on the internet's scoreboard with ${usd} pumped. watch the numbers move.`;
+      const pwrVal = toPower(p.usdCents).toLocaleString("en-US");
+      const desc = `${p.name} (${p.domain}) is #${p.rank} on the internet's scoreboard with ${pwrVal} power pumped. watch the numbers move.`;
       document.title = `${p.name} — #${p.rank} on OUTCHOKE.LOL`;
       setMeta('meta[name="description"]', "content", desc);
       setMeta('meta[property="og:url"]', "content", `${base}/p/${p.id}`);

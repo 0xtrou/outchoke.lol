@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { RankedProject } from "@/lib/types";
 import type { TickerEntry } from "@/components/ActivityTicker";
 import { receiptHref } from "@/lib/time";
+import { fmtInt, toPower } from "@/lib/power";
 
 /**
  * Top glass strip — the full marquee (rank items + activity roll) on every
@@ -16,7 +17,7 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
     const ranks = board.map((p) => ({
       id: `r-${p.id}-${p.usdCents}-${p.rank}`,
       label: `#${p.rank} ${p.name}`,
-      amount: (p.usdCents / 100).toLocaleString("en-US"),
+      amount: fmtInt(toPower(p.usdCents)),
       projectId: p.id,
       receipt: null as string | null,
     }));

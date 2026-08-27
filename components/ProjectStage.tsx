@@ -3,12 +3,13 @@
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Banknote, Eye, Hand, Link2, Rocket, Share2, Users, Zap } from "lucide-react";
+import { Eye, Hand, Link2, Rocket, Share2, Users, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
 import { RankBadge } from "@/components/RankBadge";
 import { useTermsDeclined } from "@/components/TermsGate";
 import { Logo } from "@/components/Logo";
 import { TimeStamp, receiptHref } from "@/lib/time";
+import { fmtInt, toPower } from "@/lib/power";
 import { ShareSheet } from "@/components/ShareSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
   const [shareOpen, setShareOpen] = useState(false);
   const [chokeOpen, setChokeOpen] = useState(false);
   const lastTapRef = useRef(0);
-  const usd = project.usdCents / 100;
+  const pwrVal = toPower(project.usdCents);
   const score =
     (project.clicks ?? 0) * 3 +
     (project.views ?? 0) +
@@ -140,10 +141,10 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
           {/* money + score */}
           <div className="flex items-baseline gap-3 px-4 pb-2">
             <span className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
-              <CountUp value={usd} format={(n) => n.toLocaleString("en-US")} />
+              <CountUp value={pwrVal} format={(n) => fmtInt(n)} />
             </span>
             <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-              pumped · score <CountUp value={score} />{" "}
+              power · score <CountUp value={score} />{" "}
             </span>
           </div>
 
@@ -168,8 +169,8 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             <div className="mx-3 mt-2 flex items-center gap-2 rounded-xl border border-border bg-background/40 px-2.5 py-1.5 text-[10px] font-bold">
               <TierGlyph tier={(project.lastDonor.tier as TierKey) || "spice"} aria-hidden className="size-3.5 shrink-0" />
               <span className="truncate text-muted-foreground">
-                last pumper <span className="text-foreground">{project.lastDonor.display}</span> dropped $
-                {((project.lastDonor.amountCents ?? 0) / 100).toLocaleString("en-US")}
+                last pumper <span className="text-foreground">{project.lastDonor.display}</span> dropped{" "}
+                {fmtInt(toPower(project.lastDonor.amountCents ?? 0))} power
               </span>
               <span className="ml-auto shrink-0 text-muted-foreground">
                 {receiptHref("vote", project.lastDonor?.rid) ? (
@@ -197,7 +198,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 tfs={TFS}
                 onTfChange={setTf}
                 title={project.name}
-                value={(usd / Math.max(project.clicks, 1)).toFixed(2)}
+                value={fmtInt(pwrVal / Math.max(project.clicks, 1))}
               />
             ) : (
               <div className="flex h-full items-center justify-center text-[9px] font-black uppercase tracking-widest text-muted-foreground">
@@ -236,7 +237,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               className="pump-pulse flex size-14 items-center justify-center rounded-full border-2 border-primary bg-primary p-0 text-2xl text-black hover:bg-primary/90 max-sm:size-12"
               aria-label={`pump ${project.name} up the board`}
             >
-              <Banknote aria-hidden className="size-6" />
+              <Zap aria-hidden className="size-6" />
             </Button>
             <span className="text-[10px] font-black tabular-nums text-foreground/90 drop-shadow-md">{fmt(project.votes)}</span>
           </div>
@@ -253,7 +254,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
               }}
               onClick={() => setChokeOpen(true)}
               className="flex size-14 items-center justify-center rounded-full border-2 border-hot bg-hot text-black transition-transform duration-75 hover:bg-hot/90 active:scale-90 max-sm:size-12"
-              aria-label={`choke ${project.name} — drain its power`}
+              aria-label={`choke ${project.name} — drain its score`}
             >
               <Hand className="size-6" aria-hidden />
             </button>

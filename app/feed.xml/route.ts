@@ -1,3 +1,4 @@
+import { toPower } from "@/lib/power";
 import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 
@@ -23,10 +24,10 @@ function who(r: ReceiptRow): string {
 function buildItem(r: ReceiptRow): string {
   const path = `/receipts/${r.kind === "vote" ? "pump" : r.kind}/${r.seq}`;
   const link = `${BASE}${path}`;
-  const usd = (r.amount_cents / 100).toLocaleString("en-US");
+  const power = toPower(r.amount_cents).toLocaleString("en-US");
   const title =
     r.kind === "vote"
-      ? `${who(r)} pumped into ${r.project_id} · receipt #${r.seq}`
+      ? `${who(r)} pumped ${power} PWR into ${r.project_id} · receipt #${r.seq}`
       : r.kind === "submit"
         ? `${who(r)} listed ${r.project_id} · receipt #${r.seq}`
         : `${who(r)} choked ${r.project_id} · receipt #${r.seq}`;

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Loader2, Check, X, ShieldCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Loader2, Check, X, ShieldCheck, Zap, Plus, Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { LegalNote } from "@/components/LegalNote";
@@ -11,13 +11,22 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useSession } from "@/components/SessionProvider";
 import { MessageField } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
-import { TIERS } from "@/lib/tiers";
-import { TIER_PERKS } from "@/lib/tier-perks";
 import { ProjectGlyph, TierGlyph } from "@/components/IconGlyph";
 import { TwitterButton } from "@/components/TwitterButton";
-import type { Project, TierKey } from "@/lib/types";
+import type { Project } from "@/lib/types";
+import {
+  BANDS,
+  MIN_SPEND_POWER,
+  MAX_SPEND_POWER,
+  POWER_MULTIPLE,
+  CONFIRM_THRESHOLD_POWER,
+  CONFIRM_WORD,
+  SIGNUP_CLAIM_POWER,
+  bandForPower,
+  fmtInt,
+  toStored,
+} from "@/lib/power";
 import { blip, buzz } from "@/lib/sfx";
-import { WHALE_WORD } from "@/lib/tiers";
 import { cn } from "@/lib/utils";
 
 interface GiftBarProps {
@@ -27,12 +36,17 @@ interface GiftBarProps {
   open: boolean;
 }
 
+type Mode = "spend" | "topup";
+
 /**
- * The pump panel. Opened straight from a slide's PUMP button (no floating
- * trigger). Prices live in server config — the client only sends {tier}.
+ * The power panel. Balance chip up top, chipped spends land instantly via
+ * /api/pump — no redirect. Dry wallet flips into the top-up sheet which hands
+ * off to polar; grants ride home through /success.
  */
 export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps) {
-  const [selected, setSelected] = useState<TierKey>("fire");
+  const [mode, setMode] = useState<Mode>("spend");
+  const [power, setPower] = useState(30);
+  const [custom, setCustom] = useState("");
   const [prompt, setPrompt] = useState<{ promptId: number; text: string } | null>(null);
   const [rating, setRating] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -40,22 +54,42 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [captchaNonce, setCaptchaNonce] = useState(0);
+  const [wallet, setWallet] = useState<{ power: number; claimed: boolean } | null>(null);
+  const [claiming, setClaiming] = useState(false);
   const { user: sessionUser, refresh } = useSession();
-  // Identity is seeded server-side (no post-mount fetch → no flicker).
   const authed = Boolean(sessionUser);
   const me = sessionUser?.handle ? { handle: sessionUser.handle } : null;
   const [showIdentity, setShowIdentity] = useState(false);
-  const tier = TIERS.find((t) => t.key === selected)!;
-  const whaleGate = tier.amount >= 100;
 
-  // Re-check once per open so a login in another tab unlocks the sheet.
+  // custom field wins when it parses to a legal amount
+  const parsedCustom = Math.round(Number(custom));
+  const usingCustom =
+    Number.isFinite(parsedCustom) &&
+    parsedCustom >= MIN_SPEND_POWER &&
+    parsedCustom <= MAX_SPEND_POWER &&
+    parsedCustom % POWER_MULTIPLE === 0;
+  const spendPower = usingCustom ? parsedCustom : power;
+
+  const needConfirm = spendPower >= CONFIRM_THRESHOLD_POWER;
+  const band = bandForPower(spendPower);
+
+  const loadWallet = useCallback(() => {
+    fetch("/api/power/balance", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((w) => {
+        if (w && typeof w.power === "number") setWallet({ power: w.power, claimed: Boolean(w.claimed) });
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open || !authed) return;
     void refresh();
-  }, [open, refresh]);
+    loadWallet();
+  }, [open, authed, refresh, loadWallet]);
 
   useEffect(() => {
-    if (!whaleGate) {
+    if (!needConfirm) {
       setCaptcha(null);
       setCaptchaAnswer("");
       return;
@@ -72,17 +106,43 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
     return () => {
       dead = true;
     };
-  }, [whaleGate, selected, open, captchaNonce]);
+  }, [needConfirm, spendPower, open, captchaNonce]);
+
+  async function claim() {
+    if (claiming) return;
+    setClaiming(true);
+    try {
+      const res = await fetch("/api/power/claim", { method: "POST" });
+      const data = (await res.json()) as { ok?: boolean; alreadyClaimed?: boolean; granted?: number; power?: number };
+      if (data.ok) {
+        setWallet({ power: data.power ?? 0, claimed: true });
+        toast.success(`+${fmtInt(data.granted ?? SIGNUP_CLAIM_POWER)} power landed`);
+        blipBig();
+      } else if (data.alreadyClaimed) {
+        setWallet((w) => (w ? { ...w, claimed: true } : w));
+        toast.error("already claimed");
+      }
+    } catch {
+      toast.error("claim failed. try again.");
+    } finally {
+      setClaiming(false);
+    }
+  }
 
   async function send() {
     if (!project || loading) return;
-    if (whaleGate && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
+    if (needConfirm && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
     if (!prompt) {
       toast.error("tap the deck for a quote first");
       return;
     }
     if (!rating) {
       toast.error("tap some stars first");
+      return;
+    }
+    if (wallet !== null && wallet.power < spendPower) {
+      toast.error("not enough power — grab some first");
+      setMode("topup");
       return;
     }
     setLoading(true);
@@ -95,39 +155,69 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       /* private mode */
     }
     try {
-      const res = await fetch("/api/checkout", {
+      const res = await fetch("/api/pump", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           projectId: project.id,
-          tier: selected,
+          power: spendPower,
+          nonce: crypto.randomUUID(),
+          ...(needConfirm ? { security, captchaId: captcha?.id, captchaAnswer } : {}),
           show: showIdentity,
           clientId,
           ref,
           promptId: prompt.promptId,
           rating,
-          ...(whaleGate ? { security, captchaId: captcha?.id, captchaAnswer } : {}),
         }),
       });
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        if (whaleGate) {
+      const data = (await res.json()) as { ok?: boolean; error?: string; code?: string; balance?: number; rid?: number };
+      if (!res.ok || !data.ok) {
+        if (needConfirm) {
           setCaptcha(null);
-          setCaptchaNonce((n) => n + 1); // re-run the fetch — fresh question
+          setCaptchaNonce((n) => n + 1);
         }
-        throw new Error(data.error ?? "checkout failed");
+        throw new Error(data.error ?? "pump failed");
       }
+      setWallet((w) => ({ power: typeof data.balance === "number" ? data.balance : (w?.power ?? 0), claimed: w?.claimed ?? true }));
       onOpenChange(false);
       try {
         localStorage.setItem("outchoke-last-vote", project.id);
       } catch {
         /* private mode */
       }
+      toast.success(`dropped ${fmtInt(spendPower)} power on ${project.name}`, {
+        description: data.rid ? "receipt is live" : undefined,
+      });
+      buzz([60, 80, 60]);
+      blipBig();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "pump failed. try again.";
+      if ((err instanceof Error && err.message.includes("not enough power")) || msg.includes("not enough")) {
+        setMode("topup");
+      }
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function topup(bandKey: string) {
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ band: bandKey }),
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error ?? "checkout failed");
       window.location.href = data.url;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "checkout failed. try again.");
-      setLoading(false);
     }
+  }
+
+  function blipBig() {
+    buzz([50, 60, 120]);
   }
 
   return (
@@ -135,7 +225,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       <SheetContent side="bottom" className="rounded-t-[1.75rem] border-white/10 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 sm:px-8 sm:pt-3 max-h-[92dvh] overflow-y-auto no-scrollbar max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-t-none">
         <div className="mx-auto mb-2 h-0.5 w-8 rounded-full bg-muted-foreground/40 max-sm:hidden" aria-hidden />
         <SheetHeader className="space-y-1 pb-0 text-left">
-          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">pump the wave</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">spend power · move the board</p>
           <SheetTitle className="flex items-center gap-2.5 pt-0.5 text-2xl font-black uppercase tracking-tighter max-sm:text-xl">
             {project ? <ProjectGlyph icon={project.icon} aria-hidden className="size-7 shrink-0 text-primary" /> : null}
             <span className="text-primary">{project?.name ?? "it"}</span>
@@ -145,29 +235,93 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         {!authed ? (
           <div className="space-y-4 px-1 py-6">
             <p className="text-center text-sm font-bold text-muted-foreground">
-              pumps ride an x identity now. ur payment stays polar-private — the
-              display is up to u: anon by default.
+              pumps ride an x identity now. claim ur free {SIGNUP_CLAIM_POWER} power after sign-in — anon by default.
             </p>
             <TwitterButton label="sign in to pump" />
           </div>
+        ) : mode === "topup" ? (
+          /* ── top-up sheet ── power sizes only — prices never render here ── */
+          <div className="space-y-4 px-1">
+            <div className="glass flex items-center justify-between rounded-2xl border border-white/10 p-4">
+              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">ur power</span>
+              <span className="flex items-center gap-1.5 text-xl font-black tabular-nums">
+                <Zap className="size-4 text-primary" aria-hidden />
+                {wallet ? fmtInt(wallet.power) : "…"}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+              {BANDS.map((b) => (
+                <button
+                  key={b.key}
+                  onClick={() => topup(b.key)}
+                  className="group glass-hint flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 p-3 pt-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 active:scale-95"
+                >
+                  <TierGlyph tier={b.key} aria-hidden className="size-6 transition-transform duration-200 group-hover:scale-110" />
+                  <span className="text-base font-black tabular-nums leading-none">{fmtInt(b.power)}</span>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">power</span>
+                </button>
+              ))}
+            </div>
+            <p className="text-center text-[10px] leading-snug text-muted-foreground">
+              top-ups are one-time, powered by polar checkout. credits land back here automatically.
+            </p>
+            <Button variant="outline" size="sm" className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => setMode("spend")}>
+              back to pumping
+            </Button>
+          </div>
         ) : (
         <div className="space-y-4 px-1">
-          {/* perk cards — amount shown, glass surfaces, honest labels */}
+          {/* wallet strip — balance, claim, grab-more */}
+          <div className="glass flex items-center justify-between gap-2 rounded-2xl border border-white/10 p-3">
+            <span className="flex min-w-0 items-center gap-2">
+              <Zap className="size-4 shrink-0 text-primary" aria-hidden />
+              <span className="truncate text-xs font-bold uppercase tracking-widest text-muted-foreground">ur power</span>
+              <span className="text-lg font-black tabular-nums">{wallet ? fmtInt(wallet.power) : "…"}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              {wallet && !wallet.claimed && (
+                <Button
+                  size="sm"
+                  onClick={claim}
+                  disabled={claiming}
+                  className="h-8 rounded-full bg-gradient-to-r from-primary to-hot px-3 text-[11px] font-black uppercase tracking-widest text-black"
+                >
+                  {claiming ? <Loader2 className="size-3 animate-spin" /> : `+${SIGNUP_CLAIM_POWER} free`}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setMode("topup");
+                  blip([520], 0.08, 0.04);
+                }}
+                className="h-8 rounded-full px-3 text-[11px] font-black uppercase tracking-widest"
+              >
+                <Plus className="size-3" aria-hidden /> get more
+              </Button>
+            </span>
+          </div>
+
+          {/* size chips */}
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-            {TIERS.map((t) => {
-              const isSel = selected === t.key;
+            {BANDS.map((b) => {
+              const isSel = !usingCustom && spendPower === b.power;
+              const dry = wallet !== null && wallet.power < b.power;
               return (
                 <button
-                  key={t.key}
+                  key={b.key}
                   onClick={() => {
-                    setSelected(t.key);
+                    setPower(b.power);
+                    setCustom("");
                     blip([520], 0.08, 0.04);
                   }}
                   className={cn(
                     "group relative flex flex-col items-center gap-1.5 rounded-2xl p-3 pt-4 transition-all duration-200 active:scale-95",
                     isSel
                       ? "bg-primary/12 ring-2 ring-primary shadow-[0_8px_32px_-8px_var(--color-primary)]"
-                      : "glass-hint border border-white/10 hover:-translate-y-0.5 hover:border-white/25"
+                      : "glass-hint border border-white/10 hover:-translate-y-0.5 hover:border-white/25",
+                    dry && "opacity-70"
                   )}
                   aria-pressed={isSel}
                 >
@@ -177,31 +331,46 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                     </span>
                   )}
                   <TierGlyph
-                    tier={t.key}
+                    tier={b.key}
                     aria-hidden
                     className="size-6 transition-transform duration-200 group-hover:scale-110"
                   />
-                  <span className="text-base font-black tabular-nums leading-none">{t.amount}</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</span>
+                  <span className="text-base font-black tabular-nums leading-none">{fmtInt(b.power)}</span>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">pwr</span>
                 </button>
               );
             })}
+          </div>
+
+          {/* custom size — any multiple of 10 within range */}
+          <div className="space-y-1">
+            <Label htmlFor="pump-custom-power" className="text-[11px] text-muted-foreground">
+              or pour ur own size — multiples of 5, max {fmtInt(MAX_SPEND_POWER)}
+            </Label>
+            <Input
+              id="pump-custom-power"
+              value={custom}
+              onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, ""))}
+              placeholder={`${MIN_SPEND_POWER} – ${fmtInt(MAX_SPEND_POWER)}`}
+              inputMode="numeric"
+              autoComplete="off"
+            />
           </div>
 
           {/* exactly what you get — no surprises, no fine print games */}
           <div className="glass rounded-2xl border border-white/10 p-4">
             <p className="mb-3 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
               <ShieldCheck className="size-3.5 shrink-0 text-primary" />
-              exactly what u get for the {selected.toUpperCase()} perk
+              exactly what u get for {fmtInt(spendPower)} power
             </p>
             <ul className="space-y-2 text-xs font-semibold leading-relaxed">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                +{tier.amount} hits {project?.name ?? "the project"}&apos;s public total &amp; rank the second ur payment confirms — live for everyone
+                +{fmtInt(spendPower)} hits {project?.name ?? "the project"}&apos;s public total &amp; rank instantly — live for everyone
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                {TIER_PERKS[selected]}
+                fires the {band.key}-size effect storm on the live feed
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
@@ -214,21 +383,21 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             </ul>
           </div>
 
-          {/* whale gate — $100+ needs the security word + a human check */}
-          {whaleGate && (
+          {/* consent gate — big pours need the word + a human check */}
+          {(needConfirm) && (
             <div className="space-y-2.5 rounded-2xl border-2 border-hot/60 bg-hot/5 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-hot">
                 <ShieldCheck className="size-3.5" aria-hidden />
-                whale check — {tier.label} perk is a big one
+                big pour — {fmtInt(spendPower)} power at once
               </div>
               <div className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">
-                  type "{WHALE_WORD}" — pumps are final, no refunds
+                  type "{CONFIRM_WORD}" — pumps are final, no refunds
                 </Label>
                 <Input
                   value={security}
                   onChange={(e) => setSecurity(e.target.value)}
-                  placeholder={WHALE_WORD}
+                  placeholder={CONFIRM_WORD}
                   autoCapitalize="none"
                   autoComplete="off"
                 />
@@ -302,7 +471,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
 
           <Button
             onClick={send}
-            disabled={loading || !project}
+            disabled={loading || !project || spendPower < MIN_SPEND_POWER || (wallet !== null && wallet.power < spendPower)}
             className="h-14 w-full rounded-2xl bg-gradient-to-r from-primary to-hot text-base font-black uppercase tracking-wide text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
             size="lg"
           >
@@ -310,14 +479,17 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               <Loader2 className="size-5 animate-spin" />
             ) : (
               <>
-                <TierGlyph tier={tier.key} aria-hidden className="size-4" /> send ${tier.amount} {tier.label} →
+                <TierGlyph tier={band.key} aria-hidden className="size-4" /> send {fmtInt(spendPower)} power →
               </>
             )}
           </Button>
           <div className="text-center">
-            <p className="mx-auto max-w-xs text-[10px] leading-snug text-muted-foreground">
-              one-time payment via polar. no subscriptions.
-            </p>
+            <a
+              href="/u"
+              className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-muted-underline transition-colors hover:text-foreground"
+            >
+              <Download className="size-3" aria-hidden /> ur power history &amp; statement
+            </a>
             <LegalNote className="mt-1" />
           </div>
         </div>

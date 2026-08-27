@@ -1,5 +1,5 @@
-import { TIERS } from "./tiers";
 import type { IconToken } from "./icons";
+import { toPower, fmtInt } from "./power";
 import type { LiveEvent } from "./types";
 import { cleanLegacyDonor } from "./anon";
 
@@ -37,11 +37,10 @@ export function tickerEntryFrom(
   nameOf: (id: string) => string
 ): TickerEntryLike | null {
   if (e.type === "vote") {
-    const tier = TIERS.find((t) => t.key === e.tier);
     const cents = e.amountCents ?? 0;
     return {
       id: e.id,
-      text: `${eventWho(e) ?? "anon"} dropped the ${tier?.label ?? "PUMP"} perk — ${(cents / 100).toLocaleString("en-US")} pumped on ${nameOf(e.projectId ?? "")}`,
+      text: `${eventWho(e) ?? "anon"} dropped ${fmtInt(toPower(cents))} power on ${nameOf(e.projectId ?? "")}`,
       hot: cents >= 2500,
       projectId: e.projectId ?? "",
       rid: e.rid,

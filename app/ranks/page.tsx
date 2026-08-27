@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
+import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
 import { SEED } from "@/lib/seed";
 import type { Snapshot } from "@/lib/types";
@@ -47,13 +48,13 @@ export default async function RanksPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "THE RANKS — every product, one leaderboard",
-    description: `every site ranked by pump totals. ${(totalCents / 100).toLocaleString("en-US")} pumped in the game.`,
+    description: `every site ranked by pump totals. ${fmtInt(toPower(totalCents))} power pumped in the game.`,
     itemListElement: projects.slice(0, 30).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       // internal details URL — describe OUR indexable graph here
       url: `${SITE_URL}/product/${p.id}/details`,
-      name: `#${i + 1} ${p.name} — ${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
+      name: `#${i + 1} ${p.name} — ${fmtInt(toPower(p.usdCents))} power pumped`,
     })),
   };
   return (

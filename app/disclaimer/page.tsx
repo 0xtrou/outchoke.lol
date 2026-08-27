@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Disclaimer",
   description:
-    "OUTCHOKE.LOL is an internet experiment, not a trading platform. Pumps are final donations. Charts are toys. You are financially responsible for your own actions.",
+    "OUTCHOKE.LOL is an internet experiment, not a trading platform. POWER credits are final purchases with no cash value. Charts are toys. You are financially responsible for your own actions.",
   alternates: { canonical: "/disclaimer" },
 };
 
@@ -15,8 +15,8 @@ export default function DisclaimerPage() {
       <h2>This is an experiment</h2>
       <p>
         OUTCHOKE.LOL is a novelty internet experiment built for entertainment. It is a
-        leaderboard that ranks websites by how much money people voluntarily throw
-        at them. It is not a business service, not an investment vehicle, and not a
+        leaderboard that ranks websites by how much power people voluntarily dump
+        on them. It is not a business service, not an investment vehicle, and not a
         promise of anything.
       </p>
 
@@ -31,17 +31,19 @@ export default function DisclaimerPage() {
         leaderboard.
       </p>
 
-      <h2>Every payment is a pump</h2>
+      <h2>Every purchase is power; every pump spends it</h2>
       <p>
-        Every amount spent here is a voluntary pump — a contribution to keep a joke website
-        running. Nothing of financial value is exchanged in return, ever.
+        Money only enters this site as POWER — a prepaid, closed-loop site credit that
+        exists solely to pump projects on the board. It has no cash value, cannot be
+        redeemed or transferred anywhere, and nothing of financial value comes back out,
+        ever.
       </p>
 
       <h2>No financial decisions are encouraged</h2>
       <p>
         OUTCHOKE.LOL is an internet experiment, first and last. <strong>Nothing on
         this site is an invitation, recommendation, or encouragement to spend
-        money</strong> — not the feed, not the perks, not the animations, and not
+        money</strong> — not the feed, not the animations, not any power size, and not
         anyone else&apos;s pumps. The decision to send money is yours alone, made alone,
         at your own risk. If a pump would touch money you need, do not make it:
         spend only funds you can part with entirely, without a second thought.
@@ -65,15 +67,17 @@ export default function DisclaimerPage() {
         <strong>no liability whatsoever for any damages or losses of any kind</strong>{" "}
         — direct, indirect, incidental, consequential, financial, emotional, or
         inherited — resulting from money spent on this site. If spending on a
-        whale perk would hurt, do not reach for a whale.
+        top-up would hurt, do not reach for it.
       </p>
 
       <h2>No refunds</h2>
       <p>
-        All pumps are final. No refunds, no chargebacks, no takebacks, no undo. The
-        amount shown at checkout is what you pay; the number moving on a public board is what
-        you get. Full details in the terms. Card-network disputes and non-waivable
-        statutory rights are never waived here — full carveouts live in the terms.
+        All top-ups and pumps are final. No refunds, no chargebacks, no takebacks, no undo.
+        The price shown at checkout is what you pay; power in your wallet and pump numbers
+        moving on a public board are what you get. Power never expires but is worthless
+        outside this arena. Claiming a card-network dispute voids the remaining balance on
+        the account used. Full details in the terms — non-waivable statutory rights are
+        never waived here.
       </p>
 
       <h2>Not financial advice</h2>

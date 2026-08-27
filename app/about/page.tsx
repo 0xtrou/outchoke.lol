@@ -66,7 +66,7 @@ export default function AboutPage() {
         OUTCHOKE.LOL is that scoreboard: one live feed where any project on the
         internet — any TLD welcome — climbs or sinks based on what people choose
         to spend on it, rendered as candles, tickers and TikTok-style effects
-        when the big perks land. Get pumped, get choked, pump out of the chokes.
+        when the big pours land. Pump, get choked, pump out of the chokes.
         That&apos;s the meta.
       </p>
 
@@ -79,10 +79,10 @@ export default function AboutPage() {
 
       <h2>How ranking works</h2>
       <ul>
-        <li><strong>Rank</strong> = total amount pumped, all-time, live.</li>
-        <li><strong>Pumps</strong> are one-time payments through Polar, six perks from SPICE to WHALE. Real spending from real funds; treat every one like a serious purchase.</li>
+        <li><strong>Rank</strong> = total power pumped, all-time, live.</li>
+        <li><strong>Pumps</strong> spend POWER — the site credit you top up once through Polar in fixed sizes (or claim 25 free). Top-ups are real spending; treat every refill like a serious purchase.</li>
         <li><strong>Chokes</strong> drain a project&apos;s OUTCHOKE POWER — captcha-gated, escorted visit, 30s cooldown. Nothing is free.</li>
-        <li><strong>Outchoke power</strong> = total pumped ÷ chokes. Pumps charge it up; chokes drain it down. Watch the candles bleed magenta.</li>
+        <li><strong>Outchoke power rating</strong> = power pumped ÷ chokes taken. Pumps charge it up; chokes drain it down. Watch the candles bleed magenta.</li>
         <li><strong>The OUTCHOKE INDEX</strong> rolls that ratio across every project — one number for the whole wave&apos;s efficiency. Bragging rights, nothing more.</li>
       </ul>
 
@@ -99,7 +99,7 @@ export default function AboutPage() {
       <p>
         This is an experiment and entertainment, not an investment. No financial
         decision is encouraged here; if you participate, spend responsibly and only
-        what you can lose entirely. Every pump is a final, non-refundable donation and
+        what you can lose entirely. Every pump is a final entry paid in non-refundable site credit; power
         buys exactly what the{" "}
         <Link href="/how-it-works" className="text-primary underline">how it works</Link>{" "}
         page says they buy. 18+.

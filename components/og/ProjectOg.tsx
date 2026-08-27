@@ -1,4 +1,5 @@
 import type { Project, Totals } from "@/lib/types";
+import { toPower } from "@/lib/power";
 import { COURT_TITLES } from "@/components/RankBadge";
 import { HAND_URI } from "@/lib/brand-image";
 import { OG_FAMILY } from "@/lib/og-font";
@@ -218,7 +219,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
   const views = totals?.views ?? 0;
   const links = totals?.linkClicks ?? 0;
   const pumps = totals?.pumpOpens ?? 0;
-  const usd = (totals?.usdCents ?? 0) / 100;
+  const pwr = toPower(totals?.usdCents ?? 0);
   const score = chokes * 3 + views + links + pumps;
 
   const tiles = [
@@ -300,10 +301,10 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
               textShadow: "0 0 30px rgba(204,255,0,0.45)",
             }}
           >
-            {usd.toLocaleString("en-US")}
+            {pwr.toLocaleString("en-US")}
           </span>
           <span style={{ display: "flex", fontSize: 18, fontWeight: 900, letterSpacing: "0.10em", color: ZINC, lineHeight: 1 }}>
-            PUMPED · SCORE {score.toLocaleString("en-US")}
+            POWER · SCORE {score.toLocaleString("en-US")}
           </span>
         </div>
 

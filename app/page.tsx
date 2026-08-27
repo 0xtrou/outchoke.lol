@@ -1,5 +1,6 @@
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
+import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
 import { SEED } from "@/lib/seed";
 import type { Snapshot } from "@/lib/types";
@@ -33,7 +34,7 @@ export default async function Page() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: `the wave ranked by pump totals. ${(totalCents / 100).toLocaleString("en-US")} pumped in the game.`,
+    description: `the wave ranked by pump totals. ${fmtInt(toPower(totalCents))} power pumped in the game.`,
     numberOfItems: projects.length,
     itemListElement: projects.slice(0, 10).map((p, i) => ({
       "@type": "ListItem",
@@ -41,7 +42,7 @@ export default async function Page() {
       // internal details URL — structured data must describe OUR indexable
       // graph, not donate the clearest signal to the listed domains.
       url: `${SITE_URL}/product/${p.id}/details`,
-      name: `${p.name} (${p.domain}) — ${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
+      name: `${p.name} (${p.domain}) — ${fmtInt(toPower(p.usdCents))} power pumped`,
     })),
   };
   return (
@@ -55,7 +56,7 @@ export default async function Page() {
         <a href="/stats">stats — the whole wave in numbers</a>
         {projects.map((p) => (
           <a key={p.id} href={`/product/${p.id}/details`}>
-            {p.name} ({p.domain}) — rank #{p.rank}, ${(p.usdCents / 100).toLocaleString("en-US")} pumped
+            {p.name} ({p.domain}) — rank #{p.rank}, {fmtInt(toPower(p.usdCents))} power pumped
           </a>
         ))}
       </nav>
