@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   BarChart3, BookOpen, CalendarDays, CircleHelp, Eye, Flame, Handshake, LogOut, Moon, Plus, Search, Sun, TrendingUp, Trophy,
@@ -10,6 +9,7 @@ import {
 import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
 import { XLogo } from "@/components/TwitterButton";
+import { useSession } from "@/components/SessionProvider";
 import { cn } from "@/lib/utils";
 import { xAvatarSrc } from "@/lib/validate";
 
@@ -19,34 +19,15 @@ interface StageSidebarProps {
   onAction?: () => void;
 }
 
-interface XUser {
-  handle: string;
-  name?: string | null;
-  avatar?: string | null;
-}
-
 /** THE nav — one sidebar for the whole app: desktop left rail + mobile
  *  more-sheet. Nothing duplicated anywhere else. */
 export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarProps) {
   const pathname = usePathname();
   const declined = useTermsDeclined();
-  const [user, setUser] = useState<XUser | null>(null);
+  // Identity is seeded server-side and re-seeds on every navigation (the
+  // root layout re-verifies the cookie per request) — no post-mount fetch.
+  const { user } = useSession();
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
-
-  // Auth state follows navigation so the widget flips right after
-  // login/logout redirects land back on "/".
-  useEffect(() => {
-    let dead = false;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { user: null }))
-      .then((d: { user: XUser | null }) => {
-        if (!dead) setUser(d.user ?? null);
-      })
-      .catch(() => {});
-    return () => {
-      dead = true;
-    };
-  }, [pathname]);
 
   const links = [
     { href: "/", label: "for you", Icon: Flame },

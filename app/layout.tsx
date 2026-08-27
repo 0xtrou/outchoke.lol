@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SwRegister } from "@/components/SwRegister";
 import { Beacon } from "@/components/Beacon";
 import { Analytics } from "@vercel/analytics/next";
 import { SiteTickers } from "@/components/SiteTickers";
+import { SessionProvider } from "@/components/SessionProvider";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -68,7 +71,13 @@ try {
 } catch (e) {}
 `;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Session is verified server-side ONCE per request here — the fail-closed
+// HMAC cookie never reaches JS, only the public identity rides down. This
+// makes every route render per-request (fine: the site is realtime-first).
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const jar = await cookies();
+  const session = verifySessionToken(jar.get(SESSION_COOKIE)?.value);
+
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
@@ -76,12 +85,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
-          <SiteTickers />
-          {children}
-          <Toaster position="top-center" richColors />
-          <SwRegister />
-          <Beacon />
-          <Analytics />
+          <SessionProvider
+            user={session ? { handle: session.handle, name: session.name ?? null, avatar: session.avatar ?? null } : null}
+          >
+            <SiteTickers />
+            {children}
+            <Toaster position="top-center" richColors />
+            <SwRegister />
+            <Beacon />
+            <Analytics />
+          </SessionProvider>
         </ThemeProvider>
       </body>
     </html>

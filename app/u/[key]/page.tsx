@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { StageChrome } from "@/components/StageChrome";
-import { TierGlyph } from "@/components/IconGlyph";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
-import { receiptHref } from "@/lib/receipts";
-import type { TierKey } from "@/lib/types";
+import { UserReceiptHistory } from "@/components/UserReceiptHistory";
 
 export const dynamic = "force-dynamic";
 
@@ -59,50 +56,14 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
       </div>
 
       <h2 className="mt-8 text-xs font-black uppercase tracking-widest text-muted-foreground">
-        products pumped ({donations.length})
+        receipt history ({donations.length} pumped)
       </h2>
-      <div className="mt-2 overflow-hidden rounded-2xl border border-border/60">
-        <table className="w-full text-left text-sm">
-          <tbody>
-            {donations.map((d, i) => {
-              const receipt = receiptHref("vote", d.rid);
-              return (
-                <tr key={d.rid ?? `${d.projectId}-${d.ts}-${i}`} className="border-b border-border/40 last:border-0">
-                  <td className="px-3 py-2.5"><TierGlyph tier={(d.tier as TierKey) || "spice"} aria-hidden className="size-4" /></td>
-                  <td className="px-3 py-2.5 font-bold">
-                    <Link href={`/p/${d.projectId}`} className="hover:text-primary">
-                      {d.projectId}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2.5 uppercase text-muted-foreground">{d.tier}</td>
-                  <td className="hidden whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground sm:table-cell">
-                    {receipt ? (
-                      <Link href={receipt} className="underline-offset-2 hover:text-primary hover:underline">
-                        <TimeStamp ts={d.ts} kind="both" />
-                      </Link>
-                    ) : (
-                      <TimeStamp ts={d.ts} kind="both" />
-                    )}
-                  </td>
-                  <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
-                    {(d.amountCents / 100).toLocaleString("en-US")}
-                  </td>
-                </tr>
-              );
-            })}
-            {!donations.length && (
-              <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
-                  nothing here yet
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      <div className="mt-2 flex h-[520px] min-h-0 flex-col">
+        <UserReceiptHistory donorKey={key} />
       </div>
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        identity shows as ur @handle or a stable anon# tag — every receipt u minted rides here,
+        identity shows as ur @handle or a stable anon# tag — every pump u minted rides here,
         public and anon alike. emails are never stored or shown.
       </p>
     </div>

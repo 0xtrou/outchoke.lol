@@ -403,10 +403,9 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
   if (overlayFs) {
     return createPortal(
       <div
-        className="chart-fs fixed inset-0 z-[130] flex flex-col gap-2 bg-background/95 p-3 backdrop-blur sm:p-6"
-        style={{ height: "100dvh" }}
+        className="chart-fs chart-fs-overlay fixed inset-0 z-[130] flex h-dvh flex-col gap-2 overflow-hidden bg-background/95 p-3 backdrop-blur sm:p-6"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
             <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
             <span className="truncate">
@@ -423,7 +422,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
             <Minimize2 className="size-4" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 rounded-2xl border">{chartNode}</div>
+        <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border">{chartNode}</div>
       </div>,
       document.body
     );

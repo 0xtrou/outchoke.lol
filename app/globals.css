@@ -258,6 +258,17 @@ html:not(.dark) .pump-pulse {
 .hint-down { animation: hint-drift-down 1.7s ease-in-out 0.85s infinite; }
 
 /* ── Chart native fullscreen (browser Fullscreen API) ─────────────────── */
+/* OVERLAY fallback only (iOS): touches over the open chart belong to the
+   chart, never chain into the feed's snap scroller — without this a
+   swipe-down pages to the next slide and unmounts the open chart. Scoped
+   so the inline feed chart keeps normal page swipes. */
+.chart-fs-overlay {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+.chart-fs .fs-host {
+  min-height: 0;
+}
 .chart-fs:fullscreen {
   display: flex;
   flex-direction: column;

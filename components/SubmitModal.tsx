@@ -18,6 +18,7 @@ import { blip } from "@/lib/sfx";
 import { Logo } from "@/components/Logo";
 import { ProjectGlyph } from "@/components/IconGlyph";
 import { TwitterButton } from "@/components/TwitterButton";
+import { useSession } from "@/components/SessionProvider";
 import { PROJECT_ICON_KEYS, type ProjectIconKey } from "@/lib/icons";
 
 const ICON_PICKS = PROJECT_ICON_KEYS;
@@ -36,26 +37,15 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
   const [loading, setLoading] = useState(false);
   const [crawling, setCrawling] = useState(false);
   const [fetched, setFetched] = useState(false);
-  const [authed, setAuthed] = useState<boolean | null>(null);
+  // Identity is seeded server-side (no post-mount fetch → no flicker).
+  const { user: sessionUser, refresh } = useSession();
+  const authed = Boolean(sessionUser);
 
-  // Gate mirrors the server: submissions ride on an X identity. Auth state
-  // re-checks every open so a login in another tab unlocks the form here.
+  // Re-check once per open so a login in another tab unlocks the dialog.
   useEffect(() => {
     if (!open) return;
-    let dead = false;
-    setAuthed(null);
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { user: null }))
-      .then((d: { user: unknown }) => {
-        if (!dead) setAuthed(Boolean(d.user));
-      })
-      .catch(() => {
-        if (!dead) setAuthed(false);
-      });
-    return () => {
-      dead = true;
-    };
-  }, [open]);
+    void refresh();
+  }, [open, refresh]);
 
   // Crawler: fetch the site and prefill name + tagline for confirmation.
   async function crawl() {
@@ -121,11 +111,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
           </DialogDescription>
         </DialogHeader>
 
-        {authed === null ? (
-          <p className="py-8 text-center text-xs font-black uppercase tracking-widest text-muted-foreground">
-            checking ur hands…
-          </p>
-        ) : authed === false ? (
+        {!authed ? (
           <div className="space-y-4 py-2">
             <p className="text-center text-sm text-muted-foreground">
               listings ride on an x identity now — no anon submissions.
@@ -238,7 +224,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
         )}
 
         <DialogFooter>
-          {authed === true && (
+          {authed && (
             <Button
               onClick={submit}
               disabled={loading || !domain.trim()}

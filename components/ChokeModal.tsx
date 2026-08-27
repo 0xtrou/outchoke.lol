@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TwitterButton } from "@/components/TwitterButton";
+import { useSession } from "@/components/SessionProvider";
 import { MessageField } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
 import { cn } from "@/lib/utils";
@@ -64,24 +65,16 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   const [prompt, setPrompt] = useState<{ promptId: number; text: string } | null>(null);
   const [rating, setRating] = useState(0);
   const [showIdentity, setShowIdentity] = useState(false);
-  const [me, setMe] = useState<{ handle: string; avatar?: string | null } | null>(null);
+  // Identity is seeded server-side (no post-mount fetch → no flicker).
+  const { user: sessionUser, refresh } = useSession();
+  const me = sessionUser ? { handle: sessionUser.handle, avatar: sessionUser.avatar } : null;
 
+  // Captcha leg only — the X gate is decided from the session context
+  // (re-checked fresh on open below), never from a per-mount /me fetch.
   const loadQuiz = useCallback(async () => {
     setQuiz(null);
     setProof(null);
     setStage("quiz");
-    try {
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
-      const data = (await res.json()) as { user?: { handle: string; avatar?: string | null } | null };
-      if (!data.user) {
-        setStage("auth");
-        return;
-      }
-      setMe(data.user);
-    } catch {
-      setStage("auth");
-      return;
-    }
     try {
       const res = await fetch("/api/choke", { cache: "no-store" });
       if (!res.ok) throw new Error();
@@ -92,8 +85,24 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   }, []);
 
   useEffect(() => {
-    if (open) void loadQuiz();
-  }, [open, loadQuiz]);
+    if (!open) return;
+    let dead = false;
+    (async () => {
+      // refresh() returns the FRESH identity — covers logins that happened in
+      // another tab between renders without a second render round-trip.
+      const u = await refresh();
+      if (dead) return;
+      if (!(u ?? sessionUser)) {
+        setStage("auth");
+        return;
+      }
+      void loadQuiz();
+    })();
+    return () => {
+      dead = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   function solve(option: number) {
     if (!quiz || stage !== "quiz") return;

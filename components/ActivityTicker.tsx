@@ -56,10 +56,9 @@ export function TickerBubble({ e }: { e: TickerEntry }) {
 }
 
 /**
- * sm+ chat column, bottom-left (newest at the BOTTOM, older pushed up).
- * Mobile shows its single live record in the Ticker's top strip instead.
- * Entries with a receipt id deep-link to their /receipts page; the rest
- * fall back to the product's details.
+ * Chat bubble stack, bottom-left, every screen size (newest at the BOTTOM,
+ * older pushed up). Entries with a receipt id deep-link to their /receipts
+ * page; the rest fall back to the product's details.
  */
 export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
   // live-worker batches and the history replay can deliver the same event id;
@@ -68,7 +67,7 @@ export function ActivityTicker({ entries }: { entries: TickerEntry[] }) {
   const rest = visible.slice(0, 2);
   return (
     <div
-      className="pointer-events-none fixed bottom-28 left-5 z-40 hidden w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 lg:left-[15.5rem] sm:flex"
+      className="pointer-events-none fixed bottom-28 left-5 z-40 flex w-[min(78vw,340px)] flex-col-reverse justify-end gap-1.5 lg:left-[15.5rem]"
       aria-live="polite"
     >
       {rest.map((e) => (

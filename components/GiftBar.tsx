@@ -8,6 +8,7 @@ import { LegalNote } from "@/components/LegalNote";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useSession } from "@/components/SessionProvider";
 import { MessageField } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
 import { TIERS } from "@/lib/tiers";
@@ -39,32 +40,19 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [captchaNonce, setCaptchaNonce] = useState(0);
-  const [authed, setAuthed] = useState<boolean | null>(null);
-  const [me, setMe] = useState<{ handle: string } | null>(null);
+  const { user: sessionUser, refresh } = useSession();
+  // Identity is seeded server-side (no post-mount fetch → no flicker).
+  const authed = Boolean(sessionUser);
+  const me = sessionUser?.handle ? { handle: sessionUser.handle } : null;
   const [showIdentity, setShowIdentity] = useState(false);
   const tier = TIERS.find((t) => t.key === selected)!;
   const whaleGate = tier.amount >= 100;
 
-  // Pumps ride an X identity like every action here; display stays anon
-  // unless flipped per pump. Re-checks each open so cross-tab logins unlock.
+  // Re-check once per open so a login in another tab unlocks the sheet.
   useEffect(() => {
     if (!open) return;
-    let dead = false;
-    setAuthed(null);
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { user: null }))
-      .then((d: { user: { handle: string } | null }) => {
-        if (dead) return;
-        setAuthed(Boolean(d.user));
-        setMe(d.user);
-      })
-      .catch(() => {
-        if (!dead) setAuthed(false);
-      });
-    return () => {
-      dead = true;
-    };
-  }, [open]);
+    void refresh();
+  }, [open, refresh]);
 
   useEffect(() => {
     if (!whaleGate) {
@@ -154,11 +142,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           </SheetTitle>
         </SheetHeader>
 
-        {authed === null ? (
-          <div className="flex h-40 items-center justify-center">
-            <Loader2 className="size-5 animate-spin text-muted-foreground" />
-          </div>
-        ) : authed === false ? (
+        {!authed ? (
           <div className="space-y-4 px-1 py-6">
             <p className="text-center text-sm font-bold text-muted-foreground">
               pumps ride an x identity now. ur payment stays polar-private — the

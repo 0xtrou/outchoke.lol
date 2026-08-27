@@ -444,6 +444,25 @@ export const store = {
     }>("project_history", { p_project: project, p_page: page, p_per: per });
   },
 
+  /** Pumper-page receipt history — one dkey's vote receipts, newest first. */
+  async donorReceipts(key: string, page = 1, per = 20) {
+    return rpc<{
+      total: number;
+      pages: number;
+      page: number;
+      rows: {
+        rid?: number;
+        kind: "vote";
+        projectId: string;
+        ts: number;
+        tier: string;
+        amountCents: number;
+        msg?: string;
+        rating?: number;
+      }[];
+    }>("donor_receipts", { p_key: key, p_page: page, p_per: per });
+  },
+
   async submitProject(
     input: SubmitInput & { uid?: string; sub?: string }
   ): Promise<{ ok: boolean; error?: string; rid?: number }> {
