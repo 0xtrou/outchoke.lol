@@ -89,7 +89,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
             last pumper{" "}
             <span className="text-foreground">{p.lastDonor.display}</span> dropped{" "}
             <span className="text-primary">
-              ${(p.lastDonor.amountCents / 100).toLocaleString("en-US")}
+              {(p.lastDonor.amountCents / 100).toLocaleString("en-US")}
             </span>
           </span>
             <span className="ml-auto shrink-0 text-muted-foreground">

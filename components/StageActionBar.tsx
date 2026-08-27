@@ -52,7 +52,7 @@ export function StageActionBar({ project, onPump, onSpark, onEngage }: StageActi
             onPump(project);
           }}
           className="pump-pulse h-10 min-w-28 rounded-full border-2 border-primary bg-primary px-6 text-sm font-black uppercase tracking-tight text-black hover:bg-primary/90"
-          aria-label={`pump ${project.name} with usd`}
+          aria-label={`pump ${project.name} up the board`}
         >
           <Banknote aria-hidden className="size-4" /> pump
         </Button>

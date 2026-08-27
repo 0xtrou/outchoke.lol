@@ -46,11 +46,11 @@ export default async function StatsOgImage() {
           </span>
         </div>
         <div style={{ display: "flex", fontSize: 64, fontWeight: 900, color: "#ccff00", marginTop: 22 }}>
-          {"$"}{(totalCents / 100).toLocaleString("en-US")}
+          {(totalCents / 100).toLocaleString("en-US")}
         </div>
         <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: "#a1a1aa", marginTop: 14 }}>
           {projects.length} projects · {totalTaps.toLocaleString("en-US")} chokes ·{" "}
-          {totalViews.toLocaleString("en-US")} views · ${ppc.toFixed(2)}/choke
+          {totalViews.toLocaleString("en-US")} views · power {ppc.toFixed(2)}
         </div>
         <div
           style={{
