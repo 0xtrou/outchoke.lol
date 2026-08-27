@@ -144,12 +144,6 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
             </span>
             <span className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
               pumped · score <CountUp value={score} />{" "}
-              <span
-                className="font-bold normal-case tracking-normal"
-                title="rank rises with pumps"
-              >
-                (paid)
-              </span>
             </span>
           </div>
 

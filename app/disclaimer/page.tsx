@@ -31,9 +31,9 @@ export default function DisclaimerPage() {
         leaderboard.
       </p>
 
-      <h2>Every dollar is a pump</h2>
+      <h2>Every payment is a pump</h2>
       <p>
-        Every dollar spent here is a voluntary pump — a donation to keep a joke website
+        Every amount spent here is a voluntary pump — a contribution to keep a joke website
         running. Nothing of financial value is exchanged in return, ever.
       </p>
 

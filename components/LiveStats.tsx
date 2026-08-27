@@ -17,7 +17,7 @@ interface LiveStatsProps {
 /**
  * The details-page stat grid, live. The page itself is server-rendered
  * (SEO); this island polls the board so views / engagements / chokes move
- * while the user is looking at them — even with zero dollars pumped.
+ * while the user is looking at them — even at zero total.
  */
 export function LiveStats({ projectId, initial }: LiveStatsProps) {
   const [p, setP] = useState<RankedProject>(initial);

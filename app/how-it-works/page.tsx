@@ -36,22 +36,40 @@ export default function HowItWorksPage() {
         pump rides on a real account (your display stays anon unless you say otherwise).
         Then six perks, one-time payments through Polar (we never see your card). This is
         real spending from your own funds — the amount shown at checkout is everything, no
-        subscriptions, no hidden fees. Spend only what you would not miss:
+        subscriptions, no hidden fees. Spend only what you would not miss.
       </p>
-      <ul>
-        {TIERS.map((t) => (
-          <li key={t.key}>
-            <strong>
-              <TierGlyph tier={t.key} aria-hidden className="mr-1 inline size-4 align-[-2px]" /> {t.label}
-            </strong>{" "}
-            — {TIER_PERKS[t.key]}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-border/60">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-border/60 bg-card/60 text-[10px] uppercase tracking-widest text-muted-foreground">
+              <th className="px-3 py-2 font-black">perk</th>
+              <th className="px-3 py-2 text-right font-black">amount (one-time)</th>
+              <th className="px-3 py-2 font-black">what it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TIERS.map((t) => (
+              <tr key={t.key} className="border-b border-border/40 last:border-0">
+                <td className="px-3 py-2.5 font-bold">
+                  <TierGlyph tier={t.key} aria-hidden className="mr-1 inline size-4 align-[-2px]" />{" "}
+                  {t.label}
+                </td>
+                <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
+                  {t.amount}
+                </td>
+                <td className="px-3 py-2.5 text-muted-foreground">{TIER_PERKS[t.key]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-1.5 text-[10px] text-muted-foreground/70">
+        amounts are single payments in account currency — the checkout screen shows yours before u confirm.
+      </p>
 
       <h2>3. What lands, exactly</h2>
       <ul>
-        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X hits that project&apos;s public total and rank the second ur payment confirms — live for everyone</span></li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur perk&apos;s amount hits that project&apos;s public total and rank the second ur payment confirms — live for everyone</span></li>
         <li>a one-time on-stream animation (sparks at small perks → full whale takeover at WHALE)</li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur quote + stars on a permanent public receipt — the quote comes off our lore deck (u never type it), and ur @handle + avatar front it ONLY if u flip the switch; anon is the default</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the power candle moves — more pumps charge it up, chokes drain it down</span></li>

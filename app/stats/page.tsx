@@ -83,7 +83,7 @@ export default async function StatsPage() {
 
       <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <Stat label="total pumped" value={usd(totalCents)} sub="all-time" />
-        <Stat label="pumps" value={totalVotes.toLocaleString("en-US")} sub="paid" />
+        <Stat label="pumps" value={totalVotes.toLocaleString("en-US")} sub="all-time" />
         <Stat label="chokes" value={totalTaps.toLocaleString("en-US")} sub="price pressure" />
         <Stat label="views" value={totalViews.toLocaleString("en-US")} sub="impressions + page loads" />
         <Stat

@@ -29,10 +29,10 @@ export default function TermsPage() {
         full.
       </p>
 
-      <h2>2. Every dollar is a pump</h2>
+      <h2>2. Every payment is a pump</h2>
       <ul>
         <li>
-          All money paid to this site is a <strong>voluntary pump</strong> — a final
+          Everything paid to this site is a <strong>voluntary pump</strong> — a final
           donation to an entertainment experiment. It buys one thing and one thing only:
           your chosen project&apos;s number on a public novelty leaderboard goes up.
         </li>

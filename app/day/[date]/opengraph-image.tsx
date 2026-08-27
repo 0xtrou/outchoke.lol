@@ -19,7 +19,7 @@ export default async function DayOgImage({
   params: Promise<{ date: string }>;
 }) {
   const { date } = await params;
-  let usd = "$0";
+  let usd = "0";
   let pumps = 0;
   let chokes = 0;
   try {
@@ -27,7 +27,7 @@ export default async function DayOgImage({
     if (d) {
       pumps = d.totals.pumps;
       chokes = d.totals.chokes;
-      usd = `$${(d.totals.usd / 100).toLocaleString("en-US")}`;
+      usd = (d.totals.usd / 100).toLocaleString("en-US");
     }
   } catch {
     /* og routes must never 500 */
