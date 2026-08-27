@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Lock, ScrollText, TriangleAlert } from "lucide-react";
+import { Check, FileText, Lock, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const TERMS_VERSION = "2026-08-27";
@@ -70,11 +70,13 @@ export function useTermsDeclined(): boolean {
  * read-only mode with pay/choke/submit and X sign-in hidden. No third path.
  */
 export function TermsGate() {
-  const [checked, setChecked] = useState(false);
+  const [acceptedDocs, setAcceptedDocs] = useState(false);
+  const [confirmedEligibility, setConfirmedEligibility] = useState(false);
+  const canAccept = acceptedDocs && confirmedEligibility;
   const [confirmOut, setConfirmOut] = useState(false);
 
   function accept() {
-    if (!checked) return;
+    if (!canAccept) return;
     try {
       localStorage.setItem(KEY, TERMS_VERSION);
     } catch {
@@ -96,99 +98,151 @@ export function TermsGate() {
 
   return (
     <div
-      className="fixed inset-0 z-[200] overflow-y-auto overscroll-contain bg-background/90 px-4 py-6 backdrop-blur-md sm:px-5"
+      className="fixed inset-0 z-[200] overflow-y-auto overscroll-contain bg-neutral-950/95 px-4 py-6 backdrop-blur-sm sm:px-5"
       role="dialog"
       aria-modal="true"
-      aria-label="terms confirmation"
+      aria-label="Legal consent"
     >
-      <div className="glass mx-auto flex w-full max-w-md flex-col rounded-3xl border border-border/60 p-6 shadow-2xl sm:my-auto">
-        <div className="text-center">
-          <TriangleAlert aria-hidden className="mx-auto size-12 text-hot" />
-          <h2 className="mt-2 text-xl font-black uppercase tracking-tighter">
-            before u enter the arena
+      <div className="mx-auto my-auto flex w-full max-w-lg flex-col rounded-xl border border-neutral-800 bg-[#0d0d11] shadow-2xl print:hidden">
+        {/* header */}
+        <header className="border-b border-neutral-800 px-7 pb-5 pt-6">
+          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-500">
+            Legal notice · Consent required
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
+            Before you continue
           </h2>
-          <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            read + confirm to continue
+          <p className="mt-2 text-sm leading-relaxed text-neutral-400">
+            OUTCHOKE.LOL is an entertainment leaderboard financed by voluntary user purchases.
+            Continue reading this notice and the three documents below before agreeing.
+          </p>
+        </header>
+
+        <div className="space-y-5 px-7 py-6">
+          {/* documents */}
+          <section aria-label="Governing documents">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">
+              Governing documents
+            </p>
+            <div className="divide-y divide-neutral-800 overflow-hidden rounded-lg border border-neutral-800">
+              {[
+                {
+                  href: "/terms",
+                  Icon: FileText,
+                  name: "Terms of Service",
+                  blurb: "The agreement: accounts, POWER credits, spending, finality.",
+                },
+                {
+                  href: "/privacy",
+                  Icon: Lock,
+                  name: "Privacy Policy",
+                  blurb: "What is collected, stored, shown publicly — and what never leaves your account.",
+                },
+                {
+                  href: "/disclaimer",
+                  Icon: ShieldAlert,
+                  name: "Disclaimer",
+                  blurb: "No trading, no advice; charts are decoration; you bear your own risk.",
+                },
+              ].map(({ href, Icon, name, blurb }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-start gap-3 bg-neutral-900/40 px-4 py-3 transition-colors hover:bg-neutral-900"
+                >
+                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-neutral-700 bg-neutral-900">
+                    <Icon className="size-3.5 text-primary" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between text-sm font-semibold text-white">
+                      {name}
+                      <span className="text-xs font-medium text-neutral-500 transition-colors group-hover:text-primary" aria-hidden>
+                        Read ↗
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-neutral-400">{blurb}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          {/* what this means */}
+          <section>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">
+              What agreeing means
+            </p>
+            <ul className="space-y-1.5 text-xs leading-relaxed text-neutral-400">
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> POWER is a prepaid, closed-loop site credit purchased through Polar. Purchases are final and non-refundable.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> Spending credit on a project (a “pump”) publishes a permanent public receipt. Deposits and balances stay private to your account.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> Public display of identity is opt-in per action; records show a stable anonymous tag by default.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> This is not a trading or investment product. Charts are decorative. Nothing here is financial advice.</li>
+            </ul>
+          </section>
+
+          {/* confirmations */}
+          <section className="space-y-2" aria-label="Confirmations">
+            {([
+              ["docs", "I have read and accept the Terms of Service, Privacy Policy and Disclaimer."],
+              ["age", "I confirm I am 18 years or older and legally eligible to use this platform, and that I spend voluntarily, at my own risk, using funds I can afford to lose."],
+            ] as const).map(([key, label]) => {
+              const val = key === "docs" ? acceptedDocs : confirmedEligibility;
+              const set = key === "docs" ? setAcceptedDocs : setConfirmedEligibility;
+              return (
+                <button
+                  key={key}
+                  onClick={() => set((c) => !c)}
+                  aria-pressed={val}
+                  className="flex w-full items-start gap-3 rounded-lg border border-neutral-800 px-4 py-3 text-left text-xs leading-relaxed text-neutral-300 transition-colors hover:border-neutral-600"
+                >
+                  <span
+                    className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border ${
+                      val ? "border-primary bg-primary text-black" : "border-neutral-600"
+                    }`}
+                    aria-hidden
+                  >
+                    {val ? <Check aria-hidden className="size-3" strokeWidth={3} /> : null}
+                  </span>
+                  {label}
+                </button>
+              );
+            })}
+          </section>
+
+          <Button
+            onClick={accept}
+            disabled={!canAccept}
+            className="h-11 w-full rounded-lg text-sm font-semibold tracking-wide"
+          >
+            Agree and continue
+          </Button>
+
+          {!confirmOut ? (
+            <button
+              onClick={() => setConfirmOut(true)}
+              className="w-full text-center text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-300"
+            >
+              Decline — browse in read-only mode
+            </button>
+          ) : (
+            <button
+              onClick={decline}
+              className="w-full rounded-lg border border-hot/50 bg-hot/10 px-4 py-2.5 text-center text-xs font-semibold leading-relaxed text-hot transition-colors hover:bg-hot/20"
+            >
+              Read-only mode limits this device: browsing remains available, while pump, choke,
+              submit and sign-in functions are disabled. Click to confirm declining.
+            </button>
+          )}
+
+          <p className="text-center text-[10px] leading-relaxed text-neutral-600">
+            Your decision is recorded with a timestamp for compliance purposes.
+            Version {TERMS_VERSION}.
           </p>
         </div>
-
-        <ul className="mt-5 space-y-2 text-sm">
-          <li>
-            <a
-              href="/terms"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
-            >
-              <ScrollText aria-hidden className="inline size-3.5" /> terms — pumps are final entries on the board. no refunds.
-              <span aria-hidden>↗</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
-            >
-              <Lock aria-hidden className="inline size-3.5" /> privacy — what we collect and what we never do
-              <span aria-hidden>↗</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href="/disclaimer"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
-            >
-              <TriangleAlert aria-hidden className="inline size-3.5" /> disclaimer — meme experiment, not trading, charts are toys
-              <span aria-hidden>↗</span>
-            </a>
-          </li>
-        </ul>
-
-        <button
-          onClick={() => setChecked((c) => !c)}
-          className="mt-5 flex w-full items-center gap-3 rounded-xl border border-border/60 px-3.5 py-3 text-left text-sm font-bold"
-          aria-pressed={checked}
-        >
-          <span
-            className={`flex size-5 shrink-0 items-center justify-center rounded-md border-2 ${
-              checked ? "border-primary bg-primary text-black" : "border-muted-foreground/50"
-            }`}
-            aria-hidden
-          >
-            {checked ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : ""}
-          </span>
-          i read + accept the terms of service, privacy policy &amp; disclaimer in
-          full. i confirm i am 18 or older and legally eligible to use this
-          platform. outchoke.lol is the internet&apos;s scoreboard for the wave —
-          pump. choke. cope. — not a trading platform. no financial decision is
-          encouraged here; a pump is a voluntary, final, non-refundable entry on
-          the board. charts are decoration for fun. actions require signing in
-          with x; what the public sees of my identity is my choice, anon by
-          default. spending is real: i spend only what i can part with and take
-          100% responsibility for my own actions.
-        </button>
-
-        <Button
-          onClick={accept}
-          disabled={!checked}
-          className="mt-4 h-12 w-full rounded-2xl text-base font-black uppercase"
-        >
-          enter the arena
-        </Button>
-
-        <button
-          onClick={() => (confirmOut ? decline() : setConfirmOut(true))}
-          className="mt-3 w-full text-center text-xs font-bold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          {confirmOut
-            ? "u sure? declining keeps the board readable but hides all pump, choke and sign-in actions on this device. click again to confirm."
-            : "nah — just let me browse read-only"}
-        </button>
       </div>
     </div>
+
   );
 }
