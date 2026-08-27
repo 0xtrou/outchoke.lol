@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Hand, Sparkles, Star, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, Hand, Search, Sparkles, Star, Zap } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { fmtInt, toPower } from "@/lib/power";
 import { TimeStamp, receiptHref } from "@/lib/time";
@@ -133,17 +134,23 @@ export function Pager({
 export function ReceiptHistoryTable({
   load,
   mode,
+  search = false,
 }: {
-  load: (page: number) => Promise<ReceiptPage>;
+  load: (page: number, q: string) => Promise<ReceiptPage>;
   mode: "project" | "donor";
+  search?: boolean;
 }) {
   const [page, setPage] = useState(1);
+  const [qLive, setQLive] = useState("");
   const [data, setData] = useState<ReceiptPage>({ total: 0, pages: 1, rows: [] });
+  const firstFetch = useRef(true);
+  const viewRef = useRef({ page, qLive });
+  viewRef.current = { page, qLive };
 
   const fetchPage = useCallback(
-    async (p: number) => {
+    async (p: number, q: string) => {
       try {
-        const res = await load(p);
+        const res = await load(p, q);
         if (res) setData(res);
       } catch {
         /* keep last slice */
@@ -153,16 +160,45 @@ export function ReceiptHistoryTable({
   );
 
   useEffect(() => {
-    void fetchPage(page);
-    const t = setInterval(() => void fetchPage(page), 15_000);
+    if (firstFetch.current) {
+      firstFetch.current = false;
+      void fetchPage(page, qLive.trim());
+      return;
+    }
+    const t = setTimeout(() => void fetchPage(page, qLive.trim()), 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchPage, page, qLive]);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      void fetchPage(viewRef.current.page, viewRef.current.qLive.trim());
+    }, 15_000);
     return () => clearInterval(t);
-  }, [fetchPage, page]);
+  }, [fetchPage]);
 
   const emptyCopy =
     mode === "project" ? "no moves yet — be the first" : "nothing here yet";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {search && (
+        <div className="flex items-center justify-end gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              value={qLive}
+              onChange={(e) => {
+                setQLive(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search receipts…"
+              className="h-8 w-40 pl-8 text-xs sm:w-52"
+              autoComplete="off"
+            />
+          </div>
+        </div>
+      )}
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto rounded-2xl border border-border/60">
         <table className="w-full table-fixed text-left text-sm">
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -258,7 +294,9 @@ export function ReceiptHistoryTable({
             {!data.rows.length && (
               <tr>
                 <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
-                  {emptyCopy}
+                  {data.total === 0 && qLive.trim() !== ""
+                    ? "nothing matches that search"
+                    : emptyCopy}
                 </td>
               </tr>
             )}

@@ -37,7 +37,7 @@ export default async function ConsoleReceiptPage({
 
   const when = new Date(row.ts);
   const whenUtc = when.toISOString().slice(0, 19).replace("T", " ") + " UTC";
-  const power = `${fmtInt(toPower(row.powerStored))} PWR`;
+  const power = `${fmtInt(toPower(row.powerStored))} power`;
   const ref = `OCK-${String(row.rid).padStart(8, "0")}`;
 
   let title = "";

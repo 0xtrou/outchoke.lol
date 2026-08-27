@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { StageChrome } from "@/components/StageChrome";
 import { TwitterButton } from "@/components/TwitterButton";
 import { ConsoleProfile } from "@/components/ConsoleProfile";
+import { AccountHistory } from "@/components/AccountHistory";
 import { store } from "@/lib/store";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { cookies } from "next/headers";
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 /** The console — available balance, welcome credit activation, credit pack
- *  purchases, and the full transaction history with filters, search,
- *  pagination and printable formal receipts. Paid transactions link to
+ *  purchases, the credit history with search and printable formal receipts,
+ *  plus the account-wide action receipt history. Paid transactions link to
  *  Polar's hosted invoice view. */
 export default async function ConsolePage() {
   const jar = await cookies();
@@ -49,25 +50,38 @@ export default async function ConsolePage() {
 
 async function ConsoleServer({ sub }: { sub: string }) {
   const [{ rows, total }, wallet] = await Promise.all([
-    store.powerLedger(sub, 1, 15).catch(() => ({ rows: [], total: 0 })),
+    store.powerLedger(sub, 1, 15, "in").catch(() => ({ rows: [], total: 0 })),
     store.powerWallet(sub).catch(() => ({ power: 0, claimed: true })),
   ]);
 
   return (
-    <ConsoleProfile
-      initialTotal={total}
-      initialPower={toPower(wallet.power)}
-      initialClaimed={wallet.claimed}
-      initialRows={rows.map((r) => ({
-        rid: r.rid,
-        kind: r.kind,
-        projectId: r.projectId,
-        ts: r.ts,
-        power: toPower(r.powerStored),
-        flow: r.flow,
-        label: r.label,
-        msg: r.msg,
-      }))}
-    />
+    <>
+      <ConsoleProfile
+        initialTotal={total}
+        initialPower={toPower(wallet.power)}
+        initialClaimed={wallet.claimed}
+        initialRows={rows.map((r) => ({
+          rid: r.rid,
+          kind: r.kind,
+          projectId: r.projectId,
+          ts: r.ts,
+          power: toPower(r.powerStored),
+          flow: r.flow,
+          label: r.label,
+          msg: r.msg,
+        }))}
+      />
+
+      <div className="glass mt-5 overflow-hidden rounded-3xl border border-white/10">
+        <div className="border-b border-white/10 px-4 py-3 sm:px-5">
+          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
+            Account history — every pump, choke and listing you minted, anon included
+          </p>
+        </div>
+        <div className="h-[480px] px-2 py-3 sm:px-3">
+          <AccountHistory />
+        </div>
+      </div>
+    </>
   );
 }

@@ -35,10 +35,10 @@ export default function PrivacyPage() {
           display choice (public handle vs anonymous).
         </li>
         <li>
-          <strong>Operational telemetry</strong> — hashed IP addresses for rate limiting
-          and abuse prevention, single-use captcha proofs, an anonymous browser-generated
-          client id used to route live updates back to you, and aggregate counters
-          (views, outbound link clicks, searches).
+          <strong>Operational telemetry</strong> — pseudonymized network signals kept only
+          long enough to rate-limit requests and stop abuse, short-lived anti-abuse tokens,
+          an anonymous browser-generated client id used to route live updates back to you,
+          and aggregate counters (views, outbound link clicks, searches).
         </li>
         <li>
           <strong>Payment confirmation</strong> — from Polar&apos;s webhook we record the
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
         <li>Passwords of any kind, and no persistent X access tokens.</li>
         <li>Card numbers, bank details, or any payment credentials — those go to Polar only.</li>
         <li>Your email address on modern accounts (pre-sign-in legacy rows keep only a
-          masked form like j***@gmail.com plus a one-way hash).</li>
+          masked form like j***@gmail.com).</li>
         <li>Tracking cookies, advertising identifiers, or cross-site browsing profiles.</li>
         <li>Private content from submitted sites — we read publicly available pages only.</li>
       </ul>
@@ -61,26 +61,31 @@ export default function PrivacyPage() {
       <ul>
         <li>
           <strong>The receipts ledger</strong> — an append-only record of pumps, chokes and
-          listings. Money-bearing entries are kept permanently so ranks, charts and public
-          receipts stay verifiable.
+          listings. Money-bearing entries are retained long-term for financial-record
+          integrity and dispute resolution (they are what ranks and public receipt pages
+          reconcile against), except where the law requires otherwise.
         </li>
         <li>
           <strong>Your wallet records</strong> — deposits (purchased POWER), promotional
-          grants, and spends against your balance. Append-only, permanent, and visible
-          only inside your own console (see the visibility matrix below).
+          grants, and spends against your balance. Append-only and visible only inside your
+          own console (see the visibility matrix below).
         </li>
         <li>
-          <strong>Aggregate soft metrics</strong> — views, link clicks, searches, visit
-          beacons (hash-keyed, deduplicated) age out after 90 days.
+          <strong>Aggregate soft metrics</strong> — views, link clicks, searches and visit
+          beacons age out on a fixed schedule measured in months.
         </li>
         <li>
-          <strong>Operational TTLs</strong> — captcha challenges (~2 min), proofs (~5 min),
-          choke cooldowns (~30 s), rate-limit buckets (under an hour), live event fan-out (~24 h),
-          OAuth diagnostics (30 days), consent logs (180 days).
+          <strong>Anti-abuse signals</strong> — challenges, proofs, cooldowns and
+          rate-limit counters last from seconds to hours; they exist to protect the
+          leaderboard, not to profile you.
         </li>
         <li>
-          <strong>Session cookie</strong> — a signed token on your device (30 days); the
-          server keeps no session store to delete.
+          <strong>Diagnostics</strong> — sign-in troubleshooting and consent records are
+          kept on measured schedules (weeks, not years).
+        </li>
+        <li>
+          <strong>Session cookie</strong> — a signed token stored on your device, valid up
+          to 30 days.
         </li>
       </ul>
 
@@ -146,19 +151,32 @@ export default function PrivacyPage() {
       <ul>
         <li>
           Wallet endpoints require the signed-in session cookie and answer{" "}
-          <strong>401 without one</strong>; reads are scoped to the session&apos;s own
-          account id, and unknown-or-foreign records answer{" "}
-          <strong>404 identically — not-found means no trace</strong>. We never return a
-          distinct &quot;exists but forbidden&quot; error.
+          <strong>401 without one</strong>. Reads are scoped to the session&apos;s own
+          account id, and unauthorized visitors receive an identical response whether or
+          not a record exists.
         </li>
         <li>
-          Console document pages render only for their owner and are marked{" "}
-          <code>noindex, nofollow</code>, with <code>/console</code> disallowed in
-          robots.txt and absent from every sitemap.
+          Console document pages render only for their owner and are excluded from search
+          engines and every sitemap.
         </li>
         <li>
-          The internal identity copy (moderation/dispute audit) attaches to anonymous
-          receipts but is never projected publicly, never sold or shared.
+          Where an internal copy of identity must exist for abuse handling and lawful
+          requests, it is linked solely for those purposes, restricted to operators, never
+          projected publicly, never sold or shared, and kept only while needed — you can
+          have it detached at any time (see <em>Your controls</em>).
+        </li>
+      </ul>
+
+      <h2>Security notes</h2>
+      <ul>
+        <li>We operate layered security controls. We describe them by purpose in this
+          policy rather than by mechanism — publishing implementation details would help
+          attackers more than users.</li>
+        <li>Controls evolve as abuse patterns change; technical specifics may change
+          without notice.</li>
+        <li>
+          Suspected vulnerabilities or impersonation attempts: contact us via{" "}
+          <strong>@_trou3 on x</strong> before posting publicly.
         </li>
       </ul>
 

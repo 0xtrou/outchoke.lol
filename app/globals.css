@@ -540,3 +540,14 @@ html:not(.dark) .pump-pulse {
     min-height: 100vh;
   }
 }
+
+/* Reduced-motion users: sheet/dialog entry transforms must resolve instantly.
+   Without this the mobile pump panel can remain parked at translateY(100%)
+   when the UA reports reduced motion and the entry animation is suppressed. */
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"][data-state="open"],
+  [data-slot="sheet-content"][data-state="open"] {
+    transform: none !important;
+    animation: none !important;
+  }
+}

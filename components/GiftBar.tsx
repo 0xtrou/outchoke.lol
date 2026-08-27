@@ -244,7 +244,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="relative rounded-t-[1.75rem] border-white/10 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 sm:px-8 sm:pt-3 max-h-[92dvh] overflow-y-auto no-scrollbar max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-t-none">
+      <SheetContent side="bottom" className="rounded-t-[1.75rem] border-white/10 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 sm:px-8 sm:pt-3 max-h-[92dvh] overflow-y-auto no-scrollbar max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-t-none">
         <div className="mx-auto mb-2 h-0.5 w-8 rounded-full bg-muted-foreground/40 max-sm:hidden" aria-hidden />
         <SheetHeader className="space-y-1 pb-0 text-left">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">spend power · move the board</p>

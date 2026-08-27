@@ -219,7 +219,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
               />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11px] font-black uppercase tracking-wider text-primary">
+              <span className="block truncate text-[11px] font-black uppercase text-primary">
                 {claiming ? "pouring ur pack…" : "claim 25 power"}
               </span>
               <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">

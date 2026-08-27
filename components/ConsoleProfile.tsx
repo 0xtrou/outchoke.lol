@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDownToLine,
-  ArrowUpFromLine,
   ChevronLeft,
   ChevronRight,
   Check,
@@ -22,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TierGlyph } from "@/components/IconGlyph";
 import { useSession } from "@/components/SessionProvider";
-import { receiptHref, TimeStamp } from "@/lib/time";
+import { TimeStamp } from "@/lib/time";
 import { BANDS, SIGNUP_CLAIM_POWER, STORAGE_PER_POWER, fmtInt } from "@/lib/power";
 import { buzz, blip } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
@@ -38,13 +37,12 @@ export interface LedgerRowView {
   msg: string;
 }
 
-type FlowFilter = "all" | "in" | "out";
 const PER_PAGE = 15;
 
 /**
  * The console — account control room: claim the welcome drop (premium offer
- * sheet), buy perk packs (polar hand-off), and audit every credit/spend with
- * flow filters, full-text search, pagination, per-row formal PDFs.
+ * sheet), buy perk packs (polar hand-off), and audit every credit with
+ * full-text search, pagination, per-row formal PDFs.
  */
 export function ConsoleProfile({
   initialRows,
@@ -64,7 +62,6 @@ export function ConsoleProfile({
   const [claimed, setClaimed] = useState(initialClaimed);
   const [claiming, setClaiming] = useState(false);
 
-  const [flow, setFlow] = useState<FlowFilter>("all");
   const [qLive, setQLive] = useState("");
   const [page, setPage] = useState(1);
   const [loadingList, setLoadingList] = useState(false);
@@ -72,12 +69,12 @@ export function ConsoleProfile({
   const [buying, setBuying] = useState<string | null>(null);
   const [pendingPack, setPendingPack] = useState<string | null>(null);
 
-  // ── server query (filters + search + page) ──────────────────────────────
+  // ── server query (search + page) ─────────────────────────────────────────
   const load = useCallback(
-    async (opts: { page: number; flow: FlowFilter; q: string }) => {
+    async (opts: { page: number; q: string }) => {
       setLoadingList(true);
       try {
-        const params = new URLSearchParams({ page: String(opts.page), per: String(PER_PAGE), flow: opts.flow });
+        const params = new URLSearchParams({ page: String(opts.page), per: String(PER_PAGE) });
         if (opts.q) params.set("q", opts.q);
         const res = await fetch(`/api/power/ledger?${params}`, { cache: "no-store" });
         if (!res.ok) return;
@@ -91,18 +88,18 @@ export function ConsoleProfile({
     []
   );
 
-  // debounced search + immediate filter/page changes
+  // debounced search + immediate page changes
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
     const t = setTimeout(() => {
-      void load({ page, flow, q: qLive.trim() });
+      void load({ page, q: qLive.trim() });
     }, 300);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, flow, qLive]);
+  }, [page, qLive]);
 
   async function claim() {
     if (claiming) return;
@@ -117,7 +114,7 @@ export function ConsoleProfile({
         if (typeof data.power === "number") setPower(data.power);
         toast.success(`Welcome credit activated — ${SIGNUP_CLAIM_POWER} POWER added.`);
         // surface the grant row without waiting for a manual filter poke
-        await load({ page: 1, flow, q: qLive.trim() });
+        await load({ page: 1, q: qLive.trim() });
       }
     } catch {
       /* keep state */
@@ -285,53 +282,29 @@ export function ConsoleProfile({
       <div className="glass overflow-hidden rounded-3xl border border-white/10">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
-            Transaction history
+            Credit history
           </p>
-          <div className="flex items-center gap-2">
-            <div className="flex overflow-hidden rounded-full border border-border/60" role="group" aria-label="filter activities">
-              {([
-                ["all", "All"],
-                ["in", "Credits"],
-                ["out", "Debits"],
-              ] as [FlowFilter, string][]).map(([val, label]) => (
-                <button
-                  key={val}
-                  onClick={() => {
-                    setFlow(val);
-                    setPage(1);
-                  }}
-                  aria-pressed={flow === val}
-                  className={cn(
-                    "px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-colors",
-                    flow === val ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input
-                value={qLive}
-                onChange={(e) => {
-                  setQLive(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search transactions…"
-                className="h-9 w-40 pl-8 text-xs sm:w-52"
-                autoComplete="off"
-              />
-            </div>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input
+              value={qLive}
+              onChange={(e) => {
+                setQLive(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search credits…"
+              className="h-9 w-40 pl-8 text-xs sm:w-52"
+              autoComplete="off"
+            />
           </div>
         </div>
 
         {rows.length === 0 ? (
           <div className="px-5 py-12 text-center">
             <p className="text-sm font-bold text-muted-foreground">
-              {qLive || flow !== "all"
-                ? "No transactions match the current filter."
-                : "No transactions recorded yet. Activate the welcome credit above or purchase a pack to begin."}
+              {qLive
+                ? "No credits match that search."
+                : "No credits recorded yet. Activate the welcome credit above or purchase a pack to begin."}
             </p>
           </div>
         ) : (
@@ -342,21 +315,14 @@ export function ConsoleProfile({
             {rows.map((r) => (
               <li key={`${r.kind}-${r.rid}`} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <span
-                  className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-full",
-                    r.flow === "in" ? "bg-primary/15 text-primary" : "bg-hot/15 text-hot"
-                  )}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"
                   aria-hidden
                 >
-                  {r.flow === "in" ? <ArrowDownToLine className="size-4" /> : <ArrowUpFromLine className="size-4" />}
+                  <ArrowDownToLine className="size-4" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold">
-                    {r.kind === "pack"
-                      ? "Credit purchase"
-                      : r.kind === "grant"
-                        ? "Promotional credit"
-                        : `Pump — ${r.projectId}`}
+                    {r.kind === "pack" ? "Credit purchase" : "Promotional credit"}
                   </span>
                   <span className="block truncate text-[11px] font-semibold text-muted-foreground">
                     <TimeStamp ts={r.ts} />
@@ -383,29 +349,10 @@ export function ConsoleProfile({
                         </a>
                       </>
                     )}
-                    {r.flow === "out" && (
-                      <>
-                        {" · "}
-                        <a
-                          href={receiptHref("vote", r.rid) ?? "#"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
-                        >
-                          public record <ExternalLink className="size-2.5" aria-hidden />
-                        </a>
-                      </>
-                    )}
                   </span>
                 </span>
-                <span
-                  className={cn(
-                    "shrink-0 text-sm font-black tabular-nums",
-                    r.flow === "in" ? "text-primary" : "text-hot"
-                  )}
-                >
-                  {r.flow === "in" ? "+" : "-"}
-                  {fmtInt(r.power)}
+                <span className="shrink-0 text-sm font-black tabular-nums text-primary">
+                  +{fmtInt(r.power)}
                 </span>
               </li>
             ))}
