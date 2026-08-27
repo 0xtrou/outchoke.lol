@@ -88,7 +88,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
                   <TimeStamp ts={r.lastTs} kind="both" />
                 </td>
                 <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
-                  ${fmtInt(toPower(r.totalCents))}
+                  {fmtInt(toPower(r.totalCents))}
                 </td>
               </tr>
             ))}
