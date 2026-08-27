@@ -3,38 +3,41 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const MAX_MSG_LEN = 160;
+interface PoolItem {
+  id: number;
+  text: string;
+}
 
 /**
- * Required-message input + AI randomize button shared by GiftBar (pump) and
- * ChokeModal (choke); kind selects the /api/messages quote pool.
+ * Pool-only message picker shared by GiftBar (pump) and ChokeModal (choke).
+ * No freeform input exists: users shuffle pre-moderated quotes; the parent
+ * receives {promptId, text} and submits the id. The server re-resolves text
+ * from the id, so client text is display-only.
  */
 export function MessageField({
   kind,
-  value,
+  promptId,
   onChange,
   label,
-  placeholder,
 }: {
   kind: "pump" | "choke";
-  value: string;
-  onChange: (v: string) => void;
+  promptId: number | null;
+  onChange: (v: { promptId: number; text: string }) => void;
   label: string;
-  placeholder: string;
 }) {
-  const [pool, setPool] = useState<string[]>([]);
+  const [pool, setPool] = useState<PoolItem[]>([]);
+  const [current, setCurrent] = useState<PoolItem | null>(null);
   const [loading, setLoading] = useState(false);
-  const used = useRef<Set<string>>(new Set());
+  const used = useRef<Set<number>>(new Set());
 
   const refill = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`/api/messages?kind=${kind}`, { cache: "no-store" });
-      const data = (await res.json()) as { messages?: string[] };
-      const msgs = (data.messages ?? []).filter(Boolean);
+      const data = (await res.json()) as { messages?: PoolItem[] };
+      const msgs = (data.messages ?? []).filter((m) => m && Number.isInteger(m.id) && m.text);
       setPool(msgs);
       return msgs;
     } catch {
@@ -48,23 +51,22 @@ export function MessageField({
     void refill();
   }, [refill]);
 
-  function shuffle() {
-    const fresh = pool.filter((m) => !used.current.has(m));
-    if (!fresh.length) {
-      void refill().then((list) => {
-        const usable = list.filter((m) => !used.current.has(m));
-        if (usable.length) {
-          const pick = usable[Math.floor(Math.random() * usable.length)];
-          used.current.add(pick);
-          onChange(pick.slice(0, MAX_MSG_LEN));
-        }
-      });
-      return;
-    }
-    const pick = fresh[Math.floor(Math.random() * fresh.length)];
-    used.current.add(pick);
-    onChange(pick.slice(0, MAX_MSG_LEN));
-  }
+  const shuffle = useCallback(() => {
+    const pickFrom = (list: PoolItem[]) => {
+      const fresh = list.filter((m) => !used.current.has(m.id));
+      if (!fresh.length) return false;
+      const item = fresh[Math.floor(Math.random() * fresh.length)];
+      used.current.add(item.id);
+      setCurrent(item);
+      onChange({ promptId: item.id, text: item.text });
+      return true;
+    };
+    if (pickFrom(pool)) return;
+    void refill().then((list) => {
+      used.current.clear();
+      if (!pickFrom(list)) setCurrent(null);
+    });
+  }, [pool, refill, onChange]);
 
   return (
     <div className="space-y-1.5">
@@ -85,18 +87,24 @@ export function MessageField({
           randomize
         </Button>
       </div>
-      <Input
+      <button
+        type="button"
         id={`msg-${kind}`}
-        value={value}
-        onChange={(e) => onChange(e.target.value.slice(0, MAX_MSG_LEN))}
-        placeholder={placeholder}
-        maxLength={MAX_MSG_LEN}
-        required
-        className="h-11 rounded-xl border-border/60 bg-card/60 focus-visible:ring-primary/50"
-      />
-      <p className="text-right text-[10px] tabular-nums text-muted-foreground">
-        {value.length}/{MAX_MSG_LEN}
-      </p>
+        onClick={shuffle}
+        aria-live="polite"
+        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-border/60 bg-card/60 px-3 py-2 text-left text-sm ${
+          current ? "font-semibold" : "text-muted-foreground/70 italic"
+        }`}
+      >
+        <span className="line-clamp-2">
+          {current ? current.text : "tap for a line from the lore deck — no custom words, all vibes"}
+        </span>
+        {current && (
+          <span aria-hidden className="shrink-0 text-[10px] uppercase tracking-widest text-primary/70">
+            deck
+          </span>
+        )}
+      </button>
     </div>
   );
 }

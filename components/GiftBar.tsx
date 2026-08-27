@@ -31,7 +31,7 @@ interface GiftBarProps {
  */
 export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps) {
   const [selected, setSelected] = useState<TierKey>("fire");
-  const [message, setMessage] = useState("");
+  const [prompt, setPrompt] = useState<{ promptId: number; text: string } | null>(null);
   const [rating, setRating] = useState(0);
   const [loading, setLoading] = useState(false);
   const [security, setSecurity] = useState("");
@@ -88,8 +88,8 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   async function send() {
     if (!project || loading) return;
     if (whaleGate && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
-    if (!message.trim()) {
-      toast.error("drop a message first");
+    if (!prompt) {
+      toast.error("tap the deck for a message first");
       return;
     }
     if (!rating) {
@@ -115,7 +115,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           show: showIdentity,
           clientId,
           ref,
-          message: message.trim(),
+          promptId: prompt.promptId,
           rating,
           ...(whaleGate ? { security, captchaId: captcha?.id, captchaAnswer } : {}),
         }),
@@ -284,10 +284,9 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           <div className="space-y-1.5">
             <MessageField
               kind="pump"
-              value={message}
-              onChange={setMessage}
-              label="drop ur message (required — hits the receipt)"
-              placeholder="say something legendary"
+              promptId={prompt?.promptId ?? null}
+              onChange={setPrompt}
+              label="pick a line from the deck (required — hits the receipt)"
             />
           </div>
 

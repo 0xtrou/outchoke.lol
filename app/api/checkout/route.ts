@@ -1,13 +1,14 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { createCheckout, originFrom, polarEnabled, products } from "@/lib/polar";
-import { sanitizeClientId, validDomain, stripEmoji } from "@/lib/validate";
+import { sanitizeClientId, validDomain } from "@/lib/validate";
 import { tierByKey } from "@/lib/tiers";
 import { captchaVerify } from "@/lib/captcha";
 import { WHALE_WORD } from "@/lib/tiers";
 import { sessionFromCookieHeader } from "@/lib/session";
 import { anonAlias } from "@/lib/donor";
 import { rejectable, REJECT_HINT } from "@/lib/moderation";
+import { resolvePromptText } from "@/lib/messages";
 import type { TierKey } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
   if (!session) {
     return Response.json({ error: "sign in with x to pump", code: "login" }, { status: 401 });
   }
-  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; message?: string; rating?: number; security?: string; captchaId?: string; captchaAnswer?: string; show?: boolean | string };
+  let body: { projectId?: string; tier?: string; name?: string; clientId?: string; ref?: string; promptId?: number; rating?: number; security?: string; captchaId?: string; captchaAnswer?: string; show?: boolean | string };
   try {
     body = await req.json();
   } catch {
@@ -60,14 +61,11 @@ export async function POST(req: Request) {
   if (!body.projectId || typeof body.projectId !== "string") {
     return Response.json({ error: "bad project" }, { status: 400 });
   }
-  // Message is required — it rides the checkout metadata through Polar and
-  // lands on the public receipt via the webhook credit path.
-  const message = stripEmoji(body.message)
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .trim()
-    .slice(0, 160);
+  // Message is pool-only: the client sends a deck id, the server resolves the
+  // text itself. No user-typed words ever reach a receipt.
+  const message = await resolvePromptText(body.promptId, "pump");
   if (!message) {
-    return Response.json({ error: "drop a message first" }, { status: 400 });
+    return Response.json({ error: "pick a line from the deck first" }, { status: 400 });
   }
   if (rejectable(message)) {
     return Response.json({ error: REJECT_HINT }, { status: 400 });

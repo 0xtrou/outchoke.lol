@@ -4,6 +4,7 @@ import { sanitizeClientId } from "@/lib/validate";
 import { sessionFromCookieHeader } from "@/lib/session";
 import { anonAlias } from "@/lib/donor";
 import { rejectable, REJECT_HINT } from "@/lib/moderation";
+import { resolvePromptText } from "@/lib/messages";
 import { after } from "next/server";
 import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
 
@@ -23,14 +24,6 @@ export const dynamic = "force-dynamic";
  */
 
 const COOLDOWN_SEC = 30;
-const MAX_MSG_LEN = 160;
-
-function sanitizeMsg(raw: string | null | undefined): string {
-  return (raw ?? "")
-    .replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu, "")
-    .trim()
-    .slice(0, MAX_MSG_LEN);
-}
 
 type ChokeOutcome =
   | { ok: true; url: string }
@@ -117,7 +110,7 @@ export async function POST(req: Request) {
   const isForm = contentType.includes("form");
   let projectId = "";
   let clientId = "";
-  let msg = "";
+  let promptId: number | null = null;
   let proof = "";
   let rating = 0;
   let show = false;
@@ -130,7 +123,7 @@ export async function POST(req: Request) {
       projectId = String(fd.get("projectId") ?? "");
       proof = String(fd.get("proof") ?? "");
       clientId = sanitizeClientId(String(fd.get("clientId") ?? ""));
-      msg = sanitizeMsg(String(fd.get("msg") ?? ""));
+      promptId = Number(fd.get("promptId")) || null;
       rating = sanitizeRating(fd.get("rating"));
       show = wantsIdentity(fd.get("show"));
     } else {
@@ -138,23 +131,26 @@ export async function POST(req: Request) {
         projectId?: string;
         proof?: string;
         clientId?: string;
-        msg?: string;
+        promptId?: number;
         rating?: number;
         show?: boolean | string;
       };
       projectId = body.projectId ?? "";
       proof = body.proof ?? "";
       clientId = sanitizeClientId(body.clientId ?? "");
-      msg = sanitizeMsg(body.msg);
+      promptId = Number(body.promptId) || null;
       rating = sanitizeRating(body.rating);
       show = wantsIdentity(body.show);
     }
 
+    // Pool-only: client sends a deck id, the server resolves the text itself.
+    // No user-typed words ever reach a receipt. Empty resolve = reject.
+    const msg = await resolvePromptText(promptId, "choke");
     if (!msg) {
       const out: ChokeOutcome = {
         ok: false,
         code: "nomsg",
-        message: "drop a message first",
+        message: "pick a line from the deck first",
         status: 400,
       };
       return finishChoke(isForm, projectId, out);

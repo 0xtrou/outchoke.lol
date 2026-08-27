@@ -61,7 +61,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   const [stage, setStage] = useState<Stage>("quiz");
   const [proof, setProof] = useState<string | null>(null);
   const [wrong, setWrong] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [prompt, setPrompt] = useState<{ promptId: number; text: string } | null>(null);
   const [rating, setRating] = useState(0);
   const [showIdentity, setShowIdentity] = useState(false);
   const [me, setMe] = useState<{ handle: string; avatar?: string | null } | null>(null);
@@ -123,8 +123,8 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
 
   async function choke() {
     if (!proof || stage !== "confirm") return;
-    if (!msg.trim()) {
-      toast.error("drop a message first");
+    if (!prompt) {
+      toast.error("tap the deck for a message first");
       return;
     }
     if (!rating) {
@@ -151,7 +151,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
           projectId: project.id,
           proof,
           clientId: getClientIdSafe(),
-          msg: msg.trim(),
+          promptId: prompt.promptId,
           rating,
           show: !!(showIdentity && me?.handle),
         }),
@@ -273,10 +273,9 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
             <StarPicker kind="choke" value={rating} onChange={setRating} />
             <MessageField
               kind="choke"
-              value={msg}
-              onChange={setMsg}
-              label="drop ur message (required — hits the receipt)"
-              placeholder="why u choking them"
+              promptId={prompt?.promptId ?? null}
+              onChange={setPrompt}
+              label="pick a line from the deck (required — hits the receipt)"
             />
             {me?.handle && (
               <label
@@ -312,7 +311,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               </Button>
               <Button
                 onClick={choke}
-                disabled={busy || !msg.trim() || !rating}
+                disabled={busy || !prompt || !rating}
                 className="h-12 flex-1 rounded-2xl border-2 border-hot/60 bg-hot/20 text-base font-black uppercase tracking-tight text-foreground hover:bg-hot/30 hover:text-foreground disabled:opacity-50"
               >
                 {busy ? <Loader2 className="size-5 animate-spin" /> : "choke it"}
