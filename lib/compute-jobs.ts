@@ -83,8 +83,9 @@ function resort(projects: RankedProject[]): RankedProject[] {
 export function createBoardEngineState() {
   let board: RankedProject[] = [];
 
+  // tickers speak DOMAINS — project.id IS the registrable root everywhere
   const nameOf = (projectId: string): string =>
-    board.find((p) => p.id === projectId)?.name ?? "it";
+    board.find((p) => p.id === projectId)?.id ?? projectId ?? "";
 
   function computeStats(): BoardStats | null {
     if (!board.length) return null;

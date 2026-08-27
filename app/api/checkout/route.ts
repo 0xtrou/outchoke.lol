@@ -61,6 +61,11 @@ export async function POST(req: Request) {
   if (!body.projectId || typeof body.projectId !== "string") {
     return Response.json({ error: "bad project" }, { status: 400 });
   }
+  // every downstream write keys on the registrable ROOT domain
+  const projectDomain = validDomain(body.projectId);
+  if (!projectDomain) {
+    return Response.json({ error: "bad project" }, { status: 400 });
+  }
   // Message is pool-only: the client sends a deck id, the server resolves the
   // text itself. No user-typed words ever reach a receipt.
   const message = await resolvePromptText(body.promptId, "pump");
@@ -82,7 +87,7 @@ export async function POST(req: Request) {
 
   try {
     await store.ensureInit();
-    if (!(await store.projectExists(body.projectId))) {
+    if (!(await store.projectExists(projectDomain))) {
       return Response.json({ error: "unknown project" }, { status: 404 });
     }
     const displayName = wantsIdentity ? `@${session.handle}` : "";
@@ -107,7 +112,7 @@ export async function POST(req: Request) {
     }
     const co = await createCheckout({
       tier: tier.key,
-      projectId: body.projectId,
+      projectId: projectDomain,
       name: displayName,
       avatar: wantsIdentity ? (session.avatar ?? "") : "",
       uid: anonTag,

@@ -1,4 +1,5 @@
 import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
+import { validDomain } from "@/lib/validate";
 import { store } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -43,10 +44,17 @@ export async function POST(req: Request) {
       return new Response(null, { status: 429 });
     }
 
-    // project id out of the two detail-ish URL shapes; everything else is site-level
+    // project id out of the two detail-ish URL shapes; everything else is
+    // site-level ('site' is the documented non-project bucket here). Detail
+    // ids must be a REGISTERED root domain — ghosts never touch the ledger.
     const m = path.match(/^\/p\/([^/?#]+)$/) || path.match(/^\/product\/([^/]+)\/details$/);
     let project = "site";
-    if (m && /^[A-Za-z0-9.-]{1,120}$/.test(m[1])) project = m[1];
+    if (m && /^[A-Za-z0-9.-]{1,120}$/.test(m[1])) {
+      try {
+        const root = validDomain(m[1]);
+        if (root && (await store.projectExists(root))) project = root;
+      } catch {}
+    }
 
     let refHost = "";
     if (typeof body.ref === "string" && body.ref.length < 2000) {

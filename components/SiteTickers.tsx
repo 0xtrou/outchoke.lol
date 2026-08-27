@@ -19,8 +19,9 @@ let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 const seen = new Set<string>();
 const listeners = new Set<() => void>();
 
+// tickers speak DOMAINS — the registry id is the registrable root itself
 function nameOf(id: string): string {
-  return board.find((p) => p.id === id)?.name ?? id;
+  return board.find((p) => p.id === id)?.id ?? id;
 }
 
 function emit() {
