@@ -110,7 +110,12 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
             role="menuitem"
             href="/console"
             onClick={close}
-            className="flex items-center gap-2 px-3 py-2.5 text-xs font-black uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
+            className={cn(
+              "flex items-center gap-2 px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors",
+              pathname.startsWith("/console")
+                ? "bg-primary/15 text-primary"
+                : "text-muted-foreground hover:bg-background/60 hover:text-foreground"
+            )}
           >
             <Zap className="size-4 shrink-0" aria-hidden />
             Console
@@ -120,7 +125,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
             href="/projects"
             onClick={onAction}
             className={cn(
-              "mb-2 flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-black uppercase tracking-wider transition-colors",
+              "mb-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors",
               pathname.startsWith("/projects")
                 ? "bg-primary/15 text-primary"
                 : "text-muted-foreground hover:bg-background/60 hover:text-foreground"

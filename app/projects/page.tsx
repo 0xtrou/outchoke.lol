@@ -198,7 +198,7 @@ export default async function MyProjectsPage({
               )}
             </>
           ) : (
-            <div className="mt-8 rounded-3xl border border-dashed border-border/60 p-8 text-center">
+            <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-dashed border-border/60 p-8 text-center">
               <p className="text-sm font-bold text-muted-foreground">
                 nothing here yet — your submissions land on this board once you list them.
               </p>

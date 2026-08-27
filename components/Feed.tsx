@@ -390,7 +390,9 @@ export function Feed({
         </div>
       ))}
 
-      <section className="flex h-[100dvh] snap-start snap-always flex-col items-center justify-center gap-4 px-6 pb-32 text-center">
+      {/* lg: pl clears the fixed StageSidebar rail so the block centers in
+          the VISIBLE area, not the raw viewport (rail overlays the feed). */}
+      <section className="flex h-[100dvh] snap-start snap-always flex-col items-center justify-center gap-4 px-6 pb-32 text-center lg:pl-[calc(15rem+1.5rem)]">
         <Hand aria-hidden className="size-16 text-primary sm:size-24" />
         <h2 className="text-3xl font-black uppercase tracking-tighter sm:text-4xl">
           your site not on the board?
