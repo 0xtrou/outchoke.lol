@@ -182,14 +182,19 @@ export function SiteTickers() {
   const [, bump] = useState(0);
   // Private-space policy:
   //   • /console/receipt/*  → standalone document: NOTHING renders
+  //   • /terms /privacy /disclaimer → legal documents: NOTHING renders
+  //     (both mobile and desktop variants ride this single host)
   //   • /console            → rank marquee stays, activity bubbles stay out
   //   • everywhere else     → full chrome
   const pathname = usePathname();
   const isReceiptDoc = pathname.startsWith("/console/receipt");
-  const isConsole = !isReceiptDoc && pathname.startsWith("/console");
+  const isLegalDoc =
+    pathname === "/terms" || pathname === "/privacy" || pathname === "/disclaimer";
+  const suppressed = isReceiptDoc || isLegalDoc;
+  const isConsole = !suppressed && pathname.startsWith("/console");
 
   useEffect(() => {
-    if (isReceiptDoc) return;
+    if (suppressed) return;
 
     const onCommit = () => bump((v) => v + 1);
     listeners.add(onCommit);
@@ -197,9 +202,9 @@ export function SiteTickers() {
     return () => {
       listeners.delete(onCommit);
     };
-  }, [isReceiptDoc]);
+  }, [suppressed]);
 
-  if (isReceiptDoc) return null;
+  if (suppressed) return null;
 
 
   return (
