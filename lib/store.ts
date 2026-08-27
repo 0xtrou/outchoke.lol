@@ -159,7 +159,8 @@ export const store = {
     });
   },
 
-  /** Balance in STORED scale + whether the welcome claim is still unspent. */
+  /** Balance in STORED scale + whether the 25-power signup grant receipt
+   *  already exists for this sub (claimed=true = grant minted). */
   async powerWallet(sub: string): Promise<{ power: number; claimed: boolean }> {
     const v = await rpc<{ power: number; claimed: boolean }>("power_wallet", { p_sub: sub });
     return { power: Number(v?.power ?? 0), claimed: Boolean(v?.claimed) };
@@ -572,6 +573,27 @@ export const store = {
         rating?: number;
       }[];
     }>("donor_receipts", { p_key: key, p_page: page, p_per: per });
+  },
+
+  /** Session-owned account history — every pump/choke/listing receipt this
+   *  identity minted (anon rows included), newest first. */
+  async accountReceipts(sub: string, page = 1, per = 20, q = "") {
+    return rpc<{
+      total: number;
+      pages: number;
+      page: number;
+      rows: {
+        rid?: number;
+        kind: "vote" | "choke" | "submit";
+        projectId: string;
+        ts: number;
+        uid?: string;
+        tier: string;
+        amountCents: number;
+        msg?: string;
+        rating?: number;
+      }[];
+    }>("account_receipts", { p_sub: sub, p_page: page, p_per: per, p_q: q });
   },
 
   /** Session-owned single ledger row (per-receipt PDF source of truth). */

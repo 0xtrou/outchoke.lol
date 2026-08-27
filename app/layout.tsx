@@ -8,6 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SiteTickers } from "@/components/SiteTickers";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
+import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -78,6 +79,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const jar = await cookies();
   const session = verifySessionToken(jar.get(SESSION_COOKIE)?.value);
 
+  // Signup-grant flag rides the profile each request (same precedent as
+  // /console seeding). undefined = UNKNOWN (fail-open); claim POST stays fail-closed.
+  let signupGrantClaimed: boolean | undefined;
+  if (session) {
+    try {
+      const w = await store.powerWallet(session.sub);
+      signupGrantClaimed = w.claimed;
+    } catch {
+      /* db hiccup — leave unknown */
+    }
+  }
+
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
@@ -86,7 +99,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <ThemeProvider>
           <SessionProvider
-            user={session ? { handle: session.handle, name: session.name ?? null, avatar: session.avatar ?? null } : null}
+            user={
+              session
+                ? {
+                    handle: session.handle,
+                    name: session.name ?? null,
+                    avatar: session.avatar ?? null,
+                    signupGrantClaimed,
+                  }
+                : null
+            }
           >
             <SiteTickers />
             {children}

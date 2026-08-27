@@ -6,6 +6,11 @@ export interface SessionUser {
   handle: string;
   name?: string | null;
   avatar?: string | null;
+  /** True = the one-time 25-power signup grant receipt exists for this
+   *  account (server-derived per request). Undefined = not yet resolved
+   *  (db hiccup or pre-enrichment client refresh) — treat as unknown,
+   *  never as unclaimed. */
+  signupGrantClaimed?: boolean;
 }
 
 interface SessionCtxValue {

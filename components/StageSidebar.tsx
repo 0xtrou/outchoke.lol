@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -31,34 +31,12 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
   const { user } = useSession();
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
 
-  // server is truth for claimed — localStorage is only a re-check cache
-  const [welcomeClaimed, setWelcomeClaimed] = useState(false);
+  // Claim offer visibility rides the SERVER-derived profile flag
+  // (layout/auth-me enrichment). No client cache — the ledger is truth;
+  // unknown flag = show the offer, the claim POST is fail-closed anyway.
+  const [welcomeHidden, setWelcomeHidden] = useState(false);
   const [claiming, setClaiming] = useState(false);
-
-  useEffect(() => {
-    if (!user) {
-      setWelcomeClaimed(false);
-      return;
-    }
-    try {
-      if (window.localStorage.getItem("outchoke-welcome-claimed") === "1") {
-        setWelcomeClaimed(true);
-        return;
-      }
-    } catch {
-      /* private mode — fall through to the balance check */
-    }
-    let dead = false;
-    fetch("/api/power/balance", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((w) => {
-        if (!dead && w?.claimed) setWelcomeClaimed(true);
-      })
-      .catch(() => {});
-    return () => {
-      dead = true;
-    };
-  }, [user]);
+  const welcomeClaimed = user?.signupGrantClaimed === true || welcomeHidden;
 
   const claimWelcomePower = async () => {
     if (!user) {
@@ -79,13 +57,8 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
         return;
       }
       if (data?.ok || data?.alreadyClaimed) {
-        try {
-          window.localStorage.setItem("outchoke-welcome-claimed", "1");
-        } catch {
-          /* storage unavailable — state still updates for this tab */
-        }
-        setWelcomeClaimed(true);
-        toast.success(data.ok ? "+25 power poured into ur wallet" : "welcome pack already claimed");
+        setWelcomeHidden(true);
+        toast.success(data.ok ? "+25 POWER poured into ur wallet" : "welcome pack already claimed");
       } else {
         toast.error(data?.error ?? "claim failed. try again.");
       }
@@ -190,7 +163,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
               window.location.href = "/api/auth/login";
               onAction?.();
             }}
-            className="mb-2 flex w-full items-center justify-center gap-2 rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors hover:bg-muted/60"
+            className="mb-2 mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors hover:bg-muted/60"
           >
             <XLogo className="size-3.5" />
             sign in with x
@@ -237,7 +210,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             onClick={claimWelcomePower}
             disabled={claiming}
             aria-label="claim 25 power free — once per account"
-            className="group mt-2 flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-dashed border-primary/50 bg-primary/[0.07] px-3 py-2.5 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60"
+            className="group mt-3 flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-dashed border-primary/50 bg-primary/[0.07] px-3 py-3 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
               <Gift
@@ -247,10 +220,10 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[11px] font-black uppercase tracking-wider text-primary">
-                {claiming ? "pouring ur pack…" : "claim 25 power free"}
+                {claiming ? "pouring ur pack…" : "claim 25 power"}
               </span>
               <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
-                welcome pack · once per account
+                welcome · once per account
               </span>
             </span>
             <Zap className="size-3.5 shrink-0 animate-pulse text-primary/70" aria-hidden />
