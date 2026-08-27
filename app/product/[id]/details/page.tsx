@@ -177,8 +177,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
-      {/* tabbed live history + top pumpers — full-width section under the chart */}
-      <section className="chart-details-panel-h mx-auto mt-8 flex w-full max-w-5xl flex-col px-4 sm:px-6">
+      {/* tabbed live history + top pumpers — full-width section under the
+          chart; no fixed height: tables scale to their page of rows */}
+      <section className="mx-auto mt-8 flex w-full max-w-5xl flex-col px-4 sm:px-6">
         <ProjectDonors projectId={p.id} />
       </section>
 
