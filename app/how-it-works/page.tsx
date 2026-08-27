@@ -114,9 +114,9 @@ export default function HowItWorksPage() {
       </p>
       <p>
         <strong>
-          To be crystal clear: these charts are decoration for fun. They are not
+          To be crystal clear: these candles are decoration for fun. They are not
           market data, nothing is being traded, and there is nothing to buy or
-          sell — a candle only shows pump history.
+          sell — each one only shows pump history and choke pressure.
         </strong>
       </p>
 

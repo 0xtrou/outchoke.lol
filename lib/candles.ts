@@ -1,5 +1,5 @@
 /**
- * OHLCV candles from raw event points, TradingView-style.
+ * OHLCV power candles from raw event points.
  *
  * "Power" is the cumulative ratio (total pumped / total taps) — the
  * chart literally shows the pump. open/close = cumulative at bucket

@@ -58,7 +58,7 @@ export default async function DayOgImage({
         <div style={{ display: "flex", fontSize: 76, fontWeight: 900, color: "#ccff00", marginTop: 20 }}>
           {fmt(date)}
         </div>
-        <div style={{ display: "flex", fontSize: 26, fontWeight: 800, marginTop: 18 }}>{usd} pumped</div>
+        <div style={{ display: "flex", fontSize: 26, fontWeight: 800, marginTop: 18 }}>{usd} total pumped</div>
         <div style={{ display: "flex", fontSize: 20, fontWeight: 700, color: "#a1a1aa", marginTop: 12 }}>
           {pumps.toLocaleString("en-US")} pumps · {chokes.toLocaleString("en-US")} chokes · every number a receipt
         </div>

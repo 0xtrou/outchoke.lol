@@ -360,7 +360,7 @@ export function Feed({
           ur site not on the board?
         </h2>
         <p className="max-w-xs text-sm text-muted-foreground">
-          the wave is undefeated. submit ur project. let the market decide.
+          the wave is undefeated. submit ur project. let the board judge.
         </p>
         <Button onClick={onSubmit} size="lg" className="rounded-full px-8 font-black uppercase">
           <Plus className="size-5" /> submit ur site
