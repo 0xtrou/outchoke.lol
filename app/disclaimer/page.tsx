@@ -41,7 +41,7 @@ export default function DisclaimerPage() {
       <p>
         OUTCHOKE.LOL is an internet experiment, first and last. <strong>Nothing on
         this site is an invitation, recommendation, or encouragement to spend
-        money</strong> — not the feed, not the tiers, not the animations, and not
+        money</strong> — not the feed, not the perks, not the animations, and not
         anyone else&apos;s pumps. The decision to send money is yours alone, made alone,
         at your own risk. If a pump would touch money you need, do not make it:
         spend only funds you can part with entirely, without a second thought.
@@ -65,13 +65,13 @@ export default function DisclaimerPage() {
         <strong>no liability whatsoever for any damages or losses of any kind</strong>{" "}
         — direct, indirect, incidental, consequential, financial, emotional, or
         inherited — resulting from money spent on this site. If spending on a
-        whale tier would hurt, do not spend on a whale.
+        whale perk would hurt, do not reach for a whale.
       </p>
 
       <h2>No refunds</h2>
       <p>
         All pumps are final. No refunds, no chargebacks, no takebacks, no undo. The
-        tier price is what you pay; the number moving on a public leaderboard is what
+        amount shown at checkout is what you pay; the number moving on a public board is what
         you get. Full details in the terms. Card-network disputes and non-waivable
         statutory rights are never waived here — full carveouts live in the terms.
       </p>

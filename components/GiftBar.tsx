@@ -167,7 +167,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           </div>
         ) : (
         <div className="space-y-4 px-1">
-          {/* tier cards — price is the hero, glass surfaces, honest labels */}
+          {/* perk cards — amount shown, glass surfaces, honest labels */}
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {TIERS.map((t) => {
               const isSel = selected === t.key;
@@ -207,7 +207,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           <div className="glass rounded-2xl border border-white/10 p-4">
             <p className="mb-3 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
               <ShieldCheck className="size-3.5 shrink-0 text-primary" />
-              exactly what u get for the {selected} tier
+              exactly what u get for the {selected.toUpperCase()} perk
             </p>
             <ul className="space-y-2 text-xs font-semibold leading-relaxed">
               <li className="flex items-start gap-2">
@@ -234,7 +234,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             <div className="space-y-2.5 rounded-2xl border-2 border-hot/60 bg-hot/5 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-hot">
                 <ShieldCheck className="size-3.5" aria-hidden />
-                whale check — {tier.label} is a big one
+                whale check — {tier.label} perk is a big one
               </div>
               <div className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">

@@ -223,7 +223,7 @@ export function SuccessClient() {
       )}
 
       <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
-        what you paid for: the tier amount added to that project&apos;s public total &amp; rank,
+        what you paid for: the perk amount added to that project&apos;s public total &amp; rank,
         one live animation, and ur name on it only if u opted in — anon by default. nothing else.
         no refunds.{" "}
         <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}

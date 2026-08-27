@@ -112,7 +112,7 @@ function HistoryTable({ projectId }: { projectId: string }) {
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
               <th className="px-3 py-2">event</th>
-              <th className="hidden w-14 px-3 py-2 text-center sm:table-cell">tier</th>
+              <th className="hidden w-14 px-3 py-2 text-center sm:table-cell">perk</th>
               <th className="w-24 px-3 py-2 text-right">amount</th>
               <th className="w-28 px-3 py-2 text-right">when</th>
             </tr>
@@ -211,7 +211,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
               <th className="w-12 px-3 py-2">#</th>
               <th className="px-3 py-2">pumper</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">pumps</th>
-              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">top tier</th>
+              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">top perk</th>
               <th className="w-28 px-3 py-2 text-right">pumped</th>
             </tr>
           </thead>

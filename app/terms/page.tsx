@@ -62,7 +62,7 @@ export default function TermsPage() {
           passwords and we keep no access tokens.
         </li>
         <li>
-          <strong>You choose a project and a tier</strong> (SPICE, FIRE, ICE, MOON,
+          <strong>You choose a project and a perk</strong> (SPICE, FIRE, ICE, MOON,
           KING, or WHALE). The amount shown at checkout is the full amount you pay,
           one time. There are no recurring charges, no subscriptions, no hidden fees.
         </li>
@@ -82,14 +82,14 @@ export default function TermsPage() {
         </li>
         <li>
           <strong>After payment succeeds, and only then</strong>, your chosen project&apos;s
-          total on the leaderboard increases by the exact tier amount (for
+          total on the leaderboard increases by the exact perk amount (for
           example, 25.00), displayed publicly. Ranking is by total amount pumped;
           a higher total means a higher rank.
         </li>
         <li>
           <strong>You receive all of the following and nothing more:</strong>
           <ul>
-            <li>the tier amount added to that project&apos;s public total and rank;</li>
+            <li>the perk amount added to that project&apos;s public total and rank;</li>
             <li>a one-time on-stream animation (icon effects) visible to live viewers;</li>
             <li>your chosen quote and rating published on a permanent public receipt page;</li>
             <li>
@@ -234,7 +234,7 @@ export default function TermsPage() {
       <p>
         The service is provided &quot;as is&quot; and &quot;as available&quot;, with no
         warranty of uptime, persistence, or data retention. We may change these terms,
-        tiers, mechanics, or shut the whole thing down at any time. Continued use after
+        perks, mechanics, or shut the whole thing down at any time. Continued use after
         changes means acceptance.
       </p>
     </LegalPage>

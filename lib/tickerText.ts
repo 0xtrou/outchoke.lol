@@ -40,9 +40,7 @@ export function tickerEntryFrom(
     const cents = e.amountCents ?? 0;
     return {
       id: e.id,
-      text: `${eventWho(e) ?? "anon"} dropped ${tier?.label ?? "PUMP"} $${(
-        cents / 100
-      ).toLocaleString("en-US")} on ${nameOf(e.projectId ?? "")}`,
+      text: `${eventWho(e) ?? "anon"} dropped the ${tier?.label ?? "PUMP"} perk — ${(cents / 100).toLocaleString("en-US")} pumped on ${nameOf(e.projectId ?? "")}`,
       hot: cents >= 2500,
       projectId: e.projectId ?? "",
       rid: e.rid,

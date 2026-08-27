@@ -7,7 +7,7 @@ import { TIERS } from "@/lib/tiers";
 import { TIER_PERKS } from "@/lib/tier-perks";
 
 export const metadata: Metadata = {
-  title: "How it works — pumping, choking, tiers, effects, metrics",
+  title: "How it works — pumping, choking, perks, effects, metrics",
   description:
     "Exactly what happens on OUTCHOKE.LOL: send a pump, choke with consequences, outchoke power candles, the outchoke index and embeds.",
   alternates: { canonical: "/how-it-works" },
@@ -30,12 +30,12 @@ export default function HowItWorksPage() {
         Every card is its own URL — share it straight from the share button.
       </p>
 
-      <h2>2. Pick a tier and pay once</h2>
+      <h2>2. Pick a perk and pay once</h2>
       <p>
         Hit PUMP IT. First, the identity gate: <strong>sign in with x</strong> — every
         pump rides on a real account (your display stays anon unless you say otherwise).
-        Then six tiers, one-time payments through Polar (we never see your card). This is
-        real spending from your own funds — the full price is the tier price, no
+        Then six perks, one-time payments through Polar (we never see your card). This is
+        real spending from your own funds — the amount shown at checkout is everything, no
         subscriptions, no hidden fees. Spend only what you would not miss:
       </p>
       <ul>
@@ -52,7 +52,7 @@ export default function HowItWorksPage() {
       <h2>3. What lands, exactly</h2>
       <ul>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X hits that project&apos;s public total and rank the second ur payment confirms — live for everyone</span></li>
-        <li>a one-time on-stream animation (sparks at low tiers → full whale takeover on the biggest tier)</li>
+        <li>a one-time on-stream animation (sparks at small perks → full whale takeover at WHALE)</li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur quote + stars on a permanent public receipt — the quote comes off our lore deck (u never type it), and ur @handle + avatar front it ONLY if u flip the switch; anon is the default</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the power candle moves — more pumps charge it up, chokes drain it down</span></li>
         <li>nothing else. no equity, tokens, prizes, or refunds — it&apos;s a pump: a final donation to a leaderboard</li>
