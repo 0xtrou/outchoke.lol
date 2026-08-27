@@ -488,7 +488,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               href="/console"
               className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-muted-underline transition-colors hover:text-foreground"
             >
-              <Download className="size-3" aria-hidden /> ur power history &amp; statement
+              <Download className="size-3" aria-hidden /> your console &amp; records
             </a>
             <LegalNote className="mt-1" />
           </div>

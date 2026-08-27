@@ -14,8 +14,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** The console — power balance, welcome offer, perk packs, and the full
- *  own-ledger with filters, search, pagination, per-receipt PDFs. */
+/** The console — available balance, welcome credit activation, credit pack
+ *  purchases, and the full transaction history with filters, search,
+ *  pagination and printable formal receipts. Paid transactions link to
+ *  Polar's hosted invoice view. */
 export default async function ConsolePage() {
   const jar = await cookies();
   const session = verifySessionToken(jar.get(SESSION_COOKIE)?.value);
@@ -28,12 +30,12 @@ export default async function ConsolePage() {
           {!session ? (
             <div className="glass mt-24 rounded-3xl border border-white/10 p-8 text-center">
               <h1 className="text-3xl font-black uppercase tracking-tighter">console</h1>
-              <p className="mx-auto mt-3 max-w-sm text-sm font-bold text-muted-foreground">
-                sign in to open ur console — power balance, perk packs, spending history, receipts
-                and ur downloadable statement.
+              <p className="mx-auto mt-3 max-w-md text-sm font-bold text-muted-foreground">
+                Sign in to view your balance, purchase credit packs, and review the complete
+                transaction history with printable receipts.
               </p>
               <div className="mt-6 flex justify-center">
-                <TwitterButton label="sign in to open console" />
+                <TwitterButton label="Sign in" />
               </div>
             </div>
           ) : (

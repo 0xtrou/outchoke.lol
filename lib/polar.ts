@@ -81,6 +81,24 @@ export async function createTopupCheckout(args: TopupArgs): Promise<{ url: strin
   return { url: data.url, id: data.id };
 }
 
+/** Resolve a paid checkout's live hosted URL via the Polar API — used by the
+ *  console so paid transactions link to Polar's own invoice view. Returns
+ *  null when Polar no longer serves it (expired / purged). */
+export async function resolveCheckoutUrl(checkoutId: string): Promise<string | null> {
+  if (!polarEnabled || !/^[A-Za-z0-9_-]{4,80}$/.test(checkoutId)) return null;
+  const res = await fetch(`${API}/checkouts/${encodeURIComponent(checkoutId)}`, {
+    headers: { Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  try {
+    const data = (await res.json()) as { url?: string };
+    return typeof data.url === "string" && data.url.startsWith("https://") ? data.url : null;
+  } catch {
+    return null;
+  }
+}
+
 // ── webhook verification (Standard Webhooks, svix-style) ─────────────────
 
 function candidateKeys(): Buffer[] {

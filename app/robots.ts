@@ -1,7 +1,16 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-const BLOCKED = ["/api/", "/embed", "/r/", "/project/", "/success", "/u/"];
+const BLOCKED = [
+  "/api/",
+  "/console",
+  "/console/",
+  "/success",
+  "/embed",
+  "/r/",
+  "/project/",
+  "/u/",
+];
 
 const AI_CRAWLERS = [
   "GPTBot",

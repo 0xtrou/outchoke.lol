@@ -79,7 +79,7 @@ create or replace function public.power_ledger_row(
 returns table (
   rid bigint, kind text, project_id text, ts timestamptz,
   power bigint, flow text, label text, msg text, who text,
-  paid_cents bigint
+  paid_cents bigint, checkout_id text
 )
 language sql stable set search_path = public as $$
   select r.seq,
@@ -92,7 +92,8 @@ language sql stable set search_path = public as $$
          coalesce(r.payload->>'msg', ''),
          coalesce(r.payload->>'name',
                   case when r.payload->>'uid' is not null then r.payload->>'uid' else '' end),
-         coalesce((r.payload->>'paidCents')::bigint, 0)
+         coalesce((r.payload->>'paidCents')::bigint, 0),
+         coalesce(r.payload->>'id', '')
   from receipts r
   where r.seq = p_rid
     and (

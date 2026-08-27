@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
   ChevronLeft,
   ChevronRight,
-  Download,
   ExternalLink,
   FileText,
   Loader2,
@@ -111,7 +111,7 @@ export function ConsoleProfile({
       if (data.ok || data.alreadyClaimed) {
         setClaimed(true);
         if (typeof data.power === "number") setPower(data.power);
-        toast.success(`welcome drop secured — ${SIGNUP_CLAIM_POWER} power added`);
+        toast.success(`Welcome credit activated — ${SIGNUP_CLAIM_POWER} POWER added.`);
         // surface the grant row without waiting for a manual filter poke
         await load({ page: 1, flow, q: qLive.trim() });
       }
@@ -152,20 +152,15 @@ export function ConsoleProfile({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
-              <Zap className="size-3.5 shrink-0 text-primary" aria-hidden /> ur power
+              <Zap className="size-3.5 shrink-0 text-primary" aria-hidden /> available balance
             </p>
             <p className="text-glow mt-2 text-5xl font-black tabular-nums tracking-tighter text-primary sm:text-6xl">
               {fmtInt(power)}
             </p>
             <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              spendable on any board · never expires
+              applicable to any project on the board · non-expiring
             </p>
           </div>
-          <Button asChild variant="outline" size="sm" className="rounded-full font-black uppercase tracking-widest">
-            <a href="/api/u/statement" download>
-              <Download className="size-3.5" aria-hidden /> full statement pdf
-            </a>
-          </Button>
         </div>
 
         {/* welcome-drop offer sheet */}
@@ -175,14 +170,14 @@ export function ConsoleProfile({
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-primary">
-                  <Sparkles className="size-3" aria-hidden /> welcome offer · one time only · never expires
+                  <Sparkles className="size-3" aria-hidden /> welcome offer · single claim · non-expiring
                 </p>
                 <p className="mt-3 text-xl font-black uppercase tracking-tight sm:text-2xl">
-                  claim ur free <span className="text-glow text-primary">{SIGNUP_CLAIM_POWER} power</span>
+                  activate your complimentary <span className="text-glow text-primary">{SIGNUP_CLAIM_POWER} POWER</span>
                 </p>
-                <p className="mt-1 max-w-md text-xs font-semibold leading-relaxed text-muted-foreground">
-                  a starter charge on the house. land it on any project the second u claim — nothing is auto-spent,
-                  nothing expires.
+                <p className="mt-1 max-w-md text-xs font-semibold leading-relaxed text-neutral-400">
+                  A starting credit issued by the platform at no charge. It is applied only when you choose to
+                  pump a project and does not expire.
                 </p>
               </div>
               <Button
@@ -191,7 +186,7 @@ export function ConsoleProfile({
                 size="lg"
                 className="h-12 shrink-0 rounded-full bg-gradient-to-r from-primary to-hot px-8 text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
               >
-                {claiming ? <Loader2 className="size-4 animate-spin" /> : `claim ${SIGNUP_CLAIM_POWER}`}
+                {claiming ? <Loader2 className="size-4 animate-spin" /> : `Activate ${SIGNUP_CLAIM_POWER}`}
               </Button>
             </div>
           </div>
@@ -199,7 +194,7 @@ export function ConsoleProfile({
 
         {user?.handle && (
           <p className="mt-4 text-xs font-bold text-muted-foreground">
-            riding as <span className="text-foreground">@{user.handle}</span> — everything below is ur account only.
+            Signed in as <span className="text-foreground">@{user.handle}</span> — the records below are limited to this account.
           </p>
         )}
       </div>
@@ -208,7 +203,7 @@ export function ConsoleProfile({
       <div className="glass overflow-hidden rounded-3xl border border-white/10">
         <div className="border-b border-white/10 px-5 py-3">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
-            perks — one-time power packs
+            Credit packs — one-time purchases
           </p>
         </div>
         <div className="grid grid-cols-3 gap-3 p-4 sm:grid-cols-6">
@@ -229,12 +224,12 @@ export function ConsoleProfile({
                 />
               )}
               <span className="text-base font-black tabular-nums leading-none">{fmtInt(b.power)}</span>
-              <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">power</span>
+              <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">POWER</span>
             </button>
           ))}
         </div>
         <p className="px-4 pb-4 text-center text-[10px] leading-snug text-muted-foreground">
-          checkout runs thru polar · credits land back here automatically
+          Checkout is processed by Polar. Credits are applied to your balance automatically upon confirmation.
         </p>
       </div>
 
@@ -242,14 +237,14 @@ export function ConsoleProfile({
       <div className="glass overflow-hidden rounded-3xl border border-white/10">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
-            activity ledger
+            Transaction history
           </p>
           <div className="flex items-center gap-2">
             <div className="flex overflow-hidden rounded-full border border-border/60" role="group" aria-label="filter activities">
               {([
-                ["all", "all"],
-                ["in", "deposits"],
-                ["out", "spends"],
+                ["all", "All"],
+                ["in", "Credits"],
+                ["out", "Debits"],
               ] as [FlowFilter, string][]).map(([val, label]) => (
                 <button
                   key={val}
@@ -275,7 +270,7 @@ export function ConsoleProfile({
                   setQLive(e.target.value);
                   setPage(1);
                 }}
-                placeholder="search history…"
+                placeholder="Search transactions…"
                 className="h-9 w-40 pl-8 text-xs sm:w-52"
                 autoComplete="off"
               />
@@ -287,8 +282,8 @@ export function ConsoleProfile({
           <div className="px-5 py-12 text-center">
             <p className="text-sm font-bold text-muted-foreground">
               {qLive || flow !== "all"
-                ? "nothing matches that filter."
-                : `empty ledger. claim the ${SIGNUP_CLAIM_POWER} drop above or grab a pack and go make noise.`}
+                ? "No transactions match the current filter."
+                : "No transactions recorded yet. Activate the welcome credit above or purchase a pack to begin."}
             </p>
           </div>
         ) : (
@@ -310,23 +305,36 @@ export function ConsoleProfile({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold">
                     {r.kind === "pack"
-                      ? "power top-up"
+                      ? "Credit purchase"
                       : r.kind === "grant"
-                        ? "welcome claim"
-                        : `pumped ${r.projectId}`}
+                        ? "Promotional credit"
+                        : `Pump — ${r.projectId}`}
                   </span>
                   <span className="block truncate text-[11px] font-semibold text-muted-foreground">
                     <TimeStamp ts={r.ts} />
                     {r.msg ? <span className="ml-2 italic">“{r.msg.length > 42 ? `${r.msg.slice(0, 41)}…` : r.msg}”</span> : null}
                     {" · "}
-                    <a
-                      href={`/api/u/receipt/${r.rid}/pdf`}
+                    <Link
+                      href={`/console/receipt/${r.rid}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
                     >
-                      pdf <FileText className="size-2.5" aria-hidden />
-                    </a>
+                      receipt <FileText className="size-2.5" aria-hidden />
+                    </Link>
+                    {r.kind === "pack" && (
+                      <>
+                        {" · "}
+                        <a
+                          href={`/api/u/polar-link/${r.rid}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
+                        >
+                          polar invoice <ExternalLink className="size-2.5" aria-hidden />
+                        </a>
+                      </>
+                    )}
                     {r.flow === "out" && (
                       <>
                         {" · "}
@@ -336,7 +344,7 @@ export function ConsoleProfile({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
                         >
-                          public receipt <ExternalLink className="size-2.5" aria-hidden />
+                          public record <ExternalLink className="size-2.5" aria-hidden />
                         </a>
                       </>
                     )}
@@ -384,7 +392,7 @@ export function ConsoleProfile({
       </div>
 
       <p className="px-1 text-center text-[10px] leading-relaxed text-muted-foreground">
-        power is a site credit: non-refundable, non-transferable, no cash value. disputes void the remaining balance.
+        POWER is a closed-loop site credit: non-refundable, non-transferable, no cash value. Payment disputes void the remaining balance.
       </p>
     </div>
   );

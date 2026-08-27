@@ -192,8 +192,8 @@ export function SiteTickers() {
 
   return (
     <>
-      <Ticker board={board} activity={entries.slice(0, 8)} />
-      <ActivityTicker entries={entries} />
+      <div data-chromehide="print"><Ticker board={board} activity={entries.slice(0, 8)} /></div>
+      <div data-chromehide="print"><ActivityTicker entries={entries} /></div>
     </>
   );
 }

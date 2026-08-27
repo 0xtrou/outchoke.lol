@@ -564,12 +564,18 @@ export const store = {
   async powerLedgerRow(
     sub: string,
     rid: number
-  ): Promise<LedgerRow & { paidCentsStored: number } | null> {
+  ): Promise<
+    | (LedgerRow & {
+        paidCentsStored: number;
+        checkoutId: string;
+      })
+    | null
+  > {
     const res = await rpc<
       {
         rid: number; kind: string; project_id: string | null; ts: string;
         power: number; flow: "in" | "out"; label: string; msg: string; who: string;
-        paid_cents: number;
+        paid_cents: number; checkout_id: string;
       }[]
     >("power_ledger_row", { p_sub: sub, p_rid: rid });
     const v = Array.isArray(res) ? res[0] : (res as unknown as never);
@@ -585,6 +591,7 @@ export const store = {
       msg: v.msg ?? "",
       who: v.who ?? "",
       paidCentsStored: Number(v.paid_cents ?? 0),
+      checkoutId: v.checkout_id ?? "",
     };
   },
 

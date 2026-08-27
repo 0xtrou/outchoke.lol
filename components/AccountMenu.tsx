@@ -117,7 +117,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
             className="flex items-center gap-2 px-3 py-2.5 text-xs font-black uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
           >
             <Zap className="size-4 shrink-0" aria-hidden />
-            open console
+            Console
           </Link>
           <a
             role="menuitem"
