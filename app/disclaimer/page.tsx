@@ -64,8 +64,8 @@ export default function DisclaimerPage() {
         the fullest extent permitted by applicable law, we accept{" "}
         <strong>no liability whatsoever for any damages or losses of any kind</strong>{" "}
         — direct, indirect, incidental, consequential, financial, emotional, or
-        inherited — resulting from money spent on this site. If spending $500 on a
-        whale would hurt, do not spend $500 on a whale.
+        inherited — resulting from money spent on this site. If spending on a
+        whale tier would hurt, do not spend on a whale.
       </p>
 
       <h2>No refunds</h2>

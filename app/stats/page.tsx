@@ -59,7 +59,7 @@ export default async function StatsPage() {
   const totalEngagements = projects.reduce((a, p) => a + (p.engagements ?? 0), 0);
   const ppc = totalCents / Math.max(totalTaps, 1) / 100;
   const top = projects[0];
-  const usd = (n: number) => `$${(n / 100).toLocaleString("en-US")}`;
+  const usd = (n: number) => (n / 100).toLocaleString("en-US");
 
   return (
     <>

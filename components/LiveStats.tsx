@@ -62,7 +62,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
         <div className="flex min-w-[118px] flex-col items-start justify-center gap-1 rounded-xl border border-border/60 bg-background/40 px-3 py-2">
           <Banknote className="mb-1 size-4 text-primary" aria-hidden />
           <div className="text-glow text-3xl font-black tabular-nums leading-none text-primary">
-            <CountUp value={usd} format={(n) => `$${n.toLocaleString("en-US")}`} />
+            <CountUp value={usd} format={(n) => n.toLocaleString("en-US")} />
           </div>
           <div className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">pumped</div>
         </div>

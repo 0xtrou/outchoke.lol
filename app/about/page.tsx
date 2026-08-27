@@ -55,8 +55,8 @@ export default function AboutPage() {
       <h2>The wave</h2>
       <p>
         In August 2026, <Link href="https://outbid.lol" className="text-primary underline" target="_blank" rel="noopener">outbid.lol</Link>{" "}
-        — the pay-to-rank board that started it all — reportedly made $100K
-        in 48 hours and broke
+        — the pay-to-rank board that started it all — reportedly took in
+        six figures in 48 hours and broke
         everyone&apos;s brains. Within days the internet filled with clones:
         outrank.lol, mapbid.lol, winbid.lol, bidwall.lol, and a few hundred more.
         A whole ecosystem of websites whose entire personality is a domain

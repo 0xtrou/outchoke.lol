@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     const security = String(body.security ?? "").trim().toLowerCase();
     if (security !== WHALE_WORD) {
       return Response.json(
-        { error: `type "${WHALE_WORD}" to confirm — $${tier.amount} pumps are final, no refunds` },
+        { error: `type "${WHALE_WORD}" to confirm — pumps are final, no refunds` },
         { status: 400 }
       );
     }

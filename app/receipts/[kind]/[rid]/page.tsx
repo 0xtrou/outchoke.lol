@@ -189,7 +189,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                 ["action", publicKind],
                 ...(r.kind === "vote"
                   ? ([
-                      ["amount", `$${(r.amountCents / 100).toLocaleString("en-US")}`],
+                      ["pumped", (r.amountCents / 100).toLocaleString("en-US")],
                       ["tier", tier?.label ?? (r.tier || "—")],
                     ] as const)
                   : ([["target", r.projectId]] as const)),

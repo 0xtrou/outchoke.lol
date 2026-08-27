@@ -94,7 +94,7 @@ const PumperCard = memo(function PumperCard({
         </div>
         <div className="shrink-0 text-right">
           <div className="text-sm font-black tabular-nums text-primary">
-            <CountUp value={d.total_cents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+            <CountUp value={d.total_cents / 100} format={(n) => n.toLocaleString("en-US")} />
           </div>
           <div className="flex items-center justify-end gap-1 text-[9px] font-bold tabular-nums text-muted-foreground">
             <TierGlyph tier={(d.last_tier as TierKey) || "spice"} aria-hidden className="size-3" />
@@ -140,7 +140,7 @@ function Podium({ donors }: { donors: PumperRow[] }) {
               {d.who}
             </span>
             <span className="mb-1 text-[11px] font-black tabular-nums text-primary">
-              <CountUp value={d.total_cents / 100} format={(n) => `$${n.toLocaleString("en-US")}`} />
+              <CountUp value={d.total_cents / 100} format={(n) => n.toLocaleString("en-US")} />
             </span>
             <div
               className={cn(

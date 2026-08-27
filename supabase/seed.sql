@@ -5,9 +5,9 @@
 
 insert into public.projects (id, name, domain, tagline, emoji, house, is_seed, created_at) values
   ('outchoke.lol','OUTCHOKE','outchoke.lol','the house. ranks the wave. dethrone us.','hand',true,true,to_timestamp(0)),
-  ('outbid.lol','OUTBID','outbid.lol','the OG. $100k in 48h. we all live in its shadow.','flag',false,true,to_timestamp(1)),
+  ('outbid.lol','OUTBID','outbid.lol','the OG that started the wave. we all live in its shadow.','flag',false,true,to_timestamp(1)),
   ('outrank.lol','OUTRANK','outrank.lol','rank things. get ranked. profit?','chart',false,true,to_timestamp(2)),
-  ('mapbid.lol','MAPBID','mapbid.lol','maps, but make it bidding. country #1 for $1.','map',false,true,to_timestamp(3)),
+  ('mapbid.lol','MAPBID','mapbid.lol','maps, but make it bidding. one pump per country.','map',false,true,to_timestamp(3)),
   ('outbit.lol','OUTBIT','outbit.lol','bits in. bits out. it''s only bits.','brain',false,true,to_timestamp(4)),
   ('uprank.lol','UPRANK','uprank.lol','uprank? in this economy?','chart',false,true,to_timestamp(5)),
   ('topapp.lol','TOPAPP','topapp.lol','apps compete. apps cry.','trophy',false,true,to_timestamp(6)),
@@ -18,8 +18,8 @@ insert into public.projects (id, name, domain, tagline, emoji, house, is_seed, c
   ('overbid.lol','OVERBID','overbid.lol','the one that goes too far. every time.','badge-dollar',false,true,to_timestamp(11)),
   ('bidwall.lol','BIDWALL','bidwall.lol','a wall of bids. what did you expect.','landmark',false,true,to_timestamp(12)),
   ('outoutbid.lol','OUTOUTBID','outoutbid.lol','the clone of the clone of the clone.','rotate',false,true,to_timestamp(13)),
-  ('lolrouter.lol','LOLROUTER','lolrouter.lol','routing the wave. live prices.','map',false,true,to_timestamp(14)),
-  ('outbidstats.lol','BIDSTATS','outbidstats.lol','counting other people''s money.','chart',false,true,to_timestamp(15)),
+  ('lolrouter.lol','LOLROUTER','lolrouter.lol','routing the wave, live.','map',false,true,to_timestamp(14)),
+  ('outbidstats.lol','BIDSTATS','outbidstats.lol','counting other people''s pumps.','chart',false,true,to_timestamp(15)),
   ('thefinalboss.lol','FINALBOSS','thefinalboss.lol','you bid until you can''t.','gamepad',false,true,to_timestamp(16))
 on conflict (id) do nothing;
 
@@ -51,7 +51,7 @@ delete from public.prompt_messages;
 -- 25 stems x 20 endings per kind = 500 pump / 500 choke, joined with ' — '.
 with pump_stems(text) as (
   values
-    ('money talks. the rest walks'),
+    ('pump. choke. cope'),
     ('proof of hands notarized in usd'),
     ('both hands on the keys'),
     ('clutch engaged. bag secured'),
@@ -193,7 +193,7 @@ where not exists (
 insert into public.prompt_messages (kind, text)
 select v.kind, v.text
 from (values
-  ('pump','money talks and dot lol walks'),
+  ('pump','the board talks and dot lol walks'),
   ('pump','proving i have hands, one receipt at a time'),
   ('pump','both hands on the keys, wallet wide open'),
   ('pump','clutch engaged, bag secured'),
@@ -206,7 +206,7 @@ from (values
   ('pump','high pressure situation, still swung'),
   ('pump','came to send, stayed to send again'),
   ('pump','dollar down, dignity intact'),
-  ('pump','money in, lore louder'),
+  ('pump','lore in, volume louder'),
   ('pump','swinging for the top slot with pocket change'),
   ('pump','real ones pay the toll on the way up'),
   ('pump','hands were shaking. sent it anyway'),
@@ -262,7 +262,7 @@ from (values
   ('pump','paid extra for the dramatic lighting rig'),
   ('pump','confetti cannon licensed, loaded, fired'),
   ('pump','tonight the candles bleed magenta and sparkle'),
-  ('pump','painting the chart magenta with actual money'),
+  ('pump','painting the chart magenta, one receipt at a time'),
   ('pump','sparkles funded, subtlety declined'),
   ('pump','full-screen takeover scheduled for right now'),
   ('pump','gave the animator job security'),
@@ -274,7 +274,7 @@ from (values
   ('pump','every dollar tightens the chase. stay nervous'),
   ('pump','dethroning is a solo sport today'),
   ('pump','the throne audibly wobbled'),
-  ('pump','house money meets breakfast money. breakfast wins'),
+  ('pump','house pride meets breakfast energy. breakfast wins'),
   ('pump','daily chore one: evict the benchmark'),
   ('pump','monarchy retirement fund, seeded generously'),
   ('pump','the crown goes to whoever keeps swiping the card'),

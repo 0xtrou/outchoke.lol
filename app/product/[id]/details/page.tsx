@@ -144,7 +144,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             fill
             projectId={p.id}
             name={p.name}
-            ppc={`$${(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}`}
+            ppc={(p.usdCents / Math.max(p.clicks, 1) / 100).toFixed(2)}
           />
         </div>
         <div className="chart-details-panel-h min-h-0 lg:col-span-2">

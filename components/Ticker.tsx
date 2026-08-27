@@ -3,20 +3,21 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { RankedProject } from "@/lib/types";
-import type { TickerEntry } from "@/components/ActivityTicker";
+import { TickerBubble, type TickerEntry } from "@/components/ActivityTicker";
+import { cn } from "@/lib/utils";
 import { receiptHref } from "@/lib/time";
 
 /**
- * Stock-ticker strip under the top bar: the live leaderboard order plus
- * streaming stats rolling past. Every item that maps to a product links to
- * its details page. Money is always green — always profit here.
+ * Top glass strip. Mobile (<sm): a single live activity record — the same
+ * stream the desktop chat column drinks from, freshest entry only. sm+:
+ * the full marquee (rank items + activity roll).
  */
 export function Ticker({ board, activity }: { board: RankedProject[]; activity: TickerEntry[] }) {
   const items = useMemo(() => {
     const ranks = board.map((p) => ({
       id: `r-${p.id}-${p.usdCents}-${p.rank}`,
       label: `#${p.rank} ${p.name}`,
-      amount: `$${(p.usdCents / 100).toLocaleString("en-US")}`,
+      amount: (p.usdCents / 100).toLocaleString("en-US"),
       projectId: p.id,
       receipt: null as string | null,
     }));
@@ -40,15 +41,39 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
     resumeTimer.current = setTimeout(() => setPaused(false), 3000);
   };
 
-  if (!items.length) return null;
+  if (!items.length && !activity.length) return null;
+
+  const latest = activity[0];
 
   return (
-    <div
-      className="ticker-host flex align-items-center glass pointer-events-none fixed inset-x-0 top-0 z-[55] h-7 overflow-hidden border-b border-border/40"
-      data-paused={paused}
-      onTouchStart={onTouchStart}
-      aria-label="live leaderboard ticker"
-    >
+    <>
+      {/* TikTok view (<sm): one live record in the strip — no marquee */}
+      <div
+        className="ticker-host glass pointer-events-none fixed inset-x-0 top-0 z-[55] flex h-7 items-center overflow-hidden border-b border-border/40 sm:hidden"
+        aria-live="polite"
+        aria-label="live activity"
+      >
+        {latest && (
+          <div
+            key={latest.id}
+            className={cn(
+              !latest.silent && "ticker-in",
+              "flex w-full items-center truncate px-3 text-[11px] font-black uppercase tracking-wider",
+              latest.hot ? "text-primary" : "text-foreground"
+            )}
+          >
+            <TickerBubble e={latest} />
+          </div>
+        )}
+      </div>
+
+      {/* sm+ marquee */}
+      <div
+        className="ticker-host hidden align-items-center glass pointer-events-none fixed inset-x-0 top-0 z-[55] h-7 overflow-hidden border-b border-border/40 sm:flex"
+        data-paused={paused}
+        onTouchStart={onTouchStart}
+        aria-label="live leaderboard ticker"
+      >
       <div className="marquee flex w-max items-center gap-5 text-[11px] font-black uppercase tracking-wider">
         {[...items, ...items].map((it, i) => {
           // staggered wave so the strip breathes; activity items also pop in
@@ -99,6 +124,7 @@ export function Ticker({ board, activity }: { board: RankedProject[]; activity: 
           );
         })}
       </div>
-    </div>
+      </div>
+    </>
   );
 }

@@ -196,7 +196,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                     aria-hidden
                     className="size-6 transition-transform duration-200 group-hover:scale-110"
                   />
-                  <span className="text-base font-black tabular-nums leading-none">${t.amount}</span>
+                  <span className="text-base font-black tabular-nums leading-none">{t.amount}</span>
                   <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{t.label}</span>
                 </button>
               );
@@ -207,12 +207,12 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
           <div className="glass rounded-2xl border border-white/10 p-4">
             <p className="mb-3 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
               <ShieldCheck className="size-3.5 shrink-0 text-primary" />
-              exactly what u get for ${tier.amount}
+              exactly what u get for the {selected} tier
             </p>
             <ul className="space-y-2 text-xs font-semibold leading-relaxed">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                +${tier.amount} hits {project?.name ?? "the project"}&apos;s public total &amp; rank the second ur payment confirms — live for everyone
+                +{tier.amount} hits {project?.name ?? "the project"}&apos;s public total &amp; rank the second ur payment confirms — live for everyone
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
@@ -234,7 +234,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             <div className="space-y-2.5 rounded-2xl border-2 border-hot/60 bg-hot/5 p-3">
               <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-hot">
                 <ShieldCheck className="size-3.5" aria-hidden />
-                whale check — {tier.label} · ${tier.amount} is a big one
+                whale check — {tier.label} is a big one
               </div>
               <div className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">

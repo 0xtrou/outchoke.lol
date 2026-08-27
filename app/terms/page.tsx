@@ -62,9 +62,9 @@ export default function TermsPage() {
           passwords and we keep no access tokens.
         </li>
         <li>
-          <strong>You choose a project and a tier</strong> ($1 SPICE, $3 FIRE, $10 ICE, $25
-          MOON, $100 KING, $500 WHALE). The price shown is the full amount you pay. There
-          are no recurring charges, no subscriptions, no hidden fees.
+          <strong>You choose a project and a tier</strong> (SPICE, FIRE, ICE, MOON,
+          KING, or WHALE). The amount shown at checkout is the full amount you pay,
+          one time. There are no recurring charges, no subscriptions, no hidden fees.
         </li>
         <li>
           <strong>You pick a required quote and a star rating.</strong> The quote is
@@ -82,9 +82,9 @@ export default function TermsPage() {
         </li>
         <li>
           <strong>After payment succeeds, and only then</strong>, your chosen project&apos;s
-          total on the leaderboard increases by the exact tier amount, displayed
-          publicly (e.g. $25.00). Ranking is by total USD pumped; a higher total
-          means a higher rank.
+          total on the leaderboard increases by the exact tier amount (for
+          example, 25.00), displayed publicly. Ranking is by total amount pumped;
+          a higher total means a higher rank.
         </li>
         <li>
           <strong>You receive all of the following and nothing more:</strong>
