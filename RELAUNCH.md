@@ -94,12 +94,18 @@ supabase db query --linked --file /Users/khangtran/Workspace/Cabin/outdoor.lol/s
 Idempotent inserts restore prompt_messages (2000×) AND the day-one board.
 Then pick ONE flavor:
 
-- **Flavor A — seeded board** (default; matches doctrine: day-one board =
+- **Flavor A — seeded board** (matches doctrine: day-one board =
   seed rows until `purge_seeds()` fires at real launch). Done here.
-- **Flavor B — bare board, prompts only**: follow immediately with
-  `select * from public.purge_seeds();` via `db query` — strips all `is_seed`
-  projects/receipts/checkpoints while prompt_messages survive (they carry no
-  `is_seed` flags on purpose).
+- **Flavor B — empty board, lore pool only**: run seed.sql, then
+  `select * from public.purge_seeds();`, then **ONE MORE wipe pass
+  (step 2 truncate)**. Why the extra pass: `purge_seeds()` removes seed
+  projects/receipts/checkpoints but (a) projection rows are upsert-only —
+  stale `project_stats` / `donors` rows for deleted projects are never
+  deleted by the fold; (b) `events` is untouched; (c) any live view/link
+  receipts that landed since the first wipe stay. The final truncate zeroes
+  everything while prompt_messages (kept out of every truncate list) survive.
+  Verified zero-state: projects 0 / receipts 0 / events 0 / donors 0 /
+  prompts 2000.
 
 Re-decide fresh at every relaunch. Sandbox feedback rounds usually want A;
 pre-real-launch shakedown usually wants B.
@@ -157,6 +163,10 @@ HTTP probes: home renders a real slide · `/api/stream` emits · one seeded slug
 
 ## Era log
 
+- **Era 2b — 2026-08-27**: switched to Flavor B (empty board, lore pool
+  only) — seed.sql → `purge_seeds()` → final truncate pass. Zero-state
+  verified. Learned: purge_seeds alone leaves stale projection rows + live
+  receipts/events; always finish with one truncate.
 - **Era 2 — 2026-08-27**: wiped + Flavor A reseed done. Backup
   `~/db-backups/pre_purge_20260827-2105.sql` (12MB, all 15 tables verified).
   Verified: 17 seed projects / 30 baseline receipts / 0 sub-keyed rows /
