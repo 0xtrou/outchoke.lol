@@ -35,6 +35,8 @@ export function Feed({
   const didInitScroll = useRef(false);
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
+  // Last slide index whose neighbors already got their OHLCV precache warm.
+  const warmedIdxRef = useRef(-1);
   // Shared "the user is driving now" flag — releases the top-pinner and is
   // set by the first wheel/touch/key event (including the pager below).
   const userTouchedRef = useRef(false);
