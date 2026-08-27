@@ -63,11 +63,13 @@ export async function computeCandles(
     );
   }
   const rows = await readBuckets(project, metric === "taps" ? "taps" : "usd", tf);
+  // Buckets already speak the display unit: 'usd' series folds to POWER at
+  // aggregation time (20260829000003), taps rows are choke counts.
   return rows.map((b) => ({
-    open: b.s / (metric === "usd" ? 100 : 1),
-    high: b.s / (metric === "usd" ? 100 : 1),
-    low: b.s / (metric === "usd" ? 100 : 1),
-    close: b.s / (metric === "usd" ? 100 : 1),
+    open: b.s,
+    high: b.s,
+    low: b.s,
+    close: b.s,
     volume: b.n,
     timestamp: b.bucket * 1000,
   }));
