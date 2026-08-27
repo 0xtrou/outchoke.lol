@@ -223,7 +223,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
                 {claiming ? "pouring ur pack…" : "claim 25 power"}
               </span>
               <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
-                welcome · once per account
+                free
               </span>
             </span>
             <Zap className="size-3.5 shrink-0 animate-pulse text-primary/70" aria-hidden />

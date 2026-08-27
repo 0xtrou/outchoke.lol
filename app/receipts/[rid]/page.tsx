@@ -10,7 +10,7 @@ import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
 import { xAvatarSrc } from "@/lib/validate";
-import { anonProfileHref } from "@/lib/anon";
+import { anonProfileHref, handleProfileHref } from "@/lib/anon";
 
 export const revalidate = 300;
 
@@ -91,6 +91,8 @@ export default async function ReceiptPage({ params }: { params: Params }) {
   const isPublicHandle = Boolean(r.twHandle);
   // anonymous actors keep their pseudonymous anchor — the tag IS the profile
   const anonHref = r.uid ? anonProfileHref(r.uid) : null;
+  // opted-in public identity rides the handle profile at /u/<handle>
+  const handleHref = isPublicHandle ? handleProfileHref(who) : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -159,15 +161,10 @@ export default async function ReceiptPage({ params }: { params: Params }) {
               })()}
               <div className="min-w-0">
                 <h1 className="truncate text-xl font-black uppercase tracking-tighter sm:text-2xl">
-                  {isPublicHandle && who ? (
-                    <a
-                      href={`https://x.com/${r.twHandle}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-primary"
-                    >
+                  {handleHref ? (
+                    <Link href={handleHref} title="pumper profile" className="underline-offset-4 hover:text-primary hover:underline">
                       @{r.twHandle}
-                    </a>
+                    </Link>
                   ) : anonHref ? (
                     <Link href={anonHref} title="anon profile" className="underline-offset-4 hover:text-primary hover:underline">
                       {who}
@@ -195,17 +192,13 @@ export default async function ReceiptPage({ params }: { params: Params }) {
               </div>
             </header>
 
-            {r.msg ? (
+            {r.msg && (
               <blockquote className="border-b border-border/60 px-6 py-6">
                 <p className="break-words text-lg font-bold leading-snug sm:text-xl">“{r.msg}”</p>
                 <footer className="mt-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                   — the quote that hit the ledger
                 </footer>
               </blockquote>
-            ) : (
-              <p className="border-b border-border/60 px-6 py-4 text-xs font-bold text-muted-foreground">
-                no quote attached — this receipt predates the quote era.
-              </p>
             )}
 
             <dl className="grid grid-cols-2 gap-px bg-border/40 sm:grid-cols-4">
@@ -272,9 +265,9 @@ export default async function ReceiptPage({ params }: { params: Params }) {
               >
                 <Handshake aria-hidden className="inline size-3.5 align-[-2px]" /> pumper ranks
               </Link>
-              {(r.dkey || anonHref) && (
+              {(r.dkey || anonHref || handleHref) && (
                 <Link
-                  href={r.dkey ? `/u/${r.dkey}` : anonHref!}
+                  href={handleHref ?? (r.dkey ? `/u/${r.dkey}` : anonHref!)}
                   className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
                 >
                   <UserRound aria-hidden className="inline size-3.5 align-[-2px]" /> pumper page

@@ -1,5 +1,6 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
+import { ANON_ALIAS_RE, HANDLE_KEY_RE } from "@/lib/anon";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,8 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const key = url.searchParams.get("key") ?? "";
   const page = Math.max(1, Number(url.searchParams.get("page") ?? 1) || 1);
-  if (!/^[a-f0-9]{8,64}$/i.test(key)) {
+  // three namespaces: legacy hex dkey · anon#tag · opted-in @handle
+  if (!/^[a-f0-9]{8,64}$/i.test(key) && !ANON_ALIAS_RE.test(key) && !HANDLE_KEY_RE.test(key)) {
     return Response.json({ error: "bad key" }, { status: 400 });
   }
   try {

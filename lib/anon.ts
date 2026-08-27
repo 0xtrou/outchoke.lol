@@ -37,3 +37,19 @@ export function cleanLegacyDonor(raw: string | undefined | null): string | undef
   const s = String(raw ?? "").trim();
   return s && !isMaskedLegacy(s) ? s : undefined;
 }
+
+/** Public identity namespace: `@handle` as stamped on opted-in receipts.
+ *  Profile URL drops the @ — /u/_trou3 — the page/API accept both forms. */
+export const HANDLE_KEY_RE = /^@?[A-Za-z0-9_]{1,15}$/;
+
+export function handleKey(label: string | undefined | null): string | null {
+  const s = String(label ?? "").trim();
+  if (!s.startsWith("@")) return null;
+  return HANDLE_KEY_RE.test(s) ? s.slice(1) : null;
+}
+
+/** Pumper-profile URL for an opted-in @handle label, else null. */
+export function handleProfileHref(label: string | undefined | null): string | null {
+  const h = handleKey(label);
+  return h ? `/u/${h}` : null;
+}

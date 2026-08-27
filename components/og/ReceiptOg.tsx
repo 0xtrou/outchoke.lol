@@ -391,20 +391,7 @@ export function ReceiptOg({
               — the quote that hit the ledger
             </div>
           </div>
-        ) : (
-          <div
-            style={{
-              display: "flex",
-              padding: "26px 44px",
-              borderBottom: `1px solid ${HAIR}`,
-              fontSize: 20,
-              fontWeight: 700,
-              color: ZINC,
-            }}
-          >
-            no quote attached — this receipt predates the quote era.
-          </div>
-        )}
+        ) : null}
 
         <div
           style={{

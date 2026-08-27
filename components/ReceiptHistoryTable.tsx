@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { fmtInt, toPower } from "@/lib/power";
 import { TimeStamp, receiptHref } from "@/lib/time";
-import { anonProfileHref } from "@/lib/anon";
+import { anonProfileHref, handleProfileHref } from "@/lib/anon";
 
 export interface ReceiptRow {
   rid?: number;
@@ -228,6 +228,17 @@ export function ReceiptHistoryTable({
                         <KindIcon kind={r.kind} />{" "}
                         {r.dkey ? (
                           <Link href={`/u/${r.dkey}`} className="font-bold text-primary hover:underline">
+                            {r.who || "anon"}
+                          </Link>
+                        ) : handleProfileHref(r.who) ? (
+                          <Link
+                            href={handleProfileHref(r.who)!}
+                            title="pumper profile"
+                            className={cn(
+                              "inline-flex items-center gap-1 font-bold underline-offset-2 hover:text-primary hover:underline",
+                              r.kind === "choke" ? "text-hot" : "text-primary"
+                            )}
+                          >
                             {r.who || "anon"}
                           </Link>
                         ) : anonProfileHref(r.uid ?? r.who) ? (

@@ -83,8 +83,9 @@ export interface SpendPowerArgs {
   sub: string;
   /** idempotency nonce minted client-side pre-flight */
   nonce: string;
-  /** power in STORED scale (legacy cents) */
-  powerStored: number;
+  /** power in DISPLAY units (integer PWR) — spend_power applies the ×10
+   *  stored conversion itself; never pre-multiply here */
+  power: number;
   band: string;
   name?: string;
   avatar?: string;
@@ -147,7 +148,7 @@ export const store = {
       p_project: args.projectId,
       p_sub: args.sub,
       p_nonce: args.nonce,
-      p_power: args.powerStored,
+      p_power: args.power,
       p_label: args.band,
       p_name: args.name ?? "",
       p_avatar: args.avatar ?? "",

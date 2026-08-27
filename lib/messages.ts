@@ -14,11 +14,15 @@ export async function resolvePromptText(
   const id = Number(promptId);
   if (!Number.isInteger(id) || id <= 0 || !supabaseEnabled) return "";
   try {
-    const rows = await rpc<{ get_prompt_text: string }[]>("get_prompt_text", {
-      p_id: id,
-      p_kind: kind,
-    });
-    return String(Array.isArray(rows) && rows[0]?.get_prompt_text ? rows[0].get_prompt_text : "");
+    // get_prompt_text returns a SCALAR text — PostgREST delivers it as a bare
+    // JSON string, not a rowset. Normalize both shapes defensively.
+    const res = await rpc<unknown>("get_prompt_text", { p_id: id, p_kind: kind });
+    if (typeof res === "string") return res;
+    if (Array.isArray(res)) {
+      const first = res[0] as { get_prompt_text?: string } | undefined;
+      return String(first?.get_prompt_text ?? "");
+    }
+    return "";
   } catch {
     return "";
   }

@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import { fmtInt, toPower } from "@/lib/power";
 import { TimeStamp } from "@/lib/time";
 import { UserReceiptHistory } from "@/components/UserReceiptHistory";
+import { ANON_ALIAS_RE, HANDLE_KEY_RE } from "@/lib/anon";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,8 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
       return rawKey;
     }
   })();
-  if (!/^[a-f0-9]{8,64}$/i.test(key) && !/^anon#[0-9a-f]{6}$/.test(key)) notFound();
+  // three namespaces: legacy hex dkey · anon#tag · opted-in @handle
+  if (!/^[a-f0-9]{8,64}$/i.test(key) && !ANON_ALIAS_RE.test(key) && !HANDLE_KEY_RE.test(key)) notFound();
 
   const page = await store.donorPage(key).catch(() => null);
   if (!page?.donor) notFound();

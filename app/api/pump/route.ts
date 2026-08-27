@@ -1,7 +1,7 @@
 import { store } from "@/lib/store";
 import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { sanitizeClientId, validDomain } from "@/lib/validate";
-import { MIN_SPEND_POWER, MAX_SPEND_POWER, POWER_MULTIPLE, CONFIRM_THRESHOLD_POWER, CONFIRM_WORD, toStored, toPower, bandForPower } from "@/lib/power";
+import { MIN_SPEND_POWER, MAX_SPEND_POWER, POWER_MULTIPLE, CONFIRM_THRESHOLD_POWER, CONFIRM_WORD, toPower, bandForPower } from "@/lib/power";
 import { captchaVerify } from "@/lib/captcha";
 import { sessionFromCookieHeader } from "@/lib/session";
 import { anonAlias } from "@/lib/donor";
@@ -114,11 +114,14 @@ export async function POST(req: Request) {
     const displayName = wantsIdentity ? `@${session.handle}` : "";
     const anonUid = wantsIdentity ? "" : anonAlias(session.sub);
 
+    // spend_power's contract is DISPLAY units (integer PWR) — it applies the
+    // ×10 stored conversion itself. Passing toStored() here double-scales the
+    // debit (the 10× "broke with ample balance" bug).
     const result = await store.spendPower({
       projectId: projectDomain,
       sub: session.sub,
       nonce,
-      powerStored: toStored(power),
+      power,
       band: bandForPower(power).key,
       name: displayName,
       avatar: wantsIdentity ? (session.avatar ?? "") : "",
@@ -132,7 +135,13 @@ export async function POST(req: Request) {
     if (!result.ok) {
       if (result.code === "broke") {
         return Response.json(
-          { error: "not enough power — grab some first", code: "broke" },
+          {
+            error: "not enough power — grab some first",
+            code: "broke",
+            // server-folded truth (stored scale) — beats the client's stale
+            // wallet chip, which is what made the modal self-contradictory
+            ...(typeof result.balance === "number" ? { balance: toPower(result.balance) } : {}),
+          },
           { status: 402 }
         );
       }
