@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
-  BarChart3, BookOpen, CalendarDays, CircleHelp, Eye, Flame, Gift, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy, Zap,
+  BarChart3, CalendarDays, CircleHelp, Eye, Flame, Gift, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy, Zap,
 } from "lucide-react";
 import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -76,7 +76,6 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
     { href: "/stats", label: "stats", Icon: BarChart3 },
     { href: "/day", label: "recap", Icon: CalendarDays },
     { href: "/how-it-works", label: "how it works", Icon: CircleHelp },
-    { href: "/how-it-works", label: "how it works", Icon: BookOpen },
   ];
   const legal = [
     { href: "/terms", label: "terms" },
