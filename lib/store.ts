@@ -227,6 +227,16 @@ export const store = {
     }
   },
 
+  /** Mean user rating (1..5) + rated-receipt count for a project. */
+  async projectRating(id: string): Promise<{ n: number; avg: number }> {
+    try {
+      const v = await rpc<{ n: number; avg: number } | null>("project_ratings", { p_project: id });
+      return v ? { n: Number(v.n ?? 0), avg: Number(v.avg ?? 0) } : { n: 0, avg: 0 };
+    } catch {
+      return { n: 0, avg: 0 };
+    }
+  },
+
   async receiptPublic(kind: "pump" | "choke", rid: number) {
     return rpc<{
       rid: number;

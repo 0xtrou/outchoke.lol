@@ -11,7 +11,7 @@ import { ProjectDonors } from "@/components/ProjectDonors";
 import { StageChrome } from "@/components/StageChrome";
 import { RankBadge } from "@/components/RankBadge";
 import { CopyBlock } from "@/components/CopyBlock";
-import { Hand } from "lucide-react";
+import { Hand, Star } from "lucide-react";
 import { store } from "@/lib/store";
 import { countView, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
@@ -66,6 +66,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!p) notFound();
   const ip = ipFromHeaders(await headers());
   after(() => void countView(p.id, ip));
+  // real user ratings off the receipts ledger; n>=3 before we show or mark up
+  const rating = await store.projectRating(p.id);
 
   const usd = (p.usdCents / 100).toLocaleString("en-US");
 
@@ -82,6 +84,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         name: p.name,
         url: `https://${p.domain}`,
         description: p.tagline,
+        ...(rating.n >= 3
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: rating.avg,
+                reviewCount: rating.n,
+                bestRating: 5,
+                worstRating: 1,
+              },
+            }
+          : {}),
       },
     },
   };
@@ -118,6 +131,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       >
         {p.domain} ↗
       </a>
+
+      {rating.n >= 3 && (
+        <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+          <Star aria-hidden className="size-3.5 fill-primary text-primary" />
+          <span className="tabular-nums">{rating.avg.toFixed(1)}</span>
+          <span>· {rating.n.toLocaleString("en-US")} ratings from real receipts</span>
+        </div>
+      )}
 
       {p.tagline ? <p className="text-sm text-muted-foreground">{p.tagline}</p> : null}
 
