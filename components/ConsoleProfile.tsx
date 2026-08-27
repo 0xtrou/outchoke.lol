@@ -280,7 +280,7 @@ export function ConsoleProfile({
 
       {/* ── ledger ── */}
       <div className="glass overflow-hidden rounded-3xl border border-white/10">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5 sm:px-6">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
             Credit history
           </p>
@@ -293,7 +293,7 @@ export function ConsoleProfile({
                 setPage(1);
               }}
               placeholder="Search credits…"
-              className="h-9 w-40 pl-8 text-xs sm:w-52"
+              className="h-9 w-48 pl-8 text-xs sm:w-60"
               autoComplete="off"
             />
           </div>
@@ -313,15 +313,15 @@ export function ConsoleProfile({
             className={cn("divide-y divide-white/5 transition-opacity", loadingList && "opacity-50")}
           >
             {rows.map((r) => (
-              <li key={`${r.kind}-${r.rid}`} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+              <li key={`${r.kind}-${r.rid}`} className="flex items-center gap-4 px-5 py-3.5 sm:px-6">
                 <span
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"
                   aria-hidden
                 >
-                  <ArrowDownToLine className="size-4" />
+                  <ArrowDownToLine className="size-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold">
+                  <span className="block truncate text-base font-bold">
                     {r.kind === "pack" ? "Credit purchase" : "Promotional credit"}
                   </span>
                   <span className="block truncate text-[11px] font-semibold text-muted-foreground">
@@ -351,7 +351,7 @@ export function ConsoleProfile({
                     )}
                   </span>
                 </span>
-                <span className="shrink-0 text-sm font-black tabular-nums text-primary">
+                <span className="shrink-0 text-base font-black tabular-nums text-primary">
                   +{fmtInt(r.power)}
                 </span>
               </li>

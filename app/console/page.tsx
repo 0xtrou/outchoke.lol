@@ -27,7 +27,7 @@ export default async function ConsolePage() {
     <>
       <StageChrome />
       <main className="page-shell flex h-[100dvh] flex-col overflow-y-auto no-scrollbar">
-        <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-20 sm:px-6">
+        <div className="content-wide pb-16 pt-24">
           {!session ? (
             <div className="glass mt-24 rounded-3xl border border-white/10 p-8 text-center">
               <h1 className="text-3xl font-black uppercase tracking-tighter">console</h1>
@@ -73,12 +73,12 @@ async function ConsoleServer({ sub }: { sub: string }) {
       />
 
       <div className="glass mt-5 overflow-hidden rounded-3xl border border-white/10">
-        <div className="border-b border-white/10 px-4 py-3 sm:px-5">
+        <div className="border-b border-white/10 px-5 py-3.5 sm:px-6">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
             Account history — every pump, choke and listing you minted, anon included
           </p>
         </div>
-        <div className="h-[480px] px-2 py-3 sm:px-3">
+        <div className="h-[520px] px-2 py-3 sm:px-3">
           <AccountHistory />
         </div>
       </div>
