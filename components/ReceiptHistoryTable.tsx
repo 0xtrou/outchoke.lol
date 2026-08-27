@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { fmtInt, toPower } from "@/lib/power";
 import { TimeStamp, receiptHref } from "@/lib/time";
 import { anonProfileHref, handleProfileHref } from "@/lib/anon";
+import { Logo } from "@/components/Logo";
 
 export interface ReceiptRow {
   rid?: number;
@@ -203,7 +204,7 @@ export function ReceiptHistoryTable({
         <table className="w-full table-fixed text-left text-sm">
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
-              <th className={cn("px-3 py-2", mode === "donor" ? "w-[26%]" : "w-[24%]")}>event</th>
+              <th className={cn("px-3 py-2", mode === "donor" ? "w-[26%] max-sm:w-[36%]" : "w-[24%]")}>event</th>
               <th className="hidden w-[28%] px-3 py-2 sm:table-cell">said</th>
               <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">rated</th>
               <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">size</th>
@@ -268,6 +269,15 @@ export function ReceiptHistoryTable({
                       <>
                         <KindIcon kind={r.kind} />{" "}
                         <Link href={`/p/${r.projectId}`} className="text-primary hover:underline">
+                          {r.projectId ? (
+                            <Logo
+                              projectId={r.projectId}
+                              icon={null}
+                              alt=""
+                              className="relative -top-px mr-1"
+                              style={{ width: 16, height: 16 }}
+                            />
+                          ) : null}
                           {r.projectId}
                         </Link>{" "}
                         <span className="text-muted-foreground">{VERB[r.kind]}</span>

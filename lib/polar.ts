@@ -82,59 +82,70 @@ export async function createTopupCheckout(args: TopupArgs): Promise<{ url: strin
 }
 
 /**
- * Resolve the POLAR CUSTOMER PORTAL destination for a paid checkout. Per
- * polar.sh docs the API exposes no order-level public URL (the Order schema
- * carries no `url`/`invoice_url`): the supported path is
- * POST /v1/customer-sessions { customer_id } → short-lived pre-authenticated
- * `customer_portal_url`. Tokens are short-lived by design, so this resolves
- * fresh on every click — nothing is persisted. Sessions scope to the customer
- * only (Polar has no order-scoped session); the receipt itself lives in the
- * portal's Orders list.
+ * Resolve the POLAR CUSTOMER PORTAL destination for a paid checkout.
+ *
+ * Environment handling: production must run WITHOUT POLAR_API_BASE and with
+ * the production token; legacy sandbox purchases live behind the sandbox
+ * host. We probe the configured environment first, then the other well-known
+ * host once, with whichever token is deployed. Returns null when nothing
+ * resolves — callers fall back to our own printable document.
  */
 export async function resolvePolarPortalUrl(
   checkoutId: string
 ): Promise<string | null> {
   if (!polarEnabled || !/^[A-Za-z0-9_-]{4,80}$/.test(checkoutId)) return null;
+
+  const configuredBase = (process.env.POLAR_API_BASE ?? "").replace(/\/+$/, "");
+  const hosts: string[] = [];
+  if (configuredBase) {
+    hosts.push(configuredBase);
+    // sandbox-configured deployments may also hold live-org purchases
+    hosts.push("https://api.polar.sh");
+  } else {
+    hosts.push("https://api.polar.sh");
+    // prod-configured deployments may still serve pre-flip sandbox receipts
+    hosts.push("https://sandbox-api.polar.sh");
+  }
+
   const auth = { Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` };
 
-  try {
-    // checkout -> order id (both legacy field shapes tolerated)
-    const coRes = await fetch(`${API}/checkouts/${encodeURIComponent(checkoutId)}`, {
-      headers: auth,
-      cache: "no-store",
-    });
-    if (!coRes.ok) return null;
-    const co = (await coRes.json()) as { order_id?: string; order?: { id?: string } };
-    const orderId = co.order?.id ?? co.order_id;
-    if (!orderId) return null;
+  for (const host of hosts) {
+    try {
+      const coRes = await fetch(`${host}/v1/checkouts/${encodeURIComponent(checkoutId)}`, {
+        headers: auth,
+        cache: "no-store",
+      });
+      if (!coRes.ok) continue;
+      const co = (await coRes.json()) as {
+        url?: string;
+        order_id?: string;
+        order?: { id?: string; url?: string; invoice_url?: string };
+      };
+      const orderId = co.order?.id ?? co.order_id;
 
-    // order -> customer id (required for the session create)
-    const ordRes = await fetch(`${API}/orders/${encodeURIComponent(orderId)}`, {
-      headers: auth,
-      cache: "no-store",
-    });
-    if (!ordRes.ok) return null;
-    const ord = (await ordRes.json()) as { customer_id?: string };
-    const customerId =
-      typeof ord.customer_id === "string" && ord.customer_id ? ord.customer_id : null;
-    if (!customerId) return null;
+      let url =
+        typeof co.url === "string" && co.url.startsWith("https://") ? co.url : null;
 
-    // pre-authenticated customer session -> hosted customer portal link
-    const sessRes = await fetch(`${API}/customer-sessions`, {
-      method: "POST",
-      headers: { ...auth, "Content-Type": "application/json" },
-      body: JSON.stringify({ customer_id: customerId }),
-      cache: "no-store",
-    });
-    if (!sessRes.ok) return null;
-    const sess = (await sessRes.json()) as { customer_portal_url?: string };
-    return typeof sess.customer_portal_url === "string" &&
-      sess.customer_portal_url.startsWith("https://")
-      ? sess.customer_portal_url
-      : null;
-  } catch {
-    return null;
+      if (orderId) {
+        const ordRes = await fetch(`${host}/v1/orders/${encodeURIComponent(orderId)}`, {
+          headers: auth,
+          cache: "no-store",
+        });
+        if (ordRes.ok) {
+          const ord = (await ordRes.json()) as { url?: string; invoice_url?: string };
+          const pick =
+            (typeof ord.invoice_url === "string" && ord.invoice_url.startsWith("https://") && ord.invoice_url) ||
+            (typeof ord.url === "string" && ord.url.startsWith("https://") && ord.url);
+          // order/invoice views outlive checkout expiry — prefer them
+          if (pick) url = pick;
+        }
+      }
+      if (url) return url;
+    } catch {
+      /* next host */
+    }
   }
+  return null;
 }
 
 // ── webhook verification (Standard Webhooks, svix-style) ─────────────────

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DoorOpen, Hand, Hourglass, Loader2, Lock, RotateCcw, Skull } from "lucide-react";
+import { DoorOpen, Hand, Hourglass, Loader2, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { TwitterButton } from "@/components/TwitterButton";
+import { Logo } from "@/components/Logo";
 import { useSession } from "@/components/SessionProvider";
 import { MessageField, type QuotePick } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
@@ -201,7 +202,8 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
       <DialogContent className="max-w-sm rounded-3xl border-hot/50 p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-black uppercase tracking-tighter">
-            <Skull className="size-5 text-hot" /> choke {project.name}?
+            <Logo projectId={project.id} icon={project.icon} alt="" className="size-6 shrink-0" /> choke{" "}
+            {project.name}?
           </DialogTitle>
           <DialogDescription className="text-[11px] font-bold uppercase tracking-widest">
             drains their OUTCHOKE POWER. it costs you something too.

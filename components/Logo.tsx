@@ -2,11 +2,12 @@
 
 import { useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { projectIcon, type ProjectIconKey } from "@/lib/icons";
+import { projectIcon } from "@/lib/icons";
 
 interface LogoProps {
   projectId: string;
-  icon: ProjectIconKey;
+  /** icon KEY for the failure fallback — legacy/garbage values land on the neutral package glyph */
+  icon?: string | null;
   alt: string;
   /** sizing (h-/w-) + optional extra classes for the glass wrapper */
   className?: string;

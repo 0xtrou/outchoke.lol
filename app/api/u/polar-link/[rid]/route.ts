@@ -38,10 +38,10 @@ export async function GET(
 
   const url = await resolvePolarPortalUrl(row.checkoutId);
   if (!url) {
-    return Response.json(
-      { error: "polar portal unavailable for this transaction" },
-      { status: 502 }
-    );
+    // Polar can no longer serve this transaction (expired/purged or hosted in
+    // an org this deployment does not point at). Our own formal document covers
+    // every field the customer needs — far better than a dead error page.
+    return Response.redirect(new URL(`/console/receipt/${row.rid}`, req.url), 302);
   }
   return Response.redirect(url, 302);
 }

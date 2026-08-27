@@ -11,7 +11,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useSession } from "@/components/SessionProvider";
 import { MessageField, type QuotePick } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
-import { ProjectGlyph, TierGlyph } from "@/components/IconGlyph";
+import { TierGlyph } from "@/components/IconGlyph";
+import { Logo } from "@/components/Logo";
 import { TwitterButton } from "@/components/TwitterButton";
 import type { Project } from "@/lib/types";
 import {
@@ -249,7 +250,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         <SheetHeader className="space-y-1 pb-0 text-left">
           <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">spend power · move the board</p>
           <SheetTitle className="flex items-center gap-2.5 pt-0.5 text-2xl font-black uppercase tracking-tighter max-sm:text-xl">
-            {project ? <ProjectGlyph icon={project.icon} aria-hidden className="size-7 shrink-0 text-primary" /> : null}
+            {project ? <Logo projectId={project.id} icon={project.icon} alt="" className="size-8 shrink-0" /> : null}
             <span className="text-primary">{project?.name ?? "it"}</span>
           </SheetTitle>
         </SheetHeader>
