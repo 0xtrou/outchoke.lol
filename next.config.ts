@@ -40,6 +40,11 @@ const csp =
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Enables forbidden()/unauthorized() server triggers → app/forbidden.tsx
+  // + app/unauthorized.tsx boundaries. Additive; nothing else changes.
+  experimental: {
+    authInterrupts: true,
+  },
   async redirects() {
     return [
       // Legacy kinded receipt URLs → flat /receipts/:rid (SEO continuity).

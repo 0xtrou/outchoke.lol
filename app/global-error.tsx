@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, type CSSProperties } from "react";
-import Link from "next/link";
-import { ArrowLeft, ReceiptText, RefreshCw, ShieldAlert } from "lucide-react";
+import { useEffect } from "react";
+import { RefreshCw } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };
@@ -30,15 +30,15 @@ const styles = `
     font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
 
-  body {
-    min-height: 100dvh;
-  }
+  body { min-height: 100dvh; }
 
   .ae-shell {
     position: relative;
     min-height: 100dvh;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     padding: 24px;
     overflow: hidden;
   }
@@ -59,7 +59,7 @@ const styles = `
     border-radius: 9999px;
     filter: blur(64px);
     opacity: 0.6;
-    background: radial-gradient(circle, color-mix(in oklab, var(--ae-primary) 16%, transparent) 0%, transparent 72%);
+    background: radial-gradient(circle, color-mix(in oklab, var(--ae-primary) 15%, transparent) 0%, transparent 72%);
   }
 
   .ae-grid {
@@ -71,45 +71,64 @@ const styles = `
     mask-image: linear-gradient(to bottom, black 0%, black 62%, transparent 100%);
   }
 
-  .ae-card {
+  .ae-stack {
     position: relative;
-    width: min(100%, 32rem);
-    border: 2px solid var(--ae-border);
-    border-radius: 18px;
-    background: var(--ae-card);
-    padding: 24px;
+    width: min(100%, 26rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: ae-rise 700ms ease both;
   }
 
-  .ae-kicker {
+  /* The stylesheet-free twin of error-shell's brand slot: same structure,
+     same tokens, because globals.css cannot be relied on at this boundary. */
+  .ae-brand a,
+  .ae-brand > a {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    margin-inline: auto;
-    border: 2px solid var(--ae-border);
-    border-radius: 9999px;
-    background: var(--ae-card);
-    padding: 8px 16px;
-    font-size: 11px;
+    text-decoration: none;
+    transform: scale(1.25);
+    transform-origin: center;
+  }
+  .ae-brand svg {
+    width: 24px;
+    height: 24px;
+    color: var(--ae-primary);
+  }
+  .ae-brand a > span {
+    font-size: 14px;
     font-weight: 900;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
-    color: var(--ae-muted);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--ae-fg);
+  }
+  .ae-brand a > span > span { color: var(--ae-primary); }
+
+  .ae-hero {
+    margin-top: 40px;
+    text-align: center;
   }
 
   .ae-title {
     margin: 0;
-    text-align: center;
     font-size: clamp(5.5rem, 18vw, 10.5rem);
     font-weight: 900;
     line-height: 0.9;
     letter-spacing: -0.12em;
-    background: linear-gradient(180deg, var(--ae-primary), var(--ae-hot));
+    background: linear-gradient(180deg, var(--ae-danger), var(--ae-hot));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 0 24px color-mix(in oklab, var(--ae-primary) 55%, transparent);
-    animation: ae-float 7s ease-in-out infinite;
+    text-shadow: 0 0 24px color-mix(in oklab, var(--ae-danger) 55%, transparent);
     font-variant-numeric: tabular-nums;
+    user-select: none;
+    animation: ae-float 7s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ae-title { animation: none; }
+    .ae-stack { animation: none; }
   }
 
   .ae-copy {
@@ -120,28 +139,28 @@ const styles = `
     color: var(--ae-muted);
   }
 
-  .ae-receipt {
+  .ae-card {
     margin-top: 32px;
-    overflow: hidden;
+    width: 100%;
     border: 2px dashed var(--ae-border);
-    border-radius: 18px;
+    border-radius: 12px;
     background: var(--ae-card);
-    padding: 16px;
+    padding: 14px 16px;
   }
 
-  .ae-receipt-head {
+  .ae-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    border-bottom: 1px dashed color-mix(in oklab, var(--ae-border) 75%, transparent);
+    border-bottom: 2px dashed color-mix(in oklab, var(--ae-border) 70%, transparent);
     padding-bottom: 12px;
   }
 
-  .ae-receipt-id {
+  .ae-kicker {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 0.32em;
@@ -151,22 +170,21 @@ const styles = `
 
   .ae-pill {
     flex: none;
-    border: 2px solid var(--ae-border);
     border-radius: 9999px;
-    background: var(--ae-danger);
+    background: var(--ae-card);
     padding: 4px 12px;
     font-size: 10px;
     font-weight: 900;
     letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: var(--ae-bg);
+    color: var(--ae-muted);
   }
 
   .ae-row {
     display: flex;
     align-items: end;
     gap: 12px;
-    padding: 8px 0;
+    padding: 8px 0 2px;
     font-size: 14px;
   }
 
@@ -185,10 +203,7 @@ const styles = `
     border-bottom: 1px dotted color-mix(in oklab, var(--ae-border) 80%, transparent);
   }
 
-  .ae-value {
-    flex: none;
-    font-weight: 600;
-  }
+  .ae-value { flex: none; font-weight: 600; word-break: break-all; text-align: right; }
 
   .ae-actions {
     margin-top: 32px;
@@ -209,9 +224,11 @@ const styles = `
     padding: 12px 20px;
     font-size: 14px;
     font-weight: 900;
+    font-family: inherit;
     text-decoration: none;
-    transition: transform 180ms ease, background-color 180ms ease, filter 180ms ease;
+    transition: transform 180ms ease, filter 180ms ease, background-color 180ms ease;
     outline: none;
+    cursor: pointer;
   }
 
   .ae-btn {
@@ -235,53 +252,21 @@ const styles = `
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--ae-primary) 50%, transparent);
   }
 
+  .ae-svgbtn {
+    width: 16px;
+    height: 16px;
+  }
+
   @keyframes ae-float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-4px); }
   }
 
-  /* self-contained equivalents of utilities that live in globals.css
-     (global-error renders without the root layout, so no Tailwind here) */
-  .ae-sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
-  }
-  .ae-hero {
-    margin-top: 32px;
-    text-align: center;
-  }
-  .ae-rows {
-    margin-top: 4px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ae-title {
-      animation: none;
-    }
-
-    .ae-btn,
-    .ae-link {
-      transition: none;
-    }
+  @keyframes ae-rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 `;
-
-function ReceiptLine({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="ae-row">
-      <span className="ae-label">{label}</span>
-      <span aria-hidden className="ae-dots" />
-      <span className="ae-value">{value}</span>
-    </div>
-  );
-}
 
 export default function GlobalError({ error, reset }: GlobalErrorProps) {
   useEffect(() => {
@@ -289,12 +274,6 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
   }, [error]);
 
   const digest = error.digest;
-  const rows = [
-    { label: "item", value: "fatal runtime" },
-    { label: "pumped", value: "$0.00" },
-    { label: "verdict", value: "house hiccuped" },
-    ...(digest ? [{ label: "digest", value: digest }] : []),
-  ] as const;
 
   return (
     <html lang="en" className="dark">
@@ -306,49 +285,50 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
           <div aria-hidden className="ae-orb" />
           <div aria-hidden className="ae-grid" />
 
-          <section className="ae-card">
-            <div className="ae-kicker">
-              <ShieldAlert aria-hidden size={16} style={{ color: "var(--ae-danger)" }} />
-              <span>outchoke.lol</span>
-            </div>
+          <div className="ae-stack">
+            <h1 className="ae-sr-only-h1" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>
+              500 something went wrong
+            </h1>
 
-            <h1 className="ae-sr-only">500 runtime error</h1>
+            <div
+              className="ae-brand"
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.href = "/";
+              }}
+            >
+              <BrandLogo onClick={() => undefined} />
+            </div>
 
             <div className="ae-hero">
               <div className="ae-title">500</div>
-              <p className="ae-copy">the house hiccuped. try again and keep rolling.</p>
+              <p className="ae-copy">an unexpected error occurred. try again in a moment.</p>
             </div>
 
-            <div className="ae-receipt">
-              <div className="ae-receipt-head">
-                <div className="ae-receipt-id">
-                  <ReceiptText aria-hidden size={16} style={{ color: "var(--ae-danger)" }} />
-                  <span>receipt #err-500</span>
+            <section className="ae-card">
+              <div className="ae-card-head">
+                <span className="ae-kicker">something went wrong</span>
+                <span className="ae-pill">server error</span>
+              </div>
+              {digest ? (
+                <div className="ae-row">
+                  <span className="ae-label">digest</span>
+                  <span aria-hidden className="ae-dots" />
+                  <span className="ae-value">{digest}</span>
                 </div>
-                <span className="ae-pill">runtime</span>
-              </div>
-
-              <div className="ae-rows">
-                {rows.map((row) => (
-                  <ReceiptLine key={row.label} label={row.label} value={row.value} />
-                ))}
-              </div>
-            </div>
+              ) : null}
+            </section>
 
             <div className="ae-actions">
               <button type="button" onClick={reset} className="ae-btn">
-                <RefreshCw aria-hidden size={16} />
+                <RefreshCw aria-hidden className="ae-svgbtn" />
                 retry
               </button>
-              <Link href="/" className="ae-link">
-                <ArrowLeft aria-hidden size={16} />
-                back to the feed
-              </Link>
-              <Link href="/u" className="ae-link">
-                peek the ranks
-              </Link>
+              <a href="/" className="ae-link">
+                back home
+              </a>
             </div>
-          </section>
+          </div>
         </main>
       </body>
     </html>
