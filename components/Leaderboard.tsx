@@ -369,7 +369,7 @@ export function Leaderboard({ projects, onPump, compact }: LeaderboardProps) {
       )}
 
       <p className="shrink-0 pb-1 pt-1.5 text-center text-[9px] leading-relaxed text-muted-foreground">
-        ranks = total usd pumped. the house starts at $69.42 — dethrone it.
+        ranks = total pumped. the house starts at $69.42 — dethrone it.
       </p>
     </div>
   );

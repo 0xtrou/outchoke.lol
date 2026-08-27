@@ -91,7 +91,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       const who = esc(rawWho);
       const initial = esc(rawWho.replace(/^@/, "").charAt(0).toUpperCase() || "?");
       const href = r.rid ? `${SITE_URL}/receipts/${isPump ? "pump" : "choke"}/${r.rid}` : null;
-      const msg = r.msg || (isPump ? "money talks." : "hands were thrown.");
+      const msg = r.msg || (isPump ? "pump. choke. cope." : "hands were thrown.");
       const pill = isPump
         ? `verified pump · $${(r.amountCents / 100).toLocaleString("en-US")}`
         : "verified choke";

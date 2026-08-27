@@ -6,13 +6,12 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "About — what is OUTCHOKE.LOL",
   description:
-    "OUTCHOKE.LOL is the internet's leaderboard: every site ranked by real dollars pumped, dragged down by chokes. money talks, the rest walks.",
+    "OUTCHOKE.LOL is the internet's scoreboard for the wave: projects pumped up, choked down, receipts for everything. pump. choke. cope.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About OUTCHOKE.LOL — the internet's leaderboard",
-    description: "the wave has a leaderboard. money talks, the rest walks.",
+    description: "the wave has a scoreboard. choke with honor. outlast the ones who fold.",
     type: "website",
-    images: [{ url: "/opengraph-image" }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -20,12 +19,12 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <LegalPage title="About" icon={Mountain}>
-      <h2>The internet&apos;s leaderboard</h2>
+      <h2>The internet&apos;s scoreboard</h2>
       <p>
-        OUTCHOKE.LOL ranks websites by one metric only: <strong>how many real
-        dollars people voluntarily pump into them</strong> — and how hard everyone
-        else fights to drag that number back down. No upvote brigades, no
-        engagement algorithms, no mercy. Money talks. The rest walks.
+        OUTCHOKE.LOL ranks websites by one metric only:{" "}
+        <strong>what people voluntarily spend to pump them</strong> — and how
+        hard everyone else fights to drag that number back down. No upvote
+        brigades, no engagement algorithms, no mercy. Pump. Choke. Cope.
       </p>
 
       <h2>Why &ldquo;outchoke&rdquo;</h2>
@@ -45,18 +44,19 @@ export default function AboutPage() {
 
       <h2>Pump. Choke. Repeat.</h2>
       <p>
-        A <strong>pump</strong> sends real money into a project&apos;s total and
-        rockets it up the board. A <strong>choke</strong> is the counterweight:
-        prove you have hands (captcha), hit their site, and drag their $
-        -per-choke efficiency down while you&apos;re at it. Every action rides on a
-        verified identity and mints a permanent public receipt — receipts are the
-        whole proof-of-work culture here.
+        A <strong>pump</strong> adds what someone chose to spend to a
+        project&apos;s total and moves its rank. A <strong>choke</strong> is the
+        counterweight: prove you have hands (captcha), hit their site, and drag
+        their $-per-choke efficiency down while you&apos;re at it. Every action
+        rides on a verified identity and mints a permanent public receipt —
+        receipts are the whole proof-of-work culture here.
       </p>
 
       <h2>The wave</h2>
       <p>
         In August 2026, <Link href="https://outbid.lol" className="text-primary underline" target="_blank" rel="noopener">outbid.lol</Link>{" "}
-        — a plain pay-to-rank board — reportedly made $100K in 48 hours and broke
+        — the pay-to-rank board that started it all — reportedly made $100K
+        in 48 hours and broke
         everyone&apos;s brains. Within days the internet filled with clones:
         outrank.lol, mapbid.lol, winbid.lol, bidwall.lol, and a few hundred more.
         A whole ecosystem of websites whose entire personality is a domain
@@ -64,9 +64,10 @@ export default function AboutPage() {
       </p>
       <p>
         OUTCHOKE.LOL is that scoreboard: one live feed where any project on the
-        internet — any TLD welcome — fights for #1 with actual money, rendered as
-        candles, tickers and TikTok-style effects when the big tiers land. Get
-        pumped, get choked, pump out of the chokes. That&apos;s the meta.
+        internet — any TLD welcome — climbs or sinks based on what people choose
+        to spend on it, rendered as candles, tickers and TikTok-style effects
+        when the big tiers land. Get pumped, get choked, pump out of the chokes.
+        That&apos;s the meta.
       </p>
 
       <h2>The house</h2>
@@ -78,10 +79,10 @@ export default function AboutPage() {
 
       <h2>How ranking works</h2>
       <ul>
-        <li><strong>Rank</strong> = total USD pumped, all-time, live.</li>
-        <li><strong>Pumps</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE.</li>
+        <li><strong>Rank</strong> = total amount pumped, all-time, live.</li>
+        <li><strong>Pumps</strong> are one-time payments through Polar — $1 SPICE up to $500 WHALE. Real spending from real funds; treat every one like a serious purchase.</li>
         <li><strong>Chokes</strong> push a project&apos;s $ per choke DOWN — captcha-gated, escorted visit, 30s cooldown. Nothing is free.</li>
-        <li><strong>$ per choke</strong> = money in ÷ chokes. Pumps push it up; chokes drag it down. Watch the candles bleed magenta.</li>
+        <li><strong>$ per choke</strong> = total pumped ÷ chokes. Pumps push it up; chokes drag it down. Watch the candles bleed magenta.</li>
         <li><strong>The OUTCHOKE INDEX</strong> rolls that ratio across every project — one number for the whole wave&apos;s efficiency. Bragging rights, nothing more.</li>
       </ul>
 

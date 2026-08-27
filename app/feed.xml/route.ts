@@ -56,7 +56,7 @@ export async function GET() {
     `<title>outchoke.lol — the live ledger</title>` +
     `<link>${esc(BASE)}</link>` +
     `<atom:link href="${esc(`${BASE}/feed.xml`)}" rel="self" type="application/rss+xml" />` +
-    `<description>every pump and every choke, straight off the leaderboard ledger. money talks, .lol walks.</description>` +
+    `<description>every pump and every choke, straight off the leaderboard ledger. pump. choke. cope.</description>` +
     `<language>en</language>` +
     `<lastBuildDate>${new Date(newest).toUTCString()}</lastBuildDate>` +
     `<ttl>5</ttl>` +

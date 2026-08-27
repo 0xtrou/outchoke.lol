@@ -13,7 +13,7 @@ interface ShareSheetProps {
 
 function shareText(project: RankedProject): string {
   const usd = (project.usdCents / 100).toLocaleString("en-US");
-  return `${project.name} is #${project.rank} on OUTCHOKE.LOL with $${usd} pumped — the internet's leaderboard. money talks, the rest walks.`;
+  return `${project.name} is #${project.rank} on OUTCHOKE.LOL with $${usd} pumped — the internet's leaderboard. choke with honor.`;
 }
 
 function shareUrl(project: RankedProject): string {

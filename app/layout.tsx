@@ -16,14 +16,14 @@ export const metadata: Metadata = {
     template: "%s · OUTCHOKE.LOL",
   },
   description:
-    "everything has a leaderboard now. send a pump. watch it rank. money talks, the rest walks.",
+    "everything has a leaderboard now. send a pump. watch it rank. choke with honor, outlast the rest.",
   alternates: {
     canonical: "/",
     types: { "application/rss+xml": `${baseUrl}/feed.xml` },
   },
   openGraph: {
     title: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: "send a pump. watch it rank. money talks, the rest walks.",
+    description: "send a pump. watch it rank. choke with honor, outlast the rest.",
     type: "website",
     url: baseUrl,
     siteName: "OUTCHOKE.LOL",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: "send a pump. watch it rank. money talks, the rest walks.",
+    description: "send a pump. watch it rank. choke with honor, outlast the rest.",
   },
   robots: { index: true, follow: true },
   manifest: "/manifest.webmanifest",

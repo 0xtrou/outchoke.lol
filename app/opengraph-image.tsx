@@ -52,7 +52,7 @@ export default async function OgImage() {
             marginTop: 10,
           }}
         >
-          the internet's leaderboard · {count} on the board · money talks
+          the internet's leaderboard · {count} on the board · choke with honor
         </div>
       </div>
     ),

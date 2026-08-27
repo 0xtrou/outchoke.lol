@@ -34,8 +34,9 @@ export default function HowItWorksPage() {
       <p>
         Hit PUMP IT. First, the identity gate: <strong>sign in with x</strong> — every
         pump rides on a real account (your display stays anon unless you say otherwise).
-        Then six tiers, one-time payments through Polar (we never see your card). The
-        full price is the tier price — no subscriptions, no hidden fees:
+        Then six tiers, one-time payments through Polar (we never see your card). This is
+        real spending from your own funds — the full price is the tier price, no
+        subscriptions, no hidden fees. Spend only what you would not miss:
       </p>
       <ul>
         {TIERS.map((t) => (
@@ -87,8 +88,8 @@ export default function HowItWorksPage() {
 
       <h2>5. The charts</h2>
       <p>
-        Every project carries a fun <strong>$ per choke</strong> number = total USD
-        pumped ÷ total chokes. Pumps push it up; chokes drag it down. Candles run
+        Every project carries a fun <strong>$ per choke</strong> number = total
+        amount pumped ÷ total chokes. Pumps push it up; chokes drag it down. Candles run
         both directions — pump green, choke magenta. The <strong>OUTCHOKE
         INDEX</strong> aggregates the whole wave into one system-wide
         efficiency number. Every chart goes fullscreen — hit the expand button.

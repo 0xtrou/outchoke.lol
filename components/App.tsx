@@ -100,8 +100,8 @@ export function App({
     const p = activeId ? boardRef.current.find((x) => x.id === activeId) : null;
 
     if (view === "ranks") {
-      document.title = "THE RANKS — every .lol site ranked by USD pumped · OUTCHOKE.LOL";
-      setMeta('meta[name="description"]', "content", "the live leaderboard for anything with a url: who's #1, who's dethroning the house. ranked by real dollars.");
+      document.title = "THE RANKS — every .lol site ranked by pump totals · OUTCHOKE.LOL";
+      setMeta('meta[name="description"]', "content", "the live leaderboard for anything with a url: who's #1, who's dethroning the house. ranked by what people chose to spend.");
       setMeta('link[rel="canonical"]', "href", `${base}/ranks`);
       setMeta('meta[property="og:url"]', "content", `${base}/ranks`);
       setMeta('meta[property="og:title"]', "content", "THE RANKS · OUTCHOKE.LOL");

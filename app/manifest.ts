@@ -16,7 +16,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${BRAND_NAME} — the internet's leaderboard`,
     short_name: BRAND_NAME,
     description:
-      "everything has a leaderboard now. pump with usd. watch it rank. money talks, the rest walks.",
+      "everything has a leaderboard now. send a pump. watch it rank. choke with honor, outlast the rest.",
     id: "/",
     start_url: "/",
     scope: "/",
