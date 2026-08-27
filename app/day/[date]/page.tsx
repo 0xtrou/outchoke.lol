@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Hand, Star } from "lucide-react";
 import { StageChrome } from "@/components/StageChrome";
-import { TimeStamp, receiptHref } from "@/lib/time";
+import { TimeStamp } from "@/lib/time";
+import { receiptHref } from "@/lib/receipts"; // server-clean source — time.tsx re-export is client-tagged
 import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 
