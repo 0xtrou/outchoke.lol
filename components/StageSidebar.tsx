@@ -239,7 +239,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             onClick={claimWelcomePower}
             disabled={claiming}
             aria-label={`claim ${SIGNUP_CLAIM_POWER} power free — once per account`}
-            className="group mt-3 flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-dashed border-primary/50 bg-primary/[0.07] px-3 py-3 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60"
+            className="cursor-pointer group mt-3 flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-dashed border-primary/50 bg-primary/[0.07] px-3 py-3 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
               <Gift

@@ -110,7 +110,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
           }}
         >
           <div
-            className="absolute inset-y-0 left-0 w-64 border-r border-border/60 bg-background p-4"
+            className="absolute inset-y-0 left-0 w-72 border-r border-border/60 bg-background p-4"
             onTouchStart={(e) => {
               touchX.current = e.touches[0].clientX;
             }}
