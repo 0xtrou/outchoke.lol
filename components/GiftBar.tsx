@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Check, X, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LegalNote } from "@/components/LegalNote";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -329,12 +330,12 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </>
             )}
           </Button>
-          <p className="text-center text-[10px] leading-snug text-muted-foreground">
-            one-time payment via polar. no subscriptions. 18+.{" "}
-            <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
-            <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
-            <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
-          </p>
+          <div className="text-center">
+            <p className="mx-auto max-w-xs text-[10px] leading-snug text-muted-foreground">
+              one-time payment via polar. no subscriptions.
+            </p>
+            <LegalNote className="mt-1" />
+          </div>
         </div>
         )}
       </SheetContent>

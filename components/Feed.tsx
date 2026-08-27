@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Hand, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ProjectSlide } from "@/components/ProjectSlide";
+import { LegalNote } from "@/components/LegalNote";
 import type { RankedProject } from "@/lib/types";
 
 interface FeedProps {
@@ -364,13 +365,7 @@ export function Feed({
         <Button onClick={onSubmit} size="lg" className="rounded-full px-8 font-black uppercase">
           <Plus className="size-5" /> submit ur site
         </Button>
-        <p className="mt-6 max-w-sm text-[10px] leading-relaxed text-muted-foreground">
-          pumps are final donations to the outchoke.lol survival fund. no refunds. no takebacks. 18+.
-          not financial advice. full terms apply.{" "}
-          <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
-          <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
-          <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
-        </p>
+        <LegalNote className="mt-6 max-w-sm" />
       </section>
 
       {/* liquid-glass scroll-progress rail — every viewport, always on.

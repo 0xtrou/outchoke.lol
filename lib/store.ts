@@ -268,6 +268,39 @@ export const store = {
     }
   },
 
+  async projectDayDigest(
+    project: string,
+    days = 7
+  ): Promise<{
+    days: {
+      day: string;
+      amount: number;
+      pumps: number;
+      chokes: number;
+      topMsg?: string;
+      topWho?: string | null;
+      topRid?: number;
+    }[];
+  }> {
+    try {
+      const v = await rpc<{
+        days: {
+          day: string;
+          amount: number;
+          pumps: number;
+          chokes: number;
+          topMsg?: string;
+          topWho?: string | null;
+          topRid?: number;
+        }[];
+      }>("project_day_digest", { p_project: project, p_days: days });
+      if (v && Array.isArray(v.days)) return v;
+    } catch {
+      /* fail-open */
+    }
+    return { days: [] };
+  },
+
   /** Earliest UTC date with money receipts — bounds the /day archive range. */
   async firstReceiptDay(): Promise<string | null> {
     try {

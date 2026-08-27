@@ -5,6 +5,8 @@ import { after } from "next/server";
 import { headers } from "next/headers";
 import { DetailsChart } from "@/components/DetailsChart";
 import { DetailsActions } from "@/components/DetailsActions";
+import { LegalNote } from "@/components/LegalNote";
+import { ProjectRecap } from "@/components/ProjectRecap";
 import { Logo } from "@/components/Logo";
 import { LiveStats } from "@/components/LiveStats";
 import { ProjectDonors } from "@/components/ProjectDonors";
@@ -179,6 +181,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
+      <section className="mx-auto mt-8 w-full max-w-5xl px-4 sm:px-6">
+        <ProjectRecap projectId={p.id} />
+      </section>
+
       <section className="mx-auto mt-8 w-full max-w-3xl px-4 text-center sm:px-6">
 
       {(p.refCents ?? 0) > 0 && null}
@@ -260,14 +266,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       <DetailsActions project={p} />
 
-      <p className="mt-6 text-[10px] leading-relaxed text-muted-foreground">
-        internet experiment · not a trading platform · pumps are donations — final,
-        no refunds · charts are toys · 18+ · u are financially responsible for ur
-        own actions.{" "}
-        <a href="/terms" className="underline hover:text-foreground">terms</a> ·{" "}
-        <a href="/privacy" className="underline hover:text-foreground">privacy</a> ·{" "}
-        <a href="/disclaimer" className="underline hover:text-foreground">disclaimer</a>
-      </p>
+      <LegalNote className="mt-6" />
       </section>
     </main>
   );
