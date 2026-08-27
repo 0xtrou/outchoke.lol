@@ -47,9 +47,11 @@ function Stars({ value }: { value?: number }) {
 }
 
 function KindIcon({ kind }: { kind: ReceiptRow["kind"] }) {
-  if (kind === "choke") return <Hand aria-hidden className="size-3.5 text-hot" />;
-  if (kind === "submit") return <Sparkles aria-hidden className="size-3.5 text-primary" />;
-  return <Banknote aria-hidden className="size-3.5 text-primary" />;
+  // inline-block: tw v4 preflight makes svg block, which would drop the icon
+  // onto its own row inside these plain-flow cells
+  if (kind === "choke") return <Hand aria-hidden className="inline-block size-3.5 text-hot" />;
+  if (kind === "submit") return <Sparkles aria-hidden className="inline-block size-3.5 text-primary" />;
+  return <Banknote aria-hidden className="inline-block size-3.5 text-primary" />;
 }
 
 const VERB: Record<ReceiptRow["kind"], string> = {
