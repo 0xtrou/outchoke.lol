@@ -176,12 +176,12 @@ export default async function ReceiptPage({ params }: { params: Params }) {
               <blockquote className="border-b border-border/60 px-6 py-6">
                 <p className="break-words text-lg font-bold leading-snug sm:text-xl">“{r.msg}”</p>
                 <footer className="mt-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                  — the message that hit the ledger
+                  — the quote that hit the ledger
                 </footer>
               </blockquote>
             ) : (
               <p className="border-b border-border/60 px-6 py-4 text-xs font-bold text-muted-foreground">
-                no message attached — this receipt predates the message era.
+                no quote attached — this receipt predates the quote era.
               </p>
             )}
 
@@ -248,7 +248,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
 
           <p className="mt-6 text-center text-[10px] leading-relaxed text-muted-foreground">
             receipts are append-only ledger entries — amounts verified against polar, chokes proven via captcha.
-            pump = a final leaderboard donation.{" "}
+            every quote is a line from our lore deck, never a typed note. pump = a final leaderboard donation.{" "}
             <a href="/terms" className="underline hover:text-foreground">terms</a>
           </p>
           <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground">

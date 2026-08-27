@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 /**
  * CHOKE — the counter-action to pumping. Pushes a project's $/choke price
  * DOWN, but it is never free: sign in with X, solve a server-verified
- * captcha, attach a message, confirm the consequences, get bounced to the
+ * captcha, pick a lore-deck quote, confirm the consequences, get bounced to the
  * victim's site through THIS server (the 302 IS the observation point), and
  * the same IP is locked out for 30s. Chokes credit ONLY through this route.
  *
@@ -150,7 +150,7 @@ export async function POST(req: Request) {
       const out: ChokeOutcome = {
         ok: false,
         code: "nomsg",
-        message: "pick a line from the deck first",
+        message: "pick a quote from the deck first",
         status: 400,
       };
       return finishChoke(isForm, projectId, out);

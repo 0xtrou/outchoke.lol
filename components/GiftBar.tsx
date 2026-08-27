@@ -89,7 +89,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
     if (!project || loading) return;
     if (whaleGate && (!captcha || !security.trim() || !captchaAnswer.trim())) return;
     if (!prompt) {
-      toast.error("tap the deck for a message first");
+      toast.error("tap the deck for a quote first");
       return;
     }
     if (!rating) {
@@ -286,7 +286,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               kind="pump"
               promptId={prompt?.promptId ?? null}
               onChange={setPrompt}
-              label="pick a line from the deck (required — hits the receipt)"
+              label="pick a quote from the deck (required — hits the receipt)"
             />
           </div>
 

@@ -51,7 +51,7 @@ const CONSEQUENCES = (
 
 /**
  * CHOKE flow, in order: X login gate (fail-closed server-side too) → solve
- * the server captcha → leave your message + confirm → the choke lands and
+ * the server captcha → pick your quote + confirm → the choke lands and
  * this tab is escorted onto the victim's site via location.assign (CSP
  * form-action blocks cross-domain 302s on form navigations — see choke()).
  * Back-button returns to a live board. One choke per 30s per IP.
@@ -124,7 +124,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   async function choke() {
     if (!proof || stage !== "confirm") return;
     if (!prompt) {
-      toast.error("tap the deck for a message first");
+      toast.error("tap the deck for a quote first");
       return;
     }
     if (!rating) {
@@ -275,7 +275,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
               kind="choke"
               promptId={prompt?.promptId ?? null}
               onChange={setPrompt}
-              label="pick a line from the deck (required — hits the receipt)"
+              label="pick a quote from the deck (required — hits the receipt)"
             />
             {me?.handle && (
               <label

@@ -11,10 +11,10 @@ interface PoolItem {
 }
 
 /**
- * Pool-only message picker shared by GiftBar (pump) and ChokeModal (choke).
- * No freeform input exists: users shuffle pre-moderated quotes; the parent
- * receives {promptId, text} and submits the id. The server re-resolves text
- * from the id, so client text is display-only.
+ * Pool-only quote picker shared by GiftBar (pump) and ChokeModal (choke).
+ * No freeform input exists: users shuffle pre-moderated quotes off the lore
+ * deck; the parent receives {promptId, text} and submits the id. The server
+ * re-resolves text from the id, so client text is display-only.
  */
 export function MessageField({
   kind,
@@ -81,7 +81,7 @@ export function MessageField({
           onClick={shuffle}
           disabled={loading}
           className="h-7 shrink-0 rounded-lg px-2 text-[10px] font-black uppercase tracking-widest"
-          aria-label="randomize message"
+          aria-label="randomize quote"
         >
           {loading ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
           randomize
@@ -97,7 +97,7 @@ export function MessageField({
         }`}
       >
         <span className="line-clamp-2">
-          {current ? current.text : "tap for a line from the lore deck — no custom words, all vibes"}
+          {current ? current.text : "tap for a quote off the lore deck — no typing, all vibes"}
         </span>
         {current && (
           <span aria-hidden className="shrink-0 text-[10px] uppercase tracking-widest text-primary/70">

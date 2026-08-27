@@ -53,7 +53,7 @@ export default function HowItWorksPage() {
       <ul>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>+$X hits that project&apos;s public total and rank the second ur payment confirms — live for everyone</span></li>
         <li>a one-time on-stream animation (sparks at low tiers → full whale takeover at $500)</li>
-        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur message + stars on a permanent public receipt — fronted by ur @handle + avatar ONLY if u flip the switch; anon is the default</span></li>
+        <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>ur quote + stars on a permanent public receipt — the quote comes off our lore deck (u never type it), and ur @handle + avatar front it ONLY if u flip the switch; anon is the default</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the $/choke candle moves — more pumps push it up, chokes drag it down</span></li>
         <li>nothing else. no equity, tokens, prizes, or refunds — it&apos;s a pump: a final donation to a leaderboard</li>
       </ul>

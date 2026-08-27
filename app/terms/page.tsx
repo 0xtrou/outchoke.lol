@@ -67,10 +67,13 @@ export default function TermsPage() {
           are no recurring charges, no subscriptions, no hidden fees.
         </li>
         <li>
-          <strong>You attach a required message and star rating.</strong> Both are real user
-          input, published on your public receipt page — that receipt is what you are
-          buying. Profanity-filled or unlawful messages may get the receipt moderated and
-          the credit reversed without refund.
+          <strong>You pick a required quote and a star rating.</strong> The quote is
+          not typed by you: you pull a pre-written line from our fixed lore deck,
+          and the stars are your real user input. Both publish together on your
+          public receipt page — that receipt is what you are buying. The lore deck
+          is written and screened by us; ratings stay yours, so ratings aimed at
+          harassment or other unlawful use may get the receipt moderated and the
+          credit reversed without refund.
         </li>
         <li>
           <strong>You pay through Polar (polar.sh)</strong>, our merchant of record. Polar
@@ -88,7 +91,7 @@ export default function TermsPage() {
           <ul>
             <li>the tier amount added to that project&apos;s public total and rank;</li>
             <li>a one-time on-stream animation (icon effects) visible to live viewers;</li>
-            <li>your message and rating published on a permanent public receipt page;</li>
+            <li>your chosen quote and rating published on a permanent public receipt page;</li>
             <li>
               your identity on that receipt <strong>only if you opt in</strong>: by default
               every pump shows as anonymous — flip the &quot;show me&quot; switch before
@@ -190,12 +193,14 @@ export default function TermsPage() {
 
       <h2>9. Report content &amp; takedowns</h2>
       <p>
-        Choke and pump messages are user speech published on receipt pages. We do not
-        pre-screen everything, but we act fast on unlawful content: defamation,
-        harassment, impersonation, illegal material. Email reports@outchoke.lol with
-        the receipt URL; unlawful content comes down and repeat abusers lose sign-in
-        privileges. Site owners can request removal of listings or chokes targeting
-        their domain through the same address.
+        Receipt quotes are pulled from our fixed lore deck — the lines are written
+        and pre-screened by us, so no receipt text is user-authored speech. What
+        remains yours on a receipt is the star rating and the display choice, and we
+        still act fast on any abuse of it: coordinated rating attacks, harassment
+        through public display, impersonation, illegal material. Email
+        reports@outchoke.lol with the receipt URL; unlawful content comes down and
+        repeat abusers lose sign-in privileges. Site owners can request removal of
+        listings or chokes targeting their domain through the same address.
       </p>
 
       <h2>10. Submissions and embeds — public info, zero accuracy liability</h2>

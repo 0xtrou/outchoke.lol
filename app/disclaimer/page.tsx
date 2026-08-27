@@ -119,9 +119,11 @@ export default function DisclaimerPage() {
 
       <h2>Report bad content</h2>
       <p>
-        Unlawful or false choke or pump messages get acted on fast — email
-        reports@outchoke.lol with the receipt URL. Reports are reviewed promptly and
-        unlawful content comes down.
+        Unlawful choke or pump activity gets acted on fast — email
+        reports@outchoke.lol with the receipt URL. Receipt quotes themselves come
+        from our own pre-screened lore deck, but abuse of anything else on a receipt
+        (ratings, identity display) is reviewed promptly and unlawful content comes
+        down.
       </p>
     </LegalPage>
   );

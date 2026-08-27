@@ -1,9 +1,10 @@
 /**
- * Content-moderation gate for REQUIRED public messages (pump + choke).
- * Short, defensible regex list — good-faith moderation, not perfection.
+ * Content-moderation gate for receipt quotes (pump + choke). Quotes come from
+ * our own lore deck, so this mostly guards against poisoned prompt rows —
+ * short, defensible regex list — good-faith moderation, not perfection.
  * Zero deps, matched case-insensitively, no DB round-trip.
  */
-export const REJECT_HINT = "your message didn't pass the vibe check. edit it n try again";
+export const REJECT_HINT = "that quote didn't pass the vibe check. shuffle n try again";
 
 const BLOCKED: RegExp[] = [
   // hard slurs

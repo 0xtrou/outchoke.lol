@@ -384,7 +384,7 @@ export function ReceiptOg({
                 color: ZINC,
               }}
             >
-              — the message that hit the ledger
+              — the quote that hit the ledger
             </div>
           </div>
         ) : (
@@ -398,7 +398,7 @@ export function ReceiptOg({
               color: ZINC,
             }}
           >
-            no message attached — this receipt predates the message era.
+            no quote attached — this receipt predates the quote era.
           </div>
         )}
 

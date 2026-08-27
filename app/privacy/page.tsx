@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <strong>Moderation copy of your identity</strong> — even when you display as
           anon, your sign-in identity stays attached to your receipts internally, never
           shown publicly. It exists for one reason: abuse handling and payment-dispute
-          audit (e.g. reversing credits for unlawful messages). It is not sold, shared,
+          audit (e.g. reversing credits for abusive receipts). It is not sold, shared,
           or published.
         </li>
         <li>

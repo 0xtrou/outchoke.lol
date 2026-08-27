@@ -65,7 +65,7 @@ export interface LiveEvent {
   ref?: string; // checkout id that produced this event
   rid?: number; // public receipt id (= receipts.seq) when this event minted one
   receiptKind?: "vote" | "choke"; // canonical ledger kind behind the event
-  msg?: string; // required action message (sanitized ≤160)
+  msg?: string; // lore-deck quote on the receipt (sanitized ≤160)
   twHandle?: string; // X handle on logged-in chokes — present ONLY when opted in
   twAvatar?: string; // X avatar URL, same opt-in gate as twHandle
   avatar?: string; // X avatar on opted-in pumps

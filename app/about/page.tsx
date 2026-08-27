@@ -92,7 +92,7 @@ export default function AboutPage() {
         What the public sees stays your call: every action displays as{" "}
         <strong>anon by default</strong>, or fronts your @handle + avatar if you
         flip the switch. Either way the action lands on a permanent receipt page —
-        timestamped, message attached, tamper-proof by design.
+        timestamped, quote attached, tamper-proof by design.
       </p>
 
       <h2>The fine print</h2>
