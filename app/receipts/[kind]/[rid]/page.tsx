@@ -255,7 +255,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
             <a href="/terms" className="underline hover:text-foreground">terms</a>
           </p>
           <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground">
-            spot a bad receipt? reports go to reports@outchoke.lol — we act on unlawful stuff fast.
+            spot a bad receipt? reports go to @_trou3 on x — we act on unlawful stuff fast.
           </p>
         </div>
       </main>

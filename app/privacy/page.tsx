@@ -162,8 +162,8 @@ export default function PrivacyPage() {
         <li>
           Contact us for anything else and we will do our best within the limits of a
           public experiment. Sign-in-linked records (the internal identity copy on
-          anonymous receipts and consent logs) can be detached on request — email{" "}
-          <strong>reports@outchoke.lol</strong> and we&apos;ll break the linkage;
+          anonymous receipts and consent logs) can be detached on request — dm{" "}
+          <strong>@_trou3 on x</strong> and we&apos;ll break the linkage;
           public aggregate totals themselves stay for board integrity.
         </li>
       </ul>

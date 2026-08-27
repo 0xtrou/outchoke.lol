@@ -134,7 +134,7 @@ export default function TermsPage() {
         Nothing in these terms limits rights that cannot be waived under mandatory law
         — statutory consumer rights, card-network dispute rights (chargebacks), or
         claims for fraud, duplicate charges, or non-delivery always survive.
-        Disputes or chargeback questions: reports@outchoke.lol.
+        Disputes or chargeback questions: dm <strong>@_trou3</strong> on x.
       </p>
 
       <h2>6. You are financially responsible for your actions</h2>
@@ -197,10 +197,10 @@ export default function TermsPage() {
         and pre-screened by us, so no receipt text is user-authored speech. What
         remains yours on a receipt is the star rating and the display choice, and we
         still act fast on any abuse of it: coordinated rating attacks, harassment
-        through public display, impersonation, illegal material. Email
-        reports@outchoke.lol with the receipt URL; unlawful content comes down and
+        through public display, impersonation, illegal material. DM
+        <strong> @_trou3</strong> on x with the receipt URL; unlawful content comes down and
         repeat abusers lose sign-in privileges. Site owners can request removal of
-        listings or chokes targeting their domain through the same address.
+        listings or chokes targeting their domain through the same channel.
       </p>
 
       <h2>10. Submissions and embeds — public info, zero accuracy liability</h2>
