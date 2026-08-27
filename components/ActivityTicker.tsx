@@ -15,7 +15,7 @@ export interface TickerEntry {
   projectId?: string; // makes the ticker entry link to the product's details
   silent?: boolean; // history replay: render without the slide-in animation
   rid?: number; // public receipt id — links the bubble to /receipts/:kind/:rid
-  receiptKind?: "vote" | "choke";
+  receiptKind?: "vote" | "choke" | "submit";
   icon?: IconToken;
   avatar?: string; // X avatar, opt-in only
 }

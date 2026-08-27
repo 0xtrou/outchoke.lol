@@ -90,10 +90,12 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, domain, tagline, icon }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json()) as { ok?: boolean; error?: string; rid?: number | null };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "submit failed");
       blip();
-      toast.success("on the board. now pump it or get pumped.");
+      toast.success(
+        data.rid ? `on the board — receipt #${data.rid} minted. now pump it or get pumped.` : "on the board. now pump it or get pumped."
+      );
       onOpenChange(false);
       setName("");
       setDomain("");

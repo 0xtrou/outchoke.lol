@@ -12,7 +12,7 @@ import { getOgFonts } from "@/lib/og-font";
 dayjs.extend(relativeTime);
 const agoText = (ts: number) => dayjs(ts).fromNow();
 
-const KINDS = new Set(["pump", "choke"]);
+const KINDS = new Set(["pump", "choke", "submit"]);
 
 export const revalidate = 300;
 export const alt = "receipt on OUTCHOKE.LOL";

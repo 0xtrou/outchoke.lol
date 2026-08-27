@@ -281,7 +281,7 @@ export const store = {
   async receiptPublic(kind: "pump" | "choke", rid: number) {
     return rpc<{
       rid: number;
-      kind: "vote" | "choke";
+      kind: "vote" | "choke" | "submit";
       projectId: string;
       ts: number;
       tier: string;
@@ -320,7 +320,7 @@ export const store = {
   ): Promise<
     {
       seq: number;
-      kind: "vote" | "choke";
+      kind: "vote" | "choke" | "submit";
       project_id: string;
       ts: number;
       tier: string;
@@ -404,22 +404,25 @@ export const store = {
       page: number;
       rows: {
         rid?: number;
-        kind: "vote" | "choke"; ts: number; who: string;
+        kind: "vote" | "choke" | "submit"; ts: number; who: string;
         dkey: string; tier: string; amountCents: number;
         msg?: string; rating?: number;
       }[];
     }>("project_history", { p_project: project, p_page: page, p_per: per });
   },
 
-  async submitProject(input: SubmitInput): Promise<{ ok: boolean; error?: string }> {
-    const out = await rpc<{ ok: boolean; error?: string }>("submit_project", {
+  async submitProject(
+    input: SubmitInput & { uid?: string; sub?: string }
+  ): Promise<{ ok: boolean; error?: string; rid?: number }> {
+    return rpc<{ ok: boolean; error?: string; rid?: number }>("submit_project", {
       p_id: input.id,
       p_name: input.name,
       p_domain: input.id,
       p_tagline: input.tagline ?? "",
       p_emoji: input.icon || "package",
       p_max: MAX_PROJECTS,
+      p_uid: input.uid ?? "",
+      p_sub: input.sub ?? "",
     });
-    return out;
   },
 };

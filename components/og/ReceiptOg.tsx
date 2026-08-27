@@ -10,7 +10,9 @@ const HAIR = "rgba(255,255,255,0.08)";
 const CARD_BG = "#0e0e13";
 
 function verb(kind: string): string {
-  return kind === "choke" ? "choked" : "pumped";
+  if (kind === "choke") return "choked";
+  if (kind === "submit") return "listed";
+  return "pumped";
 }
 
 function LogoTile({ logoDataUri }: { logoDataUri: string | null }) {
@@ -227,6 +229,7 @@ export function ReceiptOg({
   logoDataUri,
 }: ReceiptOgProps) {
   const isPump = kind === "vote";
+  const isListing = kind === "submit";
   const usd = (amountCents / 100).toLocaleString("en-US");
   // hero title truncates hard in satori (no auto-fit) — shrink font as the
   // chip + power block leave ~560px for the row
@@ -236,13 +239,13 @@ export function ReceiptOg({
   const when = new Date(ts).toISOString().slice(0, 16).replace("T", " ");
 
   const cells = [
-    { k: "action", v: isPump ? "pump" : "choke" },
+    { k: "action", v: isPump ? "pump" : isListing ? "listing" : "choke" },
     ...(isPump
       ? [
           { k: "pumped", v: usd },
           { k: "perk", v: tierLabel || "—" },
         ]
-      : [{ k: "target", v: projectId, width: 300 }]),
+      : [{ k: isListing ? "listed" : "target", v: projectId, width: 300 }]),
     { k: "when (utc)", v: when, width: 340 },
   ];
 

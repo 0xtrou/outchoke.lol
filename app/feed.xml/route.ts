@@ -21,14 +21,20 @@ function who(r: ReceiptRow): string {
 }
 
 function buildItem(r: ReceiptRow): string {
-  const path = `/receipts/${r.kind === "vote" ? "pump" : "choke"}/${r.seq}`;
+  const path = `/receipts/${r.kind === "vote" ? "pump" : r.kind}/${r.seq}`;
   const link = `${BASE}${path}`;
   const usd = (r.amount_cents / 100).toLocaleString("en-US");
   const title =
     r.kind === "vote"
       ? `${who(r)} pumped into ${r.project_id} · receipt #${r.seq}`
-      : `${who(r)} choked ${r.project_id} · receipt #${r.seq}`;
-  const body = r.msg ? `“${r.msg}”` : "proof of work, straight off the ledger.";
+      : r.kind === "submit"
+        ? `${who(r)} listed ${r.project_id} · receipt #${r.seq}`
+        : `${who(r)} choked ${r.project_id} · receipt #${r.seq}`;
+  const body = r.msg
+    ? `“${r.msg}”`
+    : r.kind === "submit"
+      ? "fresh meat on the board."
+      : "proof of work, straight off the ledger.";
   return (
     `<item>` +
     `<title>${esc(title)}</title>` +
