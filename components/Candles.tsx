@@ -391,7 +391,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
     setOverlayFs(false);
   };
 
-  const chartNode = <div ref={hostRef} className="fs-host h-full w-full" />;
+  const chartNode = <div ref={hostRef} className="fs-host min-h-0 w-full flex-1" />;
 
   // Timeframe tabs for the fullscreen headers. The inline chart keeps the
   // parent's own tab row — these only render inside fullscreen (fs-bar is
@@ -442,9 +442,9 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
             <Minimize2 className="size-4" />
           </button>
         </div>
-        <div className="fs-stage relative min-h-0 flex-1 overflow-hidden rounded-2xl border">
+        <div className="fs-stage relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border">
           {chartNode}
-          <ChartDisclaimer className="bottom-5 left-2.5" />
+          <ChartDisclaimer className="px-2 pb-1.5" />
         </div>
       </div>,
       document.body
@@ -454,7 +454,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
   // Native browser fullscreen lives on this container (see globals.css
   // .chart-fs:fullscreen) — real fullscreen, ESC handled by the browser.
   return (
-    <div ref={wrapRef} className="chart-fs group relative h-full w-full">
+    <div ref={wrapRef} className="chart-fs group relative flex h-full w-full flex-col">
       <div className="fs-bar">
         <div className="flex min-w-0 flex-1 items-center gap-2 text-sm font-black uppercase tracking-widest">
           <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary" aria-hidden />
@@ -475,7 +475,7 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
         )}
       </div>
       {chartNode}
-      <ChartDisclaimer className="bottom-5 left-2.5" />
+      <ChartDisclaimer className="px-2 pb-1.5" />
       {empty && (
         <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center">
           <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
