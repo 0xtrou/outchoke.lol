@@ -71,7 +71,9 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
                       truncate while the badge stays whole */}
                   <span className="flex min-w-0 items-center gap-2">
                     <RankBadge rank={r.rank} />
-                    <Link href={`/u/${r.dkey}`} className="min-w-0 truncate hover:text-primary hover:underline">
+                    {/* anon# uids carry a fragment-breaking '#'; all three
+                        /u namespaces must ride encoded */}
+                    <Link href={`/u/${encodeURIComponent(r.dkey)}`} className="min-w-0 truncate hover:text-primary hover:underline">
                       {r.who}
                     </Link>
                     <span className="shrink-0 text-[10px] font-normal text-muted-foreground sm:hidden">
