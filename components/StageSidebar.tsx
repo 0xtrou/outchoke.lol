@@ -75,7 +75,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
     { href: "/u", label: "pumpers", Icon: Handshake },
     { href: "/stats", label: "stats", Icon: BarChart3 },
     { href: "/day", label: "recap", Icon: CalendarDays },
-    { href: "/about", label: "about", Icon: CircleHelp },
+    { href: "/how-it-works", label: "how it works", Icon: CircleHelp },
     { href: "/how-it-works", label: "how it works", Icon: BookOpen },
   ];
   const legal = [
