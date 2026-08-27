@@ -82,12 +82,14 @@ export async function createTopupCheckout(args: TopupArgs): Promise<{ url: strin
 }
 
 /**
- * Resolve the POLAR CUSTOMER PORTAL destination for a paid checkout. Polar
- * redirects customers back to our app from payment flows, so post-payment
- * links must land ON polar.sh (never bounce through us). Strategy:
- *   1. GET /checkouts/{id} — live hosted URL (payment status visible).
- *   2. When an order id is attached, prefer the order/invoice URLs — those
- *      survive long after a checkout expires.
+ * Resolve the POLAR CUSTOMER PORTAL destination for a paid checkout. Per
+ * polar.sh docs the API exposes no order-level public URL (the Order schema
+ * carries no `url`/`invoice_url`): the supported path is
+ * POST /v1/customer-sessions { customer_id } → short-lived pre-authenticated
+ * `customer_portal_url`. Tokens are short-lived by design, so this resolves
+ * fresh on every click — nothing is persisted. Sessions scope to the customer
+ * only (Polar has no order-scoped session); the receipt itself lives in the
+ * portal's Orders list.
  */
 export async function resolvePolarPortalUrl(
   checkoutId: string
@@ -96,33 +98,40 @@ export async function resolvePolarPortalUrl(
   const auth = { Authorization: `Bearer ${process.env.POLAR_ACCESS_TOKEN}` };
 
   try {
+    // checkout -> order id (both legacy field shapes tolerated)
     const coRes = await fetch(`${API}/checkouts/${encodeURIComponent(checkoutId)}`, {
       headers: auth,
       cache: "no-store",
     });
     if (!coRes.ok) return null;
-    const co = (await coRes.json()) as {
-      url?: string;
-      order_id?: string;
-      order?: { id?: string; url?: string; invoice_url?: string };
-    };
-    const fallback = typeof co.url === "string" && co.url.startsWith("https://") ? co.url : null;
-
+    const co = (await coRes.json()) as { order_id?: string; order?: { id?: string } };
     const orderId = co.order?.id ?? co.order_id;
-    if (orderId) {
-      const ordRes = await fetch(`${API}/orders/${encodeURIComponent(orderId)}`, {
-        headers: auth,
-        cache: "no-store",
-      });
-      if (ordRes.ok) {
-        const ord = (await ordRes.json()) as { url?: string; invoice_url?: string };
-        const pick =
-          (typeof ord.invoice_url === "string" && ord.invoice_url.startsWith("https://") && ord.invoice_url) ||
-          (typeof ord.url === "string" && ord.url.startsWith("https://") && ord.url);
-        if (pick) return pick;
-      }
-    }
-    return fallback;
+    if (!orderId) return null;
+
+    // order -> customer id (required for the session create)
+    const ordRes = await fetch(`${API}/orders/${encodeURIComponent(orderId)}`, {
+      headers: auth,
+      cache: "no-store",
+    });
+    if (!ordRes.ok) return null;
+    const ord = (await ordRes.json()) as { customer_id?: string };
+    const customerId =
+      typeof ord.customer_id === "string" && ord.customer_id ? ord.customer_id : null;
+    if (!customerId) return null;
+
+    // pre-authenticated customer session -> hosted customer portal link
+    const sessRes = await fetch(`${API}/customer-sessions`, {
+      method: "POST",
+      headers: { ...auth, "Content-Type": "application/json" },
+      body: JSON.stringify({ customer_id: customerId }),
+      cache: "no-store",
+    });
+    if (!sessRes.ok) return null;
+    const sess = (await sessRes.json()) as { customer_portal_url?: string };
+    return typeof sess.customer_portal_url === "string" &&
+      sess.customer_portal_url.startsWith("https://")
+      ? sess.customer_portal_url
+      : null;
   } catch {
     return null;
   }

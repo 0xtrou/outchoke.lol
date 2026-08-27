@@ -8,7 +8,7 @@ import { ReceiptHistoryTable } from "@/components/ReceiptHistoryTable";
 export function AccountHistory() {
   const load = useCallback(
     async (page: number, q: string) => {
-      const params = new URLSearchParams({ page: String(page) });
+      const params = new URLSearchParams({ page: String(page), per: "10" });
       if (q) params.set("q", q);
       const res = await fetch(`/api/account/history?${params}`, {
         cache: "no-store",

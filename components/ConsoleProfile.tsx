@@ -37,7 +37,7 @@ export interface LedgerRowView {
   msg: string;
 }
 
-const PER_PAGE = 15;
+const PER_PAGE = 10;
 
 /**
  * The console — account control room: claim the welcome drop (premium offer
@@ -345,7 +345,7 @@ export function ConsoleProfile({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
                         >
-                          polar invoice <ExternalLink className="size-2.5" aria-hidden />
+                          polar receipt <ExternalLink className="size-2.5" aria-hidden />
                         </a>
                       </>
                     )}

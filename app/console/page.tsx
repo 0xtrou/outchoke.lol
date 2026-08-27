@@ -50,7 +50,7 @@ export default async function ConsolePage() {
 
 async function ConsoleServer({ sub }: { sub: string }) {
   const [{ rows, total }, wallet] = await Promise.all([
-    store.powerLedger(sub, 1, 15, "in").catch(() => ({ rows: [], total: 0 })),
+    store.powerLedger(sub, 1, 10, "in").catch(() => ({ rows: [], total: 0 })),
     store.powerWallet(sub).catch(() => ({ power: 0, claimed: true })),
   ]);
 
@@ -78,7 +78,8 @@ async function ConsoleServer({ sub }: { sub: string }) {
             Account history — every pump, choke and listing you minted, anon included
           </p>
         </div>
-        <div className="h-[520px] px-2 py-3 sm:px-3">
+        {/* no fixed height: the table scales to its page of items, never scrolls */}
+        <div className="px-2 py-3 sm:px-3">
           <AccountHistory />
         </div>
       </div>
