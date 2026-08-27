@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 /**
  * Outbound transit: the browser must pass through here to leave, so the
  * click is observed server-side at the 302 — no client beacon involved.
- * Best-effort tier: per-IP throttle, no token ceremony. A ?ref= query on
- * the inbound link is re-appended to the target (target-site analytics),
- * never treated as part of the project id.
+ * Best-effort tier: per-IP throttle, no token ceremony. Inbound ?ref=
+ * passes through untouched; we ALSO stamp standard UTM params so victim
+ * sites' analytics attribute us as a source by default.
  */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -18,13 +18,17 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     return new Response("bad target", { status: 400 });
   }
 
+  let exists = false;
   try {
     await store.ensureInit();
-    if (!(await store.projectExists(id))) {
-      return new Response("not on the board", { status: 404 });
-    }
+    exists = await store.projectExists(id);
   } catch {
-    /* fail open to the redirect — a dead board shouldn't trap outbound links */
+    /* fail closed — a dead board must not 302 unknown ids out
+       (open-redirect-shaped under outage). Legit outbound clicks break for
+       the blip's duration; that's the acceptable side of the trade. */
+  }
+  if (!exists) {
+    return new Response("not on the board", { status: 404 });
   }
 
   const ip = clientIp(req);
@@ -34,7 +38,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 
   void store.recordMetric(id, "link", 1, ipHash(ip)).catch(() => {});
 
+  const qs = new URLSearchParams();
   const ref = new URL(req.url).searchParams.get("ref");
-  const suffix = ref && /^[A-Za-z0-9.-]{1,100}$/.test(ref) ? `?ref=${encodeURIComponent(ref)}` : "";
-  return Response.redirect(`https://${id}${suffix}`, 302);
+  if (ref && /^[A-Za-z0-9.-]{1,100}$/.test(ref)) qs.set("ref", ref);
+  qs.set("utm_source", "outchoke");
+  qs.set("utm_medium", "referral");
+  qs.set("utm_campaign", "board");
+  return Response.redirect(`https://${id}?${qs.toString()}`, 302);
 }

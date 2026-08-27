@@ -6,7 +6,10 @@ export const dynamic = "force-dynamic";
 /**
  * Iframe-target reviews widget styled like a SaaS product-review wall:
  * header with project identity + verified-receipt count, star-rated cards,
- * verified pills and whole-card dofollow links to /receipts/pump|choke/:rid.
+ * verified pills and whole-card links to /receipts/pump|choke/:rid.
+ * Card links ship rel="nofollow sponsored" ON PURPOSE — receipts embed on
+ * third-party pages and we never promise followed juice for user actions;
+ * the footer "live on outchoke.lol" credit stays followable (plain branding).
  * Paginates via ?page=N&per=M (legacy ?limit= honored); prev/next preserve
  * ?per=. Safe to iframe anywhere.
  */
