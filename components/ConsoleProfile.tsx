@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import { TierGlyph } from "@/components/IconGlyph";
 import { useSession } from "@/components/SessionProvider";
 import { receiptHref, TimeStamp } from "@/lib/time";
-import { BANDS, SIGNUP_CLAIM_POWER, fmtInt } from "@/lib/power";
+import { BANDS, SIGNUP_CLAIM_POWER, STORAGE_PER_POWER, fmtInt } from "@/lib/power";
 import { buzz, blip } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
@@ -246,12 +246,12 @@ export function ConsoleProfile({
             <div className="mx-4 mb-2 space-y-3 rounded-2xl border-2 border-primary/50 bg-primary/5 p-4">
               <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
                 <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
-                confirm ur {fmtInt(pack.power)} power pack
+                confirm ur {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
               </p>
               <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                  one-time purchase of {fmtInt(pack.power)} power, processed by polar (merchant of record)
+                  one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, processed by polar (merchant of record)
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
