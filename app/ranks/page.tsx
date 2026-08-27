@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
-import type { RankedProject } from "@/lib/types";
+import type { Snapshot } from "@/lib/types";
 
 export const revalidate = 15;
 
@@ -19,19 +19,28 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-async function board(): Promise<RankedProject[]> {
+async function snapshot(): Promise<Snapshot> {
   try {
     await store.ensureInit();
-    const live = await store.listProjects();
-    if (live.length) return live;
+    const [projects, lastEventId] = await Promise.all([
+      store.listProjects(),
+      store.latestEventId().catch(() => 0),
+    ]);
+    if (projects.length) return { projects, viewers: 0, lastEventId, ts: Date.now() };
   } catch {
-    /* demo fallback */
+    /* seed fallback */
   }
-  return SEED.map((s, i) => ({ ...s.project, ...s.totals, rank: i + 1 }));
+  return {
+    projects: SEED.map((s, i) => ({ ...s.project, ...s.totals, rank: i + 1 })),
+    viewers: 0,
+    lastEventId: 0,
+    ts: Date.now(),
+  };
 }
 
 export default async function RanksPage() {
-  const projects = await board();
+  const snap = await snapshot();
+  const projects = snap.projects;
   const totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -48,7 +57,7 @@ export default async function RanksPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <App initialView="ranks" />
+      <App initialView="ranks" initialSnapshot={snap} />
     </>
   );
 }

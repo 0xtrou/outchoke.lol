@@ -32,8 +32,13 @@ const TFS: Array<[string, number]> = [
   ["1D", 86400],
 ];
 
-const fmt = (n: number) =>
-  new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+// Module-scope formatter — constructing Intl.NumberFormat per render added
+// up fast across ~9 tiles per slide × every commit.
+const compactFmt = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+const fmt = (n: number) => compactFmt.format(n);
 
 interface ProjectStageProps {
   project: RankedProject;

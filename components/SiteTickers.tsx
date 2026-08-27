@@ -82,28 +82,52 @@ function connect() {
   };
 }
 
+// Feed routes supply pre-built rows from the board worker (primeTickerEntries)
+// — while that external feed is live, the private SSE/replay/fold pipeline
+// here stays suspended: one stream per tab, zero main-thread text building.
+let suspended = false;
+
+function suspendPrivate() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  es?.close();
+  es = null;
+}
+
+function resumePrivate() {
+  if (!suspended || typeof window === "undefined") return;
+  if (!es && !reconnectTimer && started) connect(); // cursor keeps position — no replay dupes
+}
+
 function start() {
   if (started || typeof window === "undefined") return;
   started = true;
 
   (async () => {
     // history first (silent), anchored at the newest window edge; the max id
-    // seeds the SSE cursor so nothing replays twice
-    try {
-      const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
-      if (res.ok) {
-        const data = (await res.json()) as { events: LiveEvent[] };
-        // /api/events pages ascending; prepending while walking that order
-        // lands the NEWEST entry at index 0 — what both tickers expect.
-        // (An extra .reverse() here flips it back to oldest-first and the
-        // slice caps silently eat the freshest actions.)
-        ingest([...data.events], { silent: true });
+    // seeds the SSE cursor so nothing replays twice. Suppressed while a feed
+    // route owns the tickers — the worker seeds those rows itself.
+    if (!suspended) {
+      try {
+        const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as { events: LiveEvent[] };
+          // /api/events pages ascending; prepending while walking that order
+          // lands the NEWEST entry at index 0 — what both tickers expect.
+          // (An extra .reverse() here flips it back to oldest-first and the
+          // slice caps silently eat the freshest actions.)
+          ingest([...data.events], { silent: true });
+        }
+      } catch {
+        /* offline */
       }
-    } catch {
-      /* offline */
     }
+    // Board poll survives suspension either way — the top marquee's rank
+    // items are built from this snapshot (45s cadence, cheap).
     await loadBoard();
-    connect();
+    if (!suspended) connect();
 
     setInterval(() => {
       if (entries.length > 8) {
@@ -113,6 +137,38 @@ function start() {
     }, 8000);
     setInterval(loadBoard, 45_000);
   })();
+}
+
+/**
+ * Hand finished ticker rows into the store. Callers pass WORKER-built entries
+ * (text already composed off the main thread) in batch-chronological order;
+ * they land newest-first. Deduped by event id against everything already
+ * shown (replay/live overlap included).
+ */
+export function primeTickerEntries(incoming: TickerEntry[]): void {
+  if (!incoming.length) return;
+  const fresh = incoming.filter((e) => !seen.has(e.id));
+  if (!fresh.length) return;
+  for (const e of fresh) {
+    seen.add(e.id);
+    if (seen.size > 2000) seen.clear();
+  }
+  // oldest→newest batch order + prepend ⇒ newest at index 0, same contract
+  // as ingest()
+  entries = [...fresh.slice().reverse(), ...entries].slice(0, 12);
+  emit();
+}
+
+/** Toggle the private SSE/replay pipeline (feed routes own the tickers).
+ *  Board polling for the rank marquee keeps running either way. */
+export function suspendPrivateTicker(on: boolean): void {
+  if (suspended === on) return;
+  suspended = on;
+  if (on) suspendPrivate();
+  else {
+    start(); // pipeline never booted (feed route held it from mount)
+    resumePrivate();
+  }
 }
 
 /**

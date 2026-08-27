@@ -7,6 +7,7 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import type { AxisCreateRangeParams, AxisRange, Chart, KLineData } from "klinecharts";
 import type { Candle } from "@/lib/candles";
 import { subscribeChartTick } from "@/lib/chartTick";
+import { FQ, cachedFetch } from "@/lib/fastquery";
 import { cn } from "@/lib/utils";
 
 interface CandlesProps {
@@ -37,6 +38,9 @@ function cssVar(name: string): string {
 // axis/price numbers against — this one carries both themes cleanly.
 const BINANCE_UP = "#0ECB81";
 
+// Minimum spacing between live-tick refetches for the SAME mounted chart.
+const TICK_MIN_REFRESH_MS = 1500;
+
 function periodFor(tf: number) {
   return tf === 60
     ? { span: 1, type: "minute" as const }
@@ -55,14 +59,27 @@ function symbolIdentity(projectId: string, metric: string, tf: number) {
   };
 }
 
+// OHLCV via FastQuery read-through: first view hits the wire, every later
+// view (same project/metric/tf — remounts, revisits, restored tabs) serves
+// from the precache tiers while a rebuild runs quietly behind it. 30s TTL
+// mirrors the endpoint's own s-maxage.
 async function fetchCandles(projectId: string, metric: string, tf: number): Promise<Candle[]> {
-  const res = await fetch(
-    `/api/ohlcv?project=${encodeURIComponent(projectId)}&metric=${metric}&tf=${tf}`,
-    { cache: "no-store" }
-  );
-  if (!res.ok) return [];
-  const data = (await res.json()) as { candles: Candle[] };
-  return data.candles ?? [];
+  try {
+    return await cachedFetch(FQ.ohlcvKey(projectId, metric, tf), {
+      ttl: 30_000,
+      fetcher: async () => {
+        const res = await fetch(
+          `/api/ohlcv?project=${encodeURIComponent(projectId)}&metric=${metric}&tf=${tf}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as { candles: Candle[] };
+        return data.candles ?? [];
+      },
+    });
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -275,21 +292,34 @@ export function Candles({ projectId, metric, tf, title, value, tfs, onTfChange, 
     return () => window.removeEventListener("outchoke-chart-init", onInit);
   }, [resolvedTheme, nativeFs, overlayFs]);
 
-  // live nudge: refetch and push the last bar through subscribeBar
+  // live nudge: refetch and push the last bar through subscribeBar. Rate
+  // floor of 1.5s — server buckets aggregate on a 5s cron anyway, so anything
+  // faster is wasted network + JSON.parse of the whole series for one number.
+  const lastTickRunRef = useRef(0);
+  const tickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (!tick) return;
     if (document.hidden) return; // invisible chart — next visible tick resyncs
     let cancelled = false;
-    (async () => {
-      if (!barCbRef.current) return;
+    const run = async () => {
+      lastTickRunRef.current = Date.now();
+      if (cancelled || !barCbRef.current) return;
       const { projectId: p, metric: m, tf: t } = propsRef.current;
       const candles = await fetchCandles(p, m, t);
-      if (!cancelled) setEmpty(!candles.length);
+      if (cancelled) return;
+      setEmpty(!candles.length);
       const last = candles[candles.length - 1];
       if (!cancelled && last && barCbRef.current) barCbRef.current({ ...last });
-    })();
+    };
+    const wait = Math.max(0, TICK_MIN_REFRESH_MS - (Date.now() - lastTickRunRef.current));
+    if (wait === 0) void run();
+    else tickTimerRef.current = setTimeout(() => { tickTimerRef.current = null; void run(); }, wait);
     return () => {
       cancelled = true;
+      if (tickTimerRef.current) {
+        clearTimeout(tickTimerRef.current);
+        tickTimerRef.current = null;
+      }
     };
   }, [tick]);
 

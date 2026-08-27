@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Hand } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -8,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { StageChrome } from "@/components/StageChrome";
 import { StageActionBar } from "@/components/StageActionBar";
 import { Feed } from "@/components/Feed";
-import { Leaderboard } from "@/components/Leaderboard";
 import { GiftBar } from "@/components/GiftBar";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
 import { TermsGate, termsAccepted, termsDeclined } from "@/components/TermsGate";
@@ -17,17 +17,33 @@ import { emitChokeConfirmed } from "@/lib/chokeWatch";
 import { useBoardEngine } from "@/hooks/useBoardEngine";
 import { blip, buzz } from "@/lib/sfx";
 import { tickChart } from "@/lib/chartTick";
-import type { LiveEvent, RankedProject } from "@/lib/types";
+import { primeTickerEntries, suspendPrivateTicker } from "@/components/SiteTickers";
+import type { TickerEntry } from "@/components/ActivityTicker";
+import type { LiveEvent, RankedProject, Snapshot } from "@/lib/types";
+
+// Ranks table never renders on feed entry — kept out of the first-paint chunk.
+const Leaderboard = dynamic(
+  () => import("@/components/Leaderboard").then((m) => m.Leaderboard),
+  {
+    ssr: false,
+    loading: () => <div className="h-full animate-pulse rounded-xl bg-white/[0.03]" />,
+  }
+);
 
 export function App({
   initialView = "feed",
   initialFocusId,
+  initialSnapshot,
 }: {
   initialView?: "feed" | "ranks";
   initialFocusId?: string;
+  /** SSR board — viewport paints the real slide on first byte (X.com-style). */
+  initialSnapshot?: Snapshot;
 }) {
   const fxRef = useRef<EffectsHandle>(null);
-  const [feedIds, setFeedIds] = useState<string[]>([]);
+  const [feedIds, setFeedIds] = useState<string[]>(
+    () => initialSnapshot?.projects.map((p) => p.id) ?? []
+  );
   const [view, setView] = useState<"feed" | "ranks">(initialView);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [giftOpen, setGiftOpen] = useState(false);
@@ -45,17 +61,52 @@ export function App({
 
   const clientIdRef = useRef("");
 
-  // Worker-owned board state; derived output (banners, chart ticks) commits
-  // here — one callback per folded batch, not per event. Ticker rows are
-  // owned by the layout-level SiteTickers singleton now.
+  // Compute-factory-owned board state; derived output (ticker rows, banners,
+  // chart ticks) commits here — one callback per folded batch, not per event.
+  // With an SSR snapshot the FIRST render already holds a real board (the
+  // main-thread registry bootstrap seeds state synchronously; the worker
+  // replaces it the moment it adopts).
   const boardRef = useRef<RankedProject[]>([]);
   const engine = useBoardEngine((out) => {
     boardRef.current = out.board;
     for (const b of out.banners) fxRef.current?.banner(b.text);
     for (const id of out.chartTicks) tickChart(id);
-  });
+    // Ticker copy left the worker fully composed — hand finished rows to the
+    // layout store; no event refolding happens on this thread.
+    if (out.ticker.length) primeTickerEntries(out.ticker as TickerEntry[]);
+  }, initialSnapshot?.projects);
   const board = engine.board;
   boardRef.current = board;
+
+  // While an App lives (any feed route), IT owns the tickers through the
+  // factory; SiteTickers' private SSE/replay/fold pipeline stays suspended.
+  // Unmounting the last App resumes it for static pages. One stream and one
+  // text-builder per tab, always — and the fold fallback keeps rows flowing
+  // even when workers are blocked entirely.
+  useEffect(() => {
+    suspendPrivateTicker(true);
+    return () => suspendPrivateTicker(false);
+  }, []);
+
+  // Worker-side history seed for the activity surfaces (silent rows, deduped
+  // by the id-ring against every future live emission). Fetch fires once;
+  // dropping it silently is safe — tickers just start emptier.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { events?: LiveEvent[] };
+        if (!cancelled && data.events?.length) engine.postReplay(data.events);
+      } catch {
+        /* offline */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [engine.postReplay]);
 
   // ?ref= source domain captured once, persisted, attached to checkouts (traffic stats only).
   useEffect(() => {
@@ -166,8 +217,10 @@ export function App({
   }, []);
 
   // Main thread does FX + sound ONLY — the board fold (totals, re-rank,
-  // engagements, ticker text, stats) happens in the board worker and comes
-  // back as one batched commit. Nothing heavy runs on the UI thread.
+  // engagements, ticker text, stats) runs in the compute-factory worker and
+  // comes back as one batched commit. Nothing heavy runs on the UI thread.
+  // Callback deps pin to mount-stable fns — deping on the whole engine
+  // object would defeat ProjectSlide's memo.
   const handleEvent = useCallback(
     (e: LiveEvent) => {
       if (e.type === "clicks" && e.forClient) {
@@ -185,13 +238,13 @@ export function App({
       }
       engine.pushEvents([e]);
     },
-    [engine]
+    [engine.pushEvents]
   );
 
-  const live = useLive(handleEvent);
+  const live = useLive(handleEvent, initialSnapshot);
   clientIdRef.current = live.clientId;
 
-  // Adopt snapshots (initial load + resyncs) — straight into the worker.
+  // Adopt snapshots (initial load + resyncs) — straight into the factory.
   useEffect(() => {
     if (!live.snapshot) return;
     engine.adoptSnapshot(live.snapshot.projects);
@@ -206,10 +259,16 @@ export function App({
   }, [snapshotVersion]);
 
   const feedProjects = useMemo(() => {
+    if (!feedIds.length) return board;
+    const knownSet = new Set(feedIds);
     const byId = new Map(board.map((p) => [p.id, p]));
-    const known = feedIds.map((id) => byId.get(id)).filter(Boolean) as RankedProject[];
-    const newIds = board.filter((p) => !feedIds.includes(p.id));
-    return [...known, ...newIds];
+    const known: RankedProject[] = [];
+    for (const id of feedIds) {
+      const p = byId.get(id);
+      if (p) known.push(p);
+    }
+    const fresh = board.filter((p) => !knownSet.has(p.id));
+    return [...known, ...fresh];
   }, [board, feedIds]);
 
   const activeProject = useMemo(
@@ -217,14 +276,20 @@ export function App({
     [board, activeId]
   );
 
-  // System-wide stats for the topbar chips: all-time visits + the index.
-  const boardStats = useMemo(() => {
-    if (!board.length) return undefined;
-    const views = board.reduce((a, p) => a + (p.views ?? 0), 0);
-    const cents = board.reduce((a, p) => a + p.usdCents, 0);
-    const chokes = board.reduce((a, p) => a + p.clicks, 0);
-    return { totalViews: views, ppc: cents / Math.max(chokes, 1) / 100 };
-  }, [board]);
+  // Precache warm-ahead: slides BELOW the active one pull logos off the
+  // critical path — cold CDN misses proxy upstream for seconds; a warmed
+  // browser cache makes the next swipe feel instant.
+  useEffect(() => {
+    if (!activeId || !feedProjects.length) return;
+    const idx = feedProjects.findIndex((p) => p.id === activeId);
+    for (const offset of [1, 2]) {
+      const next = feedProjects[idx + offset];
+      if (next?.id) {
+        const img = new Image();
+        img.src = `/api/logo/${next.id}`;
+      }
+    }
+  }, [activeId, feedProjects]);
 
   const giftProject = useMemo(() => {
     const id = giftTarget ?? activeId;
@@ -246,7 +311,7 @@ export function App({
         },
       ]);
     },
-    [engine]
+    [engine.pushEvents]
   );
 
   const handlePump = useCallback((p: RankedProject) => {
@@ -268,7 +333,7 @@ export function App({
 
   if (live.snapshot === null) {
     return (
-      <main className="flex h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center">
+      <main className={cn("flex h-[100dvh] flex-col items-center justify-center gap-3 px-6 text-center")}>
         <Hand className="floaty size-14 text-primary" aria-hidden />
         <p className="animate-pulse text-sm font-black uppercase tracking-widest text-muted-foreground">
           loading the arena…

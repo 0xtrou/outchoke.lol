@@ -31,6 +31,8 @@ export function Feed({
   const progressTrackRef = useRef<HTMLDivElement>(null);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const didInitScroll = useRef(false);
+  const projectsRef = useRef(projects);
+  projectsRef.current = projects;
   // Shared "the user is driving now" flag — releases the top-pinner and is
   // set by the first wheel/touch/key event (including the pager below).
   const userTouchedRef = useRef(false);
@@ -241,17 +243,33 @@ export function Feed({
     if (!root) return;
     const jump = () => {
       const slides = [...root.querySelectorAll<HTMLElement>("[data-slide-id]")];
+      if (!slides.length || !root.clientHeight) return false;
       const idx = slides.findIndex((s) => s.getAttribute("data-slide-id") === focusId);
       if (idx === -1) return false;
+      const target = idx * root.clientHeight;
       // Snap + scroll-anchoring fight programmatic scrolls while
-      // content-visibility renders slides mid-flight — disable, jump,
-      // re-enable after layout settles.
+      // content-visibility renders slides mid-flight — disable, wait one
+      // painted frame (so clientHeight/slide geometry are real, not
+      // estimated), jump, re-enable, then FORCE the exact position back:
+      // re-enabling mandatory snap over unsettled CV layout can fling the
+      // container to a far snap point (observed: deep link landed on the
+      // submit CTA).
       const prevSnap = root.style.scrollSnapType;
       root.style.scrollSnapType = "none";
-      root.scrollTo({ top: idx * root.clientHeight, behavior: "auto" });
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
-          root.style.scrollSnapType = prevSnap;
+          root.scrollTo({ top: target, behavior: "auto" });
+          requestAnimationFrame(() => {
+            root.style.scrollSnapType = prevSnap;
+            // repair pass: if native re-snap dragged us off-target, pin exact
+            if (Math.abs(root.scrollTop - target) > root.clientHeight / 2) {
+              root.style.scrollSnapType = "none";
+              root.scrollTop = target;
+              requestAnimationFrame(() => {
+                root.style.scrollSnapType = prevSnap;
+              });
+            }
+          });
         })
       );
       onActiveChange(focusId);
@@ -272,25 +290,24 @@ export function Feed({
     const root = containerRef.current;
     if (!root) return;
     let raf = 0;
+    let lastReported: string | null = activeId;
 
+    // Slides are uniform 100dvh blocks (plus the full-height submit CTA), so
+    // the centered slide is pure scroll math — no per-frame layout reads, no
+    // getBoundingClientRect sweep across ~96 slides. Same index formula the
+    // pager's resync already trusts.
     const compute = () => {
       raf = 0;
       const max = root.scrollHeight - root.clientHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, root.scrollTop / max)) : 0;
       progressTrackRef.current?.style.setProperty("--p", p.toFixed(4));
-      const rootRect = root.getBoundingClientRect();
-      const rootMid = rootRect.top + rootRect.height / 2;
-      let best: string | null = null;
-      let bestDist = Infinity;
-      for (const k of root.querySelectorAll<HTMLElement>("[data-slide-id]")) {
-        const r = k.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height / 2 - rootMid);
-        if (d < bestDist) {
-          bestDist = d;
-          best = k.getAttribute("data-slide-id");
-        }
+      const idx = Math.round(root.scrollTop / root.clientHeight);
+      const list = projectsRef.current;
+      const best = list[Math.min(Math.max(idx, 0), list.length - 1)]?.id ?? null;
+      if (best !== lastReported) {
+        lastReported = best;
+        if (best) onActiveChange(best);
       }
-      if (best) onActiveChange(best);
     };
 
     const schedule = () => {
@@ -310,7 +327,7 @@ export function Feed({
       clearTimeout(settle);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [projects.length, onActiveChange]);
+  }, [onActiveChange]); // projects via ref — identity changes per fold batch
 
   // Clear any pending focus retries on unmount.
   useEffect(() => {

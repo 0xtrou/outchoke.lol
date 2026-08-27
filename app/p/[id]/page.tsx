@@ -6,26 +6,33 @@ import { App } from "@/components/App";
 import { store } from "@/lib/store";
 import { countView, countSearchClick, ipFromHeaders } from "@/lib/views";
 import { SEED } from "@/lib/seed";
-import type { RankedProject } from "@/lib/types";
+import type { Snapshot } from "@/lib/types";
 
 export const revalidate = 15;
 export const dynamicParams = true;
 
-async function getRanked(id: string): Promise<RankedProject | null> {
+async function boardSnapshot(): Promise<Snapshot> {
   try {
     await store.ensureInit();
-    const all = await store.listProjects();
-    return all.find((p) => p.id === id) ?? null;
+    const [projects, lastEventId] = await Promise.all([
+      store.listProjects(),
+      store.latestEventId().catch(() => 0),
+    ]);
+    if (projects.length) return { projects, viewers: 0, lastEventId, ts: Date.now() };
   } catch {
-    const seed = SEED.find((s) => s.project.id === id);
-    if (!seed) return null;
-    return {
-      ...seed.project,
-      ...seed.totals,
-      engagements: seed.totals.votes + seed.totals.clicks,
-      rank: SEED.findIndex((s) => s.project.id === id) + 1,
-    };
+    /* seed fallback */
   }
+  return {
+    projects: SEED.map((s, i) => ({
+      ...s.project,
+      ...s.totals,
+      engagements: s.totals.votes + s.totals.clicks,
+      rank: i + 1,
+    })),
+    viewers: 0,
+    lastEventId: 0,
+    ts: Date.now(),
+  };
 }
 
 /**
@@ -38,7 +45,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const p = await getRanked(id);
+  const p = (await boardSnapshot()).projects.find((x) => x.id === id) ?? null;
   if (!p) return { title: "not on the board" };
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   return {
@@ -64,7 +71,8 @@ export default async function FeedProjectPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
-  const p = await getRanked(id);
+  const snap = await boardSnapshot();
+  const p = snap.projects.find((x) => x.id === id);
   if (!p) notFound();
   const ip = ipFromHeaders(await headers());
   after(() => void countView(p.id, ip));
@@ -72,5 +80,5 @@ export default async function FeedProjectPage({
   // server-side at render — same no-beacon contract as countView.
   const sp = await searchParams;
   if (sp.src === "search") after(() => void countSearchClick(p.id, ip));
-  return <App initialView="feed" initialFocusId={p.id} />;
+  return <App initialView="feed" initialFocusId={p.id} initialSnapshot={snap} />;
 }

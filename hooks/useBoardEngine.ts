@@ -1,17 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LiveEvent, RankedProject } from "@/lib/types";
-import type { BoardStats, TickerEntryOut, BannerOut } from "../workers/board.worker";
+import type { BoardStats, FoldResult } from "@/lib/compute-jobs";
+import { createBoardEngineState } from "@/lib/compute-jobs";
+import { compute } from "@/lib/compute";
 
 /**
- * Main-thread ⇄ board-worker bridge. Live events are buffered for a short
- * window (BURST_MS) and folded OFF-THREAD in one batch — the UI thread only
- * dispatches FX and commits the resulting state, so a vote/choke burst never
- * stalls rendering or the scroll pager.
+ * Main-thread ⇄ compute-factory bridge for the board fold engine. Live
+ * events are buffered for a short window (BURST_MS) and folded OFF-THREAD
+ * in one batch — the UI thread only dispatches FX and commits the resulting
+ * state, so a vote/choke burst never stalls rendering or the scroll pager.
  *
- * If workers are unavailable (ancient browser), falls back to a no-op engine
- * and the caller's snapshot path still renders the static board.
+ * Fold/snapshot/replay implementations live in lib/compute-jobs.ts, executed
+ * by the factory's worker. Workers blocked or job timed out → the SAME
+ * registry code runs inline (fail-open, never fail-frozen).
  */
 
 const BURST_MS = 200;
@@ -23,91 +26,53 @@ export interface BoardEngineApi {
   adoptSnapshot: (projects: RankedProject[]) => void;
   /** queue live events for the worker fold; FX side-effects run on cb now */
   pushEvents: (events: LiveEvent[]) => void;
+  /** history-seed ticker rows only — never mutates counters */
+  postReplay: (events: LiveEvent[]) => void;
 }
 
-interface WorkerOut {
-  board: RankedProject[];
-  stats: BoardStats | null;
-  ticker: TickerEntryOut[];
-  banners: BannerOut[];
-  chartTicks: string[];
-}
-
-export function useBoardEngine(onDerived?: (out: WorkerOut) => void): BoardEngineApi {
+export function useBoardEngine(
+  onDerived?: (out: FoldResult) => void,
+  bootstrapProjects?: RankedProject[] | null
+): BoardEngineApi {
+  // Synchronous first render from the shared registry — pure + deterministic,
+  // so SSR and hydration produce identical markup and the viewport paints a
+  // REAL slide before any worker message arrives.
+  const [boot] = useState(() => {
+    if (!bootstrapProjects?.length) return null;
+    return createBoardEngineState().snapshot(bootstrapProjects);
+  });
   const [ready, setReady] = useState(false);
-  const [board, setBoard] = useState<RankedProject[]>([]);
-  const [stats, setStats] = useState<BoardStats | null>(null);
+  const [board, setBoard] = useState<RankedProject[]>(() => boot?.board ?? []);
+  const [stats, setStats] = useState<BoardStats | null>(() => boot?.stats ?? null);
 
-  const workerRef = useRef<Worker | null>(null);
   const bufferRef = useRef<LiveEvent[]>([]);
   const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onDerivedRef = useRef(onDerived);
   onDerivedRef.current = onDerived;
-  // CSP/policy can kill worker creation at RUNTIME (constructor succeeds,
-  // script load fails) — track that and fall back to the main thread.
-  const workerDeadRef = useRef(false);
-  const workerAnsweredRef = useRef(false);
-  const pendingSnapshotRef = useRef<RankedProject[] | null>(null);
-  const snapshotFallbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Main-thread fold (mirror of the worker's snapshot path) — last-resort
-  // liveness guarantee: the board renders even if workers are blocked.
-  const adoptOnMainThread = useCallback((projects: RankedProject[]) => {
-    const sorted = [...projects].sort(
-      (a, b) => b.usdCents - a.usdCents || a.createdAt - b.createdAt
+  // Main-thread fallback state — identical shared registry the worker runs,
+  // instantiated only if a job actually falls back.
+  const fallbackRef = useRef<ReturnType<typeof createBoardEngineState> | null>(null);
+  const fallbackSvc = useCallback(() => {
+    return (fallbackRef.current ??= createBoardEngineState());
+  }, []);
+
+  // Commit batching: identical values keep their previous identity so
+  // consumers' effects and memos don't churn per fold.
+  const commit = useCallback((out: FoldResult) => {
+    setBoard(out.board);
+    setStats((prev) =>
+      prev && out.stats && prev.totalViews === out.stats.totalViews && prev.ppc === out.stats.ppc
+        ? prev
+        : out.stats
     );
-    const board = sorted.map((p, i) => ({ ...p, rank: i + 1 }));
-    let views = 0;
-    let cents = 0;
-    let chokes = 0;
-    for (const p of board) {
-      views += p.views ?? 0;
-      cents += p.usdCents;
-      chokes += p.clicks;
-    }
-    setBoard(board);
-    const stats = board.length ? { totalViews: views, ppc: cents / Math.max(chokes, 1) / 100 } : null;
-    setStats(stats);
-    onDerivedRef.current?.({ board, stats, ticker: [], banners: [], chartTicks: [] });
+    onDerivedRef.current?.(out);
   }, []);
 
   useEffect(() => {
-    let w: Worker | null = null;
-    try {
-      w = new Worker(new URL("../workers/board.worker.ts", import.meta.url), {
-        type: "module",
-      });
-    } catch {
-      return; // no worker support — snapshot fallback path covers rendering
-    }
-    workerRef.current = w;
-    w.onmessage = (ev: MessageEvent<WorkerOut>) => {
-      workerAnsweredRef.current = true;
-      pendingSnapshotRef.current = null;
-      const out = ev.data;
-      setBoard(out.board);
-      setStats(out.stats);
-      onDerivedRef.current?.(out);
-    };
-    w.onerror = () => {
-      // script blocked (CSP) or crashed — go main-thread from now on
-      workerDeadRef.current = true;
-      workerRef.current = null;
-      if (pendingSnapshotRef.current) {
-        const pending = pendingSnapshotRef.current;
-        pendingSnapshotRef.current = null;
-        adoptOnMainThread(pending);
-      }
-    };
-    setReady(true);
+    setReady(compute.probe() !== null);
     return () => {
-      w?.terminate();
-      workerRef.current = null;
-      workerDeadRef.current = false;
-      workerAnsweredRef.current = false;
       if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
-      if (snapshotFallbackTimer.current) clearTimeout(snapshotFallbackTimer.current);
-      setReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -116,22 +81,44 @@ export function useBoardEngine(onDerived?: (out: WorkerOut) => void): BoardEngin
     flushTimerRef.current = null;
     const events = bufferRef.current;
     bufferRef.current = [];
-    if (events.length && workerRef.current) {
-      workerRef.current.postMessage({ t: "events", events });
-    }
-  }, []);
+    if (!events.length) return;
+    void compute
+      .run("board:fold", events, {
+        timeoutMs: BURST_MS + 2500,
+        fallback: (payload) => fallbackSvc().fold(payload),
+      })
+      .then(commit)
+      .catch(() => {
+        /* unreachable: fallback always fulfills */
+      });
+  }, [commit, fallbackSvc]);
 
   const pushEvents = useCallback(
     (events: LiveEvent[]) => {
       if (!events.length) return;
-      if (!workerRef.current || workerDeadRef.current) return; // fallback path: static board
       bufferRef.current.push(...events);
-      // coalesce bursts → one worker round-trip → one React commit
+      // coalesce bursts → one factory round-trip → one React commit
       if (!flushTimerRef.current) {
         flushTimerRef.current = setTimeout(flush, BURST_MS);
       }
     },
     [flush]
+  );
+
+  const postReplay = useCallback(
+    (events: LiveEvent[]) => {
+      if (!events.length) return;
+      void compute
+        .run("board:replay", events, {
+          timeoutMs: 4000,
+          fallback: (payload) => fallbackSvc().replay(payload),
+        })
+        .then(commit)
+        .catch(() => {
+          /* unreachable: fallback always fulfills */
+        });
+    },
+    [commit, fallbackSvc]
   );
 
   const adoptSnapshot = useCallback(
@@ -143,28 +130,25 @@ export function useBoardEngine(onDerived?: (out: WorkerOut) => void): BoardEngin
         clearTimeout(flushTimerRef.current);
         flushTimerRef.current = null;
       }
-      if (workerRef.current && !workerDeadRef.current) {
-        pendingSnapshotRef.current = projects;
-        workerRef.current.postMessage({ t: "snapshot", projects });
-        // Liveness watchdog: if the worker never answers (blocked script,
-        // frozen tab worker), render on the main thread instead of showing
-        // an eternal skeleton.
-        if (snapshotFallbackTimer.current) clearTimeout(snapshotFallbackTimer.current);
-        snapshotFallbackTimer.current = setTimeout(() => {
-          if (!workerAnsweredRef.current && pendingSnapshotRef.current) {
-            const pending = pendingSnapshotRef.current;
-            pendingSnapshotRef.current = null;
-            workerDeadRef.current = true;
-            workerRef.current = null;
-            adoptOnMainThread(pending);
-          }
-        }, 2500);
-        return;
-      }
-      adoptOnMainThread(projects);
+      void compute
+        .run("board:snapshot", projects, {
+          timeoutMs: 2500, // old liveness watchdog lives inside the factory now
+          fallback: (payload) => fallbackSvc().snapshot(payload),
+        })
+        .then(commit)
+        .catch(() => {
+          /* unreachable: fallback always fulfills */
+        });
     },
-    [adoptOnMainThread]
+    [commit, fallbackSvc]
   );
 
-  return { ready, board, stats, adoptSnapshot, pushEvents };
+  // Stable identity: callbacks here are all mount-stable, and consumers'
+  // handlers must depend on THIS object's functions (pushEvents etc.), not
+  // re-create per board commit — a fresh outer object per render defeated
+  // ProjectSlide's memo and re-rendered the whole feed on every fold.
+  return useMemo(
+    () => ({ ready, board, stats, adoptSnapshot, pushEvents, postReplay }),
+    [ready, board, stats, adoptSnapshot, pushEvents, postReplay]
+  );
 }

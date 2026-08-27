@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LiveEvent, Snapshot } from "@/lib/types";
+import { FQ, peek, put } from "@/lib/fastquery";
 
 export interface LiveApi {
   snapshot: Snapshot | null;
@@ -35,14 +36,22 @@ const SEEN_EVENTS_MAX = 2000;
  * never stacks polls or snapshot fetches, and dedupes event ids at the
  * source so SSE/poll overlap can't double-apply anything. All event
  * handling is delegated to the consumer via `onEvent`.
+ *
+ * First-paint path (viewport-first doctrine): the SSR board arrives via
+ * `initialSnapshot`; without one, the FastQuery precache seeds state
+ * instantly while revalidation runs — network is never on the critical
+ * path before something meaningful can render.
  */
-export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
-  const [viewers, setViewers] = useState(0);
+export function useLive(
+  onEvent: (e: LiveEvent) => void,
+  initialSnapshot?: Snapshot | null
+): LiveApi {
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(initialSnapshot ?? null);
+  const [viewers, setViewers] = useState(initialSnapshot?.viewers ?? 0);
   const [connected, setConnected] = useState(false);
   const [clientId, setClientId] = useState("");
 
-  const cursorRef = useRef<number>(0);
+  const cursorRef = useRef<number>(initialSnapshot?.lastEventId ?? 0);
   const clientIdRef = useRef<string>("");
   const esRef = useRef<EventSource | null>(null);
   const connectRef = useRef<() => void>(() => {});
@@ -88,6 +97,9 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
       const snap = (await res.json()) as Snapshot;
       setSnapshot(snap);
       snapshotRef.current = snap;
+      // Precache write-back via FastQuery — coalesced + skip-if-unchanged,
+      // so the next boot paints from here instead of waiting on the wire.
+      void put(FQ.snapshotKey, snap, FQ.SNAPSHOT_VER);
       if (snap.lastEventId > cursorRef.current) cursorRef.current = snap.lastEventId;
     } catch {
       /* offline — retry on next cycle */
@@ -207,18 +219,34 @@ export function useLive(onEvent: (e: LiveEvent) => void): LiveApi {
   useEffect(() => {
     clientIdRef.current = getClientId();
     setClientId(clientIdRef.current);
-    cursorRef.current = 0;
     // Bootstrap ordering matters: the stream's `since` cursor comes from the
     // snapshot's lastEventId — open SSE only after the first snapshot (or
     // after retries are exhausted) or the server replays history the
-    // snapshot already includes and the board double-counts it.
+    // snapshot already includes and the board double-counts it. The cursor
+    // starts from whatever the SSR/precached snapshot established above.
     let bootConnected = false;
     const bootConnect = () => {
       if (bootConnected || fallbackRef.current) return;
       bootConnected = true;
       connect();
     };
-    void refetch().then(bootConnect, bootConnect);
+    const boot = () => {
+      void refetch().then(bootConnect, bootConnect);
+    };
+    if (initialSnapshot) boot();
+    else {
+      // No SSR board on this entry — restore from precache instantly (stale
+      // is fine; revalidation is milliseconds behind), then hit the wire.
+      void peek<Snapshot>(FQ.snapshotKey, FQ.SNAPSHOT_VER).then((cached) => {
+        if (!snapshotRef.current && cached) {
+          setSnapshot(cached);
+          snapshotRef.current = cached;
+          setViewers((v) => v || cached.viewers);
+          if (cached.lastEventId > cursorRef.current) cursorRef.current = cached.lastEventId;
+        }
+        boot();
+      });
+    }
     connectRef.current = bootConnect;
 
     // Initial-load retries: a transient API failure must never leave the app
