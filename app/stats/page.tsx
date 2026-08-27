@@ -123,10 +123,10 @@ export default async function StatsPage() {
         const d = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
         return (
           <Link
-            href={`/day/${d}`}
+            href="/day"
             className="mt-4 inline-block text-xs font-black uppercase tracking-widest text-primary hover:underline"
           >
-            the day · {d} — everything that moved, receipt by receipt ↗
+            yesterday&apos;s recap · everything that moved, receipt by receipt ↗
           </Link>
         );
       })()}
