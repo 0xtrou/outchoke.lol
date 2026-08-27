@@ -1,5 +1,6 @@
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
+import { SITE_URL } from "@/lib/site";
 import { SEED } from "@/lib/seed";
 import type { Snapshot } from "@/lib/types";
 
@@ -37,7 +38,9 @@ export default async function Page() {
     itemListElement: projects.slice(0, 10).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: `https://${p.domain}`,
+      // internal details URL — structured data must describe OUR indexable
+      // graph, not donate the clearest signal to the listed domains.
+      url: `${SITE_URL}/product/${p.id}/details`,
       name: `${p.name} (${p.domain}) — ${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
     })),
   };

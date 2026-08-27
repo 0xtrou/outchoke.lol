@@ -73,6 +73,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: `${p.name} on OUTCHOKE.LOL`,
+    url: `${SITE_URL}/product/${p.id}/details`,
     item: {
       "@type": "ListItem",
       position: p.rank,
