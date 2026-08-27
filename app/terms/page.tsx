@@ -229,6 +229,22 @@ export default function TermsPage() {
           <strong>Beyond our control.</strong> We are not liable for failures caused by
           events outside our reasonable control.
         </li>
+        <li>
+          <strong>Disputes — talk first.</strong> Before any formal action, contact us via
+          the handle above with what happened and let us attempt a good-faith resolution
+          for at least 30 days. Most problems — failed credits, misread receipts, abuse
+          reports — resolve there in a fraction of the time.
+        </li>
+        <li>
+          <strong>Where it gets decided.</strong> Anything not resolved informally goes to
+          the competent courts or, where you and we both lawfully agree to arbitrate a
+          given matter, individual arbitration — <em>never</em> on a class basis. If
+          either of us brings a claim on behalf of a class or group, both parties waive
+          that framing to the maximum extent permitted by applicable law. Nothing here
+          blocks either side from seeking urgent injunctive relief for intellectual-property
+          misuse or security attacks, from using small-claims procedures where available,
+          or from exercising non-waivable statutory rights.
+        </li>
       </ul>
     </LegalPage>
   );

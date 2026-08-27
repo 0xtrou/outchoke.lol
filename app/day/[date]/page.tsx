@@ -171,7 +171,7 @@ export default async function DayPage({
           </nav>
 
           <p className="mt-10 flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground">
-            <Star aria-hidden className="size-3" /> receipts are immutable ledger rows — visit one to verify.
+            <Star aria-hidden className="size-3" /> receipts are tamper-evident ledger rows — visit one to verify. removal handled under our terms.
           </p>
         </div>
       </main>

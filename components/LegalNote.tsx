@@ -10,7 +10,7 @@ export function LegalNote({ className = "" }: { className?: string }) {
     <p
       className={`text-[10px] leading-relaxed text-muted-foreground ${className}`}
     >
-      Entertainment experiment · not a trading platform · pumps are final
+      Entertainment experiment · not a trading platform · ranks move with spent credits · pumps are final
       credits have no cash value · non-refundable · charts decorative · 18+
       · you are financially responsible for your own actions.{" "}
       <Link href="/terms" className="underline hover:text-foreground">

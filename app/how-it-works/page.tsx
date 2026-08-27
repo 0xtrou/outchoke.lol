@@ -152,8 +152,8 @@ export default function HowItWorksPage() {
       <h2>7. Founders: embeds</h2>
       <p>
         Every project page has a copy-paste <strong>embed badge</strong> — live rank
-        SVG with a backlink baked in. Drop it in your README or site footer and your
-        rank advertises itself. Details on any{" "}
+        SVG with an attribution link baked in. Drop it in your README or site footer
+        and your rank advertises itself. Details on any{" "}
         <Link href="/ranks" className="text-primary underline">project page</Link>.
       </p>
 

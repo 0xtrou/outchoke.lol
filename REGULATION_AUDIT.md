@@ -6,6 +6,26 @@ Legal/regulatory battle-test of the app against GDPR/ePrivacy, US consumer law (
 
 ---
 
+## ✅ STATUS — legal-shield pass 2026-08-27 (second wave)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Refund carveouts / finality absolutes | **CLOSED** — terms §6 rewritten (catch-all reasons, confirmed-fault-only crediting, clean statutory carveout); disclaimer §no-refunds aligned |
+| 2 | Choke takedown path | **LEGAL HALF DONE** — receipts footer promise removed (discretion framing), ERASURE.md procedure shipped, moderation surface no longer enumerated in copy; *eng half (pre-index review gate or deindex-till-reviewed) still open* |
+| 3 | Link-scheme admissions | **PARTIAL** — how-it-works "backlink baked in" → "attribution link"; repo docs still say flywheel (private repo, low exposure); details snippet already neutral ("treat it like any old widget"); rel= qualification inconsistency remains an SEO-eng call |
+| 4 | Paid-rank disclosure | **APP-SURFACE CLOSED** — LegalNote now carries "ranks move with spent credits" on every money-action screen; embed SVG chip still optional follow-up |
+| 5 | Polar MoR/VAT verification | **OPEN — ops task for owner** |
+| 6 | Privacy truth-pass | **CLOSED** — policy rewritten same day (purpose-not-mechanism), `auth_debug` TTL + consent_log TTL shipped via `20260828000005_retention_reapply.sql` |
+| 7 | Erasure path | **CLOSED** — `ERASURE.md` operator runbook (removable vs non-removable split, dispute spoliation guard, logging) |
+| 8 | Consent evidence server-side | **CLOSED by parallel work** — best-effort server consent evidence + version-scoped decline resurfacing live in `TermsGate.tsx` |
+| 9 | Age attestation | **WATCH-LIST kept** — representation language only, Polar MoR bears check duty |
+| 10 | Copy contradictions | **MOSTLY CLOSED** — immutability wording fixed (receipts/day pages), instant-credit claims true post-spend_power refactor, market-phrasing survives only as negation ("not market data") |
+| NEW | Dispute resolution layer | **ADDED** — terms §11 general boilerplate (entire agreement/severability/waiver/assignment) + informal-resolution-first + class-waiver with statutory/injunctive/small-claims carveouts |
+
+Residuals needing humans: #5 ops verification, #2 engineering review gate, formal ADR drafting w/ counsel.
+
+---
+
 ## 🔴 HIGH
 
 ### 1. Absolute no-refund / no-chargeback language
