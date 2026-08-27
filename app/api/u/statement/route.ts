@@ -41,7 +41,7 @@ export async function GET(req: Request) {
 
     const day = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
     const pdf = buildPdf({
-      title: "OUTCHOKE.LOL — POWER STATEMENT",
+      title: "ACCOUNT STATEMENT — POWER",
       sublines: [
         `account: @${session.handle}`,
         `generated: ${day}`,
@@ -63,10 +63,11 @@ export async function GET(req: Request) {
         r.rid ? String(r.rid) : "-",
         `${r.flow === "in" ? "+" : "-"}${fmtInt(toPower(r.powerStored))}`,
       ]),
-      footer:
+      footerLines: [
         rows.length > 0
-          ? `credited ${fmtInt(credited)} · spent ${fmtInt(spent)}${rows.length < total ? ` · showing newest ${rows.length} of ${fmtInt(total)}` : ""}`
-          : "no activity yet",
+          ? `Credited ${fmtInt(credited)} PWR · spent ${fmtInt(spent)} PWR${rows.length < total ? ` · showing newest ${rows.length} of ${fmtInt(total)}` : ""}`
+          : "No account activity recorded.",
+      ],
     });
 
     return new Response(new Uint8Array(pdf), {

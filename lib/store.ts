@@ -189,13 +189,14 @@ export const store = {
   async packLookup(
     checkoutId: string
   ): Promise<{ rid: number; sub: string; power: number; paidCents: number; ts: number } | null> {
-    const v = await rpc<{
+    const res = await rpc<{
       rid: number;
       sub: string;
       power: number;
       paid_cents: number;
       ts: string;
-    } | null>("pack_lookup", { p_checkout_id: checkoutId });
+    }[]>("pack_lookup", { p_checkout_id: checkoutId });
+    const v = Array.isArray(res) ? res[0] : (res as unknown as never);
     if (!v) return null;
     return {
       rid: Number(v.rid),
@@ -210,7 +211,9 @@ export const store = {
   async powerLedger(
     sub: string,
     page = 1,
-    per = 20
+    per = 20,
+    flow: "all" | "in" | "out" = "all",
+    q = ""
   ): Promise<{ total: number; rows: LedgerRow[] }> {
     const [rows, total] = await Promise.all([
       rpc<
@@ -225,8 +228,8 @@ export const store = {
           msg: string;
           who: string;
         }[]
-      >("power_ledger", { p_sub: sub, p_page: page, p_per: per }),
-      rpc<number>("power_ledger_count", { p_sub: sub }).catch(() => 0),
+      >("power_ledger", { p_sub: sub, p_page: page, p_per: per, p_flow: flow, p_q: q }),
+      rpc<number>("power_ledger_count", { p_sub: sub, p_flow: flow, p_q: q }).catch(() => 0),
     ]);
     return {
       total: Number(total ?? 0),
@@ -555,6 +558,34 @@ export const store = {
         rating?: number;
       }[];
     }>("donor_receipts", { p_key: key, p_page: page, p_per: per });
+  },
+
+  /** Session-owned single ledger row (per-receipt PDF source of truth). */
+  async powerLedgerRow(
+    sub: string,
+    rid: number
+  ): Promise<LedgerRow & { paidCentsStored: number } | null> {
+    const res = await rpc<
+      {
+        rid: number; kind: string; project_id: string | null; ts: string;
+        power: number; flow: "in" | "out"; label: string; msg: string; who: string;
+        paid_cents: number;
+      }[]
+    >("power_ledger_row", { p_sub: sub, p_rid: rid });
+    const v = Array.isArray(res) ? res[0] : (res as unknown as never);
+    if (!v) return null;
+    return {
+      rid: Number(v.rid),
+      kind: v.kind,
+      projectId: v.project_id ?? "",
+      ts: new Date(v.ts).getTime(),
+      powerStored: Number(v.power),
+      flow: v.flow,
+      label: v.label ?? "",
+      msg: v.msg ?? "",
+      who: v.who ?? "",
+      paidCentsStored: Number(v.paid_cents ?? 0),
+    };
   },
 
   async submitProject(

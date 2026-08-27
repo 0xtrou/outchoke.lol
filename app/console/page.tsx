@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StageChrome } from "@/components/StageChrome";
 import { TwitterButton } from "@/components/TwitterButton";
-import { WalletProfile } from "@/components/WalletProfile";
+import { ConsoleProfile } from "@/components/ConsoleProfile";
 import { store } from "@/lib/store";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { cookies } from "next/headers";
@@ -10,13 +10,13 @@ import { toPower } from "@/lib/power";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "manage",
+  title: "console",
   robots: { index: false },
 };
 
-/** Manage — total power, welcome claim, own-ledger history w/
- *  receipt links and a downloadable statement. */
-export default async function WalletPage() {
+/** The console — power balance, welcome offer, perk packs, and the full
+ *  own-ledger with filters, search, pagination, per-receipt PDFs. */
+export default async function ConsolePage() {
   const jar = await cookies();
   const session = verifySessionToken(jar.get(SESSION_COOKIE)?.value);
 
@@ -27,16 +27,17 @@ export default async function WalletPage() {
         <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-20 sm:px-6">
           {!session ? (
             <div className="glass mt-24 rounded-3xl border border-white/10 p-8 text-center">
-              <h1 className="text-3xl font-black uppercase tracking-tighter">manage</h1>
+              <h1 className="text-3xl font-black uppercase tracking-tighter">console</h1>
               <p className="mx-auto mt-3 max-w-sm text-sm font-bold text-muted-foreground">
-                sign in to see ur power balance, spending history, receipts and ur downloadable statement.
+                sign in to open ur console — power balance, perk packs, spending history, receipts
+                and ur downloadable statement.
               </p>
               <div className="mt-6 flex justify-center">
-                <TwitterButton label="sign in to open manage" />
+                <TwitterButton label="sign in to open console" />
               </div>
             </div>
           ) : (
-            <WalletServer sub={session.sub} />
+            <ConsoleServer sub={session.sub} />
           )}
         </div>
       </main>
@@ -44,15 +45,15 @@ export default async function WalletPage() {
   );
 }
 
-async function WalletServer({ sub }: { sub: string }) {
+async function ConsoleServer({ sub }: { sub: string }) {
   const [{ rows, total }, wallet] = await Promise.all([
-    store.powerLedger(sub, 1, 25).catch(() => ({ rows: [], total: 0 })),
+    store.powerLedger(sub, 1, 15).catch(() => ({ rows: [], total: 0 })),
     store.powerWallet(sub).catch(() => ({ power: 0, claimed: true })),
   ]);
 
   return (
-    <WalletProfile
-      total={total}
+    <ConsoleProfile
+      initialTotal={total}
       initialPower={toPower(wallet.power)}
       initialClaimed={wallet.claimed}
       initialRows={rows.map((r) => ({

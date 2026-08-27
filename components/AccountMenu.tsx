@@ -6,17 +6,34 @@ import { ChevronDown, LogOut, Zap } from "lucide-react";
 import { XLogo } from "@/components/TwitterButton";
 import { useSession } from "@/components/SessionProvider";
 import { xAvatarSrc } from "@/lib/validate";
+import { fmtInt } from "@/lib/power";
 
 /**
  * The authed account chip + its dropdown — lives once in THE nav
  * (StageSidebar) and inherits both the desktop rail and the mobile sheet.
- * Clicking your X account opens account actions instead of silently
- * linking out; manage (power wallet) is the primary destination.
+ * Shows the LIVE power balance next to the handle; clicking opens account
+ * actions with the console as the primary destination.
  */
 export function AccountMenu({ onAction }: { onAction?: () => void }) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
+  const [balance, setBalance] = useState<number | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+
+  // live balance: fetch on mount, refresh every time the menu opens so a
+  // fresh pump/top-up elsewhere in the tab reflects within one click
+  useEffect(() => {
+    let dead = false;
+    fetch("/api/power/balance", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((w) => {
+        if (!dead && w && typeof w.power === "number") setBalance(w.power as number);
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [open]);
 
   const close = useCallbackRef(() => {
     setOpen(false);
@@ -57,6 +74,13 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
             <XLogo className="size-3.5 shrink-0" />
           )}
           <span className="truncate">@{user.handle}</span>
+          <span
+            className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-black tabular-nums text-primary"
+            title="ur power balance"
+          >
+            <Zap className="size-3" aria-hidden />
+            {balance === null ? "…" : fmtInt(balance)}
+          </span>
         </span>
         <ChevronDown
           className={`size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
@@ -88,12 +112,12 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
           </a>
           <Link
             role="menuitem"
-            href="/manage"
+            href="/console"
             onClick={close}
             className="flex items-center gap-2 px-3 py-2.5 text-xs font-black uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
           >
             <Zap className="size-4 shrink-0" aria-hidden />
-            manage power
+            open console
           </Link>
           <a
             role="menuitem"

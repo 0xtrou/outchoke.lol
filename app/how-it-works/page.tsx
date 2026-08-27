@@ -50,7 +50,7 @@ export default function HowItWorksPage() {
       <p>
         Top up any time through Polar (we never see your card) — six fixed sizes,
         one-time purchases, no subscriptions. Your balance lives in ur{" "}
-        <Link href="/manage" className="text-primary underline">manage</Link>: every
+        <Link href="/console" className="text-primary underline">console</Link>: every
         top-up, grant and pump is listed there with receipts, plus a downloadable
         PDF statement.
       </p>
