@@ -120,7 +120,7 @@ export function TermsGate() {
               rel="noopener noreferrer"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              <ScrollText aria-hidden className="inline size-3.5" /> terms — pumps are donations. final. no refunds.
+              <ScrollText aria-hidden className="inline size-3.5" /> terms — pumps are final entries on the board. no refunds.
               <span aria-hidden>↗</span>
             </a>
           </li>
@@ -142,7 +142,7 @@ export function TermsGate() {
               rel="noopener noreferrer"
               className="flex items-center justify-between rounded-xl border border-border/60 px-3.5 py-2.5 font-bold hover:border-primary/60"
             >
-              <TriangleAlert aria-hidden className="inline size-3.5" /> disclaimer — internet experiment, not trading, charts are toys
+              <TriangleAlert aria-hidden className="inline size-3.5" /> disclaimer — meme experiment, not trading, charts are toys
               <span aria-hidden>↗</span>
             </a>
           </li>
@@ -163,13 +163,13 @@ export function TermsGate() {
           </span>
           i read + accept the terms of service, privacy policy &amp; disclaimer in
           full. i confirm i am 18 or older and legally eligible to use this
-          platform. this is an internet experiment — the internet&apos;s leaderboard
-          — not a trading platform. no financial decision is encouraged here.
-          every dollar is a pump: a voluntary leaderboard donation — final,
-          non-refundable. charts are decoration for fun. actions require signing
-          in with x; what the public sees of my identity is my choice, anon by
-          default. i spend responsibly and i am 100% financially responsible for
-          my own actions.
+          platform. outchoke.lol is the internet&apos;s scoreboard for the wave —
+          pump. choke. cope. — not a trading platform. no financial decision is
+          encouraged here; a pump is a voluntary, final, non-refundable entry on
+          the board. charts are decoration for fun. actions require signing in
+          with x; what the public sees of my identity is my choice, anon by
+          default. spending is real: i spend only what i can part with and take
+          100% responsibility for my own actions.
         </button>
 
         <Button
@@ -185,7 +185,7 @@ export function TermsGate() {
           className="mt-3 w-full text-center text-xs font-bold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           {confirmOut
-            ? "u sure? declining keeps the board readable but hides all pay, choke and sign-in actions on this device. click again to confirm."
+            ? "u sure? declining keeps the board readable but hides all pump, choke and sign-in actions on this device. click again to confirm."
             : "nah — just let me browse read-only"}
         </button>
       </div>
