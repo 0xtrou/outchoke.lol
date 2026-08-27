@@ -237,6 +237,47 @@ export const store = {
     }
   },
 
+  /** One UTC day of money receipts — whitelist-only, show-gated, msg-bearing. */
+  async dayDigest(date: string): Promise<{
+    totals: { usd: number; pumps: number; chokes: number };
+    projects: { id: string; n: number; cents: number }[];
+    rows: {
+      rid: number;
+      kind: "vote" | "choke";
+      projectId: string;
+      ts: number;
+      who: string;
+      tier: string;
+      cents: number;
+      msg: string;
+    }[];
+  } | null> {
+    try {
+      const v = await rpc<Awaited<ReturnType<typeof store.dayDigest>>>(
+        "day_digest",
+        { p_day: date }
+      );
+      if (!v || typeof v !== "object") return null;
+      return {
+        totals: v.totals ?? { usd: 0, pumps: 0, chokes: 0 },
+        projects: Array.isArray(v.projects) ? v.projects : [],
+        rows: Array.isArray(v.rows) ? v.rows : [],
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  /** Earliest UTC date with money receipts — bounds the /day archive range. */
+  async firstReceiptDay(): Promise<string | null> {
+    try {
+      const d = await rpc<string | null>("first_receipt_day");
+      return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+    } catch {
+      return null;
+    }
+  },
+
   async receiptPublic(kind: "pump" | "choke", rid: number) {
     return rpc<{
       rid: number;

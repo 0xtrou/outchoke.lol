@@ -100,8 +100,7 @@ export default async function StatsPage() {
         />
       </div>
 
-      <h2 className="mt-10 text-lg font-black uppercase tracking-tight">where traffic came from · 7d</h2>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <h2 className="mt-10 text-lg font-black uppercase tracking-tight">where traffic came from · 7d</h2>      <div className="mt-3 flex flex-wrap gap-1.5">
         {sources.length === 0 && (
           <span className="text-xs font-bold text-muted-foreground">
             beacon went live recently — sources show up as visits land
@@ -119,6 +118,18 @@ export default async function StatsPage() {
 
       <h2 className="mt-10 text-lg font-black uppercase tracking-tight">every project</h2>
       <StatsTable projects={projects} />
+
+      {(() => {
+        const d = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+        return (
+          <Link
+            href={`/day/${d}`}
+            className="mt-4 inline-block text-xs font-black uppercase tracking-widest text-primary hover:underline"
+          >
+            the day · {d} — everything that moved, receipt by receipt ↗
+          </Link>
+        );
+      })()}
 
       <p className="mt-8 text-[10px] leading-relaxed text-muted-foreground">
         engagements = chokes + pumps + outbound link clicks + gift-sheet opens. views = feed slide

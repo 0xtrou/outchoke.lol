@@ -24,6 +24,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   try {
     const projects = await store.listProjects();
+    // dated recaps: every day from the first money receipt to today-1
+    // (today's page keeps mutating; yesterday is recap-complete). Capped
+    // at 180 entries so a long tail can't bloat the primary sitemap.
+    const dayEntries: MetadataRoute.Sitemap = [];
+    const first = await store.firstReceiptDay();
+    if (first) {
+      const todayUtc = new Date().toISOString().slice(0, 10);
+      let cur = first;
+      for (let i = 0; i < 180 && cur < todayUtc; i++) {
+        dayEntries.push({
+          url: `${base}/day/${cur}`,
+          changeFrequency: "monthly",
+          priority: 0.5,
+        });
+        const d = new Date(`${cur}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() + 1);
+        cur = d.toISOString().slice(0, 10);
+      }
+    }
     return [
       ...pages,
       ...projects.map((p) => ({
@@ -38,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
         lastModified: new Date(p.lastDonor?.ts ?? p.createdAt),
       })),
+      ...dayEntries,
     ];
   } catch {
     return pages;
