@@ -13,30 +13,23 @@ import { usePathname } from "next/navigation";
 /**
  * The authed account chip + its dropdown — lives once in THE nav
  * (StageSidebar) and inherits both the desktop rail and the mobile sheet.
- * Shows the LIVE power balance next to the handle; clicking opens account
- * actions with the console as the primary destination.
+ * Shows the LIVE power balance next to the handle; the balance rides the
+ * shared session wallet mirror (claim pours, pump spends and topups patch
+ * it app-wide) and re-reads the ledger every time the menu opens.
  */
 export function AccountMenu({ onAction }: { onAction?: () => void }) {
-  const { user } = useSession();
+  const { user, wallet, refreshWallet } = useSession();
   const [open, setOpen] = useState(false);
-  const [balance, setBalance] = useState<number | null>(null);
+  const balance = wallet?.power ?? null;
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
-  // live balance: fetch on mount, refresh every time the menu opens so a
-  // fresh pump/top-up elsewhere in the tab reflects within one click
+  // ledger is truth — re-read on open so actions made elsewhere in the tab
+  // that bypass the mirror still reflect within one click
   useEffect(() => {
-    let dead = false;
-    fetch("/api/power/balance", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((w) => {
-        if (!dead && w && typeof w.power === "number") setBalance(w.power as number);
-      })
-      .catch(() => { });
-    return () => {
-      dead = true;
-    };
-  }, [open]);
+    if (!open) return;
+    void refreshWallet();
+  }, [open, refreshWallet]);
 
   const close = useCallbackRef(() => {
     setOpen(false);
