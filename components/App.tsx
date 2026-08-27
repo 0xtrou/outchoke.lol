@@ -139,7 +139,7 @@ export function App({
   // scrolls, matching the SSR metadata of /p/{id}. Deliberately does NOT
   // touch link[rel="canonical"] — canonical belongs to the server render;
   // rewriting it mid-session risks a crawler catching a half-scrolled
-  // feed state and canonicaizing a slide as if it were its own page.
+  // feed state and canonicaizing it as if it were its own page.
   useEffect(() => {
     const setMeta = (sel: string, attr: string, value: string) => {
       // Next hoists metadata into <body> after hydration — query the
