@@ -18,6 +18,7 @@ import { useBoardEngine } from "@/hooks/useBoardEngine";
 import { blip, buzz } from "@/lib/sfx";
 import { tickChart } from "@/lib/chartTick";
 import { primeTickerEntries, suspendPrivateTicker } from "@/components/SiteTickers";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import type { TickerEntry } from "@/components/ActivityTicker";
 import type { LiveEvent, RankedProject, Snapshot } from "@/lib/types";
 
@@ -30,7 +31,15 @@ const Leaderboard = dynamic(
   }
 );
 
-export function App({
+export function App(props: Parameters<typeof AppInner>[0]) {
+  return (
+    <ErrorBoundary>
+      <AppInner {...props} />
+    </ErrorBoundary>
+  );
+}
+
+function AppInner({
   initialView = "feed",
   initialFocusId,
   initialSnapshot,

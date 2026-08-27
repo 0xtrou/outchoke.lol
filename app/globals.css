@@ -528,3 +528,15 @@ html:not(.dark) .pump-pulse {
 @utility chart-details-panel-h {
   height: max(340px, min(70vh, 60rem));
 }
+
+/* iOS Safari <16.4 has no dvh — every full-viewport box would collapse to
+   auto (dark empty feed). Parse-fail on the Tailwind arbitrary value means
+   no declaration at all, so the vh fallback must come from here. */
+@supports not (height: 100dvh) {
+  [class*="h-[100dvh]"] {
+    height: 100vh;
+  }
+  [class*="min-h-[100dvh]"] {
+    min-height: 100vh;
+  }
+}
