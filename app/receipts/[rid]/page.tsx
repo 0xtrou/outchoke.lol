@@ -211,25 +211,39 @@ export default async function ReceiptPage({ params }: { params: Params }) {
             )}
 
             <dl className="grid grid-cols-2 gap-px bg-border/40 sm:grid-cols-4">
-              {[
-                ["action", publicKind],
-                ...(r.kind === "vote"
-                  ? ([
-                      ["power", `${fmtInt(toPower(r.amountCents))} PWR`],
-                      ["size", r.tier ? `${r.tier} size` : "—"],
-                    ] as const)
-                  : ([["target", r.projectId]] as const)),
-                ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
-                // real user rating only — unrated receipts get no rating cell
-                ...(r.rating >= 1 && r.rating <= 5
-                  ? ([["rating", <StarsRow key="stars" value={r.rating} />]] as const)
-                  : []),
-              ].map(([k, v]) => (
-                <div key={k} className="bg-background px-4 py-3">
-                  <dt className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{k}</dt>
-                  <dd className={`mt-0.5 text-sm font-black uppercase ${k === "rating" ? "" : "truncate"}`}>{v}</dd>
-                </div>
-              ))}
+              {(() => {
+                const cells: [string, React.ReactNode][] = [
+                  ["action", publicKind],
+                  ...(r.kind === "vote"
+                    ? ([
+                        ["power", `${fmtInt(toPower(r.amountCents))} PWR`],
+                        ["size", r.tier ? `${r.tier} size` : "—"],
+                      ] as [string, string][])
+                    : ([["target", r.projectId]] as [string, string][])),
+                  ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],
+                  // real user rating only — unrated receipts get no rating cell
+                  ...(r.rating >= 1 && r.rating <= 5
+                    ? ([["rating", <StarsRow key="stars" value={r.rating} />]] as [string, React.ReactNode][])
+                    : []),
+                ];
+                // pad to a multiple of 4 (also even) so unfilled trailing
+                // slots paint cell-background instead of separator color
+                const pad = (4 - (cells.length % 4)) % 4;
+                const fillers = Array.from({ length: pad }, (_, i) => (
+                  <div key={`pad-${i}`} className="bg-background" aria-hidden />
+                ));
+                return (
+                  <>
+                    {cells.map(([k, v]) => (
+                      <div key={k} className="bg-background px-4 py-3">
+                        <dt className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">{k}</dt>
+                        <dd className={`mt-0.5 text-sm font-black uppercase ${k === "rating" ? "" : "truncate"}`}>{v}</dd>
+                      </div>
+                    ))}
+                    {fillers}
+                  </>
+                );
+              })()}
             </dl>
           </article>
 
