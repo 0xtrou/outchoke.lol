@@ -20,7 +20,7 @@ const lucide = (body: string, stroke = ZINC) =>
 const STAR_PATH =
   '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 1 1.597-1.16z"/>';
 const STAR_URI = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="#fbbf24">${STAR_PATH}</svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="#fbbf24">${STAR_PATH}</svg>`
 )}`;
 
 const HAND_PATHS =
@@ -84,15 +84,15 @@ function RankPill({ rank, house }: { rank: number; house?: boolean }) {
         background: s ? s.background : "transparent",
         color: s ? s.color : "#e4e4e7",
         boxShadow: s ? s.glow : "none",
-        padding: "10px 26px",
-        fontSize: 26,
+        padding: "8px 20px",
+        fontSize: 22,
         fontWeight: 900,
         letterSpacing: "0.14em",
       }}
     >
       {podium && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={MEDAL_ICONS[rank - 1]} width={30} height={30} alt="" />
+        <img src={MEDAL_ICONS[rank - 1]} width={26} height={26} alt="" />
       )}
       <span style={{ display: "flex" }}>#{rank}</span>
       {podium && (
@@ -116,24 +116,22 @@ function RankPill({ rank, house }: { rank: number; house?: boolean }) {
 
 function GlassTile({
   logoDataUri,
-  microlabel,
 }: {
   logoDataUri: string | null;
-  microlabel?: string;
 }) {
   return (
     <div
       style={{
         position: "relative",
-        width: 104,
-        height: 104,
+        width: 96,
+        height: 96,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         gap: 4,
         overflow: "hidden",
-        borderRadius: 29,
+        borderRadius: 27,
         border: "1px solid rgba(255,255,255,0.16)",
         background:
           "linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 100%)",
@@ -143,21 +141,13 @@ function GlassTile({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={logoDataUri}
-          width={78}
-          height={78}
+          width={72}
+          height={72}
           style={{ objectFit: "contain" }}
         />
-      ) : microlabel ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={HAND_URI} width={44} height={44} />
-          <span style={{ display: "flex", fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.55)" }}>
-            {microlabel}
-          </span>
-        </>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={HAND_URI} width={56} height={56} />
+        <img src={HAND_URI} width={52} height={52} />
       )}
       <div
         style={{
@@ -189,20 +179,20 @@ function StatTile({
     <div
       style={{
         flex: 1,
-        height: 112,
+        height: 98,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: 6,
-        borderRadius: 22,
+        gap: 5,
+        borderRadius: 20,
         border: "1px solid rgba(255,255,255,0.10)",
         background: "rgba(255,255,255,0.03)",
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={icon} width={26} height={26} />
-      <div style={{ display: "flex", fontSize: 32, fontWeight: 900, color: "#fafafa" }}>
+      <img src={icon} width={22} height={22} />
+      <div style={{ display: "flex", fontSize: 28, fontWeight: 900, color: "#fafafa" }}>
         {value}
       </div>
       <div style={{ display: "flex", fontSize: 16, fontWeight: 900, letterSpacing: "0.18em", color: ZINC }}>
@@ -263,20 +253,19 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
           borderRadius: 36,
           border: "2px solid rgba(255,255,255,0.10)",
           background: "linear-gradient(180deg, #121217 0%, #0b0b10 100%)",
-          padding: "34px 38px",
+          padding: "26px 36px",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
           <GlassTile
             logoDataUri={logoDataUri}
-            microlabel={project?.house ? "outchoke" : undefined}
           />
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <RankPill rank={rank} house={project?.house} />
             <div
               style={{
                 display: "flex",
-                fontSize: 46,
+                fontSize: 40,
                 fontWeight: 900,
                 letterSpacing: "-0.045em",
                 color: "#fafafa",
@@ -285,7 +274,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
             >
               {project?.name ?? "NOT ON THE BOARD"}
             </div>
-            <div style={{ display: "flex", fontSize: 23, fontWeight: 700, color: ZINC }}>
+            <div style={{ display: "flex", fontSize: 18, fontWeight: 700, color: ZINC }}>
               {(project?.domain ?? "").toLowerCase()}
             </div>
           </div>
@@ -295,16 +284,15 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 20,
-            marginTop: 24,
+            gap: 18,
+            marginTop: 14,
             flexShrink: 0,
-            height: 78,
           }}
         >
           <span
             style={{
               display: "flex",
-              fontSize: 64,
+              fontSize: 52,
               fontWeight: 900,
               color: LIME,
               letterSpacing: "-0.03em",
@@ -314,18 +302,18 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
           >
             {usd.toLocaleString("en-US")}
           </span>
-          <span style={{ display: "flex", fontSize: 23, fontWeight: 900, letterSpacing: "0.12em", color: ZINC, lineHeight: 1 }}>
+          <span style={{ display: "flex", fontSize: 18, fontWeight: 900, letterSpacing: "0.10em", color: ZINC, lineHeight: 1 }}>
             PUMPED · SCORE {score.toLocaleString("en-US")}
           </span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: "auto", paddingBottom: 2 }}>
-          <div style={{ display: "flex", gap: 12 }}>
+          <div style={{ display: "flex", gap: 10 }}>
             {tiles.slice(0, 3).map((t) => (
               <StatTile key={t.label + String(t.value)} {...t} value={t.value.toLocaleString("en-US")} />
             ))}
           </div>
-          <div style={{ display: "flex", gap: 12 }}>
+          <div style={{ display: "flex", gap: 10 }}>
             {tiles.slice(3).map((t) => (
               <StatTile key={t.label + String(t.value)} {...t} value={t.value.toLocaleString("en-US")} />
             ))}
@@ -338,18 +326,18 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
                   alignItems: "center",
                   gap: 8,
                   marginRight: "auto",
-                  padding: "6px 14px",
+                  padding: "5px 12px",
                   borderRadius: 999,
                   border: "1px solid rgba(251,191,36,0.45)",
                   background: "rgba(251,191,36,0.10)",
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={STAR_URI} width={18} height={18} alt="" />
-                <span style={{ display: "flex", fontSize: 15, fontWeight: 900, color: "#fbbf24" }}>
+                <img src={STAR_URI} width={16} height={16} alt="" />
+                <span style={{ display: "flex", fontSize: 13, fontWeight: 900, color: "#fbbf24" }}>
                   {rating.avg.toFixed(1)}
                 </span>
-                <span style={{ display: "flex", fontSize: 12, fontWeight: 700, color: ZINC }}>
+                <span style={{ display: "flex", fontSize: 11, fontWeight: 700, color: ZINC }}>
                   / 5 · {rating.n.toLocaleString("en-US")} real-receipt ratings
                 </span>
               </span>
