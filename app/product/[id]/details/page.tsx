@@ -42,9 +42,14 @@ export async function generateMetadata({
   const p = await getRanked(id);
   if (!p) return { title: "not on the board" };
   const usd = (p.usdCents / 100).toLocaleString("en-US");
+  const rating = (await store.projectRating(p.id).catch(() => null)) ?? { n: 0, avg: 0 };
+  const stars =
+    rating.n >= 3
+      ? ` Real users rate it ${rating.avg.toFixed(1)}/5 across ${rating.n.toLocaleString("en-US")} receipt-backed reviews.`
+      : "";
   return {
     title: `${p.name} (${p.domain}) — #${p.rank} on OUTCHOKE.LOL`,
-    description: `${p.name} is ranked #${p.rank} on the internet's scoreboard with ${usd} pumped. choke with honor, outlast the rest.`,
+    description: `${p.name} is ranked #${p.rank} on the internet's scoreboard with ${usd} pumped.${stars} choke with honor, outlast the rest.`,
     alternates: { canonical: `/product/${p.id}/details` },
     openGraph: {
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,

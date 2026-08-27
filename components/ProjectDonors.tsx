@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Banknote, ChevronLeft, ChevronRight, Hand } from "lucide-react";
+import { Banknote, ChevronLeft, ChevronRight, Hand, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimeStamp, receiptHref } from "@/lib/time";
 import { RankBadge } from "@/components/RankBadge";
@@ -20,7 +20,7 @@ interface DonorRow {
 
 interface HistoryRow {
   rid?: number;
-  kind: "vote" | "choke";
+  kind: "vote" | "choke" | "submit";
   ts: number;
   who: string;
   dkey: string;
@@ -30,7 +30,7 @@ interface HistoryRow {
   rating?: number;
 }
 
-function WhenCell({ kind, ts, rid }: { kind: "vote" | "choke"; ts: number; rid?: number }) {
+function WhenCell({ kind, ts, rid }: { kind: "vote" | "choke" | "submit"; ts: number; rid?: number }) {
   const href = receiptHref(kind, rid);
   if (!href) {
     return <TimeStamp ts={ts} kind="both" />;
@@ -120,7 +120,22 @@ function HistoryTable({ projectId }: { projectId: string }) {
           <tbody>
             {data.rows.map((r, i) => {
               const when = <WhenCell kind={r.kind} ts={r.ts} rid={r.rid} />;
-              return r.kind === "choke" ? (
+              return r.kind === "submit" ? (
+                <tr key={`s-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
+                  <td className="truncate px-3 py-2.5 font-bold">
+                    <span className="inline-flex items-center gap-1 text-primary">
+                      <Sparkles aria-hidden className="size-3.5" />
+                      {r.who || "anon"}
+                    </span>{" "}
+                    <span className="text-muted-foreground">listed it</span>
+                  </td>
+                  <td className="hidden px-3 py-2 text-center text-muted-foreground sm:table-cell">—</td>
+                  <td className="px-3 py-2.5 text-right text-[10px] uppercase tracking-wide text-muted-foreground">listing</td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground">
+                    {when}
+                  </td>
+                </tr>
+              ) : r.kind === "choke" ? (
                 <tr key={`c-${r.rid ?? `${r.ts}-${i}`}`} className="border-t border-border/40">
                   <td className="truncate px-3 py-2.5 font-bold">
                     <span className="inline-flex items-center gap-1 text-hot">

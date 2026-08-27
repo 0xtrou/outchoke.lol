@@ -1,5 +1,6 @@
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
+import { loadLogoDataUri } from "@/lib/ogData";
 import type { RankedProject } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,8 @@ const MEDAL_SVG = (rank: number, stroke: string) =>
     MEDAL_PATHS[Math.min(Math.max(rank, 1), 3) - 1]
   }</svg>`;
 const COURT_TITLES = ["the king", "the queen", "the knight"];
+const STAR_PATH =
+  '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 1 1.597-1.16z"/>';
 
 /**
  * Palettes mapped from the app's canonical tokens (globals.css oklch values,
@@ -157,6 +160,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     });
   }
 
+  const [logoDataUri, rating] = await Promise.all([
+    loadLogoDataUri(id).catch(() => null),
+    store.projectRating(id),
+  ]);
+  // stars ride only once a few receipts back them — same n>=3 bar as /details
+  const rated = rating.n >= 3 && rating.avg >= 1;
+
   const usd = (p.usdCents / 100).toLocaleString("en-US");
   const views = p.views ?? 0;
   const links = p.linkClicks ?? 0;
@@ -195,13 +205,25 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   ${theme.sheenGroup}
 
-  <!-- monogram tile -->
+  <!-- brand tile: the project's REAL favicon/logo, monogram fallback -->
   <rect x="14" y="14" width="34" height="34" rx="9" fill="${t.fill}" stroke="${t.stroke}" stroke-opacity="0.45"/>
-  <text x="31" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="900" fill="${t.text}">${mono}</text>
+  ${
+    logoDataUri
+      ? `<image x="18" y="18" width="26" height="26" preserveAspectRatio="xMidYMid meet" href="${logoDataUri}"/>`
+      : `<text x="31" y="37" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="900" fill="${t.text}">${mono}</text>`
+  }
 
   <!-- identity -->
   <text x="58" y="29" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="${theme.nameText}" letter-spacing="-0.02em">${esc(p.name.toUpperCase())}</text>
   <text x="58" y="44" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="${theme.domainText}">${esc(p.domain)}</text>
+  ${
+    rated
+      ? `<g>${Array.from({ length: 5 }, (_, i) =>
+          `<svg x="${58 + i * 11}" y="49" width="9" height="9" viewBox="0 0 24 24" fill="${i < Math.round(rating.avg) ? "#fbbf24" : "none"}" stroke="${i < Math.round(rating.avg) ? "#fbbf24" : theme.domainText}" stroke-opacity="${i < Math.round(rating.avg) ? "1" : "0.55"}" stroke-width="1.8" stroke-linejoin="round">${STAR_PATH}</svg>`
+        ).join("")}</g>
+  <text x="116" y="57" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="${theme.nameText}">${rating.avg.toFixed(1)} · ${rating.n.toLocaleString("en-US")} ratings</text>`
+      : ""
+  }
 
   <!-- rank pill -->
   <rect x="358" y="14" width="88" height="34" rx="17" fill="${t.fill}" stroke="${t.stroke}" stroke-opacity="0.55"${t.glow ? ` style="filter: drop-shadow(0 0 6px ${t.glow})"` : ""}/>

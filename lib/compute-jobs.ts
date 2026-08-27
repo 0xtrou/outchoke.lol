@@ -206,6 +206,12 @@ export function createBoardEngineState() {
           if (kind && kind !== "view") emitTicker(e, ticker);
           break;
         }
+        case "submit": {
+          // listing receipts bubble app-wide; no board fold — the new
+          // project arrives via the snapshot bump (App handles the event too)
+          emitTicker(e, ticker);
+          break;
+        }
         case "overtake": {
           banners.push({
             id: e.id,

@@ -10,12 +10,13 @@ export interface OgData {
   rank: number;
   onBoard: boolean;
   logoDataUri: string | null;
+  rating: { n: number; avg: number } | null;
 }
 
 /** Real site logo as data-URI for satori — raster only (SVGs here carry
  *  emoji <text> that resvg can't rasterize); misses fall back to the tile
  *  renderer, same as <Logo>'s fallback branch. */
-async function loadLogoDataUri(projectId: string): Promise<string | null> {
+export async function loadLogoDataUri(projectId: string): Promise<string | null> {
   try {
     const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -83,6 +84,16 @@ export async function loadOgData(id: string): Promise<OgData> {
   } catch {
     /* fallback keeps seed meta */
   }
-  const logoDataUri = project ? await loadLogoDataUri(project.id) : null;
-  return { project, totals, rank, onBoard: Boolean(found), logoDataUri };
+  const [logoDataUri, rating] = await Promise.all([
+    project ? loadLogoDataUri(project.id) : Promise.resolve(null),
+    project ? store.projectRating(project.id) : Promise.resolve({ n: 0, avg: 0 }),
+  ]);
+  return {
+    project,
+    totals,
+    rank,
+    onBoard: Boolean(found),
+    logoDataUri,
+    rating: rating.n >= 3 && rating.avg >= 1 ? { n: rating.n, avg: rating.avg } : null,
+  };
 }
