@@ -123,9 +123,10 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
               className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2 text-xs font-black tabular-nums transition-colors hover:bg-muted/60"
             >
               <span className="flex items-center gap-2">
-                <TrendingUp className="size-3.5 text-primary" aria-hidden />${stats.ppc.toFixed(2)}
+                <TrendingUp className="size-3.5 text-primary" aria-hidden />
+                {stats.ppc.toFixed(2)}
               </span>
-              <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">/choke</span>
+              <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">power</span>
             </Link>
           </div>
         )}

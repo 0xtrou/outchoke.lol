@@ -1,7 +1,7 @@
 /**
  * OHLCV candles from raw event points, TradingView-style.
  *
- * "Price" is the cumulative metric (total USD voted / total taps) — the
+ * "Power" is the cumulative ratio (total pumped / total taps) — the
  * chart literally shows the pump. open/close = cumulative at bucket
  * boundaries, high/low = intra-bucket extremes after each event, volume =
  * the metric added inside the bucket.
@@ -18,7 +18,7 @@ export interface Candle {
 
 /**
  * Forward-fill volume: buckets with no events (or choke-only buckets, which
- * carry no USD) emit volume 0 — flat/missing bars in the volume pane. Carry
+ * carry no amount) emit volume 0 — flat/missing bars in the volume pane. Carry
  * the last known volume forward so the pane reads continuous. Leading zeros
  * before the first real volume stay zero (there is nothing to carry).
  */
@@ -77,10 +77,10 @@ export function buildCandles(points: { t: number; c: number }[], tfSec: number, 
 }
 
 /**
- * $-per-tap candles ("vote efficiency"): ratio of cumulative USD voted to
+ * outchoke power candles ("pump efficiency"): ratio of total pumped to
  * cumulative taps, walked event by event. Votes push the ratio up, tap
  * bursts push it down — real two-direction price action, not a staircase.
- * Volume = USD added in the bucket.
+ * Volume = amount added in the bucket.
  */
 export function buildRatioCandles(
   votes: { t: number; c: number }[],
@@ -102,7 +102,7 @@ export function buildRatioCandles(
   let cumCents = 0;
   let cumTaps = 0;
   let i = 0;
-  const ratio = () => cumCents / Math.max(cumTaps, 1) / 100; // dollars per tap
+  const ratio = () => cumCents / Math.max(cumTaps, 1) / 100; // power value
 
   while (i < evs.length && Math.floor(evs[i].t / tfMs) < firstBucket) {
     cumCents += evs[i].cents;

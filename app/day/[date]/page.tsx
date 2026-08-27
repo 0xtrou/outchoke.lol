@@ -64,10 +64,7 @@ export default async function DayPage({
   // an empty day is a real 404 — never ship a blank recap template
   if (!digest || digest.rows.length === 0) notFound();
 
-  const usd = (digest.totals.usd / 100).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+  const usd = (digest.totals.usd / 100).toLocaleString("en-US");
 
   const jsonLd = {
     "@context": "https://schema.org",
