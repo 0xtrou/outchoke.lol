@@ -93,15 +93,19 @@ export function Feed({
   // Gesture state machine — one flick = one page, no matter how hard,
   // while free-spinning wheels and continuous scrolls keep paging:
   //   • wheel events group into GESTURES: a ≥150ms event-gap starts a new one
-  //   • the first event of a gesture pages once and records the gesture's
-  //     peak |deltaY|
+  //   • the first page of a gesture fires once |deltaY| crosses PAGE_DELTA —
+  //     sub-threshold events ACCUMULATE toward it, so a gentle trackpad swipe
+  //     still pages once it has travelled far enough (accumulation ends at
+  //     the first page, so momentum tails can't accumulate-jump)
   //   • a flick's momentum tail DECAYS below that peak, so the tail rule
   //     "re-page only at ≥80% of the gesture peak" swallows it whole — this
   //     is what killed the double-jump (the old fixed cooldown expired
   //     mid-tail and fired a second page)
   //   • steady input (free-spin wheel, firm continuous trackpad) holds its
-  //     delta near the peak, so it re-pages on a 400ms cadence — scrolling
-  //     never dead-ends
+  //     delta near the peak and re-pages on the cadence: 400ms while the
+  //     gesture is young (outlasts flick momentum), 260ms once the gesture
+  //     itself is 600ms+ old — motor-driven input, by then any passive tail
+  //     has decayed well below the peak ratio — scrolling never dead-ends
   //   • paging targets a committed slide index, never a mid-tween
   //     Math.round of scrollTop (which could round two slides forward);
   //     the index resyncs on native (touch) scrolling
@@ -113,16 +117,21 @@ export function Feed({
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
-    const GESTURE_GAP_MS = 150; // event silence that separates two gestures
-    const REPAGE_MS = 400;      // cadence between pages inside one gesture
+    const GESTURE_GAP_MS = 150;  // event silence that separates two gestures
+    const REPAGE_MS = 400;       // cadence early in a gesture — outlasts flick momentum
+    const REPAGE_FAST_MS = 260;  // sustained-input cadence (gesture already 600ms+ old)
+    const SUSTAINED_MS = 600;    // gesture age that marks continuous input
     const PEAK_RATIO = 0.8;     // re-page needs ≥80% of the gesture's peak delta
     const PAGE_DELTA = 50;
-    const TWEEN_MS = 230;
+    const TWEEN_MS = 180;
     let lastEventAt = 0;
     let inGesture = false;
     let lastPageAt = 0;
     let gesturePageAt = 0;
+    let gestureStartAt = 0;
     let gesturePeak = 0;
+    let gestureAcc = 0;
+    let pagedInGesture = false;
     let committedIndex = 0;
     let snapTimer: ReturnType<typeof setTimeout> | null = null;
     let tweenRaf = 0;
@@ -201,16 +210,29 @@ export function Feed({
       if (firstOfGesture) {
         inGesture = true;
         gesturePeak = 0;
+        gestureAcc = 0;
+        pagedInGesture = false;
+        gestureStartAt = now;
       }
       const delta = Math.abs(e.deltaY);
       if (delta > gesturePeak) gesturePeak = delta;
 
-      if (inGesture && !firstOfGesture) {
+      if (inGesture && !firstOfGesture && pagedInGesture) {
         // momentum tails decay below the gesture peak and never re-page;
-        // steady input holds ~peak and re-pages on the cadence
-        if (now - gesturePageAt < REPAGE_MS || delta < gesturePeak * PEAK_RATIO) return;
+        // steady input holds ~peak and re-pages on the cadence — short
+        // cadence only once the gesture is old enough that no passive
+        // tail can still sit at ≥80% of its own peak
+        const cadence = now - gestureStartAt >= SUSTAINED_MS ? REPAGE_FAST_MS : REPAGE_MS;
+        if (now - gesturePageAt < cadence || delta < gesturePeak * PEAK_RATIO) return;
+      } else if (delta < PAGE_DELTA) {
+        // gentle trackpad swipes emit sub-threshold deltas per event —
+        // accumulate toward the first page of the gesture; after that
+        // first page this branch is dead, so tails can't pile up deltas
+        gestureAcc += delta;
+        if (gestureAcc < PAGE_DELTA) return;
       }
-      if (delta < PAGE_DELTA) return;
+      gestureAcc = 0;
+      pagedInGesture = true;
       gesturePageAt = now;
       go(e.deltaY > 0 ? 1 : -1);
     };
