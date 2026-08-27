@@ -273,8 +273,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
         <table className="w-full table-fixed text-left text-sm">
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
-              <th className="w-12 px-3 py-2">#</th>
-              <th className="min-w-[140px] px-3 py-2">pumper</th>
+              <th className="px-3 py-2">pumper</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">receipts</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">pumps</th>
               <th className="hidden w-24 px-3 py-2 text-center md:table-cell">top perk</th>
@@ -285,16 +284,18 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
           <tbody>
             {data.rows.map((r) => (
               <tr key={r.dkey} className="border-t border-border/40">
-                <td className="px-3 py-2.5">
-                  <RankBadge rank={r.rank} />
-                </td>
                 <td className="px-3 py-2.5 font-bold">
-                  <Link href={`/u/${r.dkey}`} className="block truncate hover:text-primary hover:underline">
-                    {r.who}
-                    <span className="ml-1.5 text-[10px] font-normal text-muted-foreground sm:hidden">
+                  {/* badge rides inline with the name (same shape as /u rows);
+                      min-w-0 lets the link truncate while the badge stays whole */}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <RankBadge rank={r.rank} />
+                    <Link href={`/u/${r.dkey}`} className="min-w-0 truncate hover:text-primary hover:underline">
+                      {r.who}
+                    </Link>
+                    <span className="shrink-0 text-[10px] font-normal text-muted-foreground sm:hidden">
                       ×{r.donations}
                     </span>
-                  </Link>
+                  </span>
                 </td>
                 <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{r.donations}</td>
                 <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{r.votes}</td>
@@ -309,7 +310,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
             ))}
             {!data.rows.length && (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
+                <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
                   no pumpers yet — the board is waiting
                 </td>
               </tr>

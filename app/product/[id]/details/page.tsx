@@ -168,7 +168,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           island fills it via `fill`; the wrapper carries the height utility
           because h-full on the chart root would out-rank it in CSS order) */}
       <section className="mt-8 w-full">
-        <div className="chart-details-panel-h left-1/2 w-[min(96vw,1180px)] min-w-0 -translate-x-1/2">
+        <div className="chart-details-panel-h mx-auto w-[min(96vw,1180px)] min-w-0">
           <DetailsChart
             fill
             projectId={p.id}
