@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { App } from "@/components/App";
 import { store } from "@/lib/store";
+import { SITE_URL } from "@/lib/site";
 import { SEED } from "@/lib/seed";
 import type { Snapshot } from "@/lib/types";
 
@@ -50,7 +51,8 @@ export default async function RanksPage() {
     itemListElement: projects.slice(0, 30).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: `https://${p.domain}`,
+      // internal details URL — describe OUR indexable graph here
+      url: `${SITE_URL}/product/${p.id}/details`,
       name: `#${i + 1} ${p.name} — ${(p.usdCents / 100).toLocaleString("en-US")} pumped`,
     })),
   };

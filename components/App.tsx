@@ -135,11 +135,11 @@ export function App({
     };
   }, []);
 
-  // Client-side SEO sync: the active slide also owns the document head —
-  // title, description, canonical, and all OG/Twitter tags update as the
-  // user scrolls, matching the SSR metadata of /p/{id} exactly. (Crawlers
-  // read the SSR layer; this fixes what the live user sees: tab title,
-  // bookmarks, share intents.)
+  // Client-side SEO sync: title/description/OG/Twitter update as the user
+  // scrolls, matching the SSR metadata of /p/{id}. Deliberately does NOT
+  // touch link[rel="canonical"] — canonical belongs to the server render;
+  // rewriting it mid-session risks a crawler catching a half-scrolled
+  // feed state and canonicaizing it as if it were its own page.
   useEffect(() => {
     const setMeta = (sel: string, attr: string, value: string) => {
       // Next hoists metadata into <body> after hydration — query the
@@ -153,7 +153,6 @@ export function App({
     if (view === "ranks") {
       document.title = "THE RANKS — every site ranked by pump totals · OUTCHOKE.LOL";
       setMeta('meta[name="description"]', "content", "the live leaderboard for anything with a url: who's #1, who's dethroning the house. ranked by what people chose to spend.");
-      setMeta('link[rel="canonical"]', "href", `${base}/ranks`);
       setMeta('meta[property="og:url"]', "content", `${base}/ranks`);
       setMeta('meta[property="og:title"]', "content", "THE RANKS · OUTCHOKE.LOL");
       setMeta('meta[property="og:image"]', "content", `${base}/ranks/opengraph-image`);
@@ -165,7 +164,6 @@ export function App({
       const desc = `${p.name} (${p.domain}) is #${p.rank} on the internet's scoreboard with ${usd} pumped. watch the numbers move.`;
       document.title = `${p.name} — #${p.rank} on OUTCHOKE.LOL`;
       setMeta('meta[name="description"]', "content", desc);
-      setMeta('link[rel="canonical"]', "href", `${base}/p/${p.id}`);
       setMeta('meta[property="og:url"]', "content", `${base}/p/${p.id}`);
       setMeta('meta[property="og:title"]', "content", `${p.name} — #${p.rank} on OUTCHOKE.LOL`);
       setMeta('meta[property="og:description"]', "content", desc);

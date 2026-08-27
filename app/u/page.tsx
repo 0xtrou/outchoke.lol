@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "PUMPER RANKS — certified hands only",
   description:
     "the hands behind the wave, ranked. handles optional, anon riders wear a stable anon# tag — just leaderboard chaos.",
+  alternates: { canonical: "/u" },
 };
 
 export default async function DonorRanksPage() {
