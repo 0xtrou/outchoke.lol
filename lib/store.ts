@@ -160,7 +160,7 @@ export const store = {
     });
   },
 
-  /** Balance in STORED scale + whether the 25-power signup grant receipt
+  /** Balance in STORED scale + whether the signup grant receipt
    *  already exists for this sub (claimed=true = grant minted). */
   async powerWallet(sub: string): Promise<{ power: number; claimed: boolean }> {
     const v = await rpc<{ power: number; claimed: boolean }>("power_wallet", { p_sub: sub });
