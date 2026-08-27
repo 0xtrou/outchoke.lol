@@ -17,7 +17,7 @@ import { SIGNUP_CLAIM_POWER } from "@/lib/power";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
-  stats?: { totalViews: number; ppc: number };
+  stats?: { totalViews: number; ppc: number; listed?: number };
   mobile?: boolean;
   onAction?: () => void;
 }
@@ -130,6 +130,19 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
         {/* live system stats */}
         {stats && (
           <div className="mt-4 flex flex-col gap-1.5">
+            {(stats.listed ?? 0) > 0 && (
+              <Link
+                href="/ranks"
+                onClick={onAction}
+                className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2 text-xs font-black tabular-nums transition-colors hover:bg-muted/60"
+              >
+                <span className="flex items-center gap-2">
+                  <FolderKanban className="size-3.5 text-foreground" aria-hidden />
+                  {stats.listed!.toLocaleString("en-US")}
+                </span>
+                <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">listed</span>
+              </Link>
+            )}
             <Link
               href="/stats"
               className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2 text-xs font-black tabular-nums transition-colors hover:bg-muted/60"

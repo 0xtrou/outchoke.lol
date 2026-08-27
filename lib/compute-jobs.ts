@@ -19,6 +19,8 @@ import { cleanLegacyDonor } from "./anon";
 export interface BoardStats {
   totalViews: number;
   ppc: number;
+  /** projects currently on the board */
+  listed: number;
 }
 
 export interface TickerEntryOut {
@@ -97,7 +99,7 @@ export function createBoardEngineState() {
       cents += p.usdCents;
       chokes += p.clicks;
     }
-    return { totalViews: views, ppc: cents / Math.max(chokes, 1) / 100 };
+    return { totalViews: views, ppc: cents / Math.max(chokes, 1) / 100, listed: board.length };
   }
 
   // One id-ring across live folding AND history replay — the replay window can

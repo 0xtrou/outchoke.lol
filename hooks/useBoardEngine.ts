@@ -62,7 +62,11 @@ export function useBoardEngine(
   const commit = useCallback((out: FoldResult) => {
     setBoard(out.board);
     setStats((prev) =>
-      prev && out.stats && prev.totalViews === out.stats.totalViews && prev.ppc === out.stats.ppc
+      prev &&
+      out.stats &&
+      prev.totalViews === out.stats.totalViews &&
+      prev.ppc === out.stats.ppc &&
+      prev.listed === out.stats.listed
         ? prev
         : out.stats
     );

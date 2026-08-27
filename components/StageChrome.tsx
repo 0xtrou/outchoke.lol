@@ -17,7 +17,7 @@ const SubmitModal = dynamic(
 );
 
 interface StageChromeProps {
-  stats?: { totalViews: number; ppc: number };
+  stats?: { totalViews: number; ppc: number; listed?: number };
   /** fired after a successful submit — lets live boards resync */
   onSubmitted?: () => void;
 }
@@ -69,7 +69,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
         const views = ps.reduce((a, p) => a + (p.views ?? 0), 0);
         const cents = ps.reduce((a, p) => a + (p.usdCents ?? 0), 0);
         const chokes = ps.reduce((a, p) => a + (p.clicks ?? 0), 0);
-        setLiveStats({ totalViews: views, ppc: toPower(cents) / Math.max(chokes, 1) });
+        setLiveStats({ totalViews: views, ppc: toPower(cents) / Math.max(chokes, 1), listed: ps.length });
       } catch {
         /* fail-open — chips just stay hidden */
       }
