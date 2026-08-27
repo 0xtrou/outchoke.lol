@@ -6,17 +6,19 @@ import { store } from "@/lib/store";
 import { TIERS } from "@/lib/tiers";
 import type { TierKey } from "@/lib/types";
 import { TierGlyph } from "@/components/IconGlyph";
-import { Banknote, Hand, Handshake, Star, Trophy } from "lucide-react";
+import { Banknote, Hand, Handshake, Sparkles, Star, Trophy } from "lucide-react";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
 import { xAvatarSrc } from "@/lib/validate";
 
 export const revalidate = 300;
 
-const KINDS = new Set(["pump", "choke"]);
+const KINDS = new Set(["pump", "choke", "submit"]);
 
 function verb(kind: string): string {
-  return kind === "choke" ? "choked" : "pumped";
+  if (kind === "choke") return "choked";
+  if (kind === "submit") return "listed";
+  return "pumped";
 }
 
 type Params = Promise<{ kind: string; rid: string }>;
@@ -68,7 +70,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
   if (!r) notFound();
 
   const tier = TIERS.find((t) => t.key === r.tier);
-  const publicKind = r.kind === "vote" ? "pump" : "choke";
+  const publicKind = r.kind === "vote" ? "pump" : r.kind;
   // ready-to-render label straight off receipt_public — @handle only when
   // opted in, else the stable anon# tag / legacy nickname, else "anon"
   const who = r.twHandle ? `@${r.twHandle}` : r.who || "anon";
@@ -133,6 +135,8 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                 }
                 return r.kind === "vote" ? (
                   <TierGlyph tier={(r.tier as TierKey) || "spice"} aria-hidden className="size-8 shrink-0 text-primary" />
+                ) : r.kind === "submit" ? (
+                  <Sparkles aria-hidden className="size-8 shrink-0 text-primary" />
                 ) : (
                   <Hand aria-hidden className="size-8 shrink-0 text-hot" />
                 );

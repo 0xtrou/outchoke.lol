@@ -2,6 +2,9 @@ import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { validDomain, validProjectIcon, sanitizeName, sanitizeTagline } from "@/lib/validate";
 import { sessionFromCookieHeader } from "@/lib/session";
+import { anonAlias } from "@/lib/donor";
+import { pingIndexNow, receiptUrl } from "@/lib/indexnow";
+import { after } from "next/server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +18,8 @@ export async function POST(req: Request) {
   if (!(await rateLimit("submit", ip, 3, 3600))) {
     return Response.json({ error: "3 subs/hour max. touch grass." }, { status: 429 });
   }
-  if (!sessionFromCookieHeader(req.headers.get("cookie"))) {
+  const session = sessionFromCookieHeader(req.headers.get("cookie"));
+  if (!session) {
     return Response.json(
       { error: "sign in with x to submit", code: "login" },
       { status: 401 }
@@ -63,9 +67,27 @@ export async function POST(req: Request) {
   const icon = validProjectIcon(body.icon);
 
   try {
-    const result = await store.submitProject({ id: domain, name, tagline, icon });
+    // Listing receipts ride the same anon display rule as every action:
+    // pseudonymous uid only; the X sub stays internal for moderation.
+    const result = await store.submitProject({
+      id: domain,
+      name,
+      tagline,
+      icon,
+      uid: anonAlias(session.sub),
+      sub: session.sub,
+    });
     if (!result.ok) return Response.json({ error: result.error }, { status: 409 });
-    return Response.json({ ok: true });
+    if (result.rid) {
+      after(async () => {
+        try {
+          await pingIndexNow([receiptUrl("submit", result.rid!)]);
+        } catch (err) {
+          console.error("[indexnow]", err);
+        }
+      });
+    }
+    return Response.json({ ok: true, rid: result.rid ?? null });
   } catch (err) {
     console.error("[submit]", err);
     return Response.json({ error: "submit failed" }, { status: 500 });

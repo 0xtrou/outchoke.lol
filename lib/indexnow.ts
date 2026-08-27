@@ -6,8 +6,9 @@ export const INDEXNOW_KEY = createHash("sha256")
   .digest("hex")
   .slice(0, 32);
 
-export function receiptUrl(kind: "vote" | "choke", rid: number): string {
-  return `${SITE_URL}/receipts/${kind === "vote" ? "pump" : "choke"}/${rid}`;
+export function receiptUrl(kind: "vote" | "choke" | "submit", rid: number): string {
+  if (kind === "vote") return `${SITE_URL}/receipts/pump/${rid}`;
+  return `${SITE_URL}/receipts/${kind}/${rid}`;
 }
 
 export async function pingIndexNow(urls: string[]): Promise<void> {

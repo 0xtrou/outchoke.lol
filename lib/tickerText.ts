@@ -13,6 +13,7 @@ function eventWho(e: LiveEvent): string | undefined {
  *  counter-only (volume too high for the feed). */
 export function isTickerEvent(e: LiveEvent): boolean {
   if (e.type === "vote" || e.type === "clicks") return true;
+  if (e.type === "submit") return true;
   if (e.type === "metric") return e.metricKind === "link" || e.metricKind === "pump" || e.metricKind === "search";
   return false;
 }
@@ -23,7 +24,7 @@ export interface TickerEntryLike {
   hot: boolean;
   projectId: string;
   rid?: number;
-  receiptKind?: "vote" | "choke";
+  receiptKind?: "vote" | "choke" | "submit";
   ts?: number;
   icon?: IconToken; // metric glyphs
   avatar?: string; // only present when the user opted into a public identity
@@ -47,6 +48,20 @@ export function tickerEntryFrom(
       receiptKind: e.receiptKind,
       ts: e.ts,
       avatar: e.avatar,
+    };
+  }
+  if (e.type === "submit") {
+    // listing receipt just minted — rides the same ticker fabric app-wide
+    const label = eventWho(e) ?? "someone";
+    return {
+      id: e.id,
+      text: `${label} listed ${nameOf(e.projectId ?? "")}`,
+      hot: false,
+      projectId: e.projectId ?? "",
+      rid: e.rid,
+      receiptKind: e.receiptKind ?? "submit",
+      ts: e.ts,
+      icon: "spark",
     };
   }
   if (e.type === "metric" && e.metricKind === "search") {
