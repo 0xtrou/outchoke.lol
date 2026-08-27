@@ -216,7 +216,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                   ["action", publicKind],
                   ...(r.kind === "vote"
                     ? ([
-                        ["power", `${fmtInt(toPower(r.amountCents))} PWR`],
+                        ["power", `${fmtInt(toPower(r.amountCents))} power`],
                         ["size", r.tier ? `${r.tier} size` : "—"],
                       ] as [string, string][])
                     : ([["target", r.projectId]] as [string, string][])),

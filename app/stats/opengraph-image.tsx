@@ -51,7 +51,7 @@ export default async function StatsOgImage() {
         </div>
         <div style={{ display: "flex", fontSize: 22, fontWeight: 700, color: "#a1a1aa", marginTop: 14 }}>
           {projects.length} projects · {totalTaps.toLocaleString("en-US")} chokes ·{" "}
-          {totalViews.toLocaleString("en-US")} views · {fmtInt(ppc)} PWR per choke
+          {totalViews.toLocaleString("en-US")} views · {fmtInt(ppc)} power per choke
         </div>
         <div
           style={{

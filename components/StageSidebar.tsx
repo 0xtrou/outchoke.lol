@@ -85,7 +85,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
           /* storage unavailable — state still updates for this tab */
         }
         setWelcomeClaimed(true);
-        toast.success(data.ok ? "+25 PWR poured into ur wallet" : "welcome pack already claimed");
+        toast.success(data.ok ? "+25 power poured into ur wallet" : "welcome pack already claimed");
       } else {
         toast.error(data?.error ?? "claim failed. try again.");
       }

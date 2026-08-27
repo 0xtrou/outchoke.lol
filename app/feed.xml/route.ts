@@ -27,7 +27,7 @@ function buildItem(r: ReceiptRow): string {
   const power = toPower(r.amount_cents).toLocaleString("en-US");
   const title =
     r.kind === "vote"
-      ? `${who(r)} pumped ${power} PWR into ${r.project_id} · receipt #${r.seq}`
+      ? `${who(r)} pumped ${power} power into ${r.project_id} · receipt #${r.seq}`
       : r.kind === "submit"
         ? `${who(r)} listed ${r.project_id} · receipt #${r.seq}`
         : `${who(r)} choked ${r.project_id} · receipt #${r.seq}`;
