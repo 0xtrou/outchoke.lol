@@ -62,7 +62,7 @@ export default function ForbiddenPage() {
           <h1 className="sr-only">403 hands off</h1>
 
           <div className="mt-8 text-center">
-            <div className="select-none text-[clamp(5.5rem,18vw,10.5rem)] font-black leading-none tracking-[-0.12em] text-transparent bg-clip-text bg-[linear-gradient(180deg,var(--hot),var(--destructive))] text-glow tabular-nums motion-safe:animate-[float_7s_ease-in-out_infinite]">
+            <div className="select-none text-[clamp(5.5rem,18vw,10.5rem)] font-black leading-none tracking-[-0.12em] text-transparent bg-clip-text bg-[linear-gradient(180deg,var(--hot),var(--destructive))] text-glow tabular-nums motion-safe:animate-[floaty_7s_ease-in-out_infinite]">
               403
             </div>
             <p className="mt-4 text-sm font-medium text-muted-foreground sm:text-base">

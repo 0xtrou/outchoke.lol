@@ -97,7 +97,7 @@ const styles = `
   }
 
   .ae-title {
-    margin: 32px 0 0;
+    margin: 0;
     text-align: center;
     font-size: clamp(5.5rem, 18vw, 10.5rem);
     font-weight: 900;
@@ -240,6 +240,27 @@ const styles = `
     50% { transform: translateY(-4px); }
   }
 
+  /* self-contained equivalents of utilities that live in globals.css
+     (global-error renders without the root layout, so no Tailwind here) */
+  .ae-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  .ae-hero {
+    margin-top: 32px;
+    text-align: center;
+  }
+  .ae-rows {
+    margin-top: 4px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ae-title {
       animation: none;
@@ -287,13 +308,13 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
 
           <section className="ae-card">
             <div className="ae-kicker">
-              <ShieldAlert aria-hidden className="size-4 text-destructive" />
+              <ShieldAlert aria-hidden size={16} style={{ color: "var(--ae-danger)" }} />
               <span>outchoke.lol</span>
             </div>
 
-            <h1 className="sr-only">500 runtime error</h1>
+            <h1 className="ae-sr-only">500 runtime error</h1>
 
-            <div className="mt-8 text-center">
+            <div className="ae-hero">
               <div className="ae-title">500</div>
               <p className="ae-copy">the house hiccuped. try again and keep rolling.</p>
             </div>
@@ -301,15 +322,13 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
             <div className="ae-receipt">
               <div className="ae-receipt-head">
                 <div className="ae-receipt-id">
-                  <span aria-hidden className="size-4">
-                    <ReceiptText className="size-4 text-destructive" />
-                  </span>
+                  <ReceiptText aria-hidden size={16} style={{ color: "var(--ae-danger)" }} />
                   <span>receipt #err-500</span>
                 </div>
                 <span className="ae-pill">runtime</span>
               </div>
 
-              <div className="mt-1">
+              <div className="ae-rows">
                 {rows.map((row) => (
                   <ReceiptLine key={row.label} label={row.label} value={row.value} />
                 ))}
@@ -318,11 +337,11 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
 
             <div className="ae-actions">
               <button type="button" onClick={reset} className="ae-btn">
-                <RefreshCw aria-hidden className="size-4" />
+                <RefreshCw aria-hidden size={16} />
                 retry
               </button>
               <Link href="/" className="ae-link">
-                <ArrowLeft aria-hidden className="size-4" />
+                <ArrowLeft aria-hidden size={16} />
                 back to the feed
               </Link>
               <Link href="/u" className="ae-link">
