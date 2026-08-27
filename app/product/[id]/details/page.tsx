@@ -47,8 +47,8 @@ export async function generateMetadata({
     description: `${p.name} is ranked #${p.rank} on the internet's leaderboard with $${usd} pumped. choke with honor, outlast the rest.`,
     alternates: { canonical: `/product/${p.id}/details` },
     openGraph: {
-      title: `${p.name} — #${p.rank} · $${usd} pumped`,
-      description: `ranked on OUTCHOKE.LOL, the internet's leaderboard. dethrone the house.`,
+      title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
+      description: `$${usd} pumped. ranked by pump totals. dethrone the house.`,
       type: "profile",
       url: `/product/${p.id}/details`,
     },

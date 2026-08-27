@@ -37,7 +37,7 @@ export default async function RanksPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "THE RANKS — every product, one leaderboard",
-    description: `every .lol site ranked by pump totals. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
+    description: `every site ranked by pump totals. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
     itemListElement: projects.slice(0, 30).map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,

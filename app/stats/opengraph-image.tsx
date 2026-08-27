@@ -6,7 +6,7 @@ import { HAND_URI } from "@/lib/brand-image";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 60;
-export const alt = "OUTCHOKE.LOL stats — the whole .lol wave in numbers";
+export const alt = "OUTCHOKE.LOL stats — the whole wave in numbers";
 export const size = { width: 1200, height: 630 };
 
 export default async function StatsOgImage() {

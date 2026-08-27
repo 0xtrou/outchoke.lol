@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "PUMPER RANKS — certified hands only",
   description:
-    "the hands behind the wave, ranked. handles optional, anon riders wear a stable anon# tag, zero financial advice — just leaderboard chaos.",
+    "the hands behind the wave, ranked. handles optional, anon riders wear a stable anon# tag — just leaderboard chaos.",
 };
 
 export default async function DonorRanksPage() {

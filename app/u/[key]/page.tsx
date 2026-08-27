@@ -22,7 +22,7 @@ export async function generateMetadata({
   const total = d ? `$${(d.totalCents / 100).toLocaleString("en-US")}` : "pumper";
   return {
     title: `${d?.who || "pumper"} — ${total} pumped on OUTCHOKE.LOL`,
-    description: `pumper page: ${total} across ${page?.donations.length ?? 0} pumps.`,
+    description: `pumper page: ${total} across ${page?.donations.length ?? 0} pumps. anon by default, receipts forever.`,
     robots: { index: false },
   };
 }

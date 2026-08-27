@@ -100,7 +100,7 @@ export function App({
     const p = activeId ? boardRef.current.find((x) => x.id === activeId) : null;
 
     if (view === "ranks") {
-      document.title = "THE RANKS — every .lol site ranked by pump totals · OUTCHOKE.LOL";
+      document.title = "THE RANKS — every site ranked by pump totals · OUTCHOKE.LOL";
       setMeta('meta[name="description"]', "content", "the live leaderboard for anything with a url: who's #1, who's dethroning the house. ranked by what people chose to spend.");
       setMeta('link[rel="canonical"]', "href", `${base}/ranks`);
       setMeta('meta[property="og:url"]', "content", `${base}/ranks`);

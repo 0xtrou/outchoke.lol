@@ -23,7 +23,7 @@ export default async function Page() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "OUTCHOKE.LOL — the internet's leaderboard",
-    description: `the .lol wave ranked by pump totals. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
+    description: `the wave ranked by pump totals. $${(totalCents / 100).toLocaleString("en-US")} in the game.`,
     numberOfItems: projects.length,
     itemListElement: projects.slice(0, 10).map((p, i) => ({
       "@type": "ListItem",
@@ -40,7 +40,7 @@ export default async function Page() {
           sr-only nav gives crawlers (and screen readers) the full board. */}
       <nav className="sr-only" aria-label="the board">
         <a href="/ranks">the ranks — the internet's leaderboard ranked by pump totals</a>
-        <a href="/stats">stats — the whole .lol wave in numbers</a>
+        <a href="/stats">stats — the whole wave in numbers</a>
         {projects.map((p) => (
           <a key={p.id} href={`/product/${p.id}/details`}>
             {p.name} ({p.domain}) — rank #{p.rank}, ${(p.usdCents / 100).toLocaleString("en-US")} pumped

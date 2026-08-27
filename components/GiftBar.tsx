@@ -224,7 +224,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </li>
               <li className="flex items-start gap-2">
                 <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
-                nothing else. no equity, no tokens, no refunds. it&apos;s a pump — a final leaderboard donation.
+                nothing else. no equity, no tokens, no refunds. it&apos;s a pump — a final entry on the board.
               </li>
             </ul>
           </div>
