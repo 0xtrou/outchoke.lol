@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { BANDS, bandByKey, STORAGE_PER_POWER, fmtInt, type BandKey } from "@/lib/power";
 import { OG_FAMILY, getOgFonts } from "@/lib/og-font";
 import { OG_SIZE } from "@/components/og/ProjectOg";
+import { HAND_URI } from "@/lib/brand-image";
 
 export const revalidate = 3600;
 export const size = OG_SIZE;
@@ -100,14 +101,24 @@ export default async function PackImage({ params }: { params: Promise<{ band: st
         <div
           style={{
             display: "flex",
-            fontSize: 30,
-            fontWeight: 900,
-            letterSpacing: "0.28em",
-            textTransform: "uppercase",
-            color: LIME,
+            alignItems: "center",
+            gap: 16,
           }}
         >
-          OUTCHOKE.LOL
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAND_URI} width={34} height={34} alt="" />
+          <div
+            style={{
+              display: "flex",
+              fontSize: 30,
+              fontWeight: 900,
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+              color: LIME,
+            }}
+          >
+            OUTCHOKE.LOL
+          </div>
         </div>
       </div>
     ),
