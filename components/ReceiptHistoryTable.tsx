@@ -207,7 +207,6 @@ export function ReceiptHistoryTable({
               <th className={cn("px-3 py-2", mode === "donor" ? "w-[26%] max-sm:w-[36%]" : "w-[24%]")}>event</th>
               <th className="hidden w-[28%] px-3 py-2 sm:table-cell">said</th>
               <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">rated</th>
-              <th className="hidden w-20 px-3 py-2 text-center sm:table-cell">size</th>
               <th className="w-20 px-3 py-2 text-right">amount</th>
               <th className="w-28 px-3 py-2 text-right">when</th>
             </tr>
@@ -215,12 +214,6 @@ export function ReceiptHistoryTable({
           <tbody>
             {data.rows.map((r, i) => {
               const key = `r-${r.rid ?? `${r.ts}-${i}`}`;
-              const perks =
-                r.kind === "vote" ? (
-                  <td className="hidden px-3 py-2.5 text-center uppercase sm:table-cell">{r.tier}</td>
-                ) : (
-                  <td className="hidden px-3 py-2.5 text-center text-muted-foreground sm:table-cell">—</td>
-                );
               return (
                 <tr key={key} className="border-t border-border/40">
                   <td className="max-w-0 truncate px-3 py-2.5 font-bold">
@@ -294,7 +287,6 @@ export function ReceiptHistoryTable({
                   <td className="hidden px-3 py-2.5 sm:table-cell">
                     <Stars value={r.rating} />
                   </td>
-                  {perks}
                   <td className="whitespace-nowrap px-3 py-2.5 text-right">
                     {r.kind === "vote" ? (
                       <span className="font-black tabular-nums text-primary">
@@ -314,7 +306,7 @@ export function ReceiptHistoryTable({
             })}
             {!data.rows.length && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
+                <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
                   {data.total === 0 && qLive.trim() !== ""
                     ? "nothing matches that search"
                     : emptyCopy}
