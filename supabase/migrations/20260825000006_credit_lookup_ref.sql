@@ -1,4 +1,4 @@
--- Success-page correlation: the vote event carries the polar checkout id
+-- Success-page correlation: the vote event carries the payment checkout id
 -- (ref) so /success can match its own credit on the live feed, and
 -- credit_lookup() gives the page an authoritative DB answer regardless of SSE.
 

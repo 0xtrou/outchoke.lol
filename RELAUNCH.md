@@ -159,8 +159,9 @@ HTTP probes: home renders a real slide · `/api/stream` emits · one seeded slug
   the homepage HTML.
 
 - **Idempotency indexes reset**: purged unique indexes mean a replayed OLD
-  Polar webhook COULD mint new power post-wipe. Non-issue in sandbox eras;
-  in a real-money era, audit Polar webhooks before purging.
+  payment webhook COULD mint new power post-wipe. Non-issue in sandbox eras;
+  in a real-money era, audit the MoonPay webhook (and remove the retired
+  Polar endpoint from the Vercel project) before purging.
 - **X sessions survive**: session cookies are stateless HMAC (`lib/session.ts`);
   nothing DB-side to clear. Logged-in testers keep handles.
 - **Welcome claim resets**: wiped grant rows mean every account can re-claim

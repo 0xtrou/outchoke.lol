@@ -1,5 +1,5 @@
--- Console: expose the polar checkout reference on the session-owned row so
--- paid transactions can link to Polar's own hosted invoice view.
+-- Console: expose the payment checkout reference on the session-owned row so
+-- paid transactions can link to the processor's own hosted invoice view.
 drop function if exists public.power_ledger_row(text, bigint);
 
 create or replace function public.power_ledger_row(

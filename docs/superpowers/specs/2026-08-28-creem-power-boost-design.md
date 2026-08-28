@@ -1,7 +1,7 @@
 # Design: Creem POWER top-ups + ranking boost
 
 Date: 2026-08-28
-Status: awaiting user review
+Status: SUPERSEDED — Creem rejected the pay-to-rank mechanic itself (2026-08-28). Live top-up rail = MoonPay Commerce (`lib/moonpay.ts`, shipped same day); Polar deleted. Part 2 (ranking boost, rail-agnostic) remains valid, pending its own go.
 
 ## Context
 

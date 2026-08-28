@@ -5,7 +5,7 @@
 -- equal-value PWR through the single /10 formatter.
 --
 -- Ledger rules (append-only, nothing mutable):
---   kind='pack'   power bought via Polar webhook (project_id='', payload.sub keys the wallet)
+--   kind='pack'   power bought via the payment webhook (project_id='', payload.sub keys the wallet)
 --   kind='grant'  platform-granted power (signup claim; payload.id dedupes per grant type)
 --   kind='vote'   spends (payload.sub set) debit the wallet AND credit a project as before
 
@@ -79,7 +79,7 @@ begin
 end;
 $$;
 
--- Polar webhook side of a power purchase: idempotent on checkout id.
+-- Payment webhook side of a power purchase: idempotent on checkout id.
 create or replace function public.grant_pack_power(
   p_checkout_id text, p_sub text, p_power bigint, p_paid_cents bigint
 )

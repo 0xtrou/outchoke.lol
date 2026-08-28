@@ -1,5 +1,12 @@
 # REGULATION_AUDIT — outchoke.lol
 
+> **⚠️ HISTORICAL (2026-08-28):** the Polar rail this audit reviewed is DELETED —
+> the Polar merchant account was rejected and top-ups now ride MoonPay Commerce
+> (crypto, non-custodial, we are the seller of record). Polar references below are
+> a record of the retired rail only. Items #5/#9 re-open under the new rail:
+> VAT/sales-tax + seller-of-record duties now sit on the operator (no MoR), and
+> the age-attestation "MoR bears the duty" note no longer applies.
+
 Legal/regulatory battle-test of the app against GDPR/ePrivacy, US consumer law (FTC/UDAP), card-network rules, SEO link-scheme policy. Static source audit, 2026-08-27, branch `main` @ `1f4da26`.
 
 **Verdict: launch-viable skeleton, 4 HIGH exposures that need work before real money scales.**
@@ -14,11 +21,11 @@ Legal/regulatory battle-test of the app against GDPR/ePrivacy, US consumer law (
 | 2 | Choke takedown path | **LEGAL HALF DONE** — receipts footer promise removed (discretion framing), ERASURE.md procedure shipped, moderation surface no longer enumerated in copy; *eng half (pre-index review gate or deindex-till-reviewed) still open* |
 | 3 | Link-scheme admissions | **PARTIAL** — how-it-works "backlink baked in" → "attribution link"; repo docs still say flywheel (private repo, low exposure); details snippet already neutral ("treat it like any old widget"); rel= qualification inconsistency remains an SEO-eng call |
 | 4 | Paid-rank disclosure | **APP-SURFACE CLOSED** — LegalNote now carries "ranks move with spent credits" on every money-action screen; embed SVG chip still optional follow-up |
-| 5 | Polar MoR/VAT verification | **OPEN — ops task for owner** |
+| 5 | ~~Polar MoR/VAT verification~~ | **SUPERSEDED 2026-08-28** — Polar gone; operator now carries VAT/sales-tax + seller-of-record duties on MoonPay Commerce (ops task, see REGULATION notes in DEPLOYMENT_GUIDE) |
 | 6 | Privacy truth-pass | **CLOSED** — policy rewritten same day (purpose-not-mechanism), `auth_debug` TTL + consent_log TTL shipped via `20260828000005_retention_reapply.sql` |
 | 7 | Erasure path | **CLOSED** — `ERASURE.md` operator runbook (removable vs non-removable split, dispute spoliation guard, logging) |
 | 8 | Consent evidence server-side | **CLOSED by parallel work** — best-effort server consent evidence + version-scoped decline resurfacing live in `TermsGate.tsx` |
-| 9 | Age attestation | **WATCH-LIST kept** — representation language only, Polar MoR bears check duty |
+| 9 | Age attestation | **WATCH-LIST kept** — representation language only; the old "MoR bears check duty" note died with Polar — self-serve now |
 | 10 | Copy contradictions | **MOSTLY CLOSED** — immutability wording fixed (receipts/day pages), instant-credit claims true post-spend_power refactor, market-phrasing survives only as negation ("not market data") |
 | NEW | Dispute resolution layer | **ADDED** — terms §11 general boilerplate (entire agreement/severability/waiver/assignment) + informal-resolution-first + class-waiver with statutory/injunctive/small-claims carveouts |
 

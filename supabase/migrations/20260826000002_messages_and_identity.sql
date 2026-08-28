@@ -48,7 +48,7 @@ comment on function public.get_random_prompt(text) is
 
 -- ---------------------------------------------------------------------------
 -- credit_vote: identical ledger/event/rank behavior, plus optional required
--- message riding the Polar webhook metadata into the receipt payload.
+-- message riding the payment webhook metadata into the receipt payload.
 -- ---------------------------------------------------------------------------
 create or replace function public.credit_vote(
   p_project text, p_checkout_id text, p_amount_cents bigint, p_tier text,
