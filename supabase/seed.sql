@@ -1198,3 +1198,21 @@ where not exists (
   select 1 from public.prompt_messages pm
   where pm.kind = v.kind and pm.text = v.text
 );
+
+-- ── Pumper-rank seeds → donors projection fold. The 18 synthetic hands above
+--    never touched the donors table (only spend_power upserts it), which left
+--    /u on its empty state. Mirror them here; purge_seeds() sweeps seed:% keys.
+insert into public.donors as dn (donor_key, display, handle, total_cents, votes, last_tier, last_ts)
+select v.payload->>'dkey',
+       v.payload->>'donor',
+       '',
+       (v.payload->>'amountCents')::bigint,
+       (v.payload->>'n')::bigint,
+       coalesce(v.payload->>'tier', ''),
+       now()
+from (
+  select payload from public.receipts
+  where kind = 'vote' and payload->>'seed' = 'true' and payload->>'dkey' like 'seed:hands:%'
+  order by seq asc
+) v
+on conflict (donor_key) do nothing;

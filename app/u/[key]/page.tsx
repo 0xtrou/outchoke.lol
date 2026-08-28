@@ -61,7 +61,7 @@ export default async function DonorPage({ params }: { params: Promise<{ key: str
           <span className="text-base font-bold text-muted-foreground">power pumped</span>
         </p>
         <p className="mt-1 text-sm font-bold text-muted-foreground">
-          {donor.votes} pumps · top size {donor.lastTier.toUpperCase()} · last seen{" "}
+          {donor.votes} pumps · last seen{" "}
           <TimeStamp ts={donor.lastTs} kind="full" />
         </p>
       </div>

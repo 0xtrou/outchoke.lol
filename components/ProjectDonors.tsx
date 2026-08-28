@@ -58,7 +58,6 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
               <th className="px-3 py-2">pumper</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">receipts</th>
               <th className="hidden w-16 px-3 py-2 text-right sm:table-cell">pumps</th>
-              <th className="hidden w-24 px-3 py-2 text-center md:table-cell">top size</th>
               <th className="hidden w-28 px-3 py-2 text-right lg:table-cell">last active</th>
               <th className="w-24 px-3 py-2 text-right">power</th>
             </tr>
@@ -83,7 +82,6 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
                 </td>
                 <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{r.donations}</td>
                 <td className="hidden px-3 py-2.5 text-right tabular-nums sm:table-cell">{r.votes}</td>
-                <td className="hidden px-3 py-2.5 text-center uppercase md:table-cell">{r.tier}</td>
                 <td className="hidden whitespace-nowrap px-3 py-2.5 text-right text-xs text-muted-foreground lg:table-cell">
                   <TimeStamp ts={r.lastTs} kind="both" />
                 </td>
@@ -94,7 +92,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
             ))}
             {!data.rows.length && (
               <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
+                <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
                   no pumpers yet — the board is waiting
                 </td>
               </tr>
