@@ -16,10 +16,11 @@ Copy `.env.example` → `.env.local` and fill. On Vercel: `vercel env add <NAME>
 | `AUTH_SECRET` | optional | HMAC secret for session cookies. Falls back to a digest of `SUPABASE_SERVICE_ROLE_KEY`; rotating it logs everyone out. |
 | `X_CLIENT_ID` | for login | X app's OAuth 2.0 Client ID (direct flow, see §3). |
 | `X_CLIENT_SECRET` | for login | X app's OAuth 2.0 Client Secret. Server-only. |
-| `POLAR_ACCESS_TOKEN` | money-critical | `polar_at_...`. Sandbox token for sandbox testing. |
-| `POLAR_WEBHOOK_SECRET` | money-critical | `whsec_...` from the Polar webhook endpoint. Credits fail closed without it. |
-| `POLAR_PRODUCTS` | money-critical | JSON map tier→**price** id: `{"spice":"price_...", ...}` |
-| `POLAR_API_BASE` | sandbox only | `https://sandbox-api.polar.sh/v1`. REMOVE for production. |
+| `MOONPAY_API_KEY` | money-critical | Public API key from MoonPay Commerce dashboard (Developer → API). |
+| `MOONPAY_API_SECRET` | money-critical | Secret API key (bearer) from the SAME environment. Charges fail closed without both. |
+| `MOONPAY_WEBHOOK_TOKEN` | money-critical | Webhook shared token (shown once at webhook creation). Credits fail closed without it. |
+| `MOONPAY_PAYLINKS` | money-critical | JSON map band→**paylink** id: `{"spice":"...", ...}` |
+| `MOONPAY_API_BASE` | sandbox only | `https://api.dev.hel.io`. REMOVE for production. |
 | `NEXT_PUBLIC_APP_URL` | prod | e.g. `https://outchoke.lol`. Drives canonicals, sitemap, embed snippets, OG images, receipt pages. |
 | `WORKER_SECRET` | optional | Guards manual `POST /api/worker`. |
 
@@ -63,17 +64,17 @@ Behavior:
 Unconfigured = auth routes return 503 "login not configured" and the choke modal shows the sign-in gate then errors. Not a bug — deploy either fully configured or expect chokes disabled.
 Callback failures land as rows in the `auth_debug` table (`x:*` tags) for diagnosis.
 
-## 4. Polar payments
+## 4. MoonPay Commerce payments
 
-Sandbox first ([sandbox.polar.sh](https://sandbox.polar.sh) — fully separate env), then production.
+Sandbox first ([app.dev.hel.io](https://app.dev.hel.io) — fully separate env + `api.dev.hel.io`), then production.
 
-1. Products → six one-time products at exact tier prices (SPICE $1 / FIRE $3 / ICE $10 / MOON $25 / KING $100 / WHALE $500).
-2. Developers → access token (`polar_at_...`). Needed scopes: `checkouts:write` `checkouts:read` `products:read` `webhooks:read` `webhooks:write`.
-3. Webhooks → endpoint `https://YOUR-DOMAIN/api/webhook/polar`, events `checkout.created` + `checkout.updated`. Copy the `whsec_...` once.
-4. Env flip to production later: remove `POLAR_API_BASE`, swap token/secret/products to the prod org. All four change TOGETHER.
-5. Gotchas: `POLAR_PRODUCTS` maps tier → PRICE id (`prices[0].id`); Polar 422s empty-string metadata values (the checkout route omits blanks); webhook credits are idempotent on checkout id so retries are safe.
+1. Six one-time **pay links** at exact band prices (SPICE $1 / FIRE $3 / ICE $10 / MOON $25 / KING $100 / WHALE $500), matching the band ladder in `lib/power.ts`.
+2. Developer → API → Enable → copy the **public API key** (`MOONPAY_API_KEY`) and the **secret API key** (`MOONPAY_API_SECRET`, bearer).
+3. Developers → Webhooks → endpoint `https://YOUR-DOMAIN/api/webhook/moonpay`, scoped to the band paylinks, confirmation events. Copy the shared token (`MOONPAY_WEBHOOK_TOKEN`) once.
+4. Env flip to production later: remove `MOONPAY_API_BASE`, swap keys/paylinks/token to the prod dashboard. All five change TOGETHER.
+5. Gotchas: `MOONPAY_PAYLINKS` maps band → paylink id; webhook credits are idempotent on the charge id so the 12 auto-retries and dashboard replays are safe; the webhook handler ignores created/pending/expired-shaped events and grants only on confirmation-shaped payloads.
 
-The required pump message travels inside checkout metadata → comes back on the webhook → lands in `receipts.payload.msg`. Nothing message-related is trusted from the client at credit time except through that signed round-trip.
+The account identity (`sub`) travels inside `additionalJSON` stamped server-side at charge creation → comes back on the webhook → keys the credit. Nothing wallet-related is trusted from the client at credit time except through that signed round-trip.
 
 ## 5. Vercel deploy
 

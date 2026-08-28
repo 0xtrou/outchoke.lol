@@ -1,13 +1,15 @@
 import { rateLimit, clientIp } from "@/lib/ratelimit";
-import { createTopupCheckout, originFrom, polarEnabled, products } from "@/lib/polar";
+import { createTopupCheckout, originFrom, moonpayEnabled, paylinks } from "@/lib/moonpay";
 import { bandByKey } from "@/lib/power";
 import { sessionFromCookieHeader } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Create a POWER top-up checkout. The client sends only which size it wants —
- * prices live in Polar products, identity rides the server-verified session.
+ * Create a POWER top-up charge. The client sends only which size it wants —
+ * prices live in MoonPay Commerce paylinks, identity rides the server-verified
+ * session. Returns the charge page URL plus the charge id so the success page
+ * can poll the ledger even when the redirect arrives bare.
  */
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -30,18 +32,18 @@ export async function POST(req: Request) {
   if (!band) return Response.json({ error: "unknown power size" }, { status: 400 });
 
   try {
-    if (!polarEnabled) {
+    if (!moonpayEnabled) {
       return Response.json({ error: "top-ups not configured" }, { status: 503 });
     }
-    if (!products[band.key]) {
-      return Response.json({ error: "that size has no product configured" }, { status: 500 });
+    if (!paylinks[band.key]) {
+      return Response.json({ error: "that size has no checkout configured" }, { status: 500 });
     }
     const co = await createTopupCheckout({
       band: band.key,
       sub: session.sub,
       origin: originFrom(req),
     });
-    return Response.json({ url: co.url });
+    return Response.json({ url: co.url, co: co.id });
   } catch (err) {
     console.error("[topup]", err);
     return Response.json({ error: "checkout failed. try again." }, { status: 500 });

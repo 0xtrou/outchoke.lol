@@ -44,7 +44,7 @@ type Mode = "spend" | "topup";
 /**
  * The power panel. Balance chip up top, chipped spends land instantly via
  * /api/pump — no redirect. Dry wallet flips into the top-up sheet which hands
- * off to polar; grants ride home through /success.
+ * off to moonpay commerce; grants ride home through /success.
  */
 export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps) {
   const [mode, setMode] = useState<Mode>("spend");
@@ -200,8 +200,9 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ band: pendingPack }),
       });
-      const data = (await res.json()) as { url?: string; error?: string };
+      const data = (await res.json()) as { url?: string; co?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error ?? "checkout failed");
+      if (data.co) sessionStorage.setItem("outchoke-last-topup", data.co);
       window.location.href = data.url;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "checkout failed. try again.");
@@ -309,7 +310,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                   <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                      one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, processed by polar (merchant of record)
+                      one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, settled through moonpay commerce (crypto wallet or card)
                     </li>
                     <li className="flex items-start gap-2">
                       <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
@@ -335,7 +336,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               );
             })()}
             <p className="text-center text-[10px] leading-snug text-muted-foreground">
-              top-ups are one-time, powered by polar checkout. credits land back here automatically.
+              top-ups are one-time, settled through moonpay commerce checkout. credits land back here automatically.
             </p>
             <Button variant="outline" size="sm" className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => { setPendingPack(null); setMode("spend"); }}>
               back to pumping

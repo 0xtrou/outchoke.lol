@@ -26,7 +26,9 @@ interface Grant {
 
 export function SuccessClient() {
   const params = useSearchParams();
-  const coRef = useRef(params.get("co") ?? "");
+  // MoonPay's redirect may arrive bare (no charge id on the URL), so the
+  // checkout hand-off also stashes it in sessionStorage — param wins.
+  const coRef = useRef(params.get("co") ?? sessionStorage.getItem("outchoke-last-topup") ?? "");
   const [status, setStatus] = useState<"counting" | "counted" | "slow">("counting");
   const [grant, setGrant] = useState<Grant | null>(null);
   const fxRef = useRef<EffectsHandle>(null);
@@ -126,7 +128,7 @@ export function SuccessClient() {
           <Snail className="size-20" aria-hidden />
           <h1 className="text-3xl font-black uppercase tracking-tighter">slow confirmation</h1>
           <p className="max-w-xs text-sm text-muted-foreground">
-            payment providers get sleepy. your power lands the second the webhook hits — check{" "}
+            payment confirmations get sleepy. your power lands the second the webhook hits — check{" "}
             <a href="/console" className="underline hover:text-foreground">your wallet</a>.
           </p>
         </>

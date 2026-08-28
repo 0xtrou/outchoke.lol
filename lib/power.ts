@@ -7,9 +7,9 @@
  *     `.payload.amountCents`, folds, chart history). PWR = stored ÷ 10,
  *     i.e. 1 PWR is worth what $0.10 was. Spends are multiples of 10 so the
  *     mapping is always lossless — old USD rows render as equal-value PWR.
- *   • A "band" is a POWER size class, never a price product. Polar sells
- *     exactly the six band powers through the pre-existing POLAR_PRODUCTS
- *     env mapping (keys are historical; they are NOT customer-facing words).
+ *   • A "band" is a POWER size class, never a price product. MoonPay Commerce
+ *     sells exactly the six band powers through the MOONPAY_PAYLINKS env
+ *     mapping (keys are historical; they are NOT customer-facing words).
  */
 
 import type { IconToken } from "./icons";

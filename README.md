@@ -2,12 +2,12 @@
 
 the leaderboard that ranks the .lol meme wave. pump with usd. watch it rank. money talks, .lol walks.
 
-TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming · Polar payments · dark/light mode · fully responsive.
+TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming · MoonPay Commerce (crypto) payments · dark/light mode · fully responsive.
 
 ## what it does
 
 - **the feed** — full-viewport snap-scroll cards, one per project (outbit.lol, outrank.lol, mapbid.lol, …). double-tap anywhere for hype bursts, all taps stream live to everyone.
-- **pumping = money** — pick a tier (spice $1 → whale $500), pay via Polar. pumps credit **only** from Polar's signed webhook, never from the browser.
+- **pumping = money** — pick a size (spice $1 → whale $500), pay via MoonPay Commerce (crypto wallet or card). top-ups credit **only** from MoonPay's signed webhook, never from the browser.
 - **fomo effects** — every paid pump fires TikTok-live-style icon effects scaled to the tier: diamond rain, rocket shake, gold storm, full-screen whale takeover.
 - **the ranks** — live leaderboard, total-USD ordering, FLIP-animated row moves, "just overtook" banners.
 - **live indicators** — SSE stream pushes pumps, taps, overtakes, and viewer count in real time (auto-fallback to polling).
@@ -41,13 +41,13 @@ See `supabase/AGENTS.md` for the full data contract.
 
 Create a project ([supabase.com](https://supabase.com)) → `supabase link --project-ref <ref>` → `supabase db push`. The migrations provision everything: append-only receipts ledger (source of truth), projects registry, events feed, choke captcha state, per-job aggregator checkpoints. Copy URL + service_role key into env.
 
-### 2. Polar (payments) — sandbox first, then production
+### 2. MoonPay Commerce (payments) — sandbox first, then production
 
-Polar ships a fully separate sandbox at [sandbox.polar.sh](https://sandbox.polar.sh) (own org, products, tokens, webhook secrets). Test the whole flow there, then repeat in production and flip the four `POLAR_*` env values together.
+MoonPay Commerce (hel.io) ships a fully separate sandbox at [app.dev.hel.io](https://app.dev.hel.io) (own keys, paylinks, webhook tokens, `api.dev.hel.io`). Test the whole flow there, then repeat in production and flip the five `MOONPAY_*` env values together.
 
-1. In the sandbox org → **Products**. Create 6 **one-time** products with these exact prices (must match `lib/tiers.ts`):
+1. In the sandbox dashboard → create 6 **one-time pay links** with these exact prices (must match the band ladder in `lib/power.ts`):
 
-   | key | product | price |
+   | key | paylink | price |
    |-----|---------|-------|
    | `spice` | SPICE | $1 |
    | `fire` | FIRE | $3 |
@@ -56,14 +56,15 @@ Polar ships a fully separate sandbox at [sandbox.polar.sh](https://sandbox.polar
    | `king` | KING | $100 |
    | `whale` | WHALE | $500 |
 
-2. Settings → **Developers** → access token (`polar_at_...`).
-3. **Webhooks** → add endpoint `https://your-deployment.vercel.app/api/webhook/polar`, subscribe to `checkout.created` + `checkout.updated`. Copy the signing secret (`whsec_...`).
+2. Dashboard → **Developer → API** → enable → copy the **public API key** and the **secret API key** (bearer).
+3. **Developers → Webhooks** → add endpoint `https://your-deployment.vercel.app/api/webhook/moonpay`, scoped to the band paylinks, confirmation events. Copy the shared token (shown once).
 
 ```env
-POLAR_API_BASE="https://sandbox-api.polar.sh/v1"   # sandbox; leave unset for production
-POLAR_ACCESS_TOKEN="polar_at_..."                  # from the SAME environment
-POLAR_WEBHOOK_SECRET="whsec_..."
-POLAR_PRODUCTS='{"spice":"prod_...","fire":"prod_...","ice":"prod_...","moon":"prod_...","king":"prod_...","whale":"prod_..."}'
+MOONPAY_API_BASE="https://api.dev.hel.io"          # sandbox; leave unset for production
+MOONPAY_API_KEY="..."                              # public api key, SAME environment
+MOONPAY_API_SECRET="..."                           # secret api key (bearer)
+MOONPAY_WEBHOOK_TOKEN="..."                        # webhook shared token
+MOONPAY_PAYLINKS='{"spice":"...","fire":"...","ice":"...","moon":"...","king":"...","whale":"..."}'
 ```
 
 See `.env.example` for the full annotated list.
@@ -73,27 +74,27 @@ See `.env.example` for the full annotated list.
 ```bash
 npm i -g vercel
 vercel          # link project
-vercel env add ...   # add every var from .env.example (production: no POLAR_API_BASE)
+vercel env add ...   # add every var from .env.example (production: no MOONPAY_API_BASE)
 vercel --prod
 ```
 
-Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outchoke.lol`) — it drives canonicals, sitemap, robots, embed badges and the Polar success redirect. If unset, the app falls back to Vercel's automatic production URL, then `localhost` in dev.
+Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outchoke.lol`) — it drives canonicals, sitemap, robots, embed badges and the MoonPay success redirect. If unset, the app falls back to Vercel's automatic production URL, then `localhost` in dev.
 
 ## security model
 
-- **pumps credit only from the webhook** — `POST /api/webhook/polar` verifies Standard Webhooks signatures (HMAC-SHA256, dual-key `whsec_` handling, timing-safe compare, ±5 min replay window). The client can never mark a pump paid.
-- **idempotent crediting** — the receipts table carries a unique index on the Polar checkout id; Polar retries cannot double-count (`credit_vote` returns `{duplicate:true}` on replay).
-- **prices live server-side** — checkout sends only `{projectId, tier}`; amounts come from your Polar products + `lib/tiers.ts`. Pumped cents are re-derived from the tier config on webhook receipt, not trusted from payload metadata alone.
+- **top-ups credit only from the webhook** — `POST /api/webhook/moonpay` dual-verifies (Bearer shared token + `X-Signature` HMAC-SHA256 hex of the raw body, timing-safe). The client can never mark a top-up paid.
+- **idempotent crediting** — the receipts table carries a unique index on the MoonPay charge id; webhook retries (12x) and dashboard replays cannot double-count (`grant_pack_power` returns `{duplicate:true}` on replay).
+- **prices live server-side** — checkout sends only `{band}`; power is re-derived from your paylink band mapping in `lib/power.ts` on webhook receipt, never trusted from payload amounts.
 - **rate limits** (Postgres-backed fixed windows): checkout 10/min/IP, clicks 90/min/IP, submit 3/hour/IP.
 - **input sanitization everywhere** — names/tags stripped to safe sets and length caps, domains normalized to the registrable root, emoji validated as pictographics, client ids restricted to `[A-Za-z0-9_-]`.
 - **RLS everywhere** — every table has row-level security with zero policies: anon/authenticated clients see nothing; only server code with the service key reads/writes.
-- **headers** — nosniff, DENY framing, referrer policy, permissions policy, and a CSP (prod) with `connect-src 'self'` — the browser never talks to Polar directly.
-- **secrets** — Supabase + Polar credentials are server-only env vars; nothing sensitive ships to the client.
+- **headers** — nosniff, DENY framing, referrer policy, permissions policy, and a CSP (prod) with `connect-src 'self'` — the browser never talks to MoonPay directly.
+- **secrets** — Supabase + MoonPay credentials are server-only env vars; nothing sensitive ships to the client.
 
 ## realtime architecture
 
 ```
-Polar webhook ──credit_vote()──▶ Postgres (receipts ledger + events feed)
+MoonPay webhook ──grant_pack_power()──▶ Postgres (receipts ledger + events feed)
                                         │
                          /api/stream (SSE, Node runtime)
                          polls read_events(since=<last id>) ~1s per connection
@@ -107,7 +108,7 @@ Event cursors are monotonic bigserial ids so reconnects never miss or replay. Vi
 
 ## the ledger (source of truth)
 
-Every dollar and every interaction lands in an **append-only receipts table** first — polar checkout receipts from the webhook path, choke/view/link/pump receipts with hashed IPs. Unique partial indexes make every write idempotent by natural key (checkout id, captcha proof, dedupe window).
+Every dollar and every interaction lands in an **append-only receipts table** first — moonpay charge receipts from the webhook path, choke/view/link/pump receipts with hashed IPs. Unique partial indexes make every write idempotent by natural key (charge id, captcha proof, dedupe window).
 
 Totals are served from additive **projections** (`project_stats`, `chart_buckets`) folded off the ledger by pg_cron aggregators every 5 seconds with advisory-lock + checkpoint transactions — real-time reads stay cheap, and the ledger remains the source of truth they fold from. `/api/worker` (Vercel cron, daily) is the retention janitor.
 
@@ -136,16 +137,16 @@ Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains ar
 
 ## stack
 
-Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · Supabase Postgres (raw fetch, no SDKs) · Polar — zero other runtime deps.
+Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · Supabase Postgres (raw fetch, no SDKs) · MoonPay Commerce — zero other runtime deps.
 
 ## deploy checklist
 
 - [ ] Supabase project linked, migrations pushed, seed applied (`supabase/AGENTS.md`)
 - [ ] `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set on Vercel
 - [ ] `NEXT_PUBLIC_APP_URL` set to the production origin
-- [ ] **Sandbox pass**: `POLAR_API_BASE=https://sandbox-api.polar.sh/v1` + sandbox token/secret/products — test purchase lands, effects fire, success page confirms, webhook logs clean
-- [ ] Production flip: drop `POLAR_API_BASE`, swap in prod token/secret/products
-- [ ] Webhook endpoint re-created in the prod org, `checkout.*` events subscribed
+- [ ] **Sandbox pass**: `MOONPAY_API_BASE=https://api.dev.hel.io` + sandbox keys/paylinks/webhook token — test charge lands, effects fire, success page confirms, webhook logs clean
+- [ ] Production flip: drop `MOONPAY_API_BASE`, swap in prod keys/paylinks/webhook token
+- [ ] Webhook endpoint re-created in the prod dashboard, confirmation events scoped to the band paylinks
 - [ ] Before real launch: `SELECT purge_seeds();` strips the synthetic day-one board
 - [ ] Test purchase in production
 - [ ] Domain `outchoke.lol` attached in Vercel

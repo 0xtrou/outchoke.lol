@@ -17,8 +17,7 @@ export const metadata: Metadata = {
 
 /** The console — available balance, welcome credit activation, credit pack
  *  purchases, the credit history with search and printable formal receipts,
- *  plus the account-wide action receipt history. Paid transactions link to
- *  Polar's hosted invoice view. */
+ *  plus the account-wide action receipt history. */
 export default async function ConsolePage() {
   const jar = await cookies();
   const session = verifySessionToken(jar.get(SESSION_COOKIE)?.value);

@@ -52,7 +52,7 @@ Idempotency = unique partial indexes on receipt payloads:
 
 | kind | constraint key |
 |---|---|
-| vote | `payload->>'id'` (polar checkout id) |
+| vote | `payload->>'id'` (spend nonce; packs carry the moonpay charge id) |
 | choke | `payload->>'proof'` |
 | pump | `(kind, payload->>'id')` |
 | view | `payload->>'dk'` (hashed-IP dedupe window) |

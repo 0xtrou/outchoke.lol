@@ -8,7 +8,7 @@ import { CONFIRM_WORD as WHALE_WORD } from "./power";
  * pumps, not bank auth.
  */
 const SECRET =
-  process.env.POLAR_WEBHOOK_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "outchoke-dev-secret";
+  process.env.MOONPAY_WEBHOOK_TOKEN ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "outchoke-dev-secret";
 const TTL_MS = 10 * 60 * 1000;
 
 export function captchaIssue(): { id: string; question: string } {

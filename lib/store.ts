@@ -172,7 +172,7 @@ export const store = {
     return rpc("grant_signup_power", { p_sub: sub });
   },
 
-  /** Polar webhook side of a top-up — idempotent on checkout id. */
+  /** MoonPay webhook side of a top-up — idempotent on charge id. */
   async grantPackPower(
     checkoutId: string,
     sub: string,

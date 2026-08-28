@@ -52,7 +52,7 @@ export default async function ConsoleReceiptPage({
       ["Status", "Completed"],
       ["Credit issued", power],
       ["Amount charged", row.paidCentsStored > 0 ? MONEY(row.paidCentsStored) : "Per checkout"],
-      ["Payment processor", "Polar (polar.sh), merchant of record"],
+      ["Payment processor", "MoonPay Commerce — direct wallet/card settlement"],
     );
     terms.push(
       ["Nature of value", "Prepaid closed-loop site credit"],

@@ -50,7 +50,8 @@ export default function HowItWorksPage() {
         Claim whenever, never expires, never auto-spends.
       </p>
       <p>
-        Top-ups go through Polar (we never touch your card). Six fixed sizes, no
+        Top-ups settle through MoonPay Commerce — pay from a crypto wallet or
+        card, credits land straight on your account. Six fixed sizes, no
         subscriptions. Everything you ever did lives in your{" "}
         <Link href="/console" className="text-primary underline">console</Link>{" "}
         with printable receipts.

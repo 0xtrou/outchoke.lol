@@ -5,7 +5,7 @@ This is the human procedure that makes those promises executable.
 
 Contact: dm `@_trou3` on X. Verify requester owns the session/account before acting:
 the console shows the signed-in account's own ledger; only act on claims matching that
-identity (or clear off-platform evidence like an email thread tied to a Polar receipt).
+identity (or clear off-platform evidence like an email thread tied to a MoonPay Commerce receipt).
 
 ## What CAN be removed (per-request, no drama)
 

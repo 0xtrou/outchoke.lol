@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
-  ExternalLink,
   FileText,
   Loader2,
   Search,
@@ -41,7 +40,7 @@ const PER_PAGE = 10;
 
 /**
  * The console — account control room: claim the welcome drop (premium offer
- * sheet), buy perk packs (polar hand-off), and audit every credit with
+ * sheet), buy perk packs (moonpay commerce hand-off), and audit every credit with
  * full-text search, pagination, per-row formal PDFs.
  */
 export function ConsoleProfile({
@@ -134,8 +133,9 @@ export function ConsoleProfile({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ band: bandKey }),
       });
-      const data = (await res.json()) as { url?: string; error?: string };
+      const data = (await res.json()) as { url?: string; co?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error ?? "checkout failed");
+      if (data.co) sessionStorage.setItem("outchoke-last-topup", data.co);
       window.location.href = data.url;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "checkout failed. try again.");
@@ -247,7 +247,7 @@ export function ConsoleProfile({
               <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                  one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, processed by polar (merchant of record)
+                  one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, settled through moonpay commerce (crypto wallet or card)
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
@@ -273,7 +273,7 @@ export function ConsoleProfile({
           );
         })()}
         <p className="px-4 pb-4 text-center text-[10px] leading-snug text-muted-foreground">
-          Checkout is processed by Polar. Credits are applied to your balance automatically upon confirmation.
+          Checkout is settled through MoonPay Commerce. Credits are applied to your balance automatically upon confirmation.
         </p>
       </div>
 
@@ -335,19 +335,6 @@ export function ConsoleProfile({
                     >
                       receipt <FileText className="size-2.5" aria-hidden />
                     </Link>
-                    {r.kind === "pack" && (
-                      <>
-                        {" · "}
-                        <a
-                          href={`/api/u/polar-link/${r.rid}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
-                        >
-                          polar receipt <ExternalLink className="size-2.5" aria-hidden />
-                        </a>
-                      </>
-                    )}
                   </span>
                 </span>
                 <span className="shrink-0 text-base font-black tabular-nums text-primary">
