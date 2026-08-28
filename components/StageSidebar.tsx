@@ -53,6 +53,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
     { href: "/terms", label: "terms" },
     { href: "/privacy", label: "privacy" },
     { href: "/disclaimer", label: "disclaimer" },
+    { href: "/branding", label: "branding" },
   ];
 
   return (
