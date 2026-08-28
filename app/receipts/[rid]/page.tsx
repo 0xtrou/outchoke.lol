@@ -185,7 +185,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                       {fmtInt(toPower(r.amountCents))}
                     </div>
                     <div className="flex items-center justify-end gap-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                      <Zap aria-hidden className="size-3" /> power · {r.tier || "spice"} size
+                      <Zap aria-hidden className="size-3" /> power
                     </div>
                   </>
                 )}
@@ -208,7 +208,6 @@ export default async function ReceiptPage({ params }: { params: Params }) {
                   ...(r.kind === "vote"
                     ? ([
                         ["power", `${fmtInt(toPower(r.amountCents))} power`],
-                        ["size", r.tier ? `${r.tier} size` : "—"],
                       ] as [string, string][])
                     : ([["target", r.projectId]] as [string, string][])),
                   ["when", new Date(r.ts).toISOString().slice(0, 16).replace("T", " ") + " UTC"],

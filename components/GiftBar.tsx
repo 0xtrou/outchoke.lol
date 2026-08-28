@@ -25,7 +25,6 @@ import {
   CONFIRM_WORD,
   SIGNUP_CLAIM_POWER,
   STORAGE_PER_POWER,
-  bandForPower,
   fmtInt,
   toStored,
 } from "@/lib/power";
@@ -77,7 +76,6 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const spendPower = usingCustom ? parsedCustom : power;
 
   const needConfirm = spendPower >= CONFIRM_THRESHOLD_POWER;
-  const band = bandForPower(spendPower);
 
   useEffect(() => {
     if (!open || !authed) return;
@@ -270,7 +268,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             <TwitterButton label="sign in to pump" />
           </div>
         ) : mode === "topup" ? (
-          /* ── top-up sheet ── power sizes only — prices never render here ── */
+          /* ── top-up sheet ── credit packs only — prices never render here ── */
           <div className="space-y-4 px-1">
             <div className="glass flex items-center justify-between rounded-2xl border border-white/10 p-4">
               <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">your power</span>
@@ -330,7 +328,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                     {buying ? <Loader2 className="size-5 animate-spin" /> : "confirm — go to checkout →"}
                   </Button>
                   <Button variant="outline" size="sm" disabled={buying} className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => setPendingPack(null)}>
-                    pick a different size
+                    pick a different pack
                   </Button>
                 </div>
               );
@@ -379,7 +377,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             </span>
           </div>
 
-          {/* size chips */}
+          {/* power amount chips */}
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
             {BANDS.map((b) => {
               const isSel = !usingCustom && spendPower === b.power;
@@ -406,8 +404,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                       <Check className="size-2.5" strokeWidth={4} />
                     </span>
                   )}
-                  <TierGlyph
-                    tier={b.key}
+                  <Zap
                     aria-hidden
                     className="size-6 transition-transform duration-200 group-hover:scale-110"
                   />
@@ -418,10 +415,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
             })}
           </div>
 
-          {/* custom size — any multiple of 10 within range */}
+          {/* custom pour — any multiple of 5 within range */}
           <div className="space-y-1">
             <Label htmlFor="pump-custom-power" className="text-[11px] text-muted-foreground">
-              or pour your own size — multiples of 5, max {fmtInt(MAX_SPEND_POWER)}
+              or pour your own amount — multiples of 5, max {fmtInt(MAX_SPEND_POWER)}
             </Label>
             <Input
               id="pump-custom-power"
@@ -447,7 +444,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                fires the {band.key}-size effect storm on the live feed
+                fires the effect storm on the live feed — scaled to your pour
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
@@ -555,7 +552,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               <Loader2 className="size-5 animate-spin" />
             ) : (
               <>
-                <TierGlyph tier={band.key} aria-hidden className="size-4" /> send {fmtInt(spendPower)} power →
+                <Zap aria-hidden className="size-4" /> send {fmtInt(spendPower)} power →
               </>
             )}
           </Button>

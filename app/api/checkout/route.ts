@@ -6,7 +6,7 @@ import { sessionFromCookieHeader } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 /**
- * Create a POWER top-up charge. The client sends only which size it wants —
+ * Create a POWER top-up charge. The client sends only which pack it wants —
  * prices live in MoonPay Commerce paylinks, identity rides the server-verified
  * session. Returns the charge page URL plus the charge id so the success page
  * can poll the ledger even when the redirect arrives bare.
@@ -29,14 +29,14 @@ export async function POST(req: Request) {
   }
 
   const band = bandByKey(String(body.band ?? ""));
-  if (!band) return Response.json({ error: "unknown power size" }, { status: 400 });
+  if (!band) return Response.json({ error: "unknown credit pack" }, { status: 400 });
 
   try {
     if (!moonpayEnabled) {
       return Response.json({ error: "top-ups not configured" }, { status: 503 });
     }
     if (!paylinks[band.key]) {
-      return Response.json({ error: "that size has no checkout configured" }, { status: 500 });
+      return Response.json({ error: "that pack has no checkout configured" }, { status: 500 });
     }
     const co = await createTopupCheckout({
       band: band.key,

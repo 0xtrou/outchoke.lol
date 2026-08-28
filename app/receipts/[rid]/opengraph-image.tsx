@@ -57,7 +57,6 @@ export default async function ReceiptOgImage({
   const who = receipt.twHandle
     ? `@${receipt.twHandle}`
     : receipt.who || "anon";
-  const tierLabel = receipt.tier ? `${receipt.tier} size` : "";
   // same identity face the live page header shows (twAvatar wins over legacy)
   const [logoDataUri, whoAvatarDataUri] = await Promise.all([
     loadOgData(receipt.projectId).then((d) => d.logoDataUri),
@@ -71,7 +70,6 @@ export default async function ReceiptOgImage({
       rid={receipt.rid}
       who={who}
       amountCents={receipt.amountCents}
-      tierLabel={tierLabel}
       msg={receipt.msg ?? ""}
       ts={receipt.ts}
       ago={agoText(receipt.ts)}

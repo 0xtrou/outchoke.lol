@@ -79,7 +79,7 @@ export default async function ConsoleReceiptPage({
       ["Status", "Final; applied instantly to the public leaderboard"],
       ["Project", row.projectId],
       ["Power spent", power],
-      ["Size band", row.label ? row.label.toUpperCase() : "-"],
+      ["Credit pack", row.label ? row.label.toUpperCase() : "-"],
       ["Public record", `outchoke.lol/receipts/pump/${row.rid}`]
     );
     terms.push(

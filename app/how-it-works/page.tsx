@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { Check, Settings } from "lucide-react";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal";
-import { TierGlyph } from "@/components/IconGlyph";
-import { BANDS, SIGNUP_CLAIM_POWER, STORAGE_PER_POWER, fmtInt } from "@/lib/power";
+import { SIGNUP_CLAIM_POWER } from "@/lib/power";
 
 export const metadata: Metadata = {
   title: "How it works — credits, pumps, chokes, metrics",
   description:
-    "How the experiment works: buy fixed-size credit packs, point them at submissions you like (or don't), watch the board reorder. Public records for every move, private balances always.",
+    "How the experiment works: buy fixed credit packs, point them at submissions you like (or don't), watch the board reorder. Public records for every move, private balances always.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How OUTCHOKE.LOL works",
@@ -17,15 +16,6 @@ export const metadata: Metadata = {
     images: [{ url: "/opengraph-image" }],
   },
   twitter: { card: "summary_large_image" },
-};
-
-const BAND_FX: Record<string, string> = {
-  spice: "boosts the total · sparks on stream",
-  fire: "bigger boost · fire burst",
-  ice: "beefy boost · diamond rain",
-  moon: "heavy boost · rocket + screen shake",
-  king: "massive boost · gold storm + flash",
-  whale: "the whole ocean moves · full whale takeover",
 };
 
 export default function HowItWorksPage() {
@@ -51,48 +41,18 @@ export default function HowItWorksPage() {
       </p>
       <p>
         Top-ups settle through MoonPay Commerce — pay from a crypto wallet or
-        card, credits land straight on your account. Six fixed sizes, no
-        subscriptions. Everything you ever did lives in your{" "}
+        card, credits land straight on your account. Six fixed credit packs, no
+        subscriptions — pack names and prices live right in the top-up sheet.
+        Custom amounts allowed too, any multiple of 5 up to the cap. Everything
+        you ever did lives in your{" "}
         <Link href="/console" className="text-primary underline">console</Link>{" "}
         with printable receipts.
-      </p>
-      <div className="mt-3 overflow-hidden rounded-2xl border border-border/60">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border/60 bg-card/60 text-[10px] uppercase tracking-widest text-muted-foreground">
-              <th className="px-3 py-2 font-black">size</th>
-              <th className="px-3 py-2 text-right font-black">price (usd)</th>
-              <th className="px-3 py-2 text-right font-black">credit</th>
-              <th className="px-3 py-2 font-black">screen effects</th>
-            </tr>
-          </thead>
-          <tbody>
-            {BANDS.map((b) => (
-              <tr key={b.key} className="border-b border-border/40 last:border-0">
-                <td className="px-3 py-2.5 font-bold">
-                  <TierGlyph tier={b.key} aria-hidden className="mr-1 inline size-4 align-[-2px]" />{" "}
-                  {b.key}
-                </td>
-                <td className="px-3 py-2.5 text-right font-black tabular-nums">
-                  ${fmtInt(b.power / STORAGE_PER_POWER)}
-                </td>
-                <td className="px-3 py-2.5 text-right font-black tabular-nums text-primary">
-                  {fmtInt(b.power)}
-                </td>
-                <td className="px-3 py-2.5 text-muted-foreground">{BAND_FX[b.key]}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-1.5 text-[10px] text-muted-foreground/70">
-        custom amounts allowed too, any multiple of 5 up to the cap.
       </p>
 
       <h2>3. What spending actually does</h2>
       <ul>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>total goes up instantly. rank recalculates same moment. it really is instant, we checked.</span></li>
-        <li>an animation plays once, scaled to size. whale tier takes over the whole screen. unnecessary, keep it.</li>
+        <li>an animation plays once, scaled to your pour. the biggest pack takes over the whole screen. unnecessary, keep it.</li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>a public record appears: project, amount, time, one quote from our curated deck (you pick it but never type it), your star rating, and your handle only if you opted in that action</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the candle moves. green up on support, magenta down later maybe</span></li>
         <li>nothing else. no tokens, equity, prizes, revenue share or venture-capital respect</li>

@@ -9,7 +9,7 @@ const PAGE_MAX = 100;
 
 /** Own-ledger history: credits (pack/grant) only — spend rows are excluded
  *  here on purpose; they surface on the account history feed instead.
- *  Newest first, with full-text search (project / message / size / kind / rid).
+ *  Newest first, with full-text search (project / message / pack / kind / rid).
  *  Session-scoped — you can only ever read YOUR rows. */
 export async function GET(req: Request) {
   const session = sessionFromCookieHeader(req.headers.get("cookie"));

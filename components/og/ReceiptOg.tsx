@@ -207,7 +207,6 @@ export interface ReceiptOgProps {
   rid: number;
   who: string;
   amountCents: number;
-  tierLabel: string;
   msg: string;
   ts: number;
   /** precomputed relative delta — lib/time is client-only, can't run in satori */
@@ -222,7 +221,6 @@ export function ReceiptOg({
   rid,
   who,
   amountCents,
-  tierLabel,
   msg,
   ts,
   ago,
@@ -242,10 +240,7 @@ export function ReceiptOg({
   const cells = [
     { k: "action", v: isPump ? "pump" : isListing ? "listing" : "choke" },
     ...(isPump
-      ? [
-          { k: "power", v: powerLabel },
-          { k: "size", v: tierLabel || "—" },
-        ]
+      ? [{ k: "power", v: powerLabel }]
       : [{ k: isListing ? "listed" : "target", v: projectId, width: 300 }]),
     { k: "when (utc)", v: when, width: 340 },
   ];
@@ -340,18 +335,6 @@ export function ReceiptOg({
                 }}
               >
                 {powerLabel}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 16,
-                  fontWeight: 900,
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  color: ZINC,
-                }}
-              >
-                {tierLabel || "—"}
               </div>
             </div>
           )}
