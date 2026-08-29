@@ -52,7 +52,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mt-2 min-h-0 flex-1 overflow-x-auto overflow-y-auto rounded-2xl border border-border/60">
-        <table className="w-full text-left text-sm" style={{ minWidth: 420 }}>
+        <table className="w-full table-fixed text-left text-sm" style={{ minWidth: 420 }}>
           <thead className="sticky top-0 z-10 bg-background text-[10px] uppercase tracking-widest text-muted-foreground">
             <tr>
               <th className="px-3 py-2">pumper</th>

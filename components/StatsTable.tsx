@@ -54,14 +54,14 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
                     {p.name}
                   </Link>
                 </td>
-                <td className="px-3 py-2.5 w-20 px-2 py-2.5 text-right font-black text-primary">{fmtPwr(p.usdCents)}</td>
-                <td className="px-3 py-2.5 text-right">{p.votes.toLocaleString("en-US")}</td>
-                <td className="px-3 py-2.5 text-right">{p.clicks.toLocaleString("en-US")}</td>
+                <td className="w-20 px-2 py-2.5 text-right font-black text-primary">{fmtPwr(p.usdCents)}</td>
+                <td className="w-16 px-2 py-2.5 text-right">{p.votes.toLocaleString("en-US")}</td>
+                <td className="w-16 px-2 py-2.5 text-right">{p.clicks.toLocaleString("en-US")}</td>
                 <td className="px-3 py-2.5 text-right">{(p.views ?? 0).toLocaleString("en-US")}</td>
                 <td className="px-3 py-2.5 text-right">
                   {(p.engagements ?? 0).toLocaleString("en-US")}
                 </td>
-                <td className="px-3 py-2.5 text-right font-bold">
+                <td className="w-16 px-2 py-2.5 text-right font-bold">
                   {fmtInt(toPower(p.usdCents) / Math.max(p.clicks, 1))}
                 </td>
               </tr>

@@ -89,19 +89,19 @@ export default async function MyProjectsPage({
                 your listings ({fmtInt(data.total)})
               </h2>
               <div className="mt-3 overflow-x-auto rounded-2xl border border-border/60">
-                <table className="w-full min-w-[640px] text-left text-xs">
+                <table className="w-full table-fixed min-w-[640px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-border/60 text-[10px] uppercase tracking-widest text-muted-foreground">
                       <th className="px-3 py-2.5 font-black">project</th>
-                      <th className="px-3 py-2.5 text-right font-black">power</th>
-                      <th className="px-3 py-2.5 text-right font-black">pumps</th>
-                      <th className="px-3 py-2.5 text-right font-black">chokes</th>
-                      <th className="px-3 py-2.5 text-right font-black">
+                      <th className="w-20 px-2 py-2.5 text-right font-black">power</th>
+                      <th className="w-16 px-2 py-2.5 text-right font-black">pumps</th>
+                      <th className="w-16 px-2 py-2.5 text-right font-black">chokes</th>
+                      <th className="w-16 px-2 py-2.5 text-right font-black">
                         <span className="inline-flex items-center gap-1">
                           <Eye aria-hidden className="size-3" /> views
                         </span>
                       </th>
-                      <th className="px-3 py-2.5 text-right font-black">listed</th>
+                      <th className="w-24 px-2 py-2.5 text-right font-black">listed</th>
                     </tr>
                   </thead>
                   <tbody className="tabular-nums">
@@ -131,13 +131,13 @@ export default async function MyProjectsPage({
                             </p>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-black text-primary">
+                        <td className="w-20 px-2 py-2.5 text-right font-black text-primary">
                           {fmtInt(toPower(Number(r.usdCents)))}
                         </td>
-                        <td className="px-3 py-2.5 text-right">{Number(r.votes).toLocaleString("en-US")}</td>
-                        <td className="px-3 py-2.5 text-right">{Number(r.chokes).toLocaleString("en-US")}</td>
-                        <td className="px-3 py-2.5 text-right">{Number(r.views).toLocaleString("en-US")}</td>
-                        <td className="px-3 py-2.5 text-right">
+                        <td className="w-16 px-2 py-2.5 text-right">{Number(r.votes).toLocaleString("en-US")}</td>
+                        <td className="w-16 px-2 py-2.5 text-right">{Number(r.chokes).toLocaleString("en-US")}</td>
+                        <td className="w-16 px-2 py-2.5 text-right">{Number(r.views).toLocaleString("en-US")}</td>
+                        <td className="w-24 px-2 py-2.5 text-right">
                           {receiptHref("submit", r.rid) ? (
                             <Link
                               href={receiptHref("submit", r.rid)!}
