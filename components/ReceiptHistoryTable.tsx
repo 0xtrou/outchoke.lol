@@ -221,7 +221,7 @@ export function ReceiptHistoryTable({
                       <>
                         <KindIcon kind={r.kind} />{" "}
                         {r.dkey ? (
-                          <Link href={`/u/${r.dkey}`} className="font-bold text-primary hover:underline">
+                          <Link href={`/u/${encodeURIComponent(r.dkey)}`} className="font-bold text-primary hover:underline">
                             {r.who || "anon"}
                           </Link>
                         ) : handleProfileHref(r.who) ? (

@@ -266,7 +266,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
               </Link>
               {(r.dkey || anonHref || handleHref) && (
                 <Link
-                  href={handleHref ?? (r.dkey ? `/u/${r.dkey}` : anonHref!)}
+                  href={handleHref ?? (r.dkey ? `/u/${encodeURIComponent(r.dkey)}` : anonHref!)}
                   className="rounded-full border border-border px-4 py-1.5 text-[11px] font-black uppercase tracking-widest hover:border-primary hover:text-primary"
                 >
                   <UserRound aria-hidden className="inline size-3.5 align-[-2px]" /> pumper page

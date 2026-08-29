@@ -72,7 +72,7 @@ const PumperCard = memo(function PumperCard({
       <div className="relative flex items-center gap-2.5 p-2.5 sm:p-3">
         <div className="min-w-0 flex-1">
           <Link
-            href={`/u/${d.donor_key}`}
+            href={`/u/${encodeURIComponent(d.donor_key)}`}
             className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1"
             aria-label={`${d.who} pumper page`}
           >
@@ -123,7 +123,7 @@ function Podium({ donors }: { donors: PumperRow[] }) {
         d ? (
           <Link
             key={d.donor_key}
-            href={`/u/${d.donor_key}`}
+            href={`/u/${encodeURIComponent(d.donor_key)}`}
             className="group flex w-1/3 max-w-36 flex-col items-center"
             aria-label={`pumper ${d.who}`}
           >
