@@ -88,7 +88,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
         <div
           role="menu"
           aria-label="account"
-          className="absolute bottom-full left-0 z-[130] mb-1 w-full overflow-hidden rounded-xl border border-border/60 bg-background shadow-lg shadow-black/20"
+          className="absolute bottom-full left-0 z-[130] mb-2 w-full overflow-hidden rounded-xl border border-border/60 bg-background shadow-lg shadow-black/20"
         >
           <a
             role="menuitem"
@@ -125,7 +125,7 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
             href="/projects"
             onClick={onAction}
             className={cn(
-              "mb-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors",
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors",
               pathname.startsWith("/projects")
                 ? "bg-primary/15 text-primary"
                 : "text-muted-foreground hover:bg-background/60 hover:text-foreground"

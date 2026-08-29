@@ -60,7 +60,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
     <nav
       aria-label="primary"
       className={cn(
-        "flex flex-col justify-between overflow-y-auto border-border/60 bg-background/70 px-3 py-4 backdrop-blur-md",
+        "flex flex-col justify-between overflow-y-auto border-border/60 bg-background/70 px-3 py-4 pb-8 backdrop-blur-md",
         mobile ? "h-full w-full" : "fixed inset-y-0 left-0 z-[120] hidden w-60 border-r lg:flex"
       )}
     >
@@ -139,7 +139,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
         )}
       </div>
 
-      <div>
+      <div className="mt-6">
         {user ? (
           <>
             <AccountMenu onAction={onAction} />
