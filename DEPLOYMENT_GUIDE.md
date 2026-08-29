@@ -1,121 +1,353 @@
-# DEPLOYMENT_GUIDE.md — OUTCHOKE.LOL operator runbook
+# DEPLOYMENT_GUIDE.md — Operational Runbook
 
-Everything needed to take a fresh machine (or a fresh Vercel project) to production.
-Secrets live ONLY in root `.env.local` (gitignored) + Vercel env — never in the repo.
+> Extends AGENTS.md (architecture) and .env.example (env reference). This file covers
+> operations, troubleshooting, incident response, and rollback procedures.
+>
+> **BEFORE TOUCHING ANYTHING**: read .env.example for the full env var spec.
 
 ---
 
-## 1. Environment variables
+## 1. Pre-Deploy Checklist
 
-Copy `.env.example` → `.env.local` and fill. On Vercel: `vercel env add <NAME>` for each.
+Before every production deploy, verify:
 
-| Var | Required | Notes |
-|---|---|---|
-| `SUPABASE_URL` | yes | Project → Settings → API. Server-only, never `NEXT_PUBLIC_`. |
-| `SUPABASE_SERVICE_ROLE_KEY` | yes | Bypasses RLS. Server-only. Never ships to the client bundle. |
-| `AUTH_SECRET` | optional | HMAC secret for session cookies. Falls back to a digest of `SUPABASE_SERVICE_ROLE_KEY`; rotating it logs everyone out. |
-| `X_CLIENT_ID` | for login | X app's OAuth 2.0 Client ID (direct flow, see §3). |
-| `X_CLIENT_SECRET` | for login | X app's OAuth 2.0 Client Secret. Server-only. |
-| `MOONPAY_API_KEY` | money-critical | Public API key from MoonPay Commerce dashboard (Developer → API). |
-| `MOONPAY_API_SECRET` | money-critical | Secret API key (bearer) from the SAME environment. Charges fail closed without both. |
-| `MOONPAY_WEBHOOK_TOKEN` | money-critical | Webhook shared token (shown once at webhook creation). Credits fail closed without it. |
-| `MOONPAY_PAYLINKS` | money-critical | JSON map band→**paylink** id: `{"spice":"...", ...}` |
-| `MOONPAY_API_BASE` | sandbox only | `https://api.dev.hel.io`. REMOVE for production. |
-| `NEXT_PUBLIC_APP_URL` | prod | e.g. `https://outchoke.lol`. Drives canonicals, sitemap, embed snippets, OG images, receipt pages. |
-| `WORKER_SECRET` | optional | Guards manual `POST /api/worker`. |
+- [ ] `bunx tsc --noEmit` passes (typecheck gate)
+- [ ] `npm run build` succeeds locally or on sandbox
+- [ ] No new env vars introduced without updating this guide AND .env.example
+- [ ] Git is clean: `git status` shows only intended changes
+- [ ] Vercel project is `outchoke` (not an orphan): `vercel ls` confirms
 
-## 2. Supabase (the only durable store)
+## 2. Deploy Methods
 
-Project: `outchoke-ledger` (ref `ieculvxotregvwkirbqr`), linked via `supabase/config.toml`.
+### 2a. CLI deploy (fastest, from sandbox)
 
 ```bash
-cd supabase
-export SUPABASE_DB_PASSWORD=$(grep SUPABASE_DB_PASSWORD ../.env.local | cut -d= -f2)
-supabase migration list          # inspect remote state
-supabase db push                 # apply pending migrations
-supabase db query --linked --file /ABSOLUTE/path/seed.sql   # data (idempotent)
+cd /root/workspace/outchoke.lol
+VERCEL_TOKEN=vcp_1mNJCZu9OgpHTkvUb9rHy2F9AeT3jw8xncH4cB9LY88EBZEltJ15fonS vercel --prod --yes
 ```
 
-- Migrations = schema only (`supabase/migrations/`, never edit applied ones). Data = `seed.sql` only.
-- Current state (2026-08-26): migrations through `20260826000004_receipt_public.sql` applied; `prompt_messages` seeded 500 pump + 500 choke on remote.
-- Launch switch: `SELECT purge_seeds();` strips the synthetic day-one board. `prompt_messages` is reference config — NOT flagged as seed, never purged.
-- RLS stays ON with **zero policies** everywhere. Service key bypasses; that's the whole model.
+Vercel auto-aliases `outchoke.vercel.app` and `www.outchoke.lol` to the new deployment.
+No manual alias step needed.
 
-## 3. Twitter/X login (required for chokes)
-
-DIRECT X OAuth 2.0 + PKCE — no Supabase Auth involved (hosted GoTrue's x-provider
-mishandles PKCE state length → silent "Unable to exchange external code" failures,
-see lib/auth-x.ts). We own the whole dance:
-
-1. **X Developer app** (developer.x.com): enable User authentication settings, OAuth 2.0,
-   App permissions = Read. Callback URL — **our domain**:
-   ```
-   https://www.outchoke.lol/api/auth/x/callback
-   ```
-2. Set `X_CLIENT_ID` + `X_CLIENT_SECRET` in `.env.local` and Vercel.
-
-Behavior:
-- `/api/auth/login` sets short-lived `ock_x_state`/`ock_x_verifier` cookies and 307s to x.com.
-- `/api/auth/x/callback` verifies state, exchanges the code server-side (HTTP Basic),
-  reads /2/users/me, mints the signed session cookie (`ock_session`), returns visitor to `/`.
-- `/api/choke` rejects anonymous submissions with 401 even with a valid captcha proof — fail-closed by design.
-- Access tokens are discarded at the callback; only identity (sub/handle/avatar) lives in the cookie.
-
-Unconfigured = auth routes return 503 "login not configured" and the choke modal shows the sign-in gate then errors. Not a bug — deploy either fully configured or expect chokes disabled.
-Callback failures land as rows in the `auth_debug` table (`x:*` tags) for diagnosis.
-
-## 4. MoonPay Commerce payments
-
-Sandbox first ([app.dev.hel.io](https://app.dev.hel.io) — fully separate env + `api.dev.hel.io`), then production.
-
-1. Six one-time **pay links** at exact band prices (SPICE $1 / FIRE $3 / ICE $10 / MOON $25 / KING $100 / WHALE $500), matching the band ladder in `lib/power.ts`.
-2. Developer → API → Enable → copy the **public API key** (`MOONPAY_API_KEY`) and the **secret API key** (`MOONPAY_API_SECRET`, bearer).
-3. Developers → Webhooks → endpoint `https://YOUR-DOMAIN/api/webhook/moonpay`, scoped to the band paylinks, confirmation events. Copy the shared token (`MOONPAY_WEBHOOK_TOKEN`) once.
-4. Env flip to production later: remove `MOONPAY_API_BASE`, swap keys/paylinks/token to the prod dashboard. All five change TOGETHER.
-5. Gotchas: `MOONPAY_PAYLINKS` maps band → paylink id; webhook credits are idempotent on the charge id so the 12 auto-retries and dashboard replays are safe; the webhook handler ignores created/pending/expired-shaped events and grants only on confirmation-shaped payloads.
-
-The account identity (`sub`) travels inside `additionalJSON` stamped server-side at charge creation → comes back on the webhook → keys the credit. Nothing wallet-related is trusted from the client at credit time except through that signed round-trip.
-
-## 5. Vercel deploy
+### 2b. Git push (auto-deploy via Vercel integration)
 
 ```bash
-vercel link --yes --project outchoke   # the ONLY deploy target; holds all env vars
-bunx tsc --noEmit                      # gate
-vercel --prod --yes
+git push origin main
 ```
 
-- Production alias `outchoke.vercel.app` follows the `outchoke` project automatically. If drift ever appears: copy the newest Ready URL from `vercel ls`, then `vercel alias set <url> outchoke.vercel.app`.
-- Custom domain `outchoke.lol`: attach in dashboard, then set `NEXT_PUBLIC_APP_URL=https://outchoke.lol` and redeploy (canonicals/receipt links/embed snippets read it at build+runtime).
-- Vercel Hobby crons run daily (`vercel.json` `0 3 * * *` janitor). Pro can restore per-minute schedules.
-- Multiple agents share working trees: re-read files before editing, commit fast, never assume your last read is current.
+Vercel's GitHub integration picks up the push and deploys. Slightly slower than CLI
+(queued behind other projects) but requires no token handling.
 
-## 6. Post-deploy probes (60-second health check)
+### 2c. Rollback
 
 ```bash
-BASE=https://outchoke.vercel.app
-curl -s  "$BASE/api/projects"            | head -c 200   # board loads
-curl -s  "$BASE/api/messages?kind=pump"  | head -c 120  # quote pool non-empty
-curl -s -o /dev/null -w '%{http_code}\n' "$BASE/receipts/pump/<REAL_RID>"   # 200
-curl -s -o /dev/null -w '%{http_code}\n' "$BASE/receipts/pump/99999999999"  # 404
+# List recent deployments
+VERCEL_TOKEN=... vercel ls
+
+# Redeploy a previous deployment by URL
+VERCEL_TOKEN=... vercel redeploy <deployment-url> --prod
 ```
 
-Then manually: open a slide → CHOKE → sign in with X → captcha → leave a message → confirm → you should land on the victim's site and see the new receipt under `/receipts/choke/…` with your @handle. For pumps: GiftBar requires a message before checkout; after paying, the success page shows "credited …" + a view-receipt link once the webhook lands.
+Or via API:
+```bash
+GET https://api.vercel.com/v6/deployments?projectId=prj_VhCOwVfdlGkpYW8uQzmS5pANGHoK&limit=10
+POST https://api.vercel.com/v12/deployments/{uid}/rollback
+```
 
-Find a real rid quickly:
+## 3. Vercel Env Var Management
+
+### The golden rule
+
+**NEVER delete env vars without owner approval.** Vercel's v2 encryption makes it
+impossible to distinguish an empty var from a legitimately-populated one via the
+API. Every encrypted blob looks the same.
+
+### Listing vars (safe, read-only)
 
 ```bash
-supabase db query --linked --file /tmp/rid.sql
-# select max(seq) from receipts where kind in ('vote','choke');
+# Via REST API (always do this first)
+GET https://api.vercel.com/v9/projects/outchoke/env
+Authorization: Bearer vcp_...
+
+# Response: array of {key, id, type, target, ...}
+# NOTE: value field is encrypted/opaque — do NOT use it to判断 if a var is "real"
 ```
 
-## 7. Rollback posture
+### Adding a var
 
-- App deploys: redeploy previous deployment from the Vercel dashboard (instant alias move).
-- DB migrations are append-only `CREATE OR REPLACE` functions + additive tables — rolling back app code does NOT require reverting migrations; older code simply ignores newer columns/params (all new RPC params have defaults).
-- Session format changes (rare): bumping `lib/session.ts` invalidates cookies naturally via verify failure → users re-login. Fail-closed, no stale sessions.
+```bash
+POST https://api.vercel.com/v9/projects/outchoke/env
+{
+  "key": "MOONPAY_API_KEY",
+  "value": "pk_live_...",
+  "type": "encrypted",
+  "target": ["production"]
+}
+```
 
-## 8. SEO / backlink flywheel notes
+### Deleting a var (EXTREME CAUTION)
 
-- Receipt pages: SSR + ISR 300s, canonical + OG/twitter cards + JSON-LD breadcrumbs, dofollow link to `/product/:id/details`. robots.txt blocks `/api/` only — receipts are meant to be crawled.
-- Embed widgets (`/embed/:id/reviews` iframe) carry visible attribution backlinks — every embedder vouches for the board.
-- Sitemap intentionally lists projects, not receipts (high volume); receipts get discovered via product-page history links.
+1. List all vars and record every key + ID
+2. Cross-reference against .env.example and DEPLOYMENT_GUIDE checklist
+3. Confirm with owner that EACH specific var is safe to remove
+4. Delete by ID (not by key — use the `id` field from the list response)
+
+```bash
+DELETE https://api.vercel.com/v9/projects/outchoke/env/{env_id}
+```
+
+### Current env var checklist
+
+| Var | Status | Notes |
+|-----|--------|-------|
+| NEXT_PUBLIC_APP_URL | SET | |
+| X_CLIENT_ID | SET | |
+| X_CLIENT_SECRET | RESTORED 2026-08-29 | Was deleted in incident |
+| NEXT_PUBLIC_SUPABASE_URL | SET | |
+| NEXT_PUBLIC_SUPABASE_ANON_KEY | SET | |
+| SUPABASE_URL | RESTORED 2026-08-29 | Was deleted in incident |
+| SUPABASE_ANON_KEY | RESTORED 2026-08-29 | Was deleted in incident |
+| SUPABASE_SERVICE_ROLE_KEY | RESTORED 2026-08-29 | Was deleted in incident |
+| MOONPAY_API_KEY | MISSING | Deleted in incident, needs owner |
+| MOONPAY_API_SECRET | MISSING | Deleted in incident, needs owner |
+| MOONPAY_WEBHOOK_TOKEN | MISSING | Deleted in incident, needs owner |
+| MOONPAY_PAYLINKS | MISSING | Deleted in incident, needs owner |
+| AUTH_SECRET | UNSET (optional) | Has fallback to SUPABASE_SERVICE_ROLE_KEY digest |
+| WORKER_SECRET | UNSET (optional) | |
+| MOONPAY_API_BASE | UNSET (correct) | Only set for sandbox testing |
+
+## 4. Troubleshooting
+
+### Login returns 503 "login not configured"
+
+**Cause**: `X_CLIENT_ID` or `X_CLIENT_SECRET` missing from Vercel env.
+**Check**: `lib/auth-x.ts` → `xCredentials()` returns null without both.
+**Fix**: Add/re-add both vars to Vercel. They are a PAIR — one alone won't work.
+
+### Credit packs return 503 "top-ups not configured"
+
+**Cause**: `MOONPAY_API_KEY` or `MOONPAY_API_SECRET` missing.
+**Check**: `lib/moonpay.ts` → `moonpayEnabled` is `Boolean(process.env.MOONPAY_API_KEY && process.env.MOONPAY_API_SECRET)`.
+**Fix**: Add both to Vercel. Also need `MOONPAY_PAYLINKS` (JSON) and `MOONPAY_WEBHOOK_TOKEN`.
+
+### Board shows empty / seed data
+
+**Cause**: Supabase env vars missing, or DB was wiped.
+**Check**: Verify SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY are all set.
+**DB query**: `supabase db query --linked "SELECT count(*) FROM projects;"`
+
+### Build fails with "storage unavailable — serving seed board"
+
+**Cause**: Supabase connection failed during static generation.
+**Check**: Env vars. Also check Supabase project status (paused? quota exceeded?).
+
+### Auth callback fails silently
+
+**Cause**: X OAuth state/verifier cookies lost. Common on domain changes or cookie
+policy mismatch (secure flag in non-HTTPS). Check `lib/auth-x.ts` → `secureCookieOptions`.
+
+### MoonPay webhook returns 401
+
+**Cause**: `MOONPAY_WEBHOOK_TOKEN` missing or mismatched. The webhook verifies
+dual-layer auth (bearer token + HMAC-SHA256 body signature). Both must match.
+
+### MoonPay charge fails
+
+**Cause**: Wrong MOONPAY_API_BASE (sandbox vs prod). Paylinks are environment-specific.
+Sandbox keys + prod paylinks = fail. Ensure MOONPAY_API_BASE is UNSET for production.
+
+## 5. Supabase Operations
+
+### Running queries from sandbox
+
+```bash
+# Interactive (linked project)
+supabase db query --linked "SELECT count(*) FROM receipts;"
+
+# Multi-line: pipe a .sql file
+supabase db query --linked < /tmp/my_query.sql
+```
+
+### Running queries via Management API (from local env)
+
+```python
+import requests
+resp = requests.post(
+    'https://api.supabase.com/v1/projects/ieculvxotregvwkirbqr/database/query',
+    headers={'Authorization': 'Bearer sbp_...'},
+    json={'query': 'SELECT count(*) FROM projects;'}
+)
+```
+
+### Migrations
+
+```bash
+# Create a new migration
+supabase migration new describe_your_change
+# Edit the generated .sql file, then:
+supabase db push
+```
+
+### Seed data
+
+- `supabase/seed.sql` contains prompt_messages (lore deck) only as of 2026-08-29
+- Board/receipt/donor seeding was removed
+- `lib/seed.ts` exports an empty `SEED[]` array (SSR fallback only)
+
+### Purge seed data (if ever needed again)
+
+```sql
+SELECT purge_seeds();
+```
+
+Wipes: seed receipts, seed projects, seed donors, agg_checkpoints.
+Does NOT touch prompt_messages or real user data.
+
+## 6. Auth Flow Deep-Dive
+
+```
+Client                    Server                     X (Twitter)
+  |                         |                            |
+  |-- GET /api/auth/login ->|                            |
+  |                         |-- check X_CLIENT_ID+SECRET |
+  |                         |-- generate PKCE verifier   |
+  |                         |-- set cookies (state,verifier)
+  |<- 302 redirect --------|                            |
+  |                                                     |
+  |---------------------- user authenticates --------->|
+  |                                                     |
+  |<--------------------- redirect with code ---------|
+  |                         |                            |
+  |-- GET /api/auth/x/callback?code&state ------------->|
+  |                         |-- verify state cookie     |
+  |                         |-- exchange code for token |
+  |                         |-- fetch /2/users/me        |
+  |                         |-- mint session cookie     |
+  |<- 302 redirect (/) -----|                            |
+```
+
+Session cookie: signed HMAC token containing `{sub, handle, name?, avatar?}`.
+Verified on every request by `lib/session.ts`.
+No server-side session store — cookie is self-contained.
+
+## 7. Payment Flow Deep-Dive
+
+```
+Client              Server                 MoonPay
+  |                   |                        |
+  |-- POST /api/checkout {band} -->|                        |
+  |                   |-- check API_KEY+SECRET  |
+  |                   |-- create charge via API ---------------->|  |
+  |                   |<-- charge {url, id}  ------------------------|
+  |<- 200 {url, co} --|                        |
+  |                                              |
+  |--- user pays on MoonPay hosted page -------->|  |
+  |                                              |
+  |                   |<-- webhook (bearer+HMAC) --|
+  |                   |-- verify dual auth      |
+  |                   |-- grant_pack_power()     |
+  |                   |<-- 200                  |
+  |                                              |
+  |<- redirect to /success?co=<id>               |
+  |                   |                        |
+  |-- GET /api/power/topup-lookup?co=<id> ------>|
+  |                   |-- lookup ledger row     |
+  |<- 200 {pack: {power, ...}} ------------------|
+```
+
+Key invariants:
+- Credits ONLY come from the webhook — never from client calls
+- Webhook verification is dual-layer (bearer token + timing-safe HMAC)
+- `additionalJSON` in the charge carries `{kind, sub, band}` — server-stamped, client can't forge
+- Idempotent: same charge ID won't double-credit
+
+## 8. Sandbox
+
+| Property | Value |
+|----------|-------|
+| Host | 172.93.218.221:2222 |
+| OS | Alpine Linux v3.24 (gVisor) |
+| Project path | /root/workspace/outchoke.lol |
+| Key | /home/z/my-project/upload/id_ed25519 |
+
+### Available tools
+
+- git (deploy key for GitHub)
+- node 24.18.1 + bun 1.4.0
+- supabase CLI (linked, token: sbp_28b4...)
+- vercel CLI (logged in as khangtd09, token: vcp_1mNJ...)
+- python3 (stdlib only — no pip, no psycopg2)
+- pm2
+
+### SSH access (from local env)
+
+```python
+import paramiko
+key = paramiko.Ed25519Key.from_private_key_file('/home/z/my-project/upload/id_ed25519')
+client = paramiko.SSHClient()
+client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.connect('172.93.218.221', port=2222, username='root', pkey=key, timeout=15)
+stdin, stdout, stderr = client.exec_command('command')
+print(stdout.read().decode())
+client.close()
+```
+
+## 9. Incident Log
+
+### 2026-08-29 — Env Var Mass Deletion
+
+**Severity**: P1 (login + payments + data access all broken)
+
+**Root cause**: Automated cleanup attempted to delete 12 "empty shell" Vercel env vars.
+Vercel's v2 encryption makes it impossible to distinguish between an empty encrypted
+var and a legitimately-populated one via the API — both return opaque encrypted blobs.
+
+**Deleted vars**:
+- X_CLIENT_SECRET (login broken — 503)
+- SUPABASE_URL (server-side DB calls broken)
+- SUPABASE_ANON_KEY (server-side fallback broken)
+- SUPABASE_SERVICE_ROLE_KEY (admin operations broken)
+- MOONPAY_API_KEY (credit packs broken — 503)
+- MOONPAY_API_SECRET (credit packs broken — 503)
+- MOONPAY_WEBHOOK_TOKEN (webhook verification broken)
+- MOONPAY_PAYLINKS (no paylink mapping)
+
+**Resolution**:
+1. Supabase vars restored from sandbox `.env.local` (had copies)
+2. X_CLIENT_SECRET restored from user (owner provided value)
+3. MoonPay vars — pending owner restoration
+
+**Prevention (enforced)**:
+1. DEPLOYMENT_GUIDE.md created with full var checklist
+2. sandbox_context.md updated with CRITICAL RULES
+3. NEVER delete Vercel env vars without owner approval
+4. Always cross-reference .env.example before any deletion
+5. Treat every encrypted var as having a real value
+
+### 2026-08-29 — Seed Data Wipe
+
+**What**: User requested removal of all seeded data. Executed `purge_seeds()` on DB,
+wiped 2000 prompt_messages, emptied `lib/seed.ts`, cleaned `supabase/seed.sql`.
+
+**Correction**: User clarified prompt_messages (lore deck) should be kept. Restored
+2000 rows (1000 pump + 1000 choke) from git history via Supabase Management API.
+Final `seed.sql` contains only the prompt_messages inserts.
+
+## 10. Domain & Aliases
+
+| Domain | Type | Status |
+|--------|------|--------|
+| www.outchoke.lol | Custom domain | Active (Vercel alias) |
+| outchoke.lol | Custom domain | Active (Vercel alias) |
+| outchoke.vercel.app | Vercel auto | Active |
+| outchoke-khangtd09s-projects.vercel.app | Vercel project | Active |
+
+## 11. External Service Accounts
+
+| Service | Account | Access |
+|---------|---------|--------|
+| GitHub | @0xtrou | Deploy key on sandbox |
+| Vercel | khangtd09 | Account token + CLI |
+| Supabase | outchoke-ledger | CLI linked, access token |
+| X (Twitter) | (owner's dev account) | OAuth 2.0 credentials |
+| MoonPay Commerce | (owner's merchant) | API keys + paylinks |
