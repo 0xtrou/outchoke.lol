@@ -91,7 +91,36 @@ Event writers (all atomic inside their RPC): `spend_power` → `vote` (+ `overta
 ### Ledger + projections
 - `receipts` append-only; `seq bigserial` IS the public rid (`/receipts/:kind/:rid`). Kind allowlist (LIVE-VERIFIED incl. submit/view/search/visit/pump/link): the live `receipts_kind_check` is a SUPERSET of every runtime writer — but the repo's migration files disagree among themselves (see §6 hazards); the DATABASE is the source of truth here, healed out-of-band.
 - Projections folded from ledger by pg_cron **(live: jobid 1 `agg_stats_job()`, jobid 2 `agg_buckets_job()`, both `5 seconds`)**: `project_stats` additive delta-fold w/ advisory lock + checkpoint tx; `chart_buckets` full-truth recompute of touched series across tfs 60/900/3600/86400. Repo does NOT contain the `cron.schedule()` DDL — treat live dashboard config as canonical, and never assume a fresh DB replica has them scheduled.
-- Reads: `board_v3(p_limit)` (board snapshot incl. lastDonor cascade), `chart_series/_system` via lib/candlestore.ts (30s memo, stale-max 10min, projection-only, fail-open empty), `receipt_public` whitelist projection (checkout ids/proofs/ip_hash NEVER leave), donor/history pages, `project_ratings` read-time aggregate, `day_digest` archives, `visit_sources` attribution rollup, prompt pool by ids.
+- Reads: `board_v3(p_limit)` (board snapshot incl. lastDonor cascade), `chart_series/_system` via lib/candlestore.ts (30s memo, stale-max 10min, projection-only, fail-open empty), `receipt_public` whitelist projection (checkout ids/proofs/ip_hash NEVER leave), `project_ratings` read-time aggregate, `day_digest` archives, `visit_sources` attribution rollup, prompt pool by ids.
+
+#### Donor materialized read-model
+The `donors` table is an aggregated read-model for donor/pumper identity and totals, folded from vote receipts by `agg_stats_job()` (same 5s pg_cron cycle as `project_stats`).
+
+**Data flow:**
+```
+receipts (append-only, kind=vote)
+  │  agg_stats_job() — pg_cron every 5s, checkpoint-based delta fold
+  ▼
+donors table (donor_key PK, display, handle, total_cents, votes, last_tier, last_ts)
+  │
+  ├─► donor_board(p_limit) — global leaderboard, reads donors directly (STABLE, no receipt scan)
+  ├─► donor_page(p_key) — donor profile: aggregates from donors, donation HISTORY from receipts
+  └─► project_donors(p_project, p_page, p_per) — per-project donor list: aggregates from donors, donation count from receipts
+```
+
+**3-namespace identity cascade** (unified across all donor RPCs and the fold job):
+```
+coalesce(
+  nullif(payload->>'dkey', ''),   -- 1st: wallet-attached donor key (if present)
+  nullif(payload->>'uid', ''),     -- 2nd: session uid fallback
+  case when payload->>'name' ~ '^@[A-Za-z0-9_]{1,15}$' then payload->>'name' end  -- 3rd: @handle (regex validated)
+)
+```
+- Keys resolve strictly in priority order: dkey wins, then uid, then @handle (only if it matches the `^@[A-Za-z0-9_]{1,15}$` pattern).
+- Display/handle names in the `donors` table are forward-only: they update to an opted-in name but never revert to anonymous.
+- `donor_page` donation HISTORY still reads from `receipts` (the `donors` table holds aggregates only — total_cents, votes, last_tier, last_ts). The history query applies the same 3-namespace key resolution to match receipt rows to the donor.
+- Anonymous donors (no dkey/uid/handle) are excluded from the donors table entirely.
+
 - Receipt-kind allowlist additions (POWER refactor): `pack`, `grant` (+ reserved `void`). Both are account-private: excluded from receipt_public/enumeration/sitemap gates (closed lists), never in events, retention = money-forever.
 - Retention janitor: Vercel cron daily 03:00 → `/api/worker` → `purge_expired()`: events >24h, ops tables, auth_debug >30d, consent_log >180d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever. Optional WORKER_SECRET on POST.
 - Idempotency keys: uniq payload.id per kind — spend nonces reuse the vote index, packs use their own charge ids, grants dedupe on grantId (`signup` once-per-account forever), choke proof single-use, visit dk `{sid}:{path}:{30min bucket}`. MoonPay retries safe (webhook 500s on dup until unique-index bounce absorbs it).
@@ -152,6 +181,7 @@ Event writers (all atomic inside their RPC): `spend_power` → `vote` (+ `overta
 ## 6. Known hazards (do not re-trip)
 
 - **Migration ordering traps**: lexicographic apply bit us twice — duplicate timestamp prefix `20260827000006_*` exists; `visit_attribution` (…11) re-added `receipts_kind_check` WITHOUT `submit` after listing widened it (healed live out-of-band; repo history misleading). Whole-body RPC rewrites have repeatedly dropped surgical fixes (zombie-slot cooldown predicate, pictograph strip, searches fold) — when touching an upgraded RPC, diff against its fix migrations line-by-line.
+- **Donor identity namespace drift**: all donor RPCs and agg_stats_job MUST use the identical 3-namespace cascade (`dkey` → `uid` → `@handle` regex). If one path diverges, donors get split identities (same human, two rows). The canonical expression lives in `agg_stats_job`'s donor delta block and is copy-pasted into `donor_page` and `project_donors` receipt-join clauses.
 - **pg_cron DDL lives only in the dashboard**: fresh DB restores will boot with FROZEN projections unless jobs re-scheduled; codify in DEPLOYMENT_GUIDE before any DB migration.
 - **README.md §architecture is stale** (claims live-computed board()/no worker) — AGENTS.md + this doc supersede.
 - `/api/messages` sets s-maxage under force-dynamic believing CDN caches it while sibling comments document the opposite Vercel behavior — if message deck ever matters at scale, switch to `revalidate`.
