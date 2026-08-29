@@ -21,25 +21,25 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
   return (
     <div>
       <div className="mt-3 overflow-x-auto rounded-2xl border border-border/60">
-        <table className="w-full min-w-[560px] text-left text-xs">
+        <table className="w-full table-fixed text-left text-xs" style={{ minWidth: 560 }}>
           <thead>
             <tr className="border-b border-border/60 text-[10px] uppercase tracking-widest text-muted-foreground">
-              <th className="px-3 py-2.5 font-black">#</th>
+              <th className="w-10 px-2 py-2.5 font-black">#</th>
               <th className="px-3 py-2.5 font-black">project</th>
-              <th className="px-3 py-2.5 text-right font-black">power</th>
-              <th className="px-3 py-2.5 text-right font-black">pumps</th>
-              <th className="px-3 py-2.5 text-right font-black">chokes</th>
+              <th className="w-20 px-2 py-2.5 text-right font-black">power</th>
+              <th className="w-16 px-2 py-2.5 text-right font-black">pumps</th>
+              <th className="w-16 px-2 py-2.5 text-right font-black">chokes</th>
               <th className="px-3 py-2.5 text-right font-black">
                 <span className="inline-flex items-center gap-1"><Eye aria-hidden className="size-3" /> views</span>
               </th>
-              <th className="px-3 py-2.5 text-right font-black">eng</th>
-              <th className="px-3 py-2.5 text-right font-black">ppc</th>
+              <th className="w-16 px-2 py-2.5 text-right font-black">eng</th>
+              <th className="w-16 px-2 py-2.5 text-right font-black">ppc</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
             {rows.map((p) => (
               <tr key={p.id} className="border-b border-border/40 last:border-0">
-                <td className="px-3 py-2.5 font-black">{p.rank}</td>
+                <td className="w-10 px-2 py-2.5 font-black">{p.rank}</td>
                 <td className="px-3 py-2.5">
                   <Link
                     href={`/product/${p.id}/details`}
@@ -54,7 +54,7 @@ export function StatsTable({ projects }: { projects: RankedProject[] }) {
                     {p.name}
                   </Link>
                 </td>
-                <td className="px-3 py-2.5 text-right font-black text-primary">{fmtPwr(p.usdCents)}</td>
+                <td className="px-3 py-2.5 w-20 px-2 py-2.5 text-right font-black text-primary">{fmtPwr(p.usdCents)}</td>
                 <td className="px-3 py-2.5 text-right">{p.votes.toLocaleString("en-US")}</td>
                 <td className="px-3 py-2.5 text-right">{p.clicks.toLocaleString("en-US")}</td>
                 <td className="px-3 py-2.5 text-right">{(p.views ?? 0).toLocaleString("en-US")}</td>
