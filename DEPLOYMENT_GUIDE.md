@@ -108,10 +108,10 @@ DELETE https://api.vercel.com/v9/projects/outchoke/env/{env_id}
 | SUPABASE_URL | RESTORED 2026-08-29 | Was deleted in incident |
 | SUPABASE_ANON_KEY | RESTORED 2026-08-29 | Was deleted in incident |
 | SUPABASE_SERVICE_ROLE_KEY | RESTORED 2026-08-29 | Was deleted in incident |
-| MOONPAY_API_KEY | MISSING | Deleted in incident, needs owner |
-| MOONPAY_API_SECRET | MISSING | Deleted in incident, needs owner |
-| MOONPAY_WEBHOOK_TOKEN | MISSING | Deleted in incident, needs owner |
-| MOONPAY_PAYLINKS | MISSING | Deleted in incident, needs owner |
+| MOONPAY_API_KEY | RESTORED 2026-08-29 | Owner provided pubkey |
+| MOONPAY_API_SECRET | RESTORED 2026-08-29 | Owner provided secret |
+| MOONPAY_WEBHOOK_TOKEN | MISSING | Deleted in incident, needs owner (for webhook verification) |
+| MOONPAY_PAYLINKS | MISSING | Deleted in incident, needs owner (JSON: {band_key: paylink_id}) |
 | AUTH_SECRET | UNSET (optional) | Has fallback to SUPABASE_SERVICE_ROLE_KEY digest |
 | WORKER_SECRET | UNSET (optional) | |
 | MOONPAY_API_BASE | UNSET (correct) | Only set for sandbox testing |
@@ -315,7 +315,7 @@ var and a legitimately-populated one via the API — both return opaque encrypte
 **Resolution**:
 1. Supabase vars restored from sandbox `.env.local` (had copies)
 2. X_CLIENT_SECRET restored from user (owner provided value)
-3. MoonPay vars — pending owner restoration
+3. MoonPay API_KEY + API_SECRET restored 2026-08-29 (owner provided). WEBHOOK_TOKEN + PAYLINKS still pending owner.
 
 **Prevention (enforced)**:
 1. DEPLOYMENT_GUIDE.md created with full var checklist
