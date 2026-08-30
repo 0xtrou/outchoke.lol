@@ -18,9 +18,7 @@ export const metadata: Metadata = {
 
 const MONEY = (storedCents: number) => `$${(storedCents / 100).toFixed(2)}`;
 
-/** Formal, print-optimized transaction document. Session-owned: another
- *  account's rid resolves as 404. Replaces the generated-PDF approach —
- *  the browser's own print pipeline produces the paper/PDF artifact. */
+/** Formal, print-optimized transaction document. Session-owned. */
 export default async function ConsoleReceiptPage({
   params,
 }: {
@@ -46,21 +44,30 @@ export default async function ConsoleReceiptPage({
   const terms: DocRow[] = [];
 
   if (row.kind === "pack") {
-    title = "Receipt of Transfer — Account Credit Purchase";
+    title = "Receipt of Transfer \u2014 Account Credit Purchase";
     details.push(
       ["Description", "POWER account credit (top-up)"],
       ["Status", "Completed"],
       ["Credit issued", power],
       ["Amount charged", row.paidCentsStored > 0 ? MONEY(row.paidCentsStored) : "Per checkout"],
-      ["Payment processor", "MoonPay Commerce — direct wallet/card settlement"],
+      ["Payment processor", "MoonPay Commerce \u2014 direct wallet/card settlement"],
     );
+    // On-chain details
+    if (row.senderPK) details.push(["Payer wallet", row.senderPK]);
+    if (row.txSig) details.push(["On-chain signature", row.txSig]);
+    if (row.fromToken && row.fromAmount) {
+      details.push(["Paid", `${row.fromAmount} ${row.fromToken}`]);
+    }
+    if (row.toToken && row.toAmount) {
+      details.push(["Received", `${row.toAmount} ${row.toToken} (on-chain)`]);
+    }
     terms.push(
       ["Nature of value", "Prepaid closed-loop site credit"],
       ["Refund policy", "Non-refundable; no cash value; does not expire"],
       ["Disputes", "Filing a payment dispute voids the remaining balance of this account"]
     );
   } else if (row.kind === "grant") {
-    title = "Receipt of Transfer — Promotional Credit";
+    title = "Receipt of Transfer \u2014 Promotional Credit";
     details.push(
       ["Description", "POWER welcome grant"],
       ["Status", "Issued"],
@@ -73,7 +80,7 @@ export default async function ConsoleReceiptPage({
       ["Nature of value", "No cash value; non-transferable; non-refundable"]
     );
   } else {
-    title = "Receipt of Transfer — Board Pump";
+    title = "Receipt of Transfer \u2014 Board Pump";
     details.push(
       ["Description", "Board pump (power expenditure)"],
       ["Status", "Final; applied instantly to the public leaderboard"],
@@ -83,7 +90,7 @@ export default async function ConsoleReceiptPage({
       ["Public record", `outchoke.lol/receipts/pump/${row.rid}`]
     );
     terms.push(
-      ["Linked quote", row.msg ? `“${row.msg}”` : "Not attached"],
+      ["Linked quote", row.msg ? `\u201c${row.msg}\u201d` : "Not attached"],
       ["Ledger entry", `Append-only receipts table, entry #${row.rid}`]
     );
   }
@@ -91,8 +98,6 @@ export default async function ConsoleReceiptPage({
   return (
     <>
       <style
-        // global print reset for THIS document: strip app chrome and tickers,
-        // kill backgrounds — the article prints as a clean white sheet
         dangerouslySetInnerHTML={{
           __html: `@media print {
             nav, [data-chromehide="print"], .ticker-host,
@@ -114,13 +119,9 @@ export default async function ConsoleReceiptPage({
       </div>
 
       <article className="print-root mx-auto max-w-2xl px-4 pb-24 sm:px-6">
-        {/* formal document sheet */}
         <div className="rounded-sm border border-neutral-300 bg-white p-10 text-black shadow-sm print:border-0 print:shadow-none sm:p-14">
-          {/* letterhead */}
           <header className="flex items-start justify-between border-b-2 border-black pb-6">
             <div>
-              {/* official wordmark, unchanged — sits on its own ink tile so the
-                  original colors stay exact on white paper */}
               <span className="inline-flex items-center rounded-lg bg-[#0a0a0f] px-3 py-2 text-white">
                 <BrandLogo />
               </span>
@@ -149,7 +150,6 @@ export default async function ConsoleReceiptPage({
             </tbody>
           </table>
 
-          {/* details */}
           <h2 className="mt-8 text-[11px] font-black uppercase tracking-widest text-neutral-500">
             Transaction details
           </h2>
@@ -164,7 +164,6 @@ export default async function ConsoleReceiptPage({
             </tbody>
           </table>
 
-          {/* terms */}
           <h2 className="mt-8 text-[11px] font-black uppercase tracking-widest text-neutral-500">Terms</h2>
           <table className="mt-2 w-full text-sm">
             <tbody>

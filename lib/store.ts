@@ -642,6 +642,12 @@ export const store = {
     | (LedgerRow & {
         paidCentsStored: number;
         checkoutId: string;
+        senderPK: string;
+        txSig: string;
+        fromToken: string;
+        fromAmount: string;
+        toToken: string;
+        toAmount: string;
       })
     | null
   > {
@@ -666,6 +672,12 @@ export const store = {
       who: v.who ?? "",
       paidCentsStored: Number(v.paid_cents ?? 0),
       checkoutId: v.checkout_id ?? "",
+      senderPK: v.sender_pk ?? "",
+      txSig: v.tx_sig ?? "",
+      fromToken: v.from_token ?? "",
+      fromAmount: v.from_amount ?? "",
+      toToken: v.to_token ?? "",
+      toAmount: v.to_amount ?? "",
     };
   },
 
@@ -692,5 +704,22 @@ export const store = {
   /** Resolve the hel.io pageUrl for a charge ID. */
   async resolveChargeUrl(chargeId: string): Promise<string | null> {
     return rpc<string | null>('resolve_charge_url', { p_charge_id: chargeId });
+  },
+
+  /** Verify a charge was created by our checkout API. */
+  async verifyChargeExists(chargeId: string): Promise<string | null> {
+    return rpc<string | null>('verify_charge_exists', { p_charge_id: chargeId });
+  },
+
+  /** Enrich a pack receipt with on-chain wallet/tx details. */
+  async enrichPackReceipt(
+    rid: number, senderPK: string, txSig: string,
+    fromToken: string, fromAmount: string, toToken: string, toAmount: string
+  ): Promise<void> {
+    await rpc('enrich_pack_receipt', {
+      p_rid: rid, p_sender_pk: senderPK, p_tx_sig: txSig,
+      p_from_token: fromToken, p_from_amount: fromAmount,
+      p_to_token: toToken, p_to_amount: toAmount,
+    });
   },
 };
