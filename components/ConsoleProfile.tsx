@@ -336,6 +336,19 @@ export function ConsoleProfile({
                     >
                       receipt <FileText className="size-2.5" aria-hidden />
                     </Link>
+                    {r.kind === "pack" && (
+                      <>
+                        {" "}
+                        <a
+                          href={`/api/moonpay-link/${r.rid}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
+                        >
+                          payment <ExternalLink className="size-2.5" aria-hidden />
+                        </a>
+                      </>
+                    )}
                   </span>
                 </span>
                 <span className="shrink-0 text-base font-black tabular-nums text-primary">
