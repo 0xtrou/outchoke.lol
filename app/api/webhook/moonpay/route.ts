@@ -140,7 +140,7 @@ export async function POST(req: Request) {
     .filter((v): v is string => typeof v === "string")[0] ?? "";
 
   const tokenQuotes = collectDeep(payload, "tokenQuote")
-    .filter((v): v !== null && typeof v === "object");
+    .filter((v): v is Record<string, unknown> => v !== null && typeof v === "object");
   const quote = tokenQuotes[0] as Record<string, unknown> | undefined;
   const fromToken = String(quote?.from ?? "");
   const fromAmount = String(quote?.fromAmountDecimal ?? "");
