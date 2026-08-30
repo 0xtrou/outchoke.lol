@@ -52,15 +52,7 @@ export default async function ConsoleReceiptPage({
       ["Amount charged", row.paidCentsStored > 0 ? MONEY(row.paidCentsStored) : "Per checkout"],
       ["Payment processor", "MoonPay Commerce \u2014 direct wallet/card settlement"],
     );
-    // On-chain details
-    if (row.senderPK) details.push(["Payer wallet", row.senderPK]);
-    if (row.txSig) details.push(["On-chain signature", row.txSig]);
-    if (row.fromToken && row.fromAmount) {
-      details.push(["Paid", `${row.fromAmount} ${row.fromToken}`]);
-    }
-    if (row.toToken && row.toAmount) {
-      details.push(["Received", `${row.toAmount} ${row.toToken} (on-chain)`]);
-    }
+    // On-chain details: see moonpay payment link for full tx info
     terms.push(
       ["Nature of value", "Prepaid closed-loop site credit"],
       ["Refund policy", "Non-refundable; no cash value; does not expire"],
