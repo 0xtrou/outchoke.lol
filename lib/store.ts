@@ -642,12 +642,6 @@ export const store = {
     | (LedgerRow & {
         paidCentsStored: number;
         checkoutId: string;
-        senderPK: string;
-        txSig: string;
-        fromToken: string;
-        fromAmount: string;
-        toToken: string;
-        toAmount: string;
       })
     | null
   > {
@@ -672,12 +666,6 @@ export const store = {
       who: v.who ?? "",
       paidCentsStored: Number(v.paid_cents ?? 0),
       checkoutId: v.checkout_id ?? "",
-      senderPK: v.sender_pk ?? "",
-      txSig: v.tx_sig ?? "",
-      fromToken: v.from_token ?? "",
-      fromAmount: v.from_amount ?? "",
-      toToken: v.to_token ?? "",
-      toAmount: v.to_amount ?? "",
     };
   },
 
