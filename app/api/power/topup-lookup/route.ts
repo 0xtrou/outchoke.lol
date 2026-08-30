@@ -6,7 +6,9 @@ import { toPower } from "@/lib/power";
 export const dynamic = "force-dynamic";
 
 /** Post-topup truth: what did THIS checkout grant? Session-scoped — a row is
- *  returned only when it belongs to the signed-in account. */
+ *  returned only when it belongs to the signed-in account. Falls back to
+ *  sub-based lookup (latest pack receipt) when the charge ID doesn''t match
+ *  (hel.io webhook stores the transaction ID, not the charge ID). */
 export async function GET(req: Request) {
   const ip = clientIp(req);
   if (!(await rateLimit("topuplookup", ip, 60, 60))) {
@@ -21,8 +23,14 @@ export async function GET(req: Request) {
     return Response.json({ error: "bad checkout id" }, { status: 400 });
   }
   try {
-    const pack = await store.packLookup(co);
+    // Primary: lookup by charge/transaction ID
+    let pack = await store.packLookup(co);
+    // Fallback: if no match, try latest pack receipt for this user (within 5 min)
     if (!pack || pack.sub !== session.sub) {
+      pack = await store.packLookupSub(session.sub);
+      if (pack && pack.sub !== session.sub) pack = null;
+    }
+    if (!pack) {
       return Response.json({ pack: null }, { headers: { "Cache-Control": "no-store" } });
     }
     return Response.json(
@@ -34,3 +42,4 @@ export async function GET(req: Request) {
     return Response.json({ pack: null });
   }
 }
+

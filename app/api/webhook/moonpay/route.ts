@@ -8,13 +8,12 @@ export const runtime = "nodejs";
 /**
  * The ONLY place money becomes POWER. Every call is dual-verified (bearer
  * token + raw-body HMAC) and credited idempotently by charge id via
- * `grant_pack_power` — MoonPay's 12 redelivery attempts can never double-grant.
+ * `grant_pack_power` — MoonPay\'s 12 redelivery attempts can never double-grant.
  *
- * Payload shapes differ per webhook event type, so this stays defensive: the
- * grant only fires when (a) our server-stamped `additionalJSON` metadata is
- * present and well-formed and (b) the payload does NOT look like a
- * created/pending/expired lifecycle event. Anything ambiguous is ignored —
- * dashboard replay re-runs it safely.
+ * Hel.io webhook payload format:
+ *   { "event": "CREATED", "transactionObject": { ...meta.customerDetails.additionalJSON } }
+ *   The `additionalJSON` value is double-stringified by hel.io.
+ *   The `CREATED` event means payment succeeded (hel.io naming, not our lifecycle).
  */
 export async function POST(req: Request) {
   const rawBody = await req.text();
@@ -37,22 +36,27 @@ export async function POST(req: Request) {
     return Response.json({ error: "bad json" }, { status: 400 });
   }
 
-  // Lifecycle guard: skip anything that self-identifies as not-yet-paid.
+  // Lifecycle guard: skip non-terminal events (pending, expired, cancelled).
+  // NOTE: hel.io uses "CREATED" to mean payment-succeeded — do NOT block it.
   const markers = collectDeep(payload, "eventType")
     .concat(collectDeep(payload, "type"), collectDeep(payload, "event"), collectDeep(payload, "status"))
     .filter((v): v is string => typeof v === "string");
-  const nonTerminal = /created|pending|open|expired|cancel|awaiting|under_review|below_minimum/i;
-  const needsConfirm = /confirm|paid|complete|settled|succeeded/i;
-  if (markers.some((m) => nonTerminal.test(m) && !needsConfirm.test(m))) {
+  const skip = /pending|open|expired|cancel|awaiting|under_review|below_minimum|failed/i;
+  if (markers.some((m) => skip.test(m))) {
     return Response.json({ ok: true, ignored: markers[0] });
   }
 
   // Our server-stamped metadata is the only trust anchor.
+  // Hel.io double-stringifies additionalJSON, so we parse twice.
   let meta: { kind?: string; sub?: string; band?: string } | undefined;
   for (const raw of collectDeep(payload, "additionalJSON")) {
     if (typeof raw !== "string") continue;
     try {
-      const parsed = JSON.parse(raw) as typeof meta;
+      let parsed = JSON.parse(raw) as typeof meta;
+      // Hel.io wraps the string again — double-stringified
+      if (typeof parsed === "string") {
+        try { parsed = JSON.parse(parsed) as typeof meta; } catch { continue; }
+      }
       if (parsed?.kind === "power" && parsed.sub && parsed.band) {
         meta = parsed;
         break;
@@ -112,8 +116,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, credited: result.ok, duplicate: result.duplicate ?? false });
   } catch (err) {
     console.error("[webhook] grant failed", err);
-    // 500 → MoonPay retries (12x) with the same charge id; idempotency makes
-    // that safe.
     return Response.json({ error: "grant failed" }, { status: 500 });
   }
 }
+

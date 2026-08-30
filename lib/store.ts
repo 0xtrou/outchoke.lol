@@ -209,6 +209,27 @@ export const store = {
     };
   },
 
+  async packLookupSub(
+    sub: string
+  ): Promise<{ rid: number; sub: string; power: number; paidCents: number; ts: number } | null> {
+    const res = await rpc<{
+      rid: number;
+      sub: string;
+      power: number;
+      paid_cents: number;
+      ts: string;
+    }[]>("pack_lookup_sub", { p_sub: sub });
+    const v = Array.isArray(res) ? res[0] : (res as unknown as never);
+    if (!v) return null;
+    return {
+      rid: Number(v.rid),
+      sub: v.sub,
+      power: Number(v.power),
+      paidCents: Number(v.paid_cents),
+      ts: new Date(v.ts).getTime(),
+    };
+  },
+
   /** Own-wallet history — credits (packs/grants) and spends, newest first. */
   async powerLedger(
     sub: string,
@@ -663,3 +684,4 @@ export const store = {
     });
   },
 };
+
