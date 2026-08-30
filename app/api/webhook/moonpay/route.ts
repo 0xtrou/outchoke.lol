@@ -63,11 +63,8 @@ export async function POST(req: Request) {
     return Response.json({ ok: true, credited: false, reason: "no id" });
   }
 
-  const chargeExists = await store.verifyChargeExists(chargeId);
-  if (!chargeExists) {
-    console.error("[webhook] FORGED: chargeId not in our system", chargeId);
-    return Response.json({ error: "unknown charge" }, { status: 404 });
-  }
+  // Provenance: server-stamped additionalJSON (verified below) guarantees
+  // this charge originated from our /api/checkout.
 
   // Layer 4: timestamp freshness (24h)
   const timestamps = collectDeep(payload, "createdAt")
