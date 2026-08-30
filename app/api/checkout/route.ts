@@ -43,6 +43,12 @@ export async function POST(req: Request) {
       sub: session.sub,
       origin: originFrom(req),
     });
+    // Persist charge→pageUrl mapping for moonpay receipt link resolution
+    if (co.url && co.id) {
+      store.storeChargeUrl(co.id, co.url).catch((err) =>
+        console.error("[topup] failed to store charge url", err)
+      );
+    }
     return Response.json({ url: co.url, co: co.id });
   } catch (err) {
     console.error("[topup]", err);

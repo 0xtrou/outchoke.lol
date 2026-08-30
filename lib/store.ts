@@ -683,5 +683,24 @@ export const store = {
       p_sub: input.sub ?? "",
     });
   },
-};
 
+  /** Persist hel.io charge → pageUrl mapping for moonpay-link redirect. */
+  async storeChargeUrl(chargeId: string, pageUrl: string): Promise<void> {
+    await rest('charge_urls', {
+      charge_id: `eq.${chargeId}`,
+    }, {
+      method: 'POST',
+      body: { charge_id: chargeId, page_url: pageUrl },
+    });
+  },
+
+  /** Resolve the hel.io pageUrl for a charge ID. */
+  async resolveChargeUrl(chargeId: string): Promise<string | null> {
+    const rows = await rest<{ page_url: string }[]>('charge_urls', {
+      charge_id: `eq.${chargeId}`,
+      select: 'page_url',
+      limit: '1',
+    });
+    return rows[0]?.page_url ?? null;
+  },
+};
