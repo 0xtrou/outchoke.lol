@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Check,
+  ExternalLink,
   FileText,
   Loader2,
   Search,
@@ -323,7 +324,7 @@ export function ConsoleProfile({
                   <span className="block truncate text-base font-bold">
                     {r.kind === "pack" ? "Credit purchase" : "Promotional credit"}
                   </span>
-                  <span className="block truncate text-[11px] font-semibold text-muted-foreground">
+                  <span className="block text-[11px] font-semibold text-muted-foreground">
                     <TimeStamp ts={r.ts} />
                     {r.msg ? <span className="ml-2 italic">“{r.msg.length > 42 ? `${r.msg.slice(0, 41)}…` : r.msg}”</span> : null}
                     {" · "}
