@@ -656,6 +656,9 @@ export const store = {
         rid: number; kind: string; project_id: string | null; ts: string;
         power: number; flow: "in" | "out"; label: string; msg: string; who: string;
         paid_cents: number; checkout_id: string;
+        sender_pk: string; tx_sig: string;
+        from_token: string; from_amount: string;
+        to_token: string; to_amount: string;
       }[]
     >("power_ledger_row", { p_sub: sub, p_rid: rid });
     const v = Array.isArray(res) ? res[0] : (res as unknown as never);
