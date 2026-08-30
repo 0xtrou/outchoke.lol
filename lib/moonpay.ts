@@ -47,6 +47,18 @@ export function originFrom(req: Request): string {
   return new URL(req.url).origin;
 }
 
+/**
+ * Build the MoonPay hosted transaction-receipt URL for a given charge ID.
+ * Derives the correct domain from MOONPAY_API_BASE so it works in both
+ * sandbox (moonpay.dev.hel.io) and production (moonpay.hel.io) without
+ * any extra env vars.
+ */
+export function moonpayTransactionUrl(chargeId: string): string {
+  const isDev = /\.dev\./.test(process.env.MOONPAY_API_BASE ?? "");
+  const domain = isDev ? "moonpay.dev.hel.io" : "moonpay.hel.io";
+  return `https://${domain}/transactions/outgoing/${encodeURIComponent(chargeId)}`;
+}
+
 export interface TopupArgs {
   band: BandKey;
   sub: string;
@@ -141,3 +153,4 @@ export function collectDeep(root: unknown, key: string): unknown[] {
   walk(root);
   return out;
 }
+

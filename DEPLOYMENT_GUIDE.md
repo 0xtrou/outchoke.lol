@@ -255,6 +255,23 @@ Client              Server                 MoonPay
   |<- 200 {pack: {power, ...}} ------------------|
 ```
 
+### MoonPay Receipt Links
+
+The "payment" link next to each pack purchase in Credit History redirects to
+the MoonPay hosted transaction receipt. The URL is built directly from the
+charge ID stored in the ledger:
+```
+Dev:  https://moonpay.dev.hel.io/transactions/outgoing/{chargeId}
+Prod: https://moonpay.hel.io/transactions/outgoing/{chargeId}
+```
+
+The domain is auto-derived from `MOONPAY_API_BASE`:
+- If `MOONPAY_API_BASE` contains `.dev.` (e.g. `https://api.dev.hel.io`) → `moonpay.dev.hel.io`
+- Otherwise (default `https://api.hel.io`) → `moonpay.hel.io`
+
+No additional env vars are needed. The helper lives in `lib/moonpay.ts` as
+`moonpayTransactionUrl(chargeId)`. The redirect route is at
+`/api/moonpay-link/[rid]` which looks up the charge ID from the ledger row.
 Key invariants:
 - Credits ONLY come from the webhook — never from client calls
 - Webhook verification is dual-layer (bearer token + timing-safe HMAC)

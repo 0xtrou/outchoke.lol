@@ -1,12 +1,18 @@
 import { store } from "@/lib/store";
+import { moonpayTransactionUrl } from "@/lib/moonpay";
 import { sessionFromCookieHeader } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Session-scoped redirect to the MoonPay (hel.io) charge page for a
- * specific credit-pack receipt.  Looks up the stored pageUrl by charge ID
- * and 302s to the hel.io hosted payment page.
+ * Session-scoped redirect to the MoonPay (hel.io) transaction receipt for a
+ * specific credit-pack purchase.  The URL is derived directly from the charge
+ * ID stored in the ledger row — no extra table lookup needed.
+ *
+ * Dev:  moonpay.dev.hel.io/transactions/outgoing/{chargeId}
+ * Prod: moonpay.hel.io/transactions/outgoing/{chargeId}
+ *
+ * Domain is auto-selected from MOONPAY_API_BASE via moonpayTransactionUrl().
  */
 export async function GET(
   req: Request,
@@ -28,12 +34,5 @@ export async function GET(
     return new Response("not a paid transaction", { status: 404 });
   }
 
-  const pageUrl = await store.resolveChargeUrl(row.checkoutId);
-  if (!pageUrl) {
-    // Charge was created before we started storing URLs — fall back
-    // to our own formal receipt document.
-    return Response.redirect(new URL(`/console/receipt/${row.rid}`, req.url), 302);
-  }
-
-  return Response.redirect(pageUrl, 302);
+  return Response.redirect(moonpayTransactionUrl(row.checkoutId), 302);
 }
