@@ -17,10 +17,12 @@ export const AUTH_URL = "https://x.com/i/oauth2/authorize";
 const TOKEN_URL = "https://api.x.com/2/oauth2/token";
 const ME_URL = "https://api.x.com/2/users/me";
 
-// No email scope exists in X OAuth 2.0 — and as of 2026-09-02 X REJECTS
-// `email` in user.fields outright (400 "not one of [id,name,...]") instead of
-// merely withholding it, which killed every login. Request it never; roster
-// marketing email must come from opt-in surfaces instead.
+// No email scope exists in X OAuth 2.0 — email rides the app-level
+// "Request email from users" toggle in the developer portal (requires
+// privacy-policy + ToS URLs on the app, enabled 2026-09-02 after X started
+// 400-ing user.fields=email for apps without it instead of just withholding).
+// Users without a verified email come back with an email_not_found error and
+// no email — tolerated-absent, login proceeds unchanged.
 export const X_SCOPES = "tweet.read users.read offline.access";
 
 export function xCredentials(): { clientId: string; clientSecret: string } | null {
@@ -92,13 +94,14 @@ export interface XIdentity {
   handle: string;
   name?: string;
   avatar?: string;
+  email?: string;
 }
 
 export async function fetchXMe(
   accessToken: string
 ): Promise<{ identity: XIdentity | null; fail?: string }> {
   const res = await fetch(
-    `${ME_URL}?user.fields=id,name,username,profile_image_url`,
+    `${ME_URL}?user.fields=id,name,username,profile_image_url,email`,
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" }
   );
   const body = await res.text();
@@ -106,7 +109,7 @@ export async function fetchXMe(
     return { identity: null, fail: `users/me ${res.status}: ${body.slice(0, 200)}` };
   }
   let json: {
-    data?: { id?: string; username?: string; name?: string; profile_image_url?: string };
+    data?: { id?: string; username?: string; name?: string; profile_image_url?: string; email?: string };
     errors?: { title?: string; detail?: string }[];
   };
   try {
@@ -127,6 +130,7 @@ export async function fetchXMe(
       handle: d.username,
       name: d.name,
       avatar: d.profile_image_url?.replace("_normal", "_400x400"),
+      email: d.email,
     },
   };
 }
