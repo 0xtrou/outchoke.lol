@@ -11,6 +11,9 @@
  *            MINTS REAL POWER for --sub. Idempotent on charge id — safe to rerun
  *            with the same --charge-id, and the dashboard's own replay is safe too.
  *   duplicate  replay the same charge id again → expect duplicate:true (no double grant)
+ *   fixture  POST a REAL captured payload verbatim (from `[webhook] capture` logs
+ *            with MP_WEBHOOK_DEBUG=1) — signs the file body exactly as helio sent it.
+ *            If the capture is a settled charge this CREDITS (idempotently) — pass --yes.
  *
  * Usage:
  *   node scripts/webhook-e2e.mjs --mode probe
@@ -36,6 +39,7 @@ const args = parseArgs({
     "charge-id": { type: "string", default: `e2e_${Date.now()}` },
     paid: { type: "string", default: "5" },
     yes: { type: "boolean", default: false },
+    fixture: { type: "string", default: "" },
     "sb-url": { type: "string", default: "" },
     "sb-key": { type: "string", default: "" },
   },
@@ -136,6 +140,23 @@ async function main() {
         ? ok("ledger head", `seq=${row.seq} payload=${JSON.stringify(row.payload).slice(0, 220)}`)
         : fail("could not read ledger head", JSON.stringify(rows).slice(0, 200));
     }
+  } else if (mode === "fixture") {
+    if (!token) return fail("missing token", "pass --token or MOONPAY_WEBHOOK_TOKEN");
+    if (!args.values.fixture) return fail("missing --fixture", "path to captured payload (raw log line or pure JSON)");
+    const fs = await import("node:fs");
+    const raw = fs.readFileSync(args.values.fixture, "utf8");
+    const body = raw.slice(raw.indexOf("{")); // tolerate a pasted `[webhook] capture ` log line
+    let parsed = null;
+    try { parsed = JSON.parse(body); } catch { return fail("fixture is not valid JSON", args.values.fixture); }
+    const settled = JSON.stringify(parsed).match(/"transactionStatus"\s*:\s*"(SUCCESS|SETTLED|CONFIRMED|COMPLETED)"/i);
+    console.log(`  fixture chargeToken/ids: ${[parsed.chargeToken, parsed.id].filter(Boolean).join(", ") || "none"}`);
+    if (settled && !args.values.yes) {
+      return fail("fixture looks SETTLED — replaying will credit", "rerun with --yes (idempotent on charge id)");
+    }
+    const r = await post(body, sign(body, token));
+    r.status === 200 && r.json?.ok
+      ? ok("captured payload replayed", JSON.stringify(r.json))
+      : fail("fixture replay failed", `status=${r.status} body=${JSON.stringify(r.json)}`);
   } else {
     return fail("unknown mode", mode);
   }

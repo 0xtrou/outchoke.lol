@@ -27,6 +27,12 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   const rawBody = await req.text();
 
+  // Payload capture window: set MP_WEBHOOK_DEBUG=1 in Vercel while debugging a
+  // delivery, remove when done (logs carry payer wallet/email — not for always-on).
+  if (process.env.MP_WEBHOOK_DEBUG === "1") {
+    console.log("[webhook] capture", rawBody.slice(0, 8000));
+  }
+
   if (!webhookTokenSet) {
     console.error("[webhook] MOONPAY_WEBHOOK_TOKEN not configured — delivery rejected");
     return Response.json({ error: "not configured" }, { status: 500 });
