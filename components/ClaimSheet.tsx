@@ -163,7 +163,7 @@ export function ClaimSheet({ open, onOpenChange, onClaimed, resume = false }: Cl
               +<CountUp value={result?.granted ?? SIGNUP_CLAIM_POWER} format={fmtInt} />
             </DialogTitle>
             <DialogDescription className="mt-1 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-              POWER landed in your wallet
+              POWER landed in your credit balance
             </DialogDescription>
             <p className="mt-3 rounded-2xl border border-border/60 px-4 py-3 text-xs font-bold leading-relaxed">
               once per account, forever. spend it pumping the board — every pour
@@ -194,7 +194,7 @@ export function ClaimSheet({ open, onOpenChange, onClaimed, resume = false }: Cl
               <Wallet className="size-7 text-muted-foreground" aria-hidden />
             </span>
             <DialogTitle className="mt-4 text-xl font-black uppercase tracking-tighter">
-              already in your wallet
+              already in your credit balance
             </DialogTitle>
             <DialogDescription className="mt-2 text-xs font-bold leading-relaxed text-muted-foreground">
               the welcome pack is one per account — yours poured the day you
@@ -224,7 +224,7 @@ export function ClaimSheet({ open, onOpenChange, onClaimed, resume = false }: Cl
                   +{SIGNUP_CLAIM_POWER}
                 </p>
                 <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                  power pours straight into your wallet
+                  power pours straight into your credit balance
                 </p>
               </div>
               <TwitterButton label="authorize with x to claim" />

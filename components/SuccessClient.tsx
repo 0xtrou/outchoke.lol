@@ -115,7 +115,7 @@ export function SuccessClient() {
             className="rounded-full px-6 font-black uppercase"
             onClick={() => (window.location.href = "/console")}
           >
-            <ReceiptText aria-hidden className="size-4" /> your wallet history
+            <ReceiptText aria-hidden className="size-4" /> your credit balance history
           </Button>
           <p className="max-w-xs text-sm text-muted-foreground">
             now go dump it on something. you just refueled.
@@ -129,7 +129,7 @@ export function SuccessClient() {
           <h1 className="text-3xl font-black uppercase tracking-tighter">slow confirmation</h1>
           <p className="max-w-xs text-sm text-muted-foreground">
             payment confirmations get sleepy. your power lands the second the webhook hits — check{" "}
-            <a href="/console" className="underline hover:text-foreground">your wallet</a>.
+            <a href="/console" className="underline hover:text-foreground">your credit balance</a>.
           </p>
         </>
       )}

@@ -22,6 +22,6 @@ export async function GET(req: Request) {
     );
   } catch (err) {
     console.error("[power:balance]", err);
-    return Response.json({ error: "wallet lookup failed" }, { status: 500 });
+    return Response.json({ error: "credit balance lookup failed" }, { status: 500 });
   }
 }
