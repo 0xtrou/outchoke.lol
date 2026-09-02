@@ -8,11 +8,26 @@ export function XLogo({ className = "size-4" }: { className?: string }) {
   );
 }
 
-export function TwitterButton({ label = "sign in with x" }: { label?: string }) {
+export function TwitterButton({
+  label = "sign in with x",
+  /** Optional pre-login intent (e.g. "submit") — stashed so the post-login
+   *  page can reopen the flow the user was in. Never trusted server-side. */
+  intent,
+}: {
+  label?: string;
+  intent?: string;
+}) {
   return (
     <button
       type="button"
       onClick={() => {
+        if (intent) {
+          try {
+            sessionStorage.setItem("outchoke-login-intent", intent);
+          } catch {
+            /* storage blocked — login still works, flow reopen is best-effort */
+          }
+        }
         window.location.href = "/api/auth/login";
       }}
       className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-border/60 bg-foreground text-sm font-black uppercase tracking-wide text-background transition-all hover:opacity-90 active:scale-[0.98]"

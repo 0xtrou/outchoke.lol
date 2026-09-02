@@ -68,9 +68,9 @@ export async function GET(req: Request) {
       return fail();
     }
 
-    const identity = await fetchXMe(token.access_token);
+    const { identity, fail: meFail } = await fetchXMe(token.access_token);
     if (!identity) {
-      await dbg("identity-fail", "users/me returned no usable identity");
+      await dbg("identity-fail", meFail ?? "users/me returned no usable identity");
       jar.delete(X_STATE_COOKIE);
       jar.delete(X_VERIFIER_COOKIE);
       return fail();

@@ -116,7 +116,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
             <p className="text-center text-sm text-muted-foreground">
               listings ride on an x identity now — no anon submissions.
             </p>
-            <TwitterButton label="sign in to submit" />
+            <TwitterButton label="sign in to submit" intent="submit" />
           </div>
         ) : (
         <div className="space-y-4">

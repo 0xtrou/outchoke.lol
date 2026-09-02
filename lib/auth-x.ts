@@ -94,22 +94,40 @@ export interface XIdentity {
   email?: string;
 }
 
-export async function fetchXMe(accessToken: string): Promise<XIdentity | null> {
+export async function fetchXMe(
+  accessToken: string
+): Promise<{ identity: XIdentity | null; fail?: string }> {
   const res = await fetch(
     `${ME_URL}?user.fields=id,name,username,profile_image_url,email`,
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" }
   );
-  if (!res.ok) return null;
-  const json = (await res.json()) as {
+  const body = await res.text();
+  if (!res.ok) {
+    return { identity: null, fail: `users/me ${res.status}: ${body.slice(0, 200)}` };
+  }
+  let json: {
     data?: { id?: string; username?: string; name?: string; profile_image_url?: string; email?: string };
+    errors?: { title?: string; detail?: string }[];
   };
+  try {
+    json = JSON.parse(body);
+  } catch {
+    return { identity: null, fail: `users/me 200 non-json: ${body.slice(0, 200)}` };
+  }
   const d = json.data;
-  if (!d?.id || !d.username) return null;
+  if (!d?.id || !d.username) {
+    return {
+      identity: null,
+      fail: `users/me 200 no-identity errors=${JSON.stringify(json.errors ?? null).slice(0, 200)}`,
+    };
+  }
   return {
-    sub: d.id,
-    handle: d.username,
-    name: d.name,
-    avatar: d.profile_image_url?.replace("_normal", "_400x400"),
-    email: d.email,
+    identity: {
+      sub: d.id,
+      handle: d.username,
+      name: d.name,
+      avatar: d.profile_image_url?.replace("_normal", "_400x400"),
+      email: d.email,
+    },
   };
 }
