@@ -170,6 +170,9 @@ delivery (grants are idempotent on charge id, replay is safe). Then confirm with
 
 **Cause**: Wrong MOONPAY_API_BASE (sandbox vs prod). Paylinks are environment-specific.
 Sandbox keys + prod paylinks = fail. Ensure MOONPAY_API_BASE is UNSET for production.
+**On devnet**: a reset invalidates paylink ids — charges fail with a helio 4xx at
+creation (`[topup]` errors in logs). Re-set the keyset per "The devnet sandbox
+is EPHEMERAL".
 
 ## 5. Supabase Operations
 
@@ -300,6 +303,28 @@ nothing — always verify the URL, not just the enabled flag.
   in the dashboard. Proven 2026-09-02: a real purchase completed with zero
   delivery attempts while our endpoint was healthy.
 
+### ⚠️ The devnet sandbox is EPHEMERAL — expect resets
+
+The `api.dev.hel.io` sandbox **resets after some days** (confirmed 2026-09-02:
+webhook gone, paylinks/keys possibly invalidated). Nothing built on devnet is
+durable. Production (`api.hel.io`) is the real rail — devnet is for testing only.
+
+**After every devnet reset, re-set ALL FIVE together** (they are one keyset):
+
+1. Recreate paylinks in the dev dashboard → export ids as
+   `MOONPAY_PAYLINKS` (JSON `{"spice":"…","salt":"…",…}`) in Vercel
+2. Recreate the global webhook → URL `https://www.outchoke.lol/api/webhook/moonpay`,
+   note the shared token → `MOONPAY_WEBHOOK_TOKEN`
+3. If keys were rotated: `MOONPAY_API_KEY` + `MOONPAY_API_SECRET`
+4. `MOONPAY_API_BASE=https://api.dev.hel.io` stays
+5. Redeploy (env changes need a redeploy), then verify in escalating order:
+   ```bash
+   node scripts/webhook-e2e.mjs --mode probe    # no secret needed
+   MOONPAY_WEBHOOK_TOKEN=<new> node scripts/webhook-e2e.mjs --mode verify
+   MOONPAY_WEBHOOK_TOKEN=<new> node scripts/webhook-e2e.mjs --mode replay --yes --sub <x-sub> --band spice
+   ```
+   A real checkout attempt (GiftBar → pay → credit) is the final gate.
+
 ### MoonPay Receipt Links
 
 The "payment" link next to each pack purchase in Credit History redirects to
@@ -365,9 +390,11 @@ attempts — no `[webhook]` log line on either host, no new `kind='pack'` ledger
 row (head stayed at seq 7435 from 08-30 08:09). Endpoint itself was healthy
 (probe 401s, code paths verified, deploy current).
 
-**Root cause**: helio-side webhook config — deliveries stopped after the
-2026-08-29 env incident, when the endpoint returned 500/401 for hours (helio
-retries 12× then auto-disables). Re-enabling the env did not re-enable the webhook.
+**Root cause**: the devnet sandbox RESET a few days after setup (owner-confirmed
+2026-09-02 — devnet is ephemeral, see "The devnet sandbox is EPHEMERAL" above),
+wiping the webhook. The 08-29 env incident's 500/401 storm (and helio's
+auto-disable-after-12-retries behavior) remains a contributing mechanism to
+watch for in prod.
 
 **Remediation shipped**:
 - `[webhook]` reason logging on every non-credit exit (`app/api/webhook/moonpay`)
