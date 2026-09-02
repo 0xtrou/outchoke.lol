@@ -150,6 +150,20 @@ policy mismatch (secure flag in non-HTTPS). Check `lib/auth-x.ts` → `secureCoo
 
 **Cause**: `MOONPAY_WEBHOOK_TOKEN` missing or mismatched. The webhook verifies
 dual-layer auth (bearer token + HMAC-SHA256 body signature). Both must match.
+**Webhook URL**: `https://www.outchoke.lol/api/webhook/moonpay` (www domain is the
+webhook host — bound 2026-09-02). Every non-credit exit logs a `[webhook]` reason
+line to Vercel runtime logs; check there first.
+**Verify end to end**: `node scripts/webhook-e2e.mjs --mode probe` (no secret needed),
+then `--mode verify` (signed, no mint), then `--mode replay --yes --sub <x-sub>`.
+
+### No webhook deliveries at all (charge completes, nothing in logs)
+
+**Cause**: hel.io auto-disables a webhook after repeated failed deliveries (e.g. the
+env-var incident window returned 500/401 for hours). A disabled webhook stays
+disabled after the env is fixed.
+**Fix**: hel.io dashboard → Developers → Webhooks → re-enable + Replay the failed
+delivery (grants are idempotent on charge id, replay is safe). Then confirm with
+`node scripts/webhook-e2e.mjs --mode verify`.
 
 ### MoonPay charge fails
 

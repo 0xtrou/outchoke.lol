@@ -6,34 +6,36 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
- * The ONLY place money becomes POWER. Every call is multi-verified:
+ * The ONLY place money becomes POWER. Every call is verified:
  *
- *   1. Bearer token match (shared secret)
- *   2. HMAC-SHA256 signature over raw body (timing-safe)
- *   3. Charge provenance — chargeId MUST exist in our charge_urls table
- *      (provenance: created by our /api/checkout, never by external actors)
- *   4. Timestamp freshness — reject payloads older than 24h
- *   5. Band resolved from OUR server-stamped metadata only
+ *   1. Bearer token match (shared secret) + HMAC-SHA256 over RAW body (timing-safe)
+ *   2. Lifecycle guard — anything self-identifying as pending/expired/etc. is ignored
+ *   3. Charge id — chargeToken (what hel.io echoes) or any id-shaped field
+ *   4. Timestamp freshness — payloads older than 24h are ignored
+ *   5. Band resolved from OUR server-stamped additionalJSON metadata only
  *   6. Power amount from OUR band config, NEVER from the request body
- *   7. Idempotent by chargeId — hel.io redelivery can never double-grant
+ *   7. Idempotent by charge id — hel.io redelivery can never double-grant
  *
  * Hel.io webhook payload:
  *   { event: "CREATED", transactionObject: { meta: { senderPK, ... } } }
  *   additionalJSON is double-stringified by hel.io.
  *   "CREATED" means payment succeeded (hel.io naming).
+ *
+ * Every non-credit exit logs a `[webhook]` line with its reason — a missing
+ * credit must always be explainable from Vercel runtime logs alone.
  */
 export async function POST(req: Request) {
   const rawBody = await req.text();
 
   if (!webhookTokenSet) {
-    console.error("[webhook] MOONPAY_WEBHOOK_TOKEN not configured");
+    console.error("[webhook] MOONPAY_WEBHOOK_TOKEN not configured — delivery rejected");
     return Response.json({ error: "not configured" }, { status: 500 });
   }
 
   // Layer 1+2: bearer token + HMAC signature
   const verified = verifyWebhook(rawBody, req.headers);
   if (!verified.ok) {
-    console.warn("[webhook] rejected:", verified.error);
+    console.warn("[webhook] rejected:", verified.error, `bytes=${rawBody.length}`);
     return Response.json({ error: verified.error }, { status: verified.status });
   }
 
@@ -41,6 +43,7 @@ export async function POST(req: Request) {
   try {
     payload = JSON.parse(rawBody);
   } catch {
+    console.warn("[webhook] rejected: bad json", `bytes=${rawBody.length}`);
     return Response.json({ error: "bad json" }, { status: 400 });
   }
 
@@ -50,21 +53,21 @@ export async function POST(req: Request) {
     .filter((v): v is string => typeof v === "string");
   const skip = /pending|open|expired|cancel|awaiting|under_review|below_minimum|failed/i;
   if (markers.some((m) => skip.test(m))) {
+    console.warn("[webhook] ignored: lifecycle marker", JSON.stringify(markers.slice(0, 4)));
     return Response.json({ ok: true, ignored: markers[0] });
   }
 
-  // Layer 3: charge provenance — must exist in our charge_urls table
-  const idCandidates = collectDeep(payload, "chargeId")
+  // Layer 3: charge id — chargeToken is what hel.io echoes back and what the
+  // buyer-facing charge page URL carries; legacy field names stay as fallbacks.
+  const idCandidates = collectDeep(payload, "chargeToken")
+    .concat(collectDeep(payload, "chargeId"))
     .concat(collectDeep(payload, "id"), collectDeep(payload, "_id"))
     .filter((v): v is string => typeof v === "string" && v.length >= 8);
   const chargeId = idCandidates[0];
   if (!chargeId) {
-    console.warn("[webhook] no charge id");
+    console.warn("[webhook] no charge id — payload carried no chargeToken/chargeId/id field");
     return Response.json({ ok: true, credited: false, reason: "no id" });
   }
-
-  // Provenance: server-stamped additionalJSON (verified below) guarantees
-  // this charge originated from our /api/checkout.
 
   // Layer 4: timestamp freshness (24h)
   const timestamps = collectDeep(payload, "createdAt")
@@ -75,14 +78,15 @@ export async function POST(req: Request) {
   if (timestamps.length > 0) {
     const age = Date.now() - timestamps[0];
     if (age > 86_400_000) {
-      console.warn("[webhook] stale payload, age:", Math.round(age / 3_600_000), "h");
+      console.warn("[webhook] ignored: stale payload", `${Math.round(age / 3_600_000)}h old`, chargeId);
       return Response.json({ ok: true, credited: false, reason: "stale" });
     }
   }
 
   // Our server-stamped metadata is the only trust anchor
   let meta: { kind?: string; sub?: string; band?: string } | undefined;
-  for (const raw of collectDeep(payload, "additionalJSON")) {
+  const additional = collectDeep(payload, "additionalJSON");
+  for (const raw of additional) {
     if (typeof raw !== "string") continue;
     try {
       let parsed = JSON.parse(raw) as typeof meta;
@@ -97,11 +101,19 @@ export async function POST(req: Request) {
       /* not ours */
     }
   }
-  if (!meta) return Response.json({ ok: true, credited: false, reason: "no metadata" });
+  if (!meta) {
+    console.warn(
+      "[webhook] ignored: no attributable metadata",
+      chargeId,
+      `additionalJSON_fields=${additional.length}`,
+      JSON.stringify(markers.slice(0, 2))
+    );
+    return Response.json({ ok: true, credited: false, reason: "no metadata" });
+  }
 
   const sub = String(meta.sub);
   if (!/^[A-Za-z0-9_-]{6,64}$/.test(sub)) {
-    console.warn("[webhook] invalid sub");
+    console.warn("[webhook] ignored: invalid sub", `len=${sub.length}`, chargeId);
     return Response.json({ ok: true, credited: false });
   }
 
@@ -113,15 +125,15 @@ export async function POST(req: Request) {
       .find((v): v is string => typeof v === "string");
     const mapped = paylinkId ? bandForPaylink(paylinkId) : undefined;
     band = mapped ? bandByKey(mapped) : undefined;
-  }
-  if (!band) {
-    console.warn("[webhook] no band resolvable");
-    return Response.json({ ok: true, credited: false });
+    if (!band) {
+      console.warn("[webhook] ignored: no band resolvable", chargeId, `meta.band=${String(meta.band)}`, `paylink=${paylinkId ?? "none"}`);
+      return Response.json({ ok: true, credited: false });
+    }
   }
 
   // Best-effort paid amount (display only, NEVER for power)
   let paidCents = 0;
-  for (const key of ["fiatValue", "amount", "value"]) {
+  for (const key of ["fiatValue", "fiatAmount", "paymentAmount", "sourceAmount", "amount", "value"]) {
     for (const v of collectDeep(payload, key)) {
       const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
       if (Number.isFinite(n) && n > 0 && n < 1_000_000) {
@@ -148,6 +160,12 @@ export async function POST(req: Request) {
   try {
     const result = await store.grantPackPower(chargeId, sub, toStored(band.power), paidCents);
 
+    if (result.ok && !result.duplicate) {
+      console.log("[webhook] credited", chargeId, `rid=${result.rid ?? "?"}`, `band=${band.key}`, `paidCents=${paidCents}`);
+    } else {
+      console.log("[webhook] duplicate skipped", chargeId, `band=${band.key}`);
+    }
+
     // Enrich receipt with on-chain details on first credit only
     if (result.ok && !result.duplicate && result.rid) {
       store.enrichPackReceipt(
@@ -164,7 +182,7 @@ export async function POST(req: Request) {
       duplicate: result.duplicate ?? false,
     });
   } catch (err) {
-    console.error("[webhook] grant failed", err);
+    console.error("[webhook] grant failed", chargeId, `band=${band.key}`, err);
     return Response.json({ error: "grant failed" }, { status: 500 });
   }
 }
