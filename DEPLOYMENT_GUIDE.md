@@ -23,7 +23,7 @@ Before every production deploy, verify:
 
 ```bash
 cd /root/workspace/outchoke.lol
-VERCEL_TOKEN=vcp_1mNJCZu9OgpHTkvUb9rHy2F9AeT3jw8xncH4cB9LY88EBZEltJ15fonS vercel --prod --yes
+VERCEL_TOKEN=vcp_... vercel --prod --yes   # token from the owner — NEVER commit the real value
 ```
 
 Vercel auto-aliases `outchoke.vercel.app` and `www.outchoke.lol` to the new deployment.
@@ -112,6 +112,7 @@ DELETE https://api.vercel.com/v9/projects/outchoke/env/{env_id}
 | MOONPAY_API_SECRET | RESTORED 2026-08-29 | Owner provided secret |
 | MOONPAY_WEBHOOK_TOKEN | RESTORED 2026-08-29 | Created new global webhook via API |
 | MOONPAY_PAYLINKS | RESTORED 2026-08-29 | 6 paylinks created via API |
+| MP_WEBHOOK_DEBUG | SET 2026-09-02 (temporary) | `=1` makes the webhook log the full raw payload (`[webhook] capture`). Debug windows ONLY — payload carries payer wallet/email. Remove when done (removal needs a redeploy to take effect). |
 | AUTH_SECRET | UNSET (optional) | Has fallback to SUPABASE_SERVICE_ROLE_KEY digest |
 | WORKER_SECRET | UNSET (optional) | |
 | MOONPAY_API_BASE | SET (devnet) | api.dev.hel.io for testing |
@@ -247,27 +248,57 @@ No server-side session store — cookie is self-contained.
 ## 7. Payment Flow Deep-Dive
 
 ```
-Client              Server                 MoonPay
+Client              Server                 MoonPay (hel.io)
   |                   |                        |
-  |-- POST /api/checkout {band} -->|                        |
-  |                   |-- check API_KEY+SECRET  |
-  |                   |-- create charge via API ---------------->|  |
-  |                   |<-- charge {url, id}  ------------------------|
+  |-- POST /api/checkout {band} -->|            |
+  |                   |-- check API_KEY+SECRET |
+  |                   |-- create charge via API --------->|
+  |                   |<-- charge {url, id}  -------------|
   |<- 200 {url, co} --|                        |
-  |                                              |
-  |--- user pays on MoonPay hosted page -------->|  |
-  |                                              |
-  |                   |<-- webhook (bearer+HMAC) --|
+  |                                            |
+  |--- user pays on hel.io hosted page ------->|
+  |                                            |
+  |        https://www.outchoke.lol            |
+  |           (the webhook host)               |
+  |                   |<-- POST /api/webhook/moonpay
+  |                   |    (bearer + HMAC over raw body)
   |                   |-- verify dual auth      |
   |                   |-- grant_pack_power()     |
-  |                   |<-- 200                  |
-  |                                              |
-  |<- redirect to /success?co=<id>               |
+  |                   |<-- 200 {credited} ------|
+  |                                            |
+  |<- redirect to /success?co=<id>             |
   |                   |                        |
-  |-- GET /api/power/topup-lookup?co=<id> ------>|
+  |-- GET /api/power/topup-lookup?co=<id> ---->|
   |                   |-- lookup ledger row     |
-  |<- 200 {pack: {power, ...}} ------------------|
+  |<- 200 {pack: {power, ...}} ----------------|
 ```
+
+**The webhook host is `https://www.outchoke.lol`** (bound 2026-09-02). The URL
+registered in the hel.io dashboard must be exactly
+`https://www.outchoke.lol/api/webhook/moonpay`. A webhook pointed at a removed
+domain or an old deployment URL still "works" from helio's view while crediting
+nothing — always verify the URL, not just the enabled flag.
+
+### Webhook delivery operations
+
+- **Every non-credit exit logs a `[webhook]` reason line** to Vercel runtime
+  logs (rejected/ignored/no-metadata/no-band/stale/grant-failed/credited).
+  A missing credit must be explainable from logs alone. `vercel logs www.outchoke.lol | grep webhook`
+- **Capture a real payload**: set `MP_WEBHOOK_DEBUG=1` in Vercel (needs a
+  redeploy to take effect) → the next delivery logs its full raw body as
+  `[webhook] capture …`. Save it to `scripts/fixtures/` and remove the env var.
+- **Replay / e2e**: `node scripts/webhook-e2e.mjs` —
+  - `--mode probe` (no secret): unsigned POST → 401, endpoint alive
+  - `--mode verify`: signed pending event → ignored, proves token+HMAC, mints nothing
+  - `--mode replay --yes --sub <x-sub> --band spice`: signed success event → credits
+    (idempotent on charge id; rerun same `--charge-id` for the duplicate test)
+  - `--mode duplicate --yes …`: same charge id → `duplicate:true`, no double grant
+  - `--mode fixture --fixture <file> --yes`: replays a REAL captured payload verbatim
+- **Silent delivery stop**: helio auto-disables a webhook after repeated failed
+  deliveries (it returned 500/401 for hours during the 2026-08-29 env incident).
+  A disabled webhook stays disabled after the env is fixed — re-enable + Replay
+  in the dashboard. Proven 2026-09-02: a real purchase completed with zero
+  delivery attempts while our endpoint was healthy.
 
 ### MoonPay Receipt Links
 
@@ -324,6 +355,27 @@ client.close()
 ```
 
 ## 9. Incident Log
+
+### 2026-09-02 — Webhook deliveries silently stopped (real purchase not credited)
+
+**Severity**: P1 (money taken, power never granted)
+
+**Evidence**: a live devnet purchase completed 2026-09-02 with ZERO delivery
+attempts — no `[webhook]` log line on either host, no new `kind='pack'` ledger
+row (head stayed at seq 7435 from 08-30 08:09). Endpoint itself was healthy
+(probe 401s, code paths verified, deploy current).
+
+**Root cause**: helio-side webhook config — deliveries stopped after the
+2026-08-29 env incident, when the endpoint returned 500/401 for hours (helio
+retries 12× then auto-disables). Re-enabling the env did not re-enable the webhook.
+
+**Remediation shipped**:
+- `[webhook]` reason logging on every non-credit exit (`app/api/webhook/moonpay`)
+- `MP_WEBHOOK_DEBUG` full-payload capture gate
+- `scripts/webhook-e2e.mjs` replay/e2e harness (probe/verify/replay/duplicate/fixture)
+- Migration bookkeeping repaired (0829000008 + 0830000002/3 recorded 2026-09-02
+  after being applied via raw SQL during the incident)
+- Recovery: dashboard → re-enable webhook + Replay failed deliveries (idempotent)
 
 ### 2026-08-29 — Env Var Mass Deletion
 
