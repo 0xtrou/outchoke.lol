@@ -98,7 +98,7 @@ export interface XIdentity {
 
 export async function fetchXMe(
   accessToken: string
-): Promise<{ identity: XIdentity | null; fail?: string }> {
+): Promise<{ identity: XIdentity | null; fail?: string; warn?: string }> {
   const first = await fetchXMeOnce(accessToken, true);
   // Degrade if X still rejects the email field (permission off / tier gate).
   if (!first.identity && first.fail?.includes("is not one of")) {
@@ -112,7 +112,7 @@ export async function fetchXMe(
 async function fetchXMeOnce(
   accessToken: string,
   withEmail: boolean
-): Promise<{ identity: XIdentity | null; fail?: string }> {
+): Promise<{ identity: XIdentity | null; fail?: string; warn?: string }> {
   const res = await fetch(
     `${ME_URL}?user.fields=id,name,username,profile_image_url${withEmail ? ",confirmed_email" : ""}`,
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" }
@@ -145,5 +145,8 @@ async function fetchXMeOnce(
       avatar: d.profile_image_url?.replace("_normal", "_400x400"),
       email: d.confirmed_email,
     },
+    // X withholds fields silently in data but explains why in errors[] —
+    // surface it (e.g. FieldUnauthorizedProblem on confirmed_email).
+    warn: json.errors?.length ? JSON.stringify(json.errors).slice(0, 300) : !d.confirmed_email && withEmail ? "confirmed_email absent, no errors[]" : undefined,
   };
 }

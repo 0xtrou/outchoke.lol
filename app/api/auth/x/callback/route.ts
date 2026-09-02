@@ -68,7 +68,7 @@ export async function GET(req: Request) {
       return fail();
     }
 
-    const { identity, fail: meFail } = await fetchXMe(token.access_token);
+    const { identity, fail: meFail, warn } = await fetchXMe(token.access_token);
     if (!identity) {
       await dbg("identity-fail", meFail ?? "users/me returned no usable identity");
       jar.delete(X_STATE_COOKIE);
@@ -94,7 +94,12 @@ export async function GET(req: Request) {
       createSessionToken({ sub: identity.sub, handle: identity.handle, name: identity.name, avatar: identity.avatar }),
       sessionCookieOptions()
     );
-    await dbg("success", meFail ? `${meFail} — handle=@${identity.handle}` : `handle=@${identity.handle} email=${identity.email ? "yes" : "absent"}`);
+    await dbg(
+      "success",
+      `handle=@${identity.handle} email=${identity.email ? "yes" : "absent"}` +
+        (meFail ? ` ${meFail}` : "") +
+        (warn ? ` warn=${warn}` : "")
+    );
     jar.delete(X_STATE_COOKIE);
     jar.delete(X_VERIFIER_COOKIE);
     return NextResponse.redirect(`${origin}/`);
