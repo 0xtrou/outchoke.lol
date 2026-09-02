@@ -101,7 +101,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="fixed inset-x-0 bottom-0 top-auto z-[999] h-[85dvh] rounded-t-3xl rounded-b-none sm:static sm:inset-auto sm:h-auto sm:max-h-none sm:max-w-md sm:rounded-3xl overflow-y-auto">
+      <DialogContent className="fixed inset-0 z-[999] h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 rounded-none border-0 overflow-y-auto sm:inset-auto sm:left-[50%] sm:top-[50%] sm:h-auto sm:max-h-[90dvh] sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:overflow-visible">
         <DialogHeader>
           <DialogTitle className="font-black uppercase tracking-tight">
             submit your site
@@ -112,11 +112,25 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
         </DialogHeader>
 
         {!authed ? (
-          <div className="space-y-4 py-2">
-            <p className="text-center text-sm text-muted-foreground">
-              listings ride on an x identity now — no anon submissions.
-            </p>
-            <TwitterButton label="sign in to submit" intent="submit" />
+          // Same authorize-card pattern as the ClaimSheet offer — one visual
+          // language for "x identity required" across the app.
+          <div className="mt-2 space-y-3">
+            <div className="rounded-2xl border border-border/60 p-4 text-center">
+              <p className="text-sm font-black uppercase tracking-tight text-glow text-primary">
+                x identity required
+              </p>
+              <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                no anon submissions — authorize, then list your site
+              </p>
+            </div>
+            <TwitterButton label="authorize with x to submit" intent="submit" />
+            <Button
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="h-11 w-full rounded-2xl font-black uppercase"
+            >
+              nvm
+            </Button>
           </div>
         ) : (
         <div className="space-y-4">
