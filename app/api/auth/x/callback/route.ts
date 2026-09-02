@@ -94,7 +94,7 @@ export async function GET(req: Request) {
       createSessionToken({ sub: identity.sub, handle: identity.handle, name: identity.name, avatar: identity.avatar }),
       sessionCookieOptions()
     );
-    await dbg("success", `handle=@${identity.handle}`);
+    await dbg("success", meFail ? `${meFail} — handle=@${identity.handle}` : `handle=@${identity.handle} email=${identity.email ? "yes" : "absent"}`);
     jar.delete(X_STATE_COOKIE);
     jar.delete(X_VERIFIER_COOKIE);
     return NextResponse.redirect(`${origin}/`);
