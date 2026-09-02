@@ -53,7 +53,12 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
     {
       Icon: Gauge,
       label: "score",
-      value: p.clicks * 3 + (p.views ?? 0) + (p.linkClicks ?? 0) + (p.pumpOpens ?? 0),
+      value:
+        toPower(p.usdCents) +
+        p.clicks * 3 +
+        (p.views ?? 0) +
+        (p.linkClicks ?? 0) +
+        (p.pumpOpens ?? 0),
     },
   ];
 

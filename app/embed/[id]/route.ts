@@ -264,7 +264,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const views = p.views ?? 0;
   const links = p.linkClicks ?? 0;
   const pumps = p.pumpOpens ?? 0;
-  const score = p.clicks * 3 + views + links + pumps;
+  // POWER + weighted engagement — mirrors board_v3's es and the score tiles
+  const score = toPower(p.usdCents) + p.clicks * 3 + views + links + pumps;
 
   const podium = p.rank >= 1 && p.rank <= 3;
   const m = podium ? theme.metals[p.rank - 1] : theme.wave;

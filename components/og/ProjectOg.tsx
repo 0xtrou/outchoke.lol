@@ -220,7 +220,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
   const links = totals?.linkClicks ?? 0;
   const pumps = totals?.pumpOpens ?? 0;
   const pwr = toPower(totals?.usdCents ?? 0);
-  const score = chokes * 3 + views + links + pumps;
+  const score = pwr + chokes * 3 + views + links + pumps;
 
   const tiles = [
     { icon: ICONS.pumps, value: votes, label: "PUMPS" },
@@ -228,7 +228,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
     { icon: ICONS.views, value: views, label: "VIEWS" },
     { icon: ICONS.links, value: links, label: "LINKS" },
     { icon: ICONS.pumpOpens, value: pumps, label: "OPENS" },
-    { icon: ICONS.engagements, value: score, label: "ENGAGEMENTS" },
+    { icon: ICONS.engagements, value: votes + chokes + links + pumps, label: "ENGAGEMENTS" },
   ];
 
   return (

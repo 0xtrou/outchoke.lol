@@ -61,6 +61,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
   const lastTapRef = useRef(0);
   const pwrVal = toPower(project.usdCents);
   const score =
+    toPower(project.usdCents) +
     (project.clicks ?? 0) * 3 +
     (project.views ?? 0) +
     (project.linkClicks ?? 0) +
