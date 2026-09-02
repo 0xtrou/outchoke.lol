@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -117,14 +116,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <SwRegister />
             <Beacon />
             <Analytics />
-            {/* DataFast analytics — hosts allowlisted in the prod CSP (next.config.ts) */}
-            <Script
-              defer
-              data-website-id="dfid_8E6yOWi37lxWbRUgWmOqQ"
-              data-domain="www.outchoke.lol"
-              src="https://datafa.st/js/script.cookieless.js"
-              strategy="afterInteractive"
-            />
           </SessionProvider>
         </ThemeProvider>
       </body>
