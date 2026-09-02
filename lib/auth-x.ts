@@ -17,9 +17,10 @@ export const AUTH_URL = "https://x.com/i/oauth2/authorize";
 const TOKEN_URL = "https://api.x.com/2/oauth2/token";
 const ME_URL = "https://api.x.com/2/users/me";
 
-// No email scope exists in X OAuth 2.0 — email availability is app-level
-// ("Request email from users" enabled on the X app) plus requesting the field
-// on /2/users/me below. If X withholds it, login proceeds unchanged.
+// No email scope exists in X OAuth 2.0 — and as of 2026-09-02 X REJECTS
+// `email` in user.fields outright (400 "not one of [id,name,...]") instead of
+// merely withholding it, which killed every login. Request it never; roster
+// marketing email must come from opt-in surfaces instead.
 export const X_SCOPES = "tweet.read users.read offline.access";
 
 export function xCredentials(): { clientId: string; clientSecret: string } | null {
@@ -91,14 +92,13 @@ export interface XIdentity {
   handle: string;
   name?: string;
   avatar?: string;
-  email?: string;
 }
 
 export async function fetchXMe(
   accessToken: string
 ): Promise<{ identity: XIdentity | null; fail?: string }> {
   const res = await fetch(
-    `${ME_URL}?user.fields=id,name,username,profile_image_url,email`,
+    `${ME_URL}?user.fields=id,name,username,profile_image_url`,
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" }
   );
   const body = await res.text();
@@ -106,7 +106,7 @@ export async function fetchXMe(
     return { identity: null, fail: `users/me ${res.status}: ${body.slice(0, 200)}` };
   }
   let json: {
-    data?: { id?: string; username?: string; name?: string; profile_image_url?: string; email?: string };
+    data?: { id?: string; username?: string; name?: string; profile_image_url?: string };
     errors?: { title?: string; detail?: string }[];
   };
   try {
@@ -127,7 +127,6 @@ export async function fetchXMe(
       handle: d.username,
       name: d.name,
       avatar: d.profile_image_url?.replace("_normal", "_400x400"),
-      email: d.email,
     },
   };
 }

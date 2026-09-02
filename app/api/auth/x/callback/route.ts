@@ -80,13 +80,6 @@ export async function GET(req: Request) {
     store.upsertUserProfile(identity.sub, identity.handle, identity.name ?? null).catch((e) =>
       console.warn("[auth:x] profile upsert failed", e)
     );
-    if (identity.email) {
-      // Account owner's own email, granted via the X app's email permission —
-      // stored as the marketing email (users.email).
-      store.upsertUserEmail(identity.sub, identity.email).catch((e) =>
-        console.warn("[auth:x] email upsert failed", e)
-      );
-    }
 
     // Email must NOT ride the session cookie — sub/handle/name/avatar only.
     jar.set(
