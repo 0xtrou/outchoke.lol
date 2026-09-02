@@ -18,11 +18,12 @@ const TOKEN_URL = "https://api.x.com/2/oauth2/token";
 const ME_URL = "https://api.x.com/2/users/me";
 
 // Email rides the app-level "Request email from users" toggle (requires
-// privacy-policy + ToS URLs). Official docs (data dictionary): the field is
-// `confirmed_email` — there is NO `email` field, requesting it 400s the whole
-// call ("[email] is not one of [id,name,...]"). Login must never die on it,
-// so fetchXMe degrades gracefully if X rejects the field anyway.
-export const X_SCOPES = "tweet.read users.read offline.access";
+// privacy-policy + ToS URLs) AND the `users.email` OAuth2 scope — X hard
+// 403s the field without it ("Field [confirmed_email] ... requires OAuth2
+// scopes: [users.email]", captured in auth_debug 2026-09-02). Field name is
+// `confirmed_email` — `email` is not a valid user.fields value. Login must
+// never die on it, so fetchXMe degrades gracefully if X rejects anyway.
+export const X_SCOPES = "tweet.read users.read offline.access users.email";
 
 export function xCredentials(): { clientId: string; clientSecret: string } | null {
   const clientId = process.env.X_CLIENT_ID;
