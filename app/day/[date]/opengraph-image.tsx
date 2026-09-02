@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getOgFonts } from "@/lib/og-font";
 import { store } from "@/lib/store";
 import { HAND_URI } from "@/lib/brand-image";
+import { fmtInt, toPower } from "@/lib/power";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
 export const revalidate = 300;
@@ -19,7 +20,7 @@ export default async function DayOgImage({
   params: Promise<{ date: string }>;
 }) {
   const { date } = await params;
-  let usd = "0";
+  let power = "0";
   let pumps = 0;
   let chokes = 0;
   try {
@@ -27,7 +28,7 @@ export default async function DayOgImage({
     if (d) {
       pumps = d.totals.pumps;
       chokes = d.totals.chokes;
-      usd = (d.totals.usd / 100).toLocaleString("en-US");
+      power = fmtInt(toPower(d.totals.usd));
     }
   } catch {
     /* og routes must never 500 */
@@ -58,7 +59,7 @@ export default async function DayOgImage({
         <div style={{ display: "flex", fontSize: 76, fontWeight: 900, color: "#ccff00", marginTop: 20 }}>
           {fmt(date)}
         </div>
-        <div style={{ display: "flex", fontSize: 26, fontWeight: 800, marginTop: 18 }}>{usd} total pumped</div>
+        <div style={{ display: "flex", fontSize: 26, fontWeight: 800, marginTop: 18 }}>{power} power pumped</div>
         <div style={{ display: "flex", fontSize: 20, fontWeight: 700, color: "#a1a1aa", marginTop: 12 }}>
           {pumps.toLocaleString("en-US")} pumps · {chokes.toLocaleString("en-US")} chokes · every number a receipt
         </div>
