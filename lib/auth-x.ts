@@ -18,11 +18,10 @@ const TOKEN_URL = "https://api.x.com/2/oauth2/token";
 const ME_URL = "https://api.x.com/2/users/me";
 
 // Email rides the app-level "Request email from users" toggle (requires
-// privacy-policy + ToS URLs) — BUT X also gates the `email` field on the
-// app's API access level. Lower tiers 400 the whole request
-// ("[email] is not one of [id,name,...]") instead of withholding it, so
-// fetchXMe degrades: try email first, retry without it if rejected. Login
-// must never die because X won't sell us the field.
+// privacy-policy + ToS URLs). Official docs (data dictionary): the field is
+// `confirmed_email` — there is NO `email` field, requesting it 400s the whole
+// call ("[email] is not one of [id,name,...]"). Login must never die on it,
+// so fetchXMe degrades gracefully if X rejects the field anyway.
 export const X_SCOPES = "tweet.read users.read offline.access";
 
 export function xCredentials(): { clientId: string; clientSecret: string } | null {
@@ -101,9 +100,8 @@ export async function fetchXMe(
   accessToken: string
 ): Promise<{ identity: XIdentity | null; fail?: string }> {
   const first = await fetchXMeOnce(accessToken, true);
-  // X rejects the whole request (400) when the app's access level excludes
-  // the email field — degrade to an email-less identity instead of failing.
-  if (!first.identity && first.fail?.includes("[email] is not one of")) {
+  // Degrade if X still rejects the email field (permission off / tier gate).
+  if (!first.identity && first.fail?.includes("is not one of")) {
     const retry = await fetchXMeOnce(accessToken, false);
     if (retry.identity) return { identity: retry.identity, fail: `email degraded: ${first.fail}` };
     return retry;
@@ -116,7 +114,7 @@ async function fetchXMeOnce(
   withEmail: boolean
 ): Promise<{ identity: XIdentity | null; fail?: string }> {
   const res = await fetch(
-    `${ME_URL}?user.fields=id,name,username,profile_image_url${withEmail ? ",email" : ""}`,
+    `${ME_URL}?user.fields=id,name,username,profile_image_url${withEmail ? ",confirmed_email" : ""}`,
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" }
   );
   const body = await res.text();
@@ -124,7 +122,7 @@ async function fetchXMeOnce(
     return { identity: null, fail: `users/me ${res.status}: ${body.slice(0, 200)}` };
   }
   let json: {
-    data?: { id?: string; username?: string; name?: string; profile_image_url?: string; email?: string };
+    data?: { id?: string; username?: string; name?: string; profile_image_url?: string; confirmed_email?: string };
     errors?: { title?: string; detail?: string }[];
   };
   try {
@@ -145,7 +143,7 @@ async function fetchXMeOnce(
       handle: d.username,
       name: d.name,
       avatar: d.profile_image_url?.replace("_normal", "_400x400"),
-      email: d.email,
+      email: d.confirmed_email,
     },
   };
 }
