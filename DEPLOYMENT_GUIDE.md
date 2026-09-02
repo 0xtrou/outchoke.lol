@@ -348,6 +348,32 @@ Key invariants:
 - `additionalJSON` in the charge carries `{kind, sub, band}` — server-stamped, client can't forge
 - Idempotent: same charge ID won't double-credit
 
+### Current webhook + pack config (2026-09-02, mainnet)
+
+**Webhook** (created via API; the registration response is the source of truth —
+helio's webhook list/retrieve endpoints 500 or return empty intermittently, the
+dashboard is the reliable view):
+
+| Field | Value |
+|---|---|
+| id | `6a97b3820fa6cad56d468831` |
+| name | `outchoke credit webhook` |
+| scope | **global** — every paylink transaction, no paylinkId binding |
+| targetUrl | `https://www.outchoke.lol/api/webhook/moonpay` |
+| event | `CREATED` (helio fires this name on transaction events; `transactionStatus` is the truthful settled/pending signal) |
+| sharedToken | lives in Vercel `MOONPAY_WEBHOOK_TOKEN` (bearer + HMAC key) |
+
+**Pack paylinks** (six, ids in the env table above): USD-priced $1/$3/$10/$25/$100/$500
+in micro-units (helio's `price` field is the currency's smallest unit, 6 decimals —
+send `1` and the checkout shows $0.000001), settle **USDC** to the account custody
+wallet, card payments on, redirect to `/success`, and **required customer fields:
+Full Name + Email + Delivery Address** (`requireFullName/requireEmail/requireDeliveryAddress`).
+
+**PII note**: the required customer fields mean real webhook payloads carry buyer
+name/email/address. The `MP_WEBHOOK_DEBUG` capture window therefore logs PII —
+redact before committing any captured payload as a fixture, keep the flag off
+unless actively debugging.
+
 ## 8. Sandbox
 
 | Property | Value |
