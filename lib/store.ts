@@ -182,7 +182,7 @@ export const store = {
     await rpc("set_user_marketing_email", { p_sub: sub, p_email: email });
   },
 
-  /** Billing/receipt email captured from a MoonPay checkout — NOT promo consent. */
+  /** Billing/receipt emails from MoonPay checkouts — deduped array (users.moonpay_emails), NOT promo consent. */
   async upsertUserBillingEmail(sub: string, email: string): Promise<void> {
     await rpc("upsert_user_billing_email", { p_sub: sub, p_email: email });
   },
