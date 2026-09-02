@@ -172,6 +172,21 @@ export const store = {
     return rpc("grant_signup_power", { p_sub: sub });
   },
 
+  /** Roster: last-seen X profile (login leg). Fire-and-forget callers. */
+  async upsertUserProfile(sub: string, handle: string, name: string | null): Promise<void> {
+    await rpc("upsert_user_profile", { p_sub: sub, p_handle: handle, p_name: name });
+  },
+
+  /** Consented marketing email (user-initiated surfaces only, e.g. X OAuth email). */
+  async upsertUserEmail(sub: string, email: string): Promise<void> {
+    await rpc("set_user_marketing_email", { p_sub: sub, p_email: email });
+  },
+
+  /** Billing/receipt email captured from a MoonPay checkout — NOT promo consent. */
+  async upsertUserBillingEmail(sub: string, email: string): Promise<void> {
+    await rpc("upsert_user_billing_email", { p_sub: sub, p_email: email });
+  },
+
   /** MoonPay webhook side of a top-up — idempotent on charge id. */
   async grantPackPower(
     checkoutId: string,

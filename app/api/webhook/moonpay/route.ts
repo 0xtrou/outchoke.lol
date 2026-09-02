@@ -182,6 +182,18 @@ export async function POST(req: Request) {
   try {
     const result = await store.grantPackPower(chargeId, sub, toStored(band.power), paidCents);
 
+    // Billing email from the checkout the sub initiated — receipt/reconciliation
+    // contact (users.moonpay_email), NOT marketing consent. Best-effort, never
+    // logged, never blocks the grant response.
+    const buyerEmail = collectDeep(payload, "email")
+      .concat(collectDeep(payload, "customerEmail"))
+      .filter((v): v is string => typeof v === "string" && v.includes("@"))[0];
+    if (buyerEmail) {
+      store.upsertUserBillingEmail(sub, buyerEmail).catch((err) =>
+        console.error("[webhook] billing email upsert failed", err)
+      );
+    }
+
     if (result.ok && !result.duplicate) {
       console.log("[webhook] credited", chargeId, `rid=${result.rid ?? "?"}`, `band=${band.key}`, `paidCents=${paidCents}`);
     } else {

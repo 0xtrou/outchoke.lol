@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { call, supabaseEnabled } from "@/lib/supabase";
+import { store } from "@/lib/store";
 import { SESSION_COOKIE, createSessionToken, sessionCookieOptions } from "@/lib/session";
 import {
   X_STATE_COOKIE,
@@ -75,7 +76,24 @@ export async function GET(req: Request) {
       return fail();
     }
 
-    jar.set(SESSION_COOKIE, createSessionToken(identity), sessionCookieOptions());
+    // Roster upserts — best-effort, never block or fail the login leg.
+    store.upsertUserProfile(identity.sub, identity.handle, identity.name ?? null).catch((e) =>
+      console.warn("[auth:x] profile upsert failed", e)
+    );
+    if (identity.email) {
+      // Account owner's own email, granted via the X app's email permission —
+      // stored as the marketing email (users.email).
+      store.upsertUserEmail(identity.sub, identity.email).catch((e) =>
+        console.warn("[auth:x] email upsert failed", e)
+      );
+    }
+
+    // Email must NOT ride the session cookie — sub/handle/name/avatar only.
+    jar.set(
+      SESSION_COOKIE,
+      createSessionToken({ sub: identity.sub, handle: identity.handle, name: identity.name, avatar: identity.avatar }),
+      sessionCookieOptions()
+    );
     await dbg("success", `handle=@${identity.handle}`);
     jar.delete(X_STATE_COOKIE);
     jar.delete(X_VERIFIER_COOKIE);

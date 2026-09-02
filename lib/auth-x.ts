@@ -17,8 +17,9 @@ export const AUTH_URL = "https://x.com/i/oauth2/authorize";
 const TOKEN_URL = "https://api.x.com/2/oauth2/token";
 const ME_URL = "https://api.x.com/2/users/me";
 
-// users.email intentionally omitted: never needed, and it errors unless the
-// X app has "Request email from users" enabled.
+// No email scope exists in X OAuth 2.0 — email availability is app-level
+// ("Request email from users" enabled on the X app) plus requesting the field
+// on /2/users/me below. If X withholds it, login proceeds unchanged.
 export const X_SCOPES = "tweet.read users.read offline.access";
 
 export function xCredentials(): { clientId: string; clientSecret: string } | null {
@@ -90,16 +91,17 @@ export interface XIdentity {
   handle: string;
   name?: string;
   avatar?: string;
+  email?: string;
 }
 
 export async function fetchXMe(accessToken: string): Promise<XIdentity | null> {
   const res = await fetch(
-    `${ME_URL}?user.fields=id,name,username,profile_image_url`,
+    `${ME_URL}?user.fields=id,name,username,profile_image_url,email`,
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" }
   );
   if (!res.ok) return null;
   const json = (await res.json()) as {
-    data?: { id?: string; username?: string; name?: string; profile_image_url?: string };
+    data?: { id?: string; username?: string; name?: string; profile_image_url?: string; email?: string };
   };
   const d = json.data;
   if (!d?.id || !d.username) return null;
@@ -108,5 +110,6 @@ export async function fetchXMe(accessToken: string): Promise<XIdentity | null> {
     handle: d.username,
     name: d.name,
     avatar: d.profile_image_url?.replace("_normal", "_400x400"),
+    email: d.email,
   };
 }
