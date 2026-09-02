@@ -47,6 +47,10 @@ export function normalizeDomain(raw: unknown): string | null {
     .replace(/[:?].*$/, "")
     .replace(/^www\./, "");
   if (!HOST_RE.test(s)) return null;
+  // IP literals are never listable projects — and never server-fetch targets
+  // (crawl proxy). Kills 127.0.0.1, 169.254.169.254, 10.0.0.0/8 etc.
+  if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(s)) return null;
+  if (s.includes(":") || s.startsWith("[")) return null; // ipv6 shapes
   return rootDomain(s);
 }
 
