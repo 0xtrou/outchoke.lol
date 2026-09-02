@@ -65,6 +65,7 @@ Cross-cutting: **realtime fan-out = the `events` table** — SSE polls `read_eve
 | Payments | `lib/moonpay.ts` (charge create + bearer/X-Signature HMAC verify), `app/api/checkout`, `app/api/webhook/moonpay` |
 | Domains | `lib/validate.ts` — ANY TLD allowed, normalized to ROOT domain, unique per root at submit |
 | Site URL | `lib/site.ts` — `NEXT_PUBLIC_APP_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → localhost. No hardcoded prod domain. |
+| Users roster (marketing) | `public.users` keyed by `sub` — `email` = consented marketing email (X OAuth email via app email-permission, or future opt-in surfaces ONLY), `moonpay_email` = billing/receipt contact from checkout (NOT promo consent), handle/name from login upserts. Private, service-key only. Wrappers in `lib/store.ts` (`upsertUserEmail`/`upsertUserBillingEmail`/`upsertUserProfile`); X email tolerated-absent (`lib/auth-x.ts` fetchXMe). |
 | Logos | `app/api/logo/[id]` — s2 → DuckDuckGo ip3 → favicon.ico → brand-tile SVG (never 404s). |
 
 UI: `components/App.tsx` (root client; SEO head sync effect, FX dispatch only), `Feed.tsx`, `ProjectSlide.tsx`/`ProjectStage.tsx` (slide + last-pumper strip), `Candles.tsx` (one chart everywhere; fullscreen = native API + body-portaled overlay for iOS), `Leaderboard.tsx`, `SiteTickers.tsx` (layout-level marquee + activity), `ActivityTicker.tsx` (2 rows every screen; entries link to receipts when rid present), `Ticker.tsx` (live entries retarget to receipts, rank entries keep pointing at details).
