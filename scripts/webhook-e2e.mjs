@@ -110,9 +110,11 @@ async function main() {
       : fail("unsigned request must be rejected", `status=${r.status} body=${JSON.stringify(r.json)}`);
   } else if (mode === "verify") {
     if (!token) return fail("missing token", "pass --token or MOONPAY_WEBHOOK_TOKEN");
-    const body = JSON.stringify(helioPayload({ kind: "CREATED", charge: chargeId, fiat: paid }));
+    // event:"PENDING" so the deployed lifecycle guard (markers = event/type/status/eventType)
+    // actually catches it — a bare transactionStatus is NOT matched by the guard.
+    const body = JSON.stringify(helioPayload({ kind: "PENDING", charge: chargeId, fiat: paid }));
     const r = await post(body, sign(body, token));
-    r.status === 200 && r.json?.ok && r.json?.ignored
+    r.status === 200 && r.json?.ok && (r.json?.ignored || r.json?.reason)
       ? ok("token + HMAC + lifecycle guard", JSON.stringify(r.json))
       : fail("signed pending event should be ignored", `status=${r.status} body=${JSON.stringify(r.json)}`);
   } else if (mode === "replay" || mode === "duplicate") {

@@ -11,10 +11,12 @@ export const runtime = "nodejs";
  *   1. Bearer token match (shared secret) + HMAC-SHA256 over RAW body (timing-safe)
  *   2. Lifecycle guard — anything self-identifying as pending/expired/etc. is ignored
  *   3. Charge id — chargeToken (what hel.io echoes) or any id-shaped field
- *   4. Timestamp freshness — payloads older than 24h are ignored
- *   5. Band resolved from OUR server-stamped additionalJSON metadata only
- *   6. Power amount from OUR band config, NEVER from the request body
- *   7. Idempotent by charge id — hel.io redelivery can never double-grant
+ *   4. Settlement gate — a present transactionStatus MUST be terminal
+ *      (SUCCESS/SETTLED/…); ambiguous or pending = no credit
+ *   5. Timestamp freshness — payloads older than 24h are ignored
+ *   6. Band resolved from OUR server-stamped additionalJSON metadata only
+ *   7. Power amount from OUR band config, NEVER from the request body
+ *   8. Idempotent by charge id — hel.io redelivery can never double-grant
  *
  * Hel.io webhook payload:
  *   { event: "CREATED", transactionObject: { meta: { senderPK, ... } } }
@@ -73,6 +75,20 @@ export async function POST(req: Request) {
   if (!chargeId) {
     console.warn("[webhook] no charge id — payload carried no chargeToken/chargeId/id field");
     return Response.json({ ok: true, credited: false, reason: "no id" });
+  }
+
+  // transactionStatus is helio's truthful lifecycle field — event names lie
+  // ("CREATED" fires on settled payments). If the payload carries one and NONE
+  // of its values is terminal, money has not moved: never credit. Payloads
+  // without any transactionStatus fall through (legacy shape, credited before).
+  const txnStatuses = collectDeep(payload, "transactionStatus")
+    .filter((v): v is string => typeof v === "string");
+  if (txnStatuses.length > 0) {
+    const terminal = /success|settled|complete|paid|confirmed|succeeded/i;
+    if (!txnStatuses.some((s) => terminal.test(s))) {
+      console.warn("[webhook] ignored: no terminal transactionStatus", JSON.stringify(txnStatuses.slice(0, 3)), chargeId);
+      return Response.json({ ok: true, credited: false, reason: "not settled" });
+    }
   }
 
   // Layer 4: timestamp freshness (24h)
