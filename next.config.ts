@@ -16,14 +16,14 @@ const csp =
           key: "Content-Security-Policy",
           value: [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline'",
+            "script-src 'self' 'unsafe-inline' https://datafa.st",
             // Next bundles Web Workers as blob: URLs in production —
             // without an explicit worker-src the stricter script-src
             // swallows them and the board engine dies (blank feed).
             "worker-src 'self' blob:",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data:",
-            "connect-src 'self'",
+            "connect-src 'self' https://datafa.st",
             "font-src 'self'",
             "frame-ancestors 'none'",
             "base-uri 'self'",
