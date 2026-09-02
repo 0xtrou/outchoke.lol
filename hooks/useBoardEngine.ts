@@ -65,7 +65,7 @@ export function useBoardEngine(
       prev &&
       out.stats &&
       prev.totalViews === out.stats.totalViews &&
-      prev.ppc === out.stats.ppc &&
+      prev.totalPower === out.stats.totalPower &&
       prev.listed === out.stats.listed
         ? prev
         : out.stats

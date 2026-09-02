@@ -19,7 +19,8 @@ import { toPower } from "./power";
 
 export interface BoardStats {
   totalViews: number;
-  ppc: number;
+  /** Σ power across the whole board — the sidebar POWER tile */
+  totalPower: number;
   /** projects currently on the board */
   listed: number;
 }
@@ -102,15 +103,12 @@ export function createBoardEngineState() {
     if (!board.length) return null;
     let views = 0;
     let cents = 0;
-    let chokes = 0;
     for (const p of board) {
       views += p.views ?? 0;
       cents += p.usdCents;
-      chokes += p.clicks;
     }
-    // ppc speaks POWER like every other surface: toPower(Σstored)/Σchokes —
-    // the legacy /100 USD fold rendered the sidebar 10x small.
-    return { totalViews: views, ppc: toPower(cents) / Math.max(chokes, 1), listed: board.length };
+    // total power speaks like every other surface: toPower(Σstored).
+    return { totalViews: views, totalPower: toPower(cents), listed: board.length };
   }
 
   // One id-ring across live folding AND history replay — the replay window can

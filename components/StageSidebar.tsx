@@ -17,7 +17,7 @@ import { SIGNUP_CLAIM_POWER } from "@/lib/power";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
-  stats?: { totalViews: number; ppc: number; listed?: number };
+  stats?: { totalViews: number; totalPower: number; listed?: number };
   mobile?: boolean;
   onAction?: () => void;
 }
@@ -131,7 +131,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
             >
               <span className="flex items-center gap-2">
                 <TrendingUp className="size-3.5 text-primary" aria-hidden />
-                {stats.ppc.toFixed(2)}
+                {stats.totalPower.toLocaleString("en-US", { maximumFractionDigits: 0 })}
               </span>
               <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">power</span>
             </Link>
