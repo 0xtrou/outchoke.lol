@@ -108,14 +108,14 @@ DELETE https://api.vercel.com/v9/projects/outchoke/env/{env_id}
 | SUPABASE_URL | RESTORED 2026-08-29 | Was deleted in incident |
 | SUPABASE_ANON_KEY | RESTORED 2026-08-29 | Was deleted in incident |
 | SUPABASE_SERVICE_ROLE_KEY | RESTORED 2026-08-29 | Was deleted in incident |
-| MOONPAY_API_KEY | RESTORED 2026-08-29 | Owner provided pubkey |
-| MOONPAY_API_SECRET | RESTORED 2026-08-29 | Owner provided secret |
-| MOONPAY_WEBHOOK_TOKEN | RESTORED 2026-08-29 | Created new global webhook via API |
-| MOONPAY_PAYLINKS | RESTORED 2026-08-29 | 6 paylinks created via API |
+| MOONPAY_API_KEY | SET (mainnet) 2026-09-02 | ROTATE post-setup (provisioned via chat) |
+| MOONPAY_API_SECRET | SET (mainnet) 2026-09-02 | ROTATE post-setup (provisioned via chat) |
+| MOONPAY_WEBHOOK_TOKEN | SET (mainnet) 2026-09-02 | sharedToken of global webhook `6a97b3820fa6cad56d468831` → `https://www.outchoke.lol/api/webhook/moonpay` |
+| MOONPAY_PAYLINKS | SET (mainnet) 2026-09-02 | spice `6a97b36d6fd14cac9597a05d` · fire `6a97b36ecc4dbc7a758af39f` · ice `6a97b36f03eb2dd670beda0b` · moon `6a97b3706ea66db3da62ac16` · king `6a97b371858a584da9e7fa26` · whale `6a97b3727389f32518f16c70` ($1/$3/$10/$25/$100/$500, settle USDC, card on, redirect `/success`) |
 | MP_WEBHOOK_DEBUG | SET 2026-09-02 (temporary) | `=1` makes the webhook log the full raw payload (`[webhook] capture`). Debug windows ONLY — payload carries payer wallet/email. Remove when done (removal needs a redeploy to take effect). |
 | AUTH_SECRET | UNSET (optional) | Has fallback to SUPABASE_SERVICE_ROLE_KEY digest |
 | WORKER_SECRET | UNSET (optional) | |
-| MOONPAY_API_BASE | SET (devnet) | api.dev.hel.io for testing |
+| MOONPAY_API_BASE | UNSET | Mainnet default `api.hel.io` — devnet era ended 2026-09-02 |
 
 ## 4. Troubleshooting
 
