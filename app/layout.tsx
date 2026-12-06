@@ -4,7 +4,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SwRegister } from "@/components/SwRegister";
 import { Beacon } from "@/components/Beacon";
-import { Analytics } from "@vercel/analytics/next";
 import { SiteTickers } from "@/components/SiteTickers";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
@@ -116,7 +115,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Toaster position="top-center" richColors />
             <SwRegister />
             <Beacon />
-            <Analytics />
           </SessionProvider>
         </ThemeProvider>
       </body>
