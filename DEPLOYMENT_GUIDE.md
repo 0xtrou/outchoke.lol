@@ -1,3 +1,33 @@
+# Deploying on Cloudflare Workers (current)
+
+outchoke runs on Cloudflare Workers through `@opennextjs/cloudflare`; it no
+longer deploys from Vercel. Config: `wrangler.jsonc`, `open-next.config.ts`,
+and `worker.ts` (wraps the OpenNext worker and runs the daily janitor cron,
+`POST /api/worker` at 03:00 UTC, which used to be a Vercel cron).
+
+```bash
+# once: server secrets (values live in the old Vercel project)
+for k in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AUTH_SECRET X_CLIENT_ID X_CLIENT_SECRET \
+         MOONPAY_API_KEY MOONPAY_API_SECRET MOONPAY_WEBHOOK_TOKEN MOONPAY_PAYLINKS \
+         WORKER_SECRET INDEXNOW_KEY; do npx wrangler secret put $k; done
+# optional: DIRECT_PG_URL or SUPABASE_DB_PASSWORD + SUPABASE_REGION (realtime bus), MOONPAY_API_BASE
+
+npm run deploy     # builds with NEXT_PUBLIC_APP_URL=https://outchoke.solo.engineer, then deploys
+npm run preview    # same build, served locally by workerd
+```
+
+Pages that prerender at build read Supabase, so keep the same secrets in
+`.env.production.local` (gitignored) on the machine that builds.
+
+Domain: `outchoke.solo.engineer` is a Workers custom domain on the
+solo.engineer zone. The X app must list
+`https://outchoke.solo.engineer/api/auth/x/callback` as a callback URL, and
+MoonPay webhooks must point at `https://outchoke.solo.engineer/api/webhook/moonpay`.
+
+The Vercel notes below are kept for history.
+
+---
+
 # DEPLOYMENT_GUIDE.md — Operational Runbook
 
 > Extends AGENTS.md (architecture) and .env.example (env reference). This file covers

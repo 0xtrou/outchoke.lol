@@ -16,3 +16,8 @@ shot*.mjs
 prodchk*.mjs
 shot*.mjs
 bun.lock
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars

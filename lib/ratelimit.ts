@@ -1,7 +1,9 @@
 import { rpc } from "./supabase";
 
-/** Vercel sets x-forwarded-for (client IP first). */
+/** Cloudflare sets cf-connecting-ip; x-forwarded-for covers other proxies and local dev. */
 export function clientIp(req: Request): string {
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
   return req.headers.get("x-real-ip") ?? "unknown";

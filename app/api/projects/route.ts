@@ -64,7 +64,7 @@ function respond(s: BoardSnapshot): Response {
       "Cache-Control": s.cacheControl,
       // Clients self-invalidate when this changes — kills stale-bundle tabs
       // after deploys (the board fold code lives client-side).
-      "x-deploy-id": process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
+      "x-deploy-id": process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.DEPLOY_ID ?? "local",
     },
   });
 }
