@@ -11,7 +11,8 @@ import { getOgFonts } from "@/lib/og-font";
 dayjs.extend(relativeTime);
 const agoText = (ts: number) => dayjs(ts).fromNow();
 
-export const revalidate = 300;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 export const alt = "receipt on OUTCHOKE.LOL";
 export const size = OG_SIZE;
 

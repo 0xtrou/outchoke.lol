@@ -1,6 +1,6 @@
 # OUTCHOKE.LOL — ARHICTECTURE
 
-Living system map. Read this before extending anything. Pairs with `AGENTS.md` (principles/rules) and `DEPLOYMENT_GUIDE.md` (ops). Everything here was verified against code + live DB 2026-08-27 unless marked otherwise.
+Living system map. Read this before extending anything. Pairs with `AGENTS.md` (principles/rules) and `DEPLOYMENT_GUIDE.md` (ops). Storage and realtime sections were rewritten for the Cloudflare D1 move (2026-12-06); the client sections were verified 2026-08-27.
 
 ```
 ┌───────────────────────────── BROWSER (one tab) ─────────────────────────────┐
@@ -21,19 +21,17 @@ Living system map. Read this before extending anything. Pairs with `AGENTS.md` (
      SSE /api/stream        GET /api/projects         GET /api/ohlcv
            │                        │                        │
 ┌──────────▼────────────────────────▼────────────────────────▼────────────────┐
-│ EDGE (Vercel functions, Next App Router)                                     │
-│   stream: DB push via LISTEN/NOTIFY (lib/pgbus.ts) — drain read_events       │
-│   on wake; fallback poll 900ms/2.5s when bus down [400ms μ-cache,            │
-│   single-flight]   ·   projects: ISR10 + 3s μ-cache + single-flight          │
-│   ohlcv: 30s instance cache + single-flight   ·   x-deploy-id header         │
+│ CLOUDFLARE WORKER `outchoke` (Next App Router via @opennextjs/cloudflare)    │
+│   stream: polls events by id cursor every 1.5s [400ms μ-cache,               │
+│   single-flight] · projects: 3s μ-cache + single-flight · ohlcv: 30s cache   │
+│   daily cron (worker.ts) → POST /api/worker retention janitor                │
 └──────────┬──────────────────────────────────────────────────────────────────┘
-           ▼
-┌──────────────────────── SUPABASE POSTGRES (outchoke-ledger) ─────────────────┐
-│ LEDGER receipts (append-only) ──fold──► projections project_stats            │
-│   bigserial seq = public rid            chart_buckets (4 TFs × usd|taps)     │
-│ events table = realtime fan-out (bigserial id cursor)                        │
-│ pg_cron (LIVE, out-of-band): agg_stats_job() + agg_buckets_job() every 5s    │
-│ daily vercel cron /api/worker → purge_expired() retention janitor            │
+           ▼  binding DB
+┌──────────────────────────── CLOUDFLARE D1 `outchoke` ────────────────────────┐
+│ LEDGER receipts (append-only) ──AFTER INSERT triggers──► project_stats       │
+│   INTEGER seq = public rid      chart_buckets (4 TFs × usd|taps) · donors    │
+│ events table = realtime feed (AUTOINCREMENT id cursor), written by the same  │
+│   triggers — a receipt and its projections/event land in ONE statement       │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -61,76 +59,50 @@ Living system map. Read this before extending anything. Pairs with `AGENTS.md` (
 - Heavy surfaces gated: charts `next/dynamic ssr:false` + active-slide-only mount; Leaderboard lazy chunk; adjacent logos warmed via `new Image()`; dayjs kept off hot loops where possible; formatters hoisted to module scope.
 - Realtime fan-in side-channels stay granular: `lib/chartTick.ts` per-project throttled pub/sub (NOT a global counter), ticker store module-level with listener bumps — SSE bursts never re-render the feed tree wholesale.
 
-## 2. Realtime chain (verified end-to-end, PUSH-PRIMARY)
+## 2. Realtime chain (D1 cursor polling)
 
 ```
-receipt written ─┬─ receipts row (atomic)
-                 └─ events row ──► AFTER INSERT trigger → pg_notify('outchoke_events', id-hint)
-                                        │  (payload hints only — truth re-read via cursor)
-        edge lambda: ONE shared LISTEN socket per instance (lib/pgbus.ts)
-        notify wakes ALL in-flight streams (~8ms after commit measured)
+receipt INSERT ─┬─ receipts row
+  (one statement)└─ AFTER INSERT trigger → events row (vote/overtake | clicks | metric | submit)
                                         │
-        wake → drain read_events(cursor) immediately (μ-cache shared per instance)
+        /api/stream (one per tab): SELECT … FROM events WHERE id > cursor
+        every 1.5s (400ms per-isolate μ-cache shared by streams on the
+        same cursor); full page (80) → drain again immediately
+                                        │
+        ~55s lifetime → stream closes → client reconnects with its cursor
+        (hooks/useLive.ts backoff 1s→15s; SiteTickers keeps `since`)
                                         │
         client useLive: id>cursor guard + seen-ring dedupe
                                         │
-        engine.pushEvents → 200ms burst buffer → WORKER board:fold
-        (re-rank, tiles, ticker copy built off-thread) → ONE React commit
-                                        │
-        USER SEES IT — commit→app-frame ≈ 0.3s incl. drain+wire
+        engine.pushEvents → 200ms burst buffer → WORKER board:fold → ONE commit
 ```
 
-**Fallback ladder (safe by construction)**: push bus dead/unconfigured (`DIRECT_PG_URL` unset or pooler unreachable) ⇒ route reverts to timed polling — 900ms hot / 2.5s idle — the exact pre-push behavior; `ensureBus()` retries with exponential backoff each loop tick so recovery is automatic. Listener socket: ONE per lambda instance, waiter list bounded by active streams; secrets never logged (redacted user@host only). Function wall-clock still capped (`maxDuration=60`) — stream hands off to the EventSource retry cycle at ~55s with the cursor intact.
+**Why polling, not a Durable Object fan-out.** D1 has no LISTEN/NOTIFY, so the old Postgres push bus (`lib/pgbus.ts`) had nothing to port to. A Durable Object hub would need every writer to also notify it (a second write path that can drift from the ledger), plus WebSocket/SSE fan-out code, hibernation and reconnection logic — real complexity for a board with a handful of viewers. Cursor polling reuses the exact contract the client already had (`since` cursor, monotonic ids, dedupe), costs one indexed range read per stream per 1.5s (cheaper still when streams share the μ-cache), and is correct by construction: the event row is written by the same statement as its receipt, so a reader can never see one without the other. Worst-case latency ≈ 1.5s. Revisit with a DO hub only if concurrent viewers grow large enough for the read volume to matter. `/api/events` is the same read as plain JSON (fallback + `?tail=1` history seed).
 
-Measured (linked DB → local prod build): trigger→raw-notify **+8ms**, notify→app-frame **~0.3s**. Client-side injected-event full path remains 213ms.
+Event writers (triggers in `migrations/0001_init.sql`): vote receipt → `vote` (+ `overtake` when the project's board rank improves) · choke → `clicks` w/ rid · view/link/pump/search → `metric` (dedupe-suppressed: no receipt, no event) · submit → `submit` w/ rid. Grants (daily claim) and visits write NO events — account-private / quiet ledger rows.
 
-Event writers (all atomic inside their RPC): `spend_power` → `vote` (+ `overtake` on rank climb) · `choke_consume` → `clicks` w/ rid · `record_interaction` → `metric` (dupe-suppressed) · `submit_project` → `submit` w/rid. Wallet ops (daily-claim grants via `lib/db/auth.ts#claimDaily`) intentionally write NO events — like the visit beacon, they are account-private ledger rows, not feed content.
+## 3. Backend shape (Cloudflare D1)
 
-## 3. Backend shape (Supabase Postgres)
+Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers, `0002_prompt_deck.sql` the lore deck the pump/choke flows need). Data functions: `lib/store.ts` (ledger, board, receipts, choke), `lib/db/auth.ts` (OTP codes, accounts, daily claim), `lib/ratelimit.ts`, `lib/candlestore.ts`, `lib/messages.ts`; all go through `lib/db/d1.ts#db()` = `getCloudflareContext().env.DB`. Timestamps are INTEGER epoch ms everywhere.
 
 ### Ledger + projections
-- `receipts` append-only; `seq bigserial` IS the public rid (`/receipts/:kind/:rid`). Kind allowlist (LIVE-VERIFIED incl. submit/view/search/visit/pump/link): the live `receipts_kind_check` is a SUPERSET of every runtime writer — but the repo's migration files disagree among themselves (see §6 hazards); the DATABASE is the source of truth here, healed out-of-band.
-- Projections folded from ledger by pg_cron **(live: jobid 1 `agg_stats_job()`, jobid 2 `agg_buckets_job()`, both `5 seconds`)**: `project_stats` additive delta-fold w/ advisory lock + checkpoint tx; `chart_buckets` full-truth recompute of touched series across tfs 60/900/3600/86400. Repo does NOT contain the `cron.schedule()` DDL — treat live dashboard config as canonical, and never assume a fresh DB replica has them scheduled.
-- Reads: `board_v3(p_limit)` (board snapshot incl. lastDonor cascade), `chart_series/_system` via lib/candlestore.ts (30s memo, stale-max 10min, projection-only, fail-open empty), `receipt_public` whitelist projection (nonces/proofs/ip_hash NEVER leave), `project_ratings` read-time aggregate, `day_digest` archives, `visit_sources` attribution rollup, prompt pool by ids.
+- `receipts` append-only; `seq INTEGER PRIMARY KEY AUTOINCREMENT` IS the public rid (`/receipts/:rid`), never reused. Kinds (CHECK): vote (spend = pump), grant (daily claim), choke, submit, view, link, pump (pump-open metric), search, visit. Key fields are real columns (`sub`, `dedupe`, `amount`, `tier`, `msg`, `name`, `uid`, `rating`, `show`, `tw_handle`, `ref`, `client`; visit UTM data in `meta` JSON).
+- Projections are folded by AFTER INSERT triggers on `receipts`, in the inserting statement: `project_stats` (additive counters), `chart_buckets` (tfs 60/900/3600/86400; `usd` series = stored POWER ÷ 10, `taps` = chokes), `donors`. No background aggregator, no checkpoints, nothing to reschedule after a restore. Deleting soft receipts (janitor) does not touch projections.
+- Board ranking lives in ONE view, `board_view`: pumped POWER desc, then engagement score (POWER/10 + chokes×3 + views + links + pump-opens) desc, then oldest first. `store.listProjects()` reads it with the latest pump per project (lastDonor); the vote trigger snapshots the rank before folding (`rank_snap`) to emit `overtake`.
+- Reads: `store.*` (board, receipts whitelist projection `toPublic` — nonces/proofs/ip_hash never leave), `chart_buckets` via lib/candlestore.ts (30s memo, stale-max 10min, fail-open empty), ratings/day digests/visit sources computed on read.
 
-#### Donor materialized read-model
-The `donors` table is an aggregated read-model for donor/pumper identity and totals, folded from vote receipts by `agg_stats_job()` (same 5s pg_cron cycle as `project_stats`).
+#### Donor read-model
+`donors` (donor_key PK, display, total_cents, votes, last_tier, last_ts) is folded by the vote trigger. Donor key = the pump's `uid` (anon#xxxxxx, anonymous pumps) or its opted-in `@handle` (`name`). Display only moves forward to an opted-in name. `donorBoard` reads `donors`; `donorPage`/`donorReceipts`/`projectDonors` match receipts with the same key rule (`uid`, else `name` when it is an @handle) — keep the trigger and these queries in sync or the same human splits into two rows.
 
-**Data flow:**
-```
-receipts (append-only, kind=vote)
-  │  agg_stats_job() — pg_cron every 5s, checkpoint-based delta fold
-  ▼
-donors table (donor_key PK, display, handle, total_cents, votes, last_tier, last_ts)
-  │
-  ├─► donor_board(p_limit) — global leaderboard, reads donors directly (STABLE, no receipt scan)
-  ├─► donor_page(p_key) — donor profile: aggregates from donors, donation HISTORY from receipts
-  └─► project_donors(p_project, p_page, p_per) — per-project donor list: aggregates from donors, donation count from receipts
-```
-
-**3-namespace identity cascade** (unified across all donor RPCs and the fold job):
-```
-coalesce(
-  nullif(payload->>'dkey', ''),   -- 1st: wallet-attached donor key (if present)
-  nullif(payload->>'uid', ''),     -- 2nd: session uid fallback
-  case when payload->>'name' ~ '^@[A-Za-z0-9_]{1,15}$' then payload->>'name' end  -- 3rd: @handle (regex validated)
-)
-```
-- Keys resolve strictly in priority order: dkey wins, then uid, then @handle (only if it matches the `^@[A-Za-z0-9_]{1,15}$` pattern).
-- Display/handle names in the `donors` table are forward-only: they update to an opted-in name but never revert to anonymous.
-- `donor_page` donation HISTORY still reads from `receipts` (the `donors` table holds aggregates only — total_cents, votes, last_tier, last_ts). The history query applies the same 3-namespace key resolution to match receipt rows to the donor.
-- Anonymous donors (no dkey/uid/handle) are excluded from the donors table entirely.
-
-- Receipt-kind allowlist additions (POWER refactor): `grant` (+ legacy `pack`, reserved `void`). Grants are account-private: excluded from receipt_public/enumeration/sitemap gates (closed lists), never in events, retention = money-forever.
-- Retention janitor: Workers cron daily 03:00 → `/api/worker` → `purge_expired()`: events >24h, ops tables, auth_debug >30d, consent_log >180d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever. Optional WORKER_SECRET on POST.
-- Idempotency keys: uniq payload.id per kind — spend nonces reuse the vote index, grants dedupe on (grantId, sub) — daily claim id `daily:<YYYY-MM-DD>` in Asia/Ho_Chi_Minh = once per account per day, choke proof single-use, visit dk `{sid}:{path}:{30min bucket}`.
+- Retention janitor: Workers cron daily 03:00 UTC → `POST /api/worker` (Bearer WORKER_SECRET): events >24h, expired challenges/proofs/cooldowns/rate limits, viewers >10min, consent_log >180d, sign-in codes expired >1d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever.
+- Idempotency = unique indexes: `(kind, dedupe)` for every kind but grant (spend nonce, choke proof, view/search/visit window key, one submit per project), `(sub, dedupe)` for grants — daily claim id `daily:<YYYY-MM-DD>` in Asia/Ho_Chi_Minh = once per account per day.
 
 ### Money + choke ingestion gates (order matters, fail-closed)
 - POWER is the single currency (1 PWR = 10 stored cents-scale units; display always integer via lib/power.ts). It is FREE — nothing is sold. Two rails:
 - Claim rail: `/api/power/claim` (RL 10/60s, session fail-closed) → `authStore.claimDaily(sub, claimDayKey(), DAILY_CLAIM_POWER)` — unique per (sub, Asia/Ho_Chi_Minh day), no carry-over. Purchase rails are deleted.
-- Spend rail: `/api/pump` (RL 30/60s, session fail-closed, integer-power multiples-of-10 validation, ≥1000 PWR typed confirm word, prompt id resolve, ref validate) → `spend_power(...)`: per-sub pg advisory lock → nonce-dedup insert → folded-balance overdraft abort → vote receipt + vote/overtake events atomically. Client NEVER talks to Supabase directly (CSP connect-src 'self').
-- Choke: challenge (TTL 120s) → answer (RL'd) → single-use proof (TTL 300s) → POST with session (fail-closed HMAC cookie) + non-empty msg → `choke_consume` (proof burn → 30s/IP cooldown claim → receipt → clicks event in ONE tx) → 302 transit to victim.
-- Rate limits (lib/ratelimit.ts → `rate_limit_check` fixed windows keyed salted ipHash): notable scopes chokequiz/chokeverify 30·60, beacon 60·60, crawl 40·60 + per-domain 3·60, submit 3/3600, search 120·60, ohlcv 300·60.
+- Spend rail: `/api/pump` (RL 30/60s, session fail-closed, integer-power multiples-of-10 validation, ≥1000 PWR typed confirm word, prompt id resolve, ref validate) → `store.spendPower`: ONE D1 batch (transaction): rank before → `INSERT … SELECT … WHERE project exists AND wallet balance >= amount ON CONFLICT DO NOTHING` (overdraft check + debit in one statement; nonce unique index) → rank after → balance. The trigger writes projections + vote/overtake events in the same statement. Client never talks to the database directly (CSP connect-src 'self').
+- Choke: challenge (TTL 120s) → answer (RL'd) → single-use proof (TTL 300s) → POST with session (fail-closed HMAC cookie) + non-empty msg → `store.consumeChoke` (proof burn via DELETE … RETURNING → 30s/IP cooldown upsert that only refreshes an expired slot → receipt, whose trigger writes the clicks event) → 302 transit to victim.
+- Rate limits (lib/ratelimit.ts: one D1 upsert `count = count + 1 RETURNING count` per fixed window keyed by salted ipHash): notable scopes chokequiz/chokeverify 30·60, beacon 60·60, crawl 40·60 + per-domain 3·60, submit 3/3600, search 120·60, ohlcv 300·60.
 
 ### Crawler / external-fetch subsystems
 - `/api/crawl` — submit-time metadata scrape (UA `outchoke.lol-crawler/1.0`, HTTPS-only root domain, 5s / 512KB caps, title/og/description extract).
@@ -142,13 +114,13 @@ coalesce(
 ### Caching matrix (route → posture)
 | Surface | Posture |
 |---|---|
-| `/api/projects` | ISR 10 + 3s instance μ-cache + single-flight; s-maxage=10 swr=30; x-deploy-id |
+| `/api/projects` | force-dynamic + 3s isolate μ-cache + single-flight; s-maxage=10 swr=30; x-deploy-id |
 | `/api/stream`, `/api/events` | no-store (cursor semantics) |
 | `/api/ohlcv` | 30s instance cache + single-flight; s-maxage=30 swr=60; stale-on-error |
 | logo/avatar success/fallback | 24h CDN / 300s fallback |
 | sitemaps/RSS/indexnow key | s-maxage 600–3600 ranges |
-| OG image routes | nodejs runtime + `revalidate` 60–300 (edge would freeze them); fail-open glyph card |
-| pages | ISR revalidate 15 (home/feed variants), static legal |
+| OG image routes | force-dynamic (D1 is per-request only); fail-open glyph card |
+| pages | force-dynamic: D1 is not reachable during `next build`, and no incremental cache is configured, so every DB-reading page renders on request |
 
 ## 4. Extension playbook
 
@@ -159,29 +131,27 @@ coalesce(
 **Add a live surface** → consume `out.*` inside the single `useBoardEngine(onDerived)` callback or subscribe via existing side-channel stores (chartTick, ticker store). Do NOT open another EventSource; feed routes must leave `suspendPrivateTicker(true)` ownership model intact.
 
 **Add a receipt kind** (checklist — each step has bitten once):
-1. widen LIVE `receipts_kind_check` first (repo migration may lie — verify with `supabase db query --linked`);
-2. writer RPC inserts receipt + rid-bearing event atomically;
+1. new migration: SQLite can't ALTER a CHECK, so rebuild `receipts` (create new table, copy, drop, rename, recreate indexes + triggers) to widen the kind list;
+2. the writer inserts the receipt; add/extend an AFTER INSERT trigger for its projections + rid-bearing event;
 3. whitelist projection (`receipt_public`/enumeration gates) — decide SEO enumerability explicitly (vote/choke msg-bearing only today);
 4. moderation + RL scope + sanitizer pass on msg fields (control chars + pictograph strip);
 5. retention class decision (soft ≤90d vs money forever);
 6. UI mapping at the edge (`receiptHref` kind↔URL segment), AGENTS conventions updated.
 
-**Add an RPC/route** → follow the existing pair pattern (lib/store.ts method ↔ app/api route): RL scope first, cache posture declared explicitly (`revalidate` vs force-dynamic+s-maxage — remember Vercel strips s-maxage under force-dynamic), fail-open contract decided BEFORE first deploy.
+**Add a data function/route** → follow the existing pair pattern (lib/store.ts method ↔ app/api route): RL scope first, multi-step writes in ONE `db.batch` or a single conditional statement, cache posture declared explicitly, fail-open contract decided BEFORE first deploy. Schema change = new numbered file in `migrations/` (never edit an applied one); `npm run db:migrate:local`, then `npm run deploy` applies it to production.
 
-**Add an archive/read-model** → mirror `day_digest`: server-clean helper module (client-tagged time.tsx imports broke server context once — import from lib/receipts), own OG twin under `components/og/`, sitemap bounds via `first_receipt_day`.
+**Add an archive/read-model** → mirror `store.dayDigest`: server-clean helper module (client-tagged time.tsx imports broke server context once — import from lib/receipts), own OG twin under `components/og/`, sitemap bounds via `store.firstReceiptDay`.
 
-## 5. Verified-live state (2026-08-27)
+## 5. Production state
 
-- `receipts_kind_check` (live): `{vote, choke, view, link, pump, search, visit, submit}` ✓ superset of writers
-- pg_cron (live): jobid 1 `agg_stats_job()` 5s, jobid 2 `agg_buckets_job()` 5s
-- Push bus: trigger `trg_events_notify` on events live; edge listener via session-pooler `aws-0-us-east-1.pooler.supabase.com:5432` (region from `SUPABASE_REGION`, url override `DIRECT_PG_URL`). Client realtime full path 213ms; server tail commit→frame ~0.3s.
-- ⚠️ `20260827000017_events_notify.sql` was applied to the live DB ad-hoc (`db query`) because two unrelated local-only migrations share earlier timestamps and a blanket push would have run someone else's pending file. The file is idempotent (create-or-replace + drop-if-exists); the next clean `db push` that picks it up is a safe no-op re-apply.
+- Cloudflare D1 `outchoke` (id in `deploy/production.json`), migrations tracked by wrangler in `d1_migrations`.
+- Worker `outchoke`, custom domain `outchoke.solo.engineer`, also `outchoke.<account>.workers.dev`. Deployed by `npm run deploy` (scripts/deploy.ts), see DEPLOYMENT_GUIDE.md.
+- History (Supabase Postgres ledger, pg_cron folds, LISTEN/NOTIFY push bus, Vercel) ended 2026-12-06; nothing was migrated — the D1 board started empty.
 
 ## 6. Known hazards (do not re-trip)
 
-- **Migration ordering traps**: lexicographic apply bit us twice — duplicate timestamp prefix `20260827000006_*` exists; `visit_attribution` (…11) re-added `receipts_kind_check` WITHOUT `submit` after listing widened it (healed live out-of-band; repo history misleading). Whole-body RPC rewrites have repeatedly dropped surgical fixes (zombie-slot cooldown predicate, pictograph strip, searches fold) — when touching an upgraded RPC, diff against its fix migrations line-by-line.
-- **Donor identity namespace drift**: all donor RPCs and agg_stats_job MUST use the identical 3-namespace cascade (`dkey` → `uid` → `@handle` regex). If one path diverges, donors get split identities (same human, two rows). The canonical expression lives in `agg_stats_job`'s donor delta block and is copy-pasted into `donor_page` and `project_donors` receipt-join clauses.
-- **pg_cron DDL lives only in the dashboard**: fresh DB restores will boot with FROZEN projections unless jobs re-scheduled; codify in DEPLOYMENT_GUIDE before any DB migration.
-- **README.md §architecture is stale** (claims live-computed board()/no worker) — AGENTS.md + this doc supersede.
-- `/api/messages` sets s-maxage under force-dynamic believing CDN caches it while sibling comments document the opposite Vercel behavior — if message deck ever matters at scale, switch to `revalidate`.
-- `purge_expired` and `/api/worker` both delete aging auth_debug — harmless duplication, pick one eventually.
+- **Donor identity drift**: the vote trigger's donor key (`uid`, else `@handle` name) must match `donorPage`/`donorReceipts`/`projectDonors`. Change all of them together.
+- **Triggers are the fold**: any write to `receipts` outside the triggers' assumptions (e.g. a bulk import) still folds row by row; never write `project_stats`/`chart_buckets`/`donors` directly.
+- **SQLite upsert parse rule**: `INSERT … SELECT … ON CONFLICT` needs a WHERE in the SELECT (`WHERE 1`), or the parser reads ON as a join.
+- **OG image routes 500 on Workers** (pre-existing, unrelated to storage): `lib/og-font.ts` reads fonts with `node:fs` from `assets/fonts`, which doesn't exist in the Worker bundle.
+- `/api/messages` sets s-maxage under force-dynamic; only Cloudflare's cache rules decide whether that is honoured.

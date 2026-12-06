@@ -6,7 +6,8 @@ import { SITE_URL } from "@/lib/site";
 import { SEED } from "@/lib/seed";
 import type { Snapshot } from "@/lib/types";
 
-export const revalidate = 15;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "THE RANKS — every product ranked by amount pumped",
@@ -23,7 +24,6 @@ export const metadata: Metadata = {
 
 async function snapshot(): Promise<Snapshot> {
   try {
-    await store.ensureInit();
     const [projects, lastEventId] = await Promise.all([
       store.listProjects(),
       store.latestEventId().catch(() => 0),

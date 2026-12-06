@@ -1,27 +1,40 @@
-import { call, rpc } from "@/lib/supabase";
+import { db, nowMs } from "@/lib/db/d1";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
 /**
- * Janitor (Vercel cron hits GET daily on Hobby — see vercel.json). Expires
- * transient state and prunes the feed. Idempotent; safe to hammer.
- * If WORKER_SECRET is set, manual POSTs must send
- * `Authorization: Bearer <secret>`; the cron GET path stays open because
- * the work has no side effects beyond deleting stale rows.
+ * Janitor (the daily cron in worker.ts POSTs here with WORKER_SECRET).
+ * Expires transient state, prunes the live feed (24h) and soft receipts
+ * (90d; projections keep their totals), ages out consent evidence (180d)
+ * and dead sign-in codes. Idempotent; safe to hammer.
  */
 async function run(): Promise<Response> {
-  const purged = await rpc<{ events: number }>("purge_expired");
-  let authDebug = false;
-  try {
-    const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    await call(`auth_debug?ts=lt.${cutoff}`, { method: "DELETE" });
-    authDebug = true;
-  } catch (err) {
-    console.error("[worker] auth_debug purge", err);
-  }
+  const now = nowMs();
+  const d = db();
+  const res = await d.batch([
+    d.prepare(`DELETE FROM events WHERE ts < ?`).bind(now - DAY),
+    d.prepare(`DELETE FROM choke_challenges WHERE expires_at < ?`).bind(now),
+    d.prepare(`DELETE FROM choke_proofs WHERE expires_at < ?`).bind(now),
+    d.prepare(`DELETE FROM choke_cooldowns WHERE until < ?`).bind(now),
+    d.prepare(`DELETE FROM rate_limits WHERE expires_at < ?`).bind(now),
+    d.prepare(`DELETE FROM viewers WHERE last_seen < ?`).bind(now - 10 * 60_000),
+    d.prepare(`DELETE FROM consent_log WHERE created_at < ?`).bind(now - 180 * DAY),
+    d.prepare(`DELETE FROM auth_otp_codes WHERE expires_at < ?`).bind(now - DAY),
+    d
+      .prepare(`DELETE FROM receipts WHERE kind IN ('view', 'link', 'search', 'visit') AND ts < ?`)
+      .bind(now - 90 * DAY),
+  ]);
+  const changes = (i: number) => Number(res[i]?.meta?.changes ?? 0);
   return Response.json(
-    { ok: true, purged, authDebug, ts: Date.now() },
+    {
+      ok: true,
+      purged: { events: changes(0), consent_log: changes(6), otp_codes: changes(7), soft_receipts: changes(8) },
+      ts: now,
+    },
     { headers: { "Cache-Control": "no-store" } }
   );
 }

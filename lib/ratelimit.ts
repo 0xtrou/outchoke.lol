@@ -1,4 +1,4 @@
-import { rpc } from "./supabase";
+import { first, nowMs, run } from "./db/d1";
 
 /** Cloudflare sets cf-connecting-ip; x-forwarded-for covers other proxies and local dev. */
 export function clientIp(req: Request): string {
@@ -21,8 +21,7 @@ export function clientIp(req: Request): string {
  * hash-keyed surface exactly once (view dedupe windows, 30s choke
  * cooldowns, fixed-window limiters) — accepted one-time cost.
  */
-const SALT_SRC =
-  process.env.AUTH_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+const SALT_SRC = process.env.AUTH_SECRET ?? "";
 
 function mixInto(seed: number, s: string): number {
   let h = seed >>> 0;
@@ -48,19 +47,32 @@ export function ipHash(ip: string): string {
   return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
 }
 
-/** Fixed-window limiter, Postgres-backed. Returns true when allowed. */
+/**
+ * Fixed-window limiter on D1. Returns true when allowed. The bump and the
+ * read are ONE upsert statement, so concurrent requests can't both see the
+ * last free slot. Expired buckets are swept ~2% of the time (and nightly by
+ * the janitor).
+ */
 export async function rateLimit(
   scope: string,
   ip: string,
   max: number,
   windowSec: number
 ): Promise<boolean> {
-  return rpc<boolean>("rate_limit_check", {
-    p_scope: scope,
-    p_ip_hash: ipHash(ip),
-    p_max: max,
-    p_window_sec: windowSec,
-  });
+  const now = nowMs();
+  const win = Math.max(1, Math.floor(windowSec));
+  const key = `${scope}:${ipHash(ip)}:${Math.floor(now / 1000 / win)}`;
+  const row = await first<{ count: number }>(
+    `INSERT INTO rate_limits (bucket_key, count, expires_at) VALUES (?, 1, ?)
+     ON CONFLICT (bucket_key) DO UPDATE SET count = count + 1
+     RETURNING count`,
+    key,
+    now + (win + 1) * 1000
+  );
+  if (Math.random() < 0.02) {
+    await run(`DELETE FROM rate_limits WHERE expires_at < ?`, now).catch(() => {});
+  }
+  return Number(row?.count ?? 0) <= max;
 }
 
 export async function peekCount(scope: string, ip: string): Promise<number> {

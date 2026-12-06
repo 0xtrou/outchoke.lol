@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { authSecret } from "./secret";
 
 export const SESSION_COOKIE = "ock_session";
 
@@ -20,10 +21,7 @@ function b64url(buf: Buffer): string {
 }
 
 function secret(): string {
-  return (
-    process.env.AUTH_SECRET ||
-    `${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""}:ock-session`
-  );
+  return authSecret("ock-session");
 }
 
 function sign(data: string): string {

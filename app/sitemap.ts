@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { store } from "@/lib/store";
 import { SITE_URL } from "@/lib/site";
 
-export const revalidate = 300;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 
 const base = SITE_URL;
 

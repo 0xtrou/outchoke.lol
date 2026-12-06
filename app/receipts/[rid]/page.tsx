@@ -11,7 +11,8 @@ import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
 import { anonProfileHref, handleProfileHref } from "@/lib/anon";
 
-export const revalidate = 300;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 
 function verb(kind: string): string {
   if (kind === "choke") return "choked";

@@ -21,3 +21,6 @@ bun.lock
 .open-next/
 .wrangler/
 .dev.vars
+
+# production deploy output (scripts/deploy.ts): generated configs + platform secrets
+.deploy/

@@ -1,0 +1,35 @@
+{
+  "$comment": "Production resources and settings for outchoke, applied by scripts/deploy.ts (npm run deploy). Ids are not secrets. Secret VALUES are never stored here: `secrets` are platform secrets generated once into .deploy/secrets.json (gitignored) and set on the worker only while it lacks them; `from_env` maps worker secret <- shell variable. Crons live in wrangler.jsonc.",
+  "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
+  "zone": "solo.engineer",
+  "d1": {
+    "outchoke": "546d3a50-db2a-49f2-83ca-45b9618eda89"
+  },
+  "workers": [
+    {
+      "name": "outchoke",
+      "dir": ".",
+      "domains": [
+        "outchoke.solo.engineer"
+      ],
+      "vars": {
+        "NEXT_PUBLIC_APP_URL": "https://outchoke.solo.engineer",
+        "EMAIL_FROM": "outchoke <no-reply@updates.solo.engineer>"
+      },
+      "secrets": [
+        "AUTH_SECRET",
+        "WORKER_SECRET",
+        "INDEXNOW_KEY"
+      ],
+      "from_env": {
+        "RESEND_API_KEY": "SOLO_ENGINEER_RESEND_API_KEY"
+      }
+    }
+  ],
+  "dns": {
+    "$comment": "Before a worker claims a custom domain, a record on that exact name is deleted ONLY when it is a CNAME to one of these legacy targets. Any other record is left alone.",
+    "replace_cname_targets": [
+      "cname.vercel-dns.com"
+    ]
+  }
+}

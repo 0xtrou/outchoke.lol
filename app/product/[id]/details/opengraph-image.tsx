@@ -4,7 +4,8 @@ import { loadOgData } from "@/lib/ogData";
 import { getOgFonts } from "@/lib/og-font";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
-export const revalidate = 60;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 export const alt = "rank + live stats on OUTCHOKE.LOL";
 export const size = OG_SIZE;
 

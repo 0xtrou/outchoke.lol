@@ -20,7 +20,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 
   let exists = false;
   try {
-    await store.ensureInit();
     exists = await store.projectExists(id);
   } catch {
     /* fail closed — a dead board must not 302 unknown ids out

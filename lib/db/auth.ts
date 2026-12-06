@@ -1,20 +1,18 @@
-import { call } from "../supabase";
+import { db, first, nowMs, run } from "./d1";
 import { toStored } from "../power";
 
 /**
  * Persistence for email sign-in + the daily POWER claim — ONE module with a
- * small typed interface so the storage backend can be swapped (the D1 move)
- * without touching routes. Schema contract: docs/schema-auth-claims.md.
+ * small typed interface so routes never touch SQL. Schema contract: docs/schema-auth-claims.md.
  *
- * The current implementation talks to Supabase REST tables directly
- * (`auth_otp_codes`, `accounts`, `receipts`). It is temporary: the tables in
- * the schema note are created by the D1 follow-up, not by a migration here.
- * Atomicity rules the backend MUST keep:
+ * Backed by D1 (migrations/0001_init.sql: auth_otp_codes, accounts, and
+ * `receipts` grant rows). Atomicity rules:
  *   • attemptOtp increments attempts on the newest live code in the same
- *     statement that reads it (compare-and-set on the old count here).
+ *     statement that selects it (UPDATE … WHERE id = (SELECT …) RETURNING).
  *   • consumeOtp flips consumed_at only when still NULL — single use.
- *   • claimDaily relies on UNIQUE (grant id = "daily:<day>", sub): two racing
- *     claims for the same account/day → exactly one row, the other is "dup".
+ *   • claimDaily relies on the unique index (sub, "daily:<day>") on grant
+ *     receipts: two racing claims for the same account/day → exactly one
+ *     row, the other is "dup".
  */
 
 export interface OtpRow {
@@ -58,112 +56,65 @@ function hex(bytes: number): string {
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function json<T>(res: Response, what: string): Promise<T> {
-  if (!res.ok) {
-    const detail = await res.text().catch(() => "");
-    throw new Error(`[db:auth] ${what}: ${res.status} ${detail.slice(0, 200)}`);
-  }
-  return (await res.json()) as T;
-}
+type OtpDbRow = { id: number; code_hash: string; expires_at: number; attempts: number; consumed_at: number | null };
 
-const enc = encodeURIComponent;
-
-type OtpDbRow = { id: number; code_hash: string; expires_at: string; attempts: number; consumed_at: string | null };
-
-const supabaseAuthStore: AuthClaimsStore = {
+const d1AuthStore: AuthClaimsStore = {
   async issueOtp(email, codeHash, expiresAt, ipHash) {
-    const now = new Date().toISOString();
-    const sup = await call(`auth_otp_codes?email=eq.${enc(email)}&consumed_at=is.null`, {
-      method: "PATCH",
-      body: JSON.stringify({ consumed_at: now }),
-      headers: { Prefer: "return=minimal" },
-    });
-    if (!sup.ok) throw new Error(`[db:auth] supersede: ${sup.status}`);
-    const res = await call("auth_otp_codes", {
-      method: "POST",
-      body: JSON.stringify({
-        email,
-        code_hash: codeHash,
-        expires_at: new Date(expiresAt).toISOString(),
-        attempts: 0,
-        ip_hash: ipHash,
-      }),
-      headers: { Prefer: "return=minimal" },
-    });
-    if (!res.ok) throw new Error(`[db:auth] issue: ${res.status}`);
+    const now = nowMs();
+    const d = db();
+    // one transaction: older live codes die, the new one lands
+    await d.batch([
+      d.prepare(`UPDATE auth_otp_codes SET consumed_at = ? WHERE email = ? AND consumed_at IS NULL`).bind(now, email),
+      d
+        .prepare(`INSERT INTO auth_otp_codes (email, code_hash, expires_at, attempts, ip_hash) VALUES (?, ?, ?, 0, ?)`)
+        .bind(email, codeHash, expiresAt, ipHash),
+    ]);
   },
 
   async attemptOtp(email) {
-    for (let i = 0; i < 3; i++) {
-      const rows = await json<OtpDbRow[]>(
-        await call(
-          `auth_otp_codes?email=eq.${enc(email)}&consumed_at=is.null&order=id.desc&limit=1&select=id,code_hash,expires_at,attempts,consumed_at`,
-          { method: "GET" }
-        ),
-        "read"
-      );
-      const r = rows[0];
-      if (!r) return null;
-      // compare-and-set: only wins if nobody else bumped it in between
-      const bumped = await json<OtpDbRow[]>(
-        await call(`auth_otp_codes?id=eq.${r.id}&attempts=eq.${r.attempts}&consumed_at=is.null`, {
-          method: "PATCH",
-          body: JSON.stringify({ attempts: r.attempts + 1 }),
-          headers: { Prefer: "return=representation" },
-        }),
-        "attempt"
-      );
-      const b = bumped[0];
-      if (b) {
-        return {
-          id: b.id,
-          codeHash: b.code_hash,
-          expiresAt: new Date(b.expires_at).getTime(),
-          attempts: b.attempts,
-          consumedAt: b.consumed_at ? new Date(b.consumed_at).getTime() : null,
-        };
-      }
-    }
-    return null;
+    const r = await first<OtpDbRow>(
+      `UPDATE auth_otp_codes SET attempts = attempts + 1
+       WHERE id = (SELECT id FROM auth_otp_codes WHERE email = ? AND consumed_at IS NULL ORDER BY id DESC LIMIT 1)
+       RETURNING id, code_hash, expires_at, attempts, consumed_at`,
+      email
+    );
+    if (!r) return null;
+    return {
+      id: Number(r.id),
+      codeHash: r.code_hash,
+      expiresAt: Number(r.expires_at),
+      attempts: Number(r.attempts),
+      consumedAt: r.consumed_at == null ? null : Number(r.consumed_at),
+    };
   },
 
   async consumeOtp(id) {
-    const rows = await json<unknown[]>(
-      await call(`auth_otp_codes?id=eq.${id}&consumed_at=is.null`, {
-        method: "PATCH",
-        body: JSON.stringify({ consumed_at: new Date().toISOString() }),
-        headers: { Prefer: "return=representation" },
-      }),
-      "consume"
+    const r = await first(
+      `UPDATE auth_otp_codes SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL RETURNING id`,
+      nowMs(),
+      id
     );
-    return rows.length === 1;
+    return r !== null;
   },
 
   async accountForEmail(email) {
-    const find = async () =>
-      (
-        await json<Account[]>(
-          await call(`accounts?email=eq.${enc(email)}&select=sub,email,handle&limit=1`, { method: "GET" }),
-          "account read"
-        )
-      )[0] ?? null;
+    const find = () => first<Account>(`SELECT sub, email, handle FROM accounts WHERE email = ?`, email);
     const existing = await find();
     if (existing) {
-      void call(`accounts?sub=eq.${enc(existing.sub)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ last_login_at: new Date().toISOString() }),
-        headers: { Prefer: "return=minimal" },
-      }).catch(() => {});
+      await run(`UPDATE accounts SET last_login_at = ? WHERE sub = ?`, nowMs(), existing.sub).catch(() => {});
       return existing;
     }
     for (let i = 0; i < 4; i++) {
-      const res = await call("accounts", {
-        method: "POST",
-        body: JSON.stringify({ sub: `u_${hex(12)}`, email, handle: `pumper_${hex(3)}` }),
-        headers: { Prefer: "return=representation" },
-      });
-      if (res.ok) return ((await res.json()) as Account[])[0];
-      if (res.status !== 409) throw new Error(`[db:auth] account create: ${res.status}`);
+      // email or handle already taken → no row; re-read decides which
+      const made = await first<Account>(
+        `INSERT INTO accounts (sub, email, handle, last_login_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT DO NOTHING RETURNING sub, email, handle`,
+        `u_${hex(12)}`,
+        email,
+        `pumper_${hex(3)}`,
+        nowMs()
+      );
+      if (made) return made;
       const raced = await find(); // email won by a parallel verify, or handle clash → retry
       if (raced) return raced;
     }
@@ -171,31 +122,20 @@ const supabaseAuthStore: AuthClaimsStore = {
   },
 
   async claimDaily(sub, day, power) {
-    const res = await call("receipts", {
-      method: "POST",
-      body: JSON.stringify({
-        kind: "grant",
-        project_id: "",
-        ip_hash: "",
-        payload: { id: `daily:${day}`, sub, power: toStored(power) },
-      }),
-      headers: { Prefer: "return=representation" },
-    });
-    if (res.status === 409) return { ok: false, dup: true };
-    const rows = await json<{ seq: number }[]>(res, "claim");
-    return { ok: true, rid: Number(rows[0]?.seq) || undefined };
+    const r = await first<{ seq: number }>(
+      `INSERT INTO receipts (kind, sub, dedupe, amount) VALUES ('grant', ?, ?, ?)
+       ON CONFLICT DO NOTHING RETURNING seq`,
+      sub,
+      `daily:${day}`,
+      toStored(power)
+    );
+    return r ? { ok: true, rid: Number(r.seq) } : { ok: false, dup: true };
   },
 
   async claimedOn(sub, day) {
-    const rows = await json<unknown[]>(
-      await call(
-        `receipts?kind=eq.grant&payload->>id=eq.${enc(`daily:${day}`)}&payload->>sub=eq.${enc(sub)}&select=seq&limit=1`,
-        { method: "GET" }
-      ),
-      "claimed"
-    );
-    return rows.length > 0;
+    const r = await first(`SELECT 1 AS x FROM receipts WHERE kind = 'grant' AND sub = ? AND dedupe = ?`, sub, `daily:${day}`);
+    return r !== null;
   },
 };
 
-export const authStore: AuthClaimsStore = supabaseAuthStore;
+export const authStore: AuthClaimsStore = d1AuthStore;

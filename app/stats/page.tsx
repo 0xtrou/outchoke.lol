@@ -8,7 +8,8 @@ import { fmtInt, toPower } from "@/lib/power";
 import { SEED } from "@/lib/seed";
 import type { RankedProject } from "@/lib/types";
 
-export const revalidate = 15;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "STATS — the whole wave in numbers",
@@ -25,7 +26,6 @@ export const metadata: Metadata = {
 
 async function board(): Promise<RankedProject[]> {
   try {
-    await store.ensureInit();
     const live = await store.listProjects();
     // empty board is REAL data post-purge — only a thrown fetch may fall back to SEED
     return live;

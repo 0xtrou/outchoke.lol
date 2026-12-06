@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { authSecret } from "./secret";
 
 /**
  * Email one-time codes — PURE helpers (no I/O) so they stay unit-testable.
@@ -7,9 +8,9 @@ import { createHmac, timingSafeEqual } from "crypto";
  *   • 6 digits, uniform (Web Crypto, never Math.random).
  *   • Stored ONLY as an HMAC-SHA256 of `email \n code`, keyed by the server
  *     secret — a leaked table row can't be brute-forced offline without it.
- *   • 10-minute expiry, 5 attempts per code, single use. The DB enforces the
- *     same rules atomically (`auth_otp_attempt` / `auth_otp_consume`); this
- *     module re-checks them so a buggy RPC can never widen the gate.
+ *   • 10-minute expiry, 5 attempts per code, single use. The store enforces the
+ *     same rules atomically (lib/db/auth.ts attemptOtp / consumeOtp); this
+ *     module re-checks them so a storage bug can never widen the gate.
  *   • Compare in constant time.
  */
 
@@ -51,10 +52,7 @@ export function generateOtp(rand: (max: number) => number = secureRandomInt): st
 }
 
 export function otpSecret(): string {
-  return (
-    process.env.AUTH_SECRET ||
-    `${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""}:ock-otp`
-  );
+  return authSecret("ock-otp");
 }
 
 export function hashOtp(email: string, code: string, secret: string = otpSecret()): string {

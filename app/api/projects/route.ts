@@ -4,7 +4,8 @@ import { SEED } from "@/lib/seed";
 // ISR edge cache: Vercel strips Cache-Control s-maxage from force-dynamic
 // routes, so the CDN shield must come from revalidate instead. 10s matches
 // the board's documented freshness budget.
-export const revalidate = 10;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 
 // ── Burst protection (per serverless instance) ─────────────────────────────
 // Concurrent board reads are coalesced into one storage round-trip

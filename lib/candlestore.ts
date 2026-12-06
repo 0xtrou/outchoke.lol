@@ -1,11 +1,11 @@
 /**
  * OHLCV candles — BI edition. Reads ONLY the chart_buckets projection
- * (delta-folded every 5s by the pg_cron aggregator); the ledger is never
- * scanned at read time. Assembly is O(buckets-in-view). Fail-open: on any
+ * (folded by the receipts insert trigger, migrations/0001_init.sql); the
+ * ledger is never scanned at read time. Assembly is O(buckets-in-view). Fail-open: on any
  * error serve last-good memo, then stale, then empty — never a 500.
  */
 
-import { rpc } from "./supabase";
+import { all } from "./db/d1";
 import { buildRatioCandles, type Candle } from "./candles";
 
 export const OHLCV_TFS = [60, 900, 3600, 86400] as const;
@@ -38,8 +38,19 @@ async function readBuckets(
   tf: number
 ): Promise<BucketRow[]> {
   return project === "system"
-    ? rpc<BucketRow[]>("chart_series_system", { p_series: series, p_tf: tf })
-    : rpc<BucketRow[]>("chart_series", { p_project: project, p_series: series, p_tf: tf });
+    ? all<BucketRow>(
+        `SELECT bucket, SUM(s) AS s, SUM(n) AS n FROM chart_buckets
+         WHERE tf = ? AND series = ? GROUP BY bucket ORDER BY bucket ASC`,
+        tf,
+        series
+      )
+    : all<BucketRow>(
+        `SELECT bucket, s, n FROM chart_buckets
+         WHERE tf = ? AND series = ? AND project_id = ? ORDER BY bucket ASC`,
+        tf,
+        series,
+        project
+      );
 }
 
 export async function computeCandles(
@@ -63,8 +74,8 @@ export async function computeCandles(
     );
   }
   const rows = await readBuckets(project, metric === "taps" ? "taps" : "usd", tf);
-  // Buckets already speak the display unit: 'usd' series folds to POWER at
-  // aggregation time (20260829000003), taps rows are choke counts.
+  // Buckets already speak the display unit: the 'usd' series folds stored
+  // POWER ÷ 10 at insert time, taps rows are choke counts.
   return rows.map((b) => ({
     open: b.s,
     high: b.s,
