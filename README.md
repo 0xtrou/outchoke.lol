@@ -150,3 +150,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · 
 - [ ] Before real launch: `SELECT purge_seeds();` strips the synthetic day-one board
 - [ ] Test purchase in production
 - [ ] Domain `outchoke.lol` attached in Vercel
+
+## license
+
+[MIT](LICENSE).
