@@ -26,7 +26,7 @@ import { parseArgs } from "node:util";
 
 const args = parseArgs({
   options: {
-    base: { type: "string", default: "https://www.outchoke.lol" },
+    base: { type: "string", default: "https://outchoke.solo.engineer" },
     cookie: { type: "string", default: "" },
     sub: { type: "string", default: "" },
     "sb-url": { type: "string", default: "" },

@@ -78,7 +78,7 @@ vercel env add ...   # add every var from .env.example (production: no MOONPAY_A
 vercel --prod
 ```
 
-Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outchoke.lol`) — it drives canonicals, sitemap, robots, embed badges and the MoonPay success redirect. If unset, the app falls back to Vercel's automatic production URL, then `localhost` in dev.
+Set `NEXT_PUBLIC_APP_URL` on Vercel (e.g. `https://outchoke.solo.engineer`) — it drives canonicals, sitemap, robots, embed badges and the MoonPay success redirect. If unset, the app falls back to Vercel's automatic production URL, then `localhost` in dev.
 
 ## security model
 
@@ -122,7 +122,7 @@ Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains ar
 - **Outbound links transit the server** — `/r/{id}` 302 counts real click-throughs; choke confirmations 302 through the app too ("no transit, no count").
 - **Embed badge** (the growth loop): `GET /embed/{id}` serves a cached SVG of a project's live rank + USD:
   ```html
-  <a href="https://outchoke.lol/p/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="460" height="192"></a>
+  <a href="https://outchoke.solo.engineer/p/yourapp.lol"><img src="https://outchoke.solo.engineer/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="460" height="192"></a>
   ```
 - **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; pumps from referred visitors credit `$X referred` on the ranks board. Referrer is validated against the board at checkout and credit time.
 - Dynamic OG images show live totals for share previews. `robots.txt` blocks `/api/` only.

@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       await fetch(`https://${domain}`, {
         signal: ac.signal,
         redirect: "follow",
-        headers: { "User-Agent": "outchoke.lol-crawler/1.0 (+https://outchoke.lol)" },
+        headers: { "User-Agent": "outchoke.lol-crawler/1.0 (+https://outchoke.solo.engineer)" },
         cache: "no-store",
       });
     } catch {

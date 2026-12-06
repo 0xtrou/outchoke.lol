@@ -32,7 +32,7 @@ import { parseArgs } from "node:util";
 const args = parseArgs({
   options: {
     mode: { type: "string", default: "probe" },
-    url: { type: "string", default: "https://www.outchoke.lol/api/webhook/moonpay" },
+    url: { type: "string", default: "https://outchoke.solo.engineer/api/webhook/moonpay" },
     token: { type: "string", default: process.env.MOONPAY_WEBHOOK_TOKEN ?? "" },
     sub: { type: "string", default: "" },
     band: { type: "string", default: "spice" },
