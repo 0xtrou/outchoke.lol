@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { rateLimit, clientIp, ipHash } from "@/lib/ratelimit";
 import { sessionFromCookieHeader } from "@/lib/session";
-import { call } from "@/lib/supabase";
+import { run } from "@/lib/db/d1";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +32,7 @@ export async function POST(req: Request) {
   const k = `${ipHash(ip)}:${session?.sub ?? ""}`;
 
   try {
-    await call("consent_log", {
-      method: "POST",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ k, v, declined }),
-    });
+    await run(`INSERT INTO consent_log (k, v, declined) VALUES (?, ?, ?)`, k, v, declined ? 1 : 0);
   } catch {
     /* fail-open — evidence never breaks UX */
   }

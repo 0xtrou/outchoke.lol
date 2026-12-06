@@ -5,7 +5,8 @@ import { StageChrome } from "@/components/StageChrome";
 import { store } from "@/lib/store";
 import { fmtInt, toPower } from "@/lib/power";
 
-export const revalidate = 300;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "RECAP — every day on the board",

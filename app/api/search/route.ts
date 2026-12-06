@@ -21,7 +21,6 @@ export async function GET(req: Request) {
   if (!tokens.length) return Response.json({ results: [] });
 
   try {
-    await store.ensureInit();
     const projects = await store.listProjects();
     const scored = projects
       .map((p) => {

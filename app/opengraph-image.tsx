@@ -6,7 +6,8 @@ import { SEED } from "@/lib/seed";
 import { HAND_URI } from "@/lib/brand-image";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
-export const revalidate = 60;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 export const alt = "OUTCHOKE.LOL — the internet's leaderboard";
 export const size = { width: 1200, height: 630 };
 
@@ -14,7 +15,6 @@ export default async function OgImage() {
   let totalCents = SEED.reduce((a, s) => a + s.totals.usdCents, 0);
   let count = SEED.length;
   try {
-    await store.ensureInit();
     const projects = await store.listProjects();
     totalCents = projects.reduce((a, p) => a + p.usdCents, 0);
     count = projects.length;

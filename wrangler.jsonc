@@ -1,8 +1,11 @@
 {
-  // outchoke on Cloudflare Workers via @opennextjs/cloudflare (was Vercel).
-  // Secrets (wrangler secret put): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
-  // AUTH_SECRET, WORKER_SECRET, INDEXNOW_KEY, RESEND_API_KEY, and optionally
-  // EMAIL_FROM / DIRECT_PG_URL / SUPABASE_DB_PASSWORD / SUPABASE_REGION.
+  // outchoke on Cloudflare Workers via @opennextjs/cloudflare.
+  //
+  // This file is the LOCAL/dev config (`npm run preview`, `bun run dev`,
+  // `npx wrangler d1 migrations apply outchoke --local`). Production ids,
+  // custom domains, vars and secrets live in deploy/production.json;
+  // scripts/deploy.ts generates .deploy/outchoke.production.json from this
+  // file + the manifest. Crons are defined only here.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "outchoke",
   "main": "worker.ts",
@@ -19,6 +22,15 @@
   "vars": {
     "NEXT_PUBLIC_APP_URL": "https://outchoke.solo.engineer"
   },
-  // Daily janitor, same schedule the Vercel cron used.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "outchoke",
+      // local placeholder; the production id comes from deploy/production.json
+      "database_id": "00000000-0000-0000-0000-00000000c0de",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Daily janitor: worker.ts POSTs /api/worker at 03:00 UTC.
   "triggers": { "crons": ["0 3 * * *"] }
 }

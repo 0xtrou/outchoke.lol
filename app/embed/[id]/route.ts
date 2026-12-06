@@ -232,7 +232,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   let p: RankedProject | null = null;
   try {
-    await store.ensureInit();
     const all = await store.listProjects();
     p = all.find((x) => x.id === id) ?? null;
   } catch {

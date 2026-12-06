@@ -106,7 +106,6 @@ export async function POST(req: Request) {
   const ref = validDomain(body.ref) ?? "";
 
   try {
-    await store.ensureInit();
     if (!(await store.projectExists(projectDomain))) {
       return Response.json({ error: "unknown project" }, { status: 404 });
     }

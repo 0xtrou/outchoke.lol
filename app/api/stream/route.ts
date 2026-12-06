@@ -1,35 +1,28 @@
 import { store } from "@/lib/store";
 import { sanitizeClientId } from "@/lib/validate";
-import { pgbusHealthy, waitForPush, pushGeneration, ensureBus } from "@/lib/pgbus";
 import type { LiveEvent } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
-// Serverless functions can't hold sockets forever — EventSource on the client
-// reconnects automatically with its cursor, so a ~55s cycle is seamless.
+// Each stream lives ~55s, then closes; the client (hooks/useLive.ts,
+// components/SiteTickers.tsx) reconnects with its `since` cursor, so the
+// cycle is seamless and a reconnect never misses or replays an event.
 export const maxDuration = 60;
 
-// ── delivery modes ──────────────────────────────────────────────────────────
-// PRIMARY: DB push. An AFTER INSERT trigger on `events` fires pg_notify; one
-// shared LISTEN socket per instance wakes every stream instantly, which then
-// drains read_events(cursor). Typical insert→frame latency ≈ single-digit ms.
-//
-// FALLBACK (bus unhealthy): timed polling, exactly the pre-push behavior
-// (900ms hot / 2500ms idle). Never worse than yesterday.
-const FALLBACK_ACTIVE_MS = 900;
-const DEAD_BUS_IDLE_MS = 2500;
-const IDLE_AFTER_ROUNDS = 8;
-// Healthy-bus quiet wait between safety sweeps — a drift-net that ALSO bounds
-// this loop when nothing is happening. Clamped by heartbeat timing below.
-const QUIET_SWEEP_MS = 30_000;
+// ── delivery: cursor polling over D1 ────────────────────────────────────────
+// Every new receipt appends an `events` row in the same statement (receipts
+// triggers). Each open stream reads `id > cursor` every POLL_MS and forwards
+// what it finds. Worst-case insert→frame latency ≈ POLL_MS. See
+// ARHICTECTURE.md ("Realtime") for why this beats a Durable Object fan-out
+// at this scale.
+const POLL_MS = 1500;
 
 const VIEWER_MS = 10_000;
 const HEARTBEAT_MS = 15_000;
 const MAX_LIFETIME_MS = 55_000;
 
-// Per-instance event micro-cache: every SSE connection on one lambda converges
-// to the same cursor inside the same drain window — sharing one read_events RPC
-// across them cuts DB read volume ~N× under concurrent viewers (both modes).
+// Per-isolate event micro-cache: SSE connections served by one isolate
+// converge to the same cursor inside the same poll window — sharing one read
+// across them cuts D1 reads ~N× under concurrent viewers.
 const EVENTS_TTL_MS = 400;
 let eventsCache: { since: number; at: number; rows: LiveEvent[] } | null = null;
 let eventsInflight: Promise<LiveEvent[]> | null = null;
@@ -52,14 +45,10 @@ async function sharedReadEvents(since: number): Promise<LiveEvent[]> {
   return eventsInflight;
 }
 
-// Boots/references the shared LISTEN singleton lazily on first stream (the
-// loop's ensureBus() tick owns recovery; nothing module-level to hold here).
-
 /**
- * SSE stream: pushes each new `events` row the moment Postgres notifies the
- * instance's LISTEN socket; falls back to timed polling whenever the push bus
- * is unavailable. The client-side `since` cursor (last event id) makes every
- * reconnect miss-proof and replay-proof either way.
+ * SSE stream: forwards each new `events` row (polled by cursor). The
+ * client-side `since` cursor (last event id) makes every reconnect
+ * miss-proof and replay-proof.
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -81,9 +70,13 @@ export async function GET(req: Request) {
     });
 
   const encoder = new TextEncoder();
+  // flipped by client abort, stream cancel (Workers), or a failed enqueue
+  let closed = false;
   const stream = new ReadableStream<Uint8Array>({
+    cancel() {
+      closed = true;
+    },
     async start(controller) {
-      let closed = false;
       const send = (payload: string) => {
         if (closed) return;
         try {
@@ -103,13 +96,11 @@ export async function GET(req: Request) {
 
       let lastViewerTouch = 0;
       let lastHeartbeat = 0;
-      let idleRounds = 0;
 
       try {
         while (!closed) {
           const now = Date.now();
           if (now - startedAt > MAX_LIFETIME_MS) break; // hand off to EventSource retry
-          ensureBus(); // lazy boot / backoff-retry — every tick, so the bus can recover
 
           if (clientId && now - lastViewerTouch > VIEWER_MS) {
             lastViewerTouch = now;
@@ -117,37 +108,21 @@ export async function GET(req: Request) {
             send(`data: ${JSON.stringify({ id: `v-${now}`, ts: now, type: "viewers", viewers })}\n\n`);
           }
 
-          // Drain whatever arrived (push wake or scheduled sweep).
+          // Drain whatever arrived since the cursor.
           const events = await sharedReadEvents(cursor);
           for (const e of events) {
             const numericId = Number(e.id);
             if (Number.isFinite(numericId)) cursor = Math.max(cursor, numericId);
             send(`data: ${JSON.stringify(e)}\n\n`);
           }
-          idleRounds = events.length ? 0 : idleRounds + 1;
 
           if (now - lastHeartbeat > HEARTBEAT_MS) {
             lastHeartbeat = now;
             send(`: hb ${now}\n\n`);
           }
 
-          if (!closed) {
-            if (pgbusHealthy()) {
-              // Push-primary: wake on notify, bounded by the quieter of the
-              // next heartbeat and the safety-sweep interval.
-              const hbIn = Math.max(0, HEARTBEAT_MS - (Date.now() - lastHeartbeat));
-              const quietWait = Math.min(QUIET_SWEEP_MS, Math.max(hbIn, 50));
-              const genAtCall = pushGeneration();
-              const pushed = await Promise.race([
-                waitForPush(genAtCall, req.signal),
-                sleep(quietWait),
-              ]);
-              if (pushed && !closed) continue; // instant re-drain (storm-safe: latch re-fires)
-            } else {
-              // Dead bus → yesterday's adaptive poll cadence.
-              await sleep(idleRounds >= IDLE_AFTER_ROUNDS ? DEAD_BUS_IDLE_MS : FALLBACK_ACTIVE_MS);
-            }
-          }
+          // A full page means more is waiting: drain again right away.
+          if (!closed && events.length < 80) await sleep(POLL_MS);
         }
       } catch (err) {
         console.error("[stream]", err);

@@ -1,4 +1,4 @@
-import { rpc, supabaseEnabled } from "./supabase";
+import { first } from "./db/d1";
 
 export type PromptKind = "pump" | "choke";
 
@@ -12,17 +12,14 @@ export async function resolvePromptText(
   kind: PromptKind
 ): Promise<string> {
   const id = Number(promptId);
-  if (!Number.isInteger(id) || id <= 0 || !supabaseEnabled) return "";
+  if (!Number.isInteger(id) || id <= 0) return "";
   try {
-    // get_prompt_text returns a SCALAR text — PostgREST delivers it as a bare
-    // JSON string, not a rowset. Normalize both shapes defensively.
-    const res = await rpc<unknown>("get_prompt_text", { p_id: id, p_kind: kind });
-    if (typeof res === "string") return res;
-    if (Array.isArray(res)) {
-      const first = res[0] as { get_prompt_text?: string } | undefined;
-      return String(first?.get_prompt_text ?? "");
-    }
-    return "";
+    const row = await first<{ text: string }>(
+      `SELECT text FROM prompt_messages WHERE id = ? AND kind = ?`,
+      id,
+      kind
+    );
+    return row?.text ?? "";
   } catch {
     return "";
   }

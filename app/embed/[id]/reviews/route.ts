@@ -28,7 +28,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   let pages = 1;
   let total = 0;
   try {
-    await store.ensureInit();
     const board = await store.listProjects();
     const p = board.find((x) => x.id === id);
     if (!p) return new Response("not found", { status: 404 });

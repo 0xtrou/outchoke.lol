@@ -20,12 +20,12 @@ import { SEED } from "@/lib/seed";
 import { SITE_URL } from "@/lib/site";
 import type { RankedProject } from "@/lib/types";
 
-export const revalidate = 15;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 async function getRanked(id: string): Promise<RankedProject | null> {
   try {
-    await store.ensureInit();
     const all = await store.listProjects();
     return all.find((p) => p.id === id) ?? null;
   } catch {

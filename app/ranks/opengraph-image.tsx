@@ -6,14 +6,14 @@ import { SEED } from "@/lib/seed";
 import { HAND_URI } from "@/lib/brand-image";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
-export const revalidate = 60;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 export const alt = "THE RANKS — every product, one leaderboard";
 export const size = { width: 1200, height: 630 };
 
 export default async function RanksOgImage() {
   let projects = SEED.map((s, i) => ({ ...s.project, ...s.totals, rank: i + 1 }));
   try {
-    await store.ensureInit();
     const live = await store.listProjects();
     // empty board is REAL data post-purge — only a thrown fetch may fall back to SEED
     projects = live;

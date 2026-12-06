@@ -5,7 +5,8 @@ import { HAND_URI } from "@/lib/brand-image";
 import { fmtInt, toPower } from "@/lib/power";
 
 // node runtime: revalidate is ignored on edge → image frozen at build time
-export const revalidate = 300;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 export const alt = "the day on OUTCHOKE.LOL";
 export const size = { width: 1200, height: 630 };
 

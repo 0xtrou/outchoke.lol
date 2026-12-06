@@ -9,7 +9,8 @@ import { store } from "@/lib/store";
 import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
 
-export const revalidate = 300;
+// D1 is only reachable per request (never at build): render on demand.
+export const dynamic = "force-dynamic";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 

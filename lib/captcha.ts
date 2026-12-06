@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { CONFIRM_WORD as WHALE_WORD } from "./power";
+import { authSecret } from "./secret";
 
 /**
  * Stateless math-captcha for big-pour gating. The challenge
@@ -7,8 +8,6 @@ import { CONFIRM_WORD as WHALE_WORD } from "./power";
  * no server storage, replay-bounded by expiry. Friction gate for big
  * pumps, not bank auth.
  */
-const SECRET =
-  process.env.AUTH_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "outchoke-dev-secret";
 const TTL_MS = 10 * 60 * 1000;
 
 export function captchaIssue(): { id: string; question: string } {
@@ -24,7 +23,12 @@ export function captchaVerify(id: string, answer: string): boolean {
   if (dot <= 0) return false;
   const p64 = id.slice(0, dot);
   const sig = id.slice(dot + 1);
-  const expected = sign(p64);
+  let expected: string;
+  try {
+    expected = sign(p64);
+  } catch {
+    return false;
+  }
   const a = Buffer.from(expected);
   const b = Buffer.from(sig);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
@@ -42,5 +46,5 @@ export function captchaVerify(id: string, answer: string): boolean {
 }
 
 function sign(payload: string): string {
-  return createHmac("sha256", SECRET).update(payload).digest("base64url");
+  return createHmac("sha256", authSecret("captcha")).update(payload).digest("base64url");
 }
