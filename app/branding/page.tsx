@@ -76,7 +76,7 @@ export default function BrandingPage() {
         <h1 className="text-3xl font-black uppercase tracking-tighter">branding</h1>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           official assets, shown on light and dark. paths are relative to{" "}
-          <code className="text-foreground">https://www.outchoke.lol</code> — the
+          <code className="text-foreground">https://outchoke.solo.engineer</code> — the
           pack images are the ones wired into the payment provider.
         </p>
 
