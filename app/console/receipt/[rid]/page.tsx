@@ -85,7 +85,7 @@ export default async function ConsoleReceiptPage({
       ["Project", row.projectId],
       ["Power spent", power],
       ["Credit pack", row.label ? row.label.toUpperCase() : "-"],
-      ["Public record", `outchoke.lol/receipts/pump/${row.rid}`]
+      ["Public record", `outchoke.solo.engineer/receipts/pump/${row.rid}`]
     );
     terms.push(
       ["Linked quote", row.msg ? `\u201c${row.msg}\u201d` : "Not attached"],

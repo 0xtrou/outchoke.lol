@@ -32,7 +32,7 @@ const csp =
             // against prod hit this) — explicitly trust our own hosts.
             // www + apex + vercel alias all listed: any doc origin we serve
             // must be able to POST back to any of them.
-            "form-action 'self' https://outchoke.vercel.app https://outchoke.lol https://www.outchoke.lol",
+            "form-action 'self' https://outchoke.vercel.app https://outchoke.solo.engineer https://outchoke.lol https://www.outchoke.lol",
           ].join("; "),
         },
       ]
