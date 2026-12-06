@@ -23,8 +23,6 @@ import type { RankedProject } from "@/lib/types";
 export const revalidate = 15;
 export const dynamicParams = true;
 
-const OWNER_X_ID = "1862409073280655363";
-
 async function getRanked(id: string): Promise<RankedProject | null> {
   try {
     await store.ensureInit();
@@ -148,16 +146,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
       {p.tagline ? <p className="text-sm text-muted-foreground">{p.tagline}</p> : null}
 
-      {/* owner escape hatch: X DM compose prefilled with the listing id */}
+      {/* owner escape hatch: the public brand account */}
       <a
-        href={`https://x.com/messages/compose?recipient_id=${OWNER_X_ID}&text=${encodeURIComponent(
-          `edit request for ${p.id} on outchoke.lol`
-        )}`}
+        href="https://x.com/_solo_engineer"
         target="_blank"
         rel="noopener noreferrer"
         className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground"
       >
-        own this site? dm @_solo_engineer to edit this listing
+        own this site? ping @_solo_engineer to edit this listing
       </a>
 
       <LiveStats projectId={p.id} initial={p} />

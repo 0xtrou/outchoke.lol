@@ -55,16 +55,14 @@ export interface LiveEvent {
   from?: number; // rank before
   to?: number; // rank after
   viewers?: number;
-  forClient?: string; // set when a vote should be confirmed to its buyer
+  forClient?: string; // set when a vote should be confirmed to its pumper
   donor?: string; // LEGACY masked-email label blob — never render raw; run through cleanLegacyDonor()
   uid?: string; // stable anon# tag — present ONLY on anonymous actions
-  ref?: string; // checkout id that produced this event
+  ref?: string; // spend nonce that produced this event
   rid?: number; // public receipt id (= receipts.seq) when this event minted one
   receiptKind?: "vote" | "choke" | "submit"; // canonical ledger kind behind the event
   msg?: string; // lore-deck quote on the receipt (sanitized ≤160)
-  twHandle?: string; // X handle on logged-in chokes — present ONLY when opted in
-  twAvatar?: string; // X avatar URL, same opt-in gate as twHandle
-  avatar?: string; // X avatar on opted-in pumps
+  twHandle?: string; // account public handle on chokes — present ONLY when opted in
 }
 
 export interface Snapshot {

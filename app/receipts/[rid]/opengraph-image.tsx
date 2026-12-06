@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { ReceiptOg, OG_SIZE } from "@/components/og/ReceiptOg";
 import { store } from "@/lib/store";
-import { loadOgData, loadAvatarDataUri } from "@/lib/ogData";
+import { loadOgData } from "@/lib/ogData";
 import { getOgFonts } from "@/lib/og-font";
 
 // lib/time is a client module ("use client") — invoking timeAgo() during this
@@ -57,11 +57,7 @@ export default async function ReceiptOgImage({
   const who = receipt.twHandle
     ? `@${receipt.twHandle}`
     : receipt.who || "anon";
-  // same identity face the live page header shows (twAvatar wins over legacy)
-  const [logoDataUri, whoAvatarDataUri] = await Promise.all([
-    loadOgData(receipt.projectId).then((d) => d.logoDataUri),
-    loadAvatarDataUri(receipt.twAvatar || receipt.avatar),
-  ]);
+  const logoDataUri = await loadOgData(receipt.projectId).then((d) => d.logoDataUri);
 
   return new ImageResponse(
     <ReceiptOg
@@ -73,7 +69,6 @@ export default async function ReceiptOgImage({
       msg={receipt.msg ?? ""}
       ts={receipt.ts}
       ago={agoText(receipt.ts)}
-      whoAvatarDataUri={whoAvatarDataUri}
       logoDataUri={logoDataUri}
     />,
     { ...OG_SIZE, fonts: await getOgFonts() }

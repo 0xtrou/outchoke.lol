@@ -7,7 +7,7 @@ import { Beacon } from "@/components/Beacon";
 import { SiteTickers } from "@/components/SiteTickers";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
-import { store } from "@/lib/store";
+import { walletFor, type WalletView } from "@/lib/wallet";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -79,15 +79,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const jar = await cookies();
   const session = verifySessionToken(jar.get(SESSION_COOKIE)?.value);
 
-  // Signup-grant flag rides the profile each request (same precedent as
-  // /console seeding). undefined = UNKNOWN (fail-open); claim POST stays fail-closed.
-  let signupGrantClaimed: boolean | undefined;
+  // Wallet (balance + today's claim state) seeds SSR so the claim chip paints
+  // right on first byte. null = unknown (fail-open); claim POST stays fail-closed.
+  let wallet: WalletView | null = null;
   if (session) {
     try {
-      const w = await store.powerWallet(session.sub);
-      signupGrantClaimed = w.claimed;
+      wallet = await walletFor(session.sub);
     } catch {
-      /* db hiccup — leave unknown */
+      /* db hiccup — client re-reads */
     }
   }
 
@@ -99,16 +98,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <ThemeProvider>
           <SessionProvider
-            user={
-              session
-                ? {
-                    handle: session.handle,
-                    name: session.name ?? null,
-                    avatar: session.avatar ?? null,
-                    signupGrantClaimed,
-                  }
-                : null
-            }
+            user={session ? { handle: session.handle, email: session.email } : null}
+            initialWallet={wallet}
           >
             <SiteTickers />
             {children}

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Check, Settings } from "lucide-react";
 import Link from "next/link";
 import { LegalPage } from "@/components/legal";
-import { SIGNUP_CLAIM_POWER } from "@/lib/power";
+import { CLAIM_RESET_LABEL, DAILY_CLAIM_POWER } from "@/lib/power";
 
 export const metadata: Metadata = {
   title: "How it works — credits, pumps, chokes, metrics",
   description:
-    "How the experiment works: buy fixed credit packs, point them at submissions you like (or don't), watch the board reorder. Public records for every move, private balances always.",
+    "How the experiment works: claim free POWER every day, point it at submissions you like (or don't), watch the board reorder. Public records for every move, private balances always.",
   alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: "How OUTCHOKE.LOL works",
@@ -29,30 +29,26 @@ export default function HowItWorksPage() {
         board.
       </p>
 
-      <h2>2. Credits</h2>
+      <h2>2. Power is free</h2>
       <p>
-        Sign in with x first. Not to harvest your soul, just because an anonymous
-        board with money attached lasts eleven minutes. Display stays anonymous by
-        default anyway.
+        Sign in with your email first — type it, get a 6-digit code, done. Not to
+        harvest your soul, just because an anonymous board lasts eleven minutes.
+        Display stays anonymous by default anyway.
       </p>
       <p>
-        New accounts get a one-time claim of {SIGNUP_CLAIM_POWER} free units.
-        Claim whenever, never expires, never auto-spends.
-      </p>
-      <p>
-        Top-ups settle through MoonPay Commerce — pay from a crypto wallet or
-        card, credits land straight on your account. Six fixed credit packs, no
-        subscriptions — pack names and prices live right in the top-up sheet.
-        Custom amounts allowed too, any multiple of 5 up to the cap. Everything
+        Every account can claim {DAILY_CLAIM_POWER} free POWER once a day. The day
+        resets at {CLAIM_RESET_LABEL}, Asia/Ho_Chi_Minh time. Miss a day and it&apos;s
+        gone — claims don&apos;t stack. Nothing is for sale here: no packs, no
+        checkout, no cards. Pour any multiple of 5 up to your balance. Everything
         you ever did lives in your{" "}
         <Link href="/console" className="text-primary underline">console</Link>{" "}
-        with printable receipts.
+        with printable records.
       </p>
 
       <h2>3. What spending actually does</h2>
       <ul>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>total goes up instantly. rank recalculates same moment. it really is instant, we checked.</span></li>
-        <li>an animation plays once, scaled to your pour. the biggest pack takes over the whole screen. unnecessary, keep it.</li>
+        <li>an animation plays once, scaled to your pour. the biggest pours take over the whole screen. unnecessary, keep it.</li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>a public record appears: project, amount, time, one quote from our curated deck (you pick it but never type it), your star rating, and your handle only if you opted in that action</span></li>
         <li className="flex items-start gap-1.5"><Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>the candle moves. green up on support, magenta down later maybe</span></li>
         <li>nothing else. no tokens, equity, prizes, revenue share or venture-capital respect</li>
@@ -70,7 +66,7 @@ export default function HowItWorksPage() {
       <ul>
         <li>sign-in required, same as everything here</li>
         <li>a human check before anything moves, so bot farms stay bored somewhere else</li>
-        <li>you confirm on purpose, because undo does not exist anywhere near money steps</li>
+        <li>you confirm on purpose, because undo does not exist here</li>
         <li><strong>you get sent to the site being challenged first.</strong> read that twice. even the hating ships them traffic. design choice.</li>
         <li>pacing limits exist between actions. how tight? unpublished on purpose. secret seasoning.</li>
       </ul>
@@ -110,17 +106,17 @@ export default function HowItWorksPage() {
 
       <h2>8. Own a listing</h2>
       <p>
-        Submissions use the same x sign-in as everything else. Listed something of
-        urs and the name/tagline reads wrong? Hit{" "}
-        <strong>&ldquo;dm @_solo_engineer to edit this listing&rdquo;</strong> on the details
-        page and a prefilled DM opens.
+        Submissions use the same email sign-in as everything else. Listed something of
+        yours and the name/tagline reads wrong? Hit{" "}
+        <strong>&ldquo;ping @_solo_engineer to edit this listing&rdquo;</strong> on the details
+        page and reach out there.
       </p>
 
       <h2>9. Consent thing</h2>
       <p>
         First visit asks you to accept the terms summary and confirm 18+. Accept,
-        full site unlocks. Decline, board still browses read-only while pay and
-        sign-in hide on that device.
+        full site unlocks. Decline, board still browses read-only while claiming,
+        pumping and sign-in hide on that device.
       </p>
     </LegalPage>
   );

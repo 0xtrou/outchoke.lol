@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { StageChrome } from "@/components/StageChrome";
 import { StageActionBar } from "@/components/StageActionBar";
 import { Feed } from "@/components/Feed";
-import { GiftBar } from "@/components/GiftBar";
+import { PumpSheet } from "@/components/PumpSheet";
 import { EffectsLayer, type EffectsHandle } from "@/components/EffectsLayer";
 import { TermsGate, termsAccepted, termsDeclined } from "@/components/TermsGate";
 import { useLive } from "@/hooks/useLive";
@@ -118,7 +118,7 @@ function AppInner({
     };
   }, [engine.postReplay]);
 
-  // ?ref= source domain captured once, persisted, attached to checkouts (traffic stats only).
+  // ?ref= source domain captured once, persisted, attached to pumps (traffic stats only).
   useEffect(() => {
     try {
       const ref = new URLSearchParams(window.location.search).get("ref");
@@ -195,7 +195,7 @@ function AppInner({
     }
   }, [activeId, view]);
 
-  // Vote-flow tracking: returning from /success with ?voted=id scrolls the
+  // Vote-flow tracking: a ?voted=id link scrolls the
   // feed straight to the project they just pumped — nobody gets lost.
   useEffect(() => {
     try {
@@ -407,7 +407,7 @@ function AppInner({
         />
       )}
 
-      <GiftBar
+      <PumpSheet
         project={giftProject ?? activeProject}
         clientId={live.clientId}
         open={giftOpen}

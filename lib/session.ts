@@ -4,11 +4,13 @@ export const SESSION_COOKIE = "ock_session";
 
 const SESSION_TTL_SEC = 60 * 60 * 24 * 30;
 
+/** Signed (not encrypted) httpOnly cookie payload. `sub` = account id,
+ *  `handle` = the public pseudonym shown on opted-in receipts, `email` =
+ *  the account's own sign-in address (only ever rendered back to its owner). */
 export interface Session {
   sub: string;
   handle: string;
-  name?: string;
-  avatar?: string;
+  email: string;
   iat: number;
   exp: number;
 }
@@ -57,7 +59,7 @@ export function verifySessionToken(token: string | undefined | null): Session | 
   if (got.length !== expected.length || !timingSafeEqual(got, expected)) return null;
   try {
     const s = JSON.parse(Buffer.from(body, "base64url").toString()) as Session;
-    if (!s.sub || !s.handle || typeof s.exp !== "number") return null;
+    if (!s.sub || !s.handle || !s.email || typeof s.exp !== "number") return null;
     if (s.exp <= Math.floor(Date.now() / 1000)) return null;
     return s;
   } catch {

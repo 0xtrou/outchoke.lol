@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HAND_URI } from "@/lib/brand-image";
-import { BANDS } from "@/lib/power";
 
 export const metadata: Metadata = {
   title: "Branding — logos, icons & pack images",
   description:
-    "Official OUTCHOKE.LOL brand assets: logo, app icons, social card and credit-pack images, in light and dark.",
+    "Official OUTCHOKE.LOL brand assets: logo, app icons and social card, in light and dark.",
   alternates: { canonical: "/branding" },
 };
 
@@ -76,8 +75,7 @@ export default function BrandingPage() {
         <h1 className="text-3xl font-black uppercase tracking-tighter">branding</h1>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           official assets, shown on light and dark. paths are relative to{" "}
-          <code className="text-foreground">https://outchoke.solo.engineer</code> — the
-          pack images are the ones wired into the payment provider.
+          <code className="text-foreground">https://outchoke.solo.engineer</code>.
         </p>
 
         <div className="mt-8 space-y-10">
@@ -156,31 +154,6 @@ export default function BrandingPage() {
               darkOnly
               dark={<img src="/opengraph-image" width={320} height={168} alt="" className="rounded-xl" />}
             />
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground">
-              credit pack images
-            </h2>
-            <div className="grid gap-6 sm:grid-cols-2">
-              {BANDS.map((b) => {
-                const url = `/packs/${b.key}/opengraph-image`;
-                return (
-                  <Swatches
-                    key={b.key}
-                    label={`${b.key} pack`}
-                    url={`${url} (1200×630)`}
-                    downloads={[[url, `${b.key} pack`]]}
-                    darkOnly
-                    dark={<img src={url} width={300} height={158} alt="" className="rounded-xl" />}
-                  />
-                );
-              })}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              pack images render dark by design — they ride the payment
-              provider&apos;s checkout, which is dark-mode brand.
-            </p>
           </section>
         </div>
       </div>

@@ -63,31 +63,6 @@ function LogoTile({ logoDataUri }: { logoDataUri: string | null }) {
   );
 }
 
-/** Choker/pumper identity face — round like the live page header. Rendered
- *  only from a pre-rasterized data URI (pbs.twimg.com is unreachable from
- *  satori); absent avatar falls back to the project logo tile. */
-function AvatarTile({ whoAvatarDataUri }: { whoAvatarDataUri: string }) {
-  return (
-    <div
-      style={{
-        width: 96,
-        height: 96,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        overflow: "hidden",
-        borderRadius: 96,
-        border: "2px solid rgba(204,255,0,0.45)",
-        background: "#121217",
-        flexShrink: 0,
-      }}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={whoAvatarDataUri} width={96} height={96} style={{ objectFit: "cover" }} />
-    </div>
-  );
-}
-
 /** Target project chip — real logo when the fetch yields raster bytes,
  *  hand-glyph tile otherwise (same fallback rule as LogoTile). */
 function ProjectChip({ domain, logoDataUri }: { domain: string; logoDataUri: string | null }) {
@@ -211,7 +186,6 @@ export interface ReceiptOgProps {
   ts: number;
   /** precomputed relative delta — lib/time is client-only, can't run in satori */
   ago: string;
-  whoAvatarDataUri?: string | null;
   logoDataUri: string | null;
 }
 
@@ -224,7 +198,6 @@ export function ReceiptOg({
   msg,
   ts,
   ago,
-  whoAvatarDataUri,
   logoDataUri,
 }: ReceiptOgProps) {
   const isPump = kind === "vote";
@@ -280,11 +253,7 @@ export function ReceiptOg({
             borderBottom: `1px solid ${HAIR}`,
           }}
         >
-          {whoAvatarDataUri ? (
-            <AvatarTile whoAvatarDataUri={whoAvatarDataUri} />
-          ) : (
-            <LogoTile logoDataUri={logoDataUri} />
-          )}
+          <LogoTile logoDataUri={logoDataUri} />
           <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1, minWidth: 0 }}>
             <div
               style={{

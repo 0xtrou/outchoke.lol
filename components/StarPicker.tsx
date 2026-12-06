@@ -7,7 +7,7 @@ import { blip } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
 /**
- * Required 1-5 star rating input shared by GiftBar (pump) and ChokeModal
+ * Required 1-5 star rating input shared by PumpSheet (pump) and ChokeModal
  * (choke). No preselected value — the rating only exists if the user picks
  * it; unrated receipts stay unrated everywhere.
  */

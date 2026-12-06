@@ -1,10 +1,8 @@
 {
   // outchoke on Cloudflare Workers via @opennextjs/cloudflare (was Vercel).
   // Secrets (wrangler secret put): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
-  // AUTH_SECRET, X_CLIENT_ID, X_CLIENT_SECRET, MOONPAY_API_KEY,
-  // MOONPAY_API_SECRET, MOONPAY_WEBHOOK_TOKEN, MOONPAY_PAYLINKS, WORKER_SECRET,
-  // INDEXNOW_KEY, and optionally DIRECT_PG_URL / SUPABASE_DB_PASSWORD /
-  // SUPABASE_REGION / MOONPAY_API_BASE.
+  // AUTH_SECRET, WORKER_SECRET, INDEXNOW_KEY, RESEND_API_KEY, and optionally
+  // EMAIL_FROM / DIRECT_PG_URL / SUPABASE_DB_PASSWORD / SUPABASE_REGION.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "outchoke",
   "main": "worker.ts",

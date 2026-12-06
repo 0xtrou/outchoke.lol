@@ -17,7 +17,7 @@ import {
 import { blip } from "@/lib/sfx";
 import { Logo } from "@/components/Logo";
 import { ProjectGlyph } from "@/components/IconGlyph";
-import { TwitterButton } from "@/components/TwitterButton";
+import { SignInButton } from "@/components/SignInButton";
 import { useSession } from "@/components/SessionProvider";
 import { PROJECT_ICON_KEYS, type ProjectIconKey } from "@/lib/icons";
 
@@ -112,18 +112,18 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
         </DialogHeader>
 
         {!authed ? (
-          // Same authorize-card pattern as the ClaimSheet offer — one visual
-          // language for "x identity required" across the app.
+          // Same sign-in card pattern as the choke modal — one visual
+          // language for "account required" across the app.
           <div className="mt-2 space-y-3">
             <div className="rounded-2xl border border-border/60 p-4 text-center">
               <p className="text-sm font-black uppercase tracking-tight text-glow text-primary">
-                x identity required
+                account required
               </p>
               <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                no anon submissions — authorize, then list your site
+                no anon submissions — sign in with email, then list your site
               </p>
             </div>
-            <TwitterButton label="authorize with x to submit" intent="submit" />
+            <SignInButton label="sign in to submit" intent="submit" />
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}

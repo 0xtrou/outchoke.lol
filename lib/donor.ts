@@ -28,7 +28,7 @@ export function donorDisplay(handle: string, email: string): string {
 /**
  * Stable pseudonymous tag for anonymous actions (SERVER-ONLY — node crypto;
  * the universal parts live in lib/anon.ts):
- *   anon#xxxxxx = "anon#" + sha256(X user sub)[0:6]
+ *   anon#xxxxxx = "anon#" + sha256(account sub)[0:6]
  * One account rides one tag across pumps AND chokes; X subs are large
  * snowflakes, so the tag isn't reversible without already knowing the id.
  */

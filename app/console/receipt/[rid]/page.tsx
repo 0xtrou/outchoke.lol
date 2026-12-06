@@ -16,8 +16,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const MONEY = (storedCents: number) => `$${(storedCents / 100).toFixed(2)}`;
-
 /** Formal, print-optimized transaction document. Session-owned. */
 export default async function ConsoleReceiptPage({
   params,
@@ -43,48 +41,26 @@ export default async function ConsoleReceiptPage({
   const details: DocRow[] = [];
   const terms: DocRow[] = [];
 
-  if (row.kind === "pack") {
-    title = "Receipt of Transfer \u2014 Account Credit Purchase";
+  if (row.kind === "grant") {
+    title = "Record \u2014 Free Daily POWER Claim";
     details.push(
-      ["Description", "POWER account credit (top-up)"],
-      ["Status", "Completed"],
-      ["Credit issued", power],
-      ["Amount charged", row.paidCentsStored > 0 ? MONEY(row.paidCentsStored) : "Per checkout"],
-      ["Payment processor", "MoonPay Commerce \u2014 direct wallet/card settlement"],
-    );
-    // On-chain / payment details
-    if (row.senderPK) {
-      details.push(["Payer wallet", row.senderPK]);
-    }
-    if (row.fromToken && row.fromAmount) {
-      details.push(["Paid", row.fromAmount + " " + row.fromToken]);
-    }
-    terms.push(
-      ["Nature of value", "Prepaid closed-loop site credit"],
-      ["Refund policy", "Non-refundable; no cash value; does not expire"],
-      ["Disputes", "Filing a payment dispute voids the remaining balance of this account"]
-    );
-  } else if (row.kind === "grant") {
-    title = "Receipt of Transfer \u2014 Promotional Credit";
-    details.push(
-      ["Description", "POWER welcome grant"],
+      ["Description", "Free daily POWER claim"],
       ["Status", "Issued"],
       ["Credit issued", power],
       ["Consideration", "None; granted by the platform at no charge"],
-      ["Expiry", "None"],
     );
     terms.push(
       ["Redeemability", "Usable exclusively to pump projects on OUTCHOKE.LOL"],
-      ["Nature of value", "No cash value; non-transferable; non-refundable"]
+      ["Nature of value", "No cash value; cannot be bought, sold or transferred"]
     );
   } else {
-    title = "Receipt of Transfer \u2014 Board Pump";
+    title = "Record \u2014 Board Pump";
     details.push(
       ["Description", "Board pump (power expenditure)"],
       ["Status", "Final; applied instantly to the public leaderboard"],
       ["Project", row.projectId],
       ["Power spent", power],
-      ["Credit pack", row.label ? row.label.toUpperCase() : "-"],
+      ["Size class", row.label ? row.label.toUpperCase() : "-"],
       ["Public record", `outchoke.solo.engineer/receipts/pump/${row.rid}`]
     );
     terms.push(
@@ -139,7 +115,7 @@ export default async function ConsoleReceiptPage({
             <tbody>
               <tr>
                 <td className="py-0.5 pr-4 align-top">Issued to</td>
-                <td className="py-0.5">@{session.handle}</td>
+                <td className="py-0.5">{session.email} (@{session.handle})</td>
               </tr>
               <tr>
                 <td className="py-0.5 pr-4 align-top">Issued at</td>
@@ -176,7 +152,7 @@ export default async function ConsoleReceiptPage({
 
           <footer className="mt-10 border-t border-neutral-300 pt-4 text-[11px] leading-relaxed text-neutral-500">
             This document is a system-generated record of an account activity on OUTCHOKE.LOL.
-            POWER is a closed-loop prepaid site credit: it carries no cash value, cannot be redeemed,
+            POWER is a free, closed-loop site credit: it carries no cash value, cannot be bought, redeemed,
             sold or transferred, and confers no ownership, equity or financial rights of any kind.
             Verify against ledger entry #{row.rid}.
           </footer>
