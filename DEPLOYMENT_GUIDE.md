@@ -115,3 +115,11 @@ Asia/Ho_Chi_Minh day (reset 00:00 UTC+7). There is no purchase path anywhere.
 - Janitor: `curl -X POST -H "Authorization: Bearer $(jq -r .WORKER_SECRET .deploy/secrets.json)" https://outchoke.solo.engineer/api/worker` → `{"ok":true,…}`.
 - With `RESEND_API_KEY` set: `/login` → request a code → email arrives → code signs you in →
   console shows "claim today's 100 POWER"; a second claim returns `alreadyClaimed`.
+
+## Legacy domain redirect (outchoke.lol)
+
+`outchoke.lol` and `www.outchoke.lol` are served by the tiny `outchoke-redirect` worker (`redirect/`), attached as Workers custom domains, which 301s every request to `https://outchoke.solo.engineer` with path and query kept. The zone's MX/TXT records (mail forwarding) are untouched.
+
+```bash
+npx wrangler deploy -c redirect/wrangler.jsonc
+```

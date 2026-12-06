@@ -1,0 +1,12 @@
+// Legacy-domain redirect. Deploy: npx wrangler deploy -c redirect/wrangler.jsonc
+// Custom domains replace the old Vercel CNAMEs; MX/TXT (mail forwarding) stay untouched.
+{
+  "name": "outchoke-redirect",
+  "main": "worker.ts",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "outchoke.lol", "custom_domain": true },
+    { "pattern": "www.outchoke.lol", "custom_domain": true }
+  ]
+}

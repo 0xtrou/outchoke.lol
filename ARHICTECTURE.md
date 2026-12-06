@@ -153,5 +153,4 @@ Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers
 - **Donor identity drift**: the vote trigger's donor key (`uid`, else `@handle` name) must match `donorPage`/`donorReceipts`/`projectDonors`. Change all of them together.
 - **Triggers are the fold**: any write to `receipts` outside the triggers' assumptions (e.g. a bulk import) still folds row by row; never write `project_stats`/`chart_buckets`/`donors` directly.
 - **SQLite upsert parse rule**: `INSERT … SELECT … ON CONFLICT` needs a WHERE in the SELECT (`WHERE 1`), or the parser reads ON as a join.
-- **OG image routes 500 on Workers** (pre-existing, unrelated to storage): `lib/og-font.ts` reads fonts with `node:fs` from `assets/fonts`, which doesn't exist in the Worker bundle.
 - `/api/messages` sets s-maxage under force-dynamic; only Cloudflare's cache rules decide whether that is honoured.
