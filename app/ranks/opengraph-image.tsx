@@ -82,7 +82,7 @@ export default async function RanksOgImage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={HAND_URI} width={20} height={20} />
           <span style={{ display: "flex", fontSize: 14, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
-            OUTCHOKE<span style={{ display: "flex", color: "#ccff00" }}>.LOL</span>
+            OUTCHOKE<span style={{ display: "flex", color: "#ccff00" }}>.SOLO.ENGINEER</span>
           </span>
         </div>
       </div>
