@@ -50,7 +50,7 @@ export async function generateMetadata({
     description: `everything that moved on outchoke.lol on ${date}: pumps, chokes, and the receipts to prove it.`,
     alternates: { canonical: `/day/${date}` },
     openGraph: { title: `the day ${date} · OUTCHOKE.LOL`, type: "article" },
-    twitter: { card: "summary_large_image" },
+    twitter: { card: "summary_large_image", site: "@_solo_engineer" },
   };
 }
 

@@ -35,6 +35,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: "@_solo_engineer",
     title: "OUTCHOKE.LOL — the internet's leaderboard",
     description: "send a pump. watch it rank. choke with honor, outlast the rest.",
   },

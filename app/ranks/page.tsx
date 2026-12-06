@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     description: "every product ranked by pump totals. live. brutal. hilarious.",
     type: "website",
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", site: "@_solo_engineer" },
 };
 
 async function snapshot(): Promise<Snapshot> {

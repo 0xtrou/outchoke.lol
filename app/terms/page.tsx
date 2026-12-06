@@ -134,7 +134,7 @@ export default function TermsPage() {
       <h2>Contact</h2>
       <p>
         Questions, reports, takedown requests, and dispute notices: dm{" "}
-        <strong>@_trou3 on x</strong>.
+        <strong>@_solo_engineer on x</strong>.
       </p>
     </LegalPage>
   );
