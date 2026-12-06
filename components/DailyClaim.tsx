@@ -185,10 +185,10 @@ export function DailyClaimButton({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[11px] font-black uppercase text-primary">
-          {`claim today's ${DAILY_CLAIM_POWER} power`}
+          {`claim ${DAILY_CLAIM_POWER} power`}
         </span>
         <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
-          {user ? "free · once a day" : "sign in · free daily"}
+          {user ? "free · today's drop" : "sign in · free daily"}
         </span>
       </span>
       <Zap className="size-3.5 shrink-0 animate-pulse text-primary/70" aria-hidden />
