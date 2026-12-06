@@ -14,7 +14,7 @@ interface PoolItem {
 export type QuotePick = { promptId: number; text: string } | "none";
 
 /**
- * Pool-only quote picker shared by GiftBar (pump) and ChokeModal (choke).
+ * Pool-only quote picker shared by PumpSheet (pump) and ChokeModal (choke).
  * No freeform input exists: users shuffle pre-moderated quotes off the lore
  * deck or opt out entirely; the parent receives the pick and submits the id.
  * The server re-resolves text from the id, so client text is display-only.

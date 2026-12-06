@@ -1,19 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-  BarChart3, CalendarDays, CircleHelp, Eye, Flame, FolderKanban, Gift, Handshake, Moon, Plus, Search, Sun, TrendingUp, Trophy, Zap,
+  BarChart3, CalendarDays, CircleHelp, Eye, Flame, FolderKanban, Handshake, Mail, Moon, Plus, Search, Sun, TrendingUp, Trophy,
 } from "lucide-react";
 import { useTermsDeclined } from "@/components/TermsGate";
 import { BrandLogo } from "@/components/BrandLogo";
-import { XLogo } from "@/components/TwitterButton";
+import { loginHref } from "@/components/SignInButton";
 import { AccountMenu } from "@/components/AccountMenu";
-import { ClaimSheet } from "@/components/ClaimSheet";
+import { DailyClaimButton } from "@/components/DailyClaim";
 import { useSession } from "@/components/SessionProvider";
-import { SIGNUP_CLAIM_POWER } from "@/lib/power";
 import { cn } from "@/lib/utils";
 
 interface StageSidebarProps {
@@ -31,15 +29,6 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
   // root layout re-verifies the cookie per request) — no post-mount fetch.
   const { user } = useSession();
   const { theme, setTheme } = useTheme() as { theme?: string; setTheme: (t: string) => void };
-
-  // Claim offer visibility rides the SERVER-derived profile flag
-  // (layout/auth-me enrichment). No client cache — the ledger is truth;
-  // unknown flag = show the offer, the claim POST is fail-closed anyway.
-  // The button itself only opens the sheet; the whole grant flow (X gate →
-  // pour → premium success confirm) lives in ClaimSheet.
-  const [welcomeHidden, setWelcomeHidden] = useState(false);
-  const [claimOpen, setClaimOpen] = useState(false);
-  const welcomeClaimed = user?.signupGrantClaimed === true || welcomeHidden;
 
   const links = [
     { href: "/", label: "for you", Icon: Flame },
@@ -147,13 +136,13 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
         ) : !declined ? (
           <button
             onClick={() => {
-              window.location.href = "/api/auth/login";
+              window.location.href = loginHref();
               onAction?.();
             }}
             className="mb-2 mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-muted/40 px-3 py-2.5 text-xs font-black uppercase tracking-wider transition-colors hover:bg-muted/60"
           >
-            <XLogo className="size-3.5" />
-            sign in with x
+            <Mail className="size-3.5" aria-hidden />
+            sign in
           </button>
         ) : (
           <div className="mb-2 rounded-xl bg-muted/40 px-3 py-2.5 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">
@@ -192,29 +181,7 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
           </button>
         )}
 
-        {!declined && !welcomeClaimed && (
-          <button
-            onClick={() => setClaimOpen(true)}
-            aria-label={`claim ${SIGNUP_CLAIM_POWER} power free — once per account`}
-            className="cursor-pointer group mt-3 flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-dashed border-primary/50 bg-primary/[0.07] px-3 py-3 text-left transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-wait disabled:opacity-60"
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15">
-              <Gift
-                className="size-4 text-primary transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110"
-                aria-hidden
-              />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11px] font-black uppercase text-primary">
-                {`claim ${SIGNUP_CLAIM_POWER} power`}
-              </span>
-              <span className="block truncate text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
-                free
-              </span>
-            </span>
-            <Zap className="size-3.5 shrink-0 animate-pulse text-primary/70" aria-hidden />
-          </button>
-        )}
+        {!declined && <DailyClaimButton />}
 
         <button
           onClick={() => {
@@ -241,13 +208,6 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
           </a>
         </div>
       </div>
-
-      <ClaimSheet
-        open={claimOpen}
-        onOpenChange={setClaimOpen}
-        resume
-        onClaimed={() => setWelcomeHidden(true)}
-      />
     </nav>
   );
 }

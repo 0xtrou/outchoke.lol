@@ -36,31 +36,6 @@ export async function loadLogoDataUri(projectId: string): Promise<string | null>
   }
 }
 
-/** X avatar (pbs.twimg.com) rasterized through our own /api/avatar proxy —
- *  the twitter CDN blocks arbitrary cross-origin loaders, and satori only
- *  reliably renders inline data URIs. Only image/* raster bytes pass; SVG
- *  fallbacks come back as null so the caller draws its own glyph tile. */
-export async function loadAvatarDataUri(avatarUrl: string | null | undefined): Promise<string | null> {
-  if (!avatarUrl || !avatarUrl.startsWith("https://pbs.twimg.com/profile_images/")) return null;
-  try {
-    const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host");
-    const origin = host ? `${h.get("x-forwarded-proto") ?? "http"}://${host}` : SITE_URL;
-    const res = await fetch(
-      `${origin}/api/avatar?u=${encodeURIComponent(avatarUrl)}`,
-      { signal: AbortSignal.timeout(2500), next: { revalidate: 300 } }
-    );
-    if (!res.ok) return null;
-    const type = (res.headers.get("content-type") ?? "").split(";")[0];
-    if (!/^image\/(png|jpeg|jpg|webp|gif)$/.test(type)) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.byteLength === 0 || buf.byteLength > 900_000) return null;
-    return `data:${type};base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
-
 export async function loadOgData(id: string): Promise<OgData> {
   // SEED identity is an ERROR fallback only — an empty board (or a missing
   // project on a live board) must render as "not on the board", not as the

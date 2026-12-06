@@ -6,7 +6,7 @@
  * anonymous receipts render a stable pseudonymous tag instead of either
  * "anon" or any handle/email fragment:
  *
- *   anon#xxxxxx = "anon#" + sha256(X user sub)[0:6]   (minted server-side,
+ *   anon#xxxxxx = "anon#" + sha256(account sub)[0:6]   (minted server-side,
  *   see lib/donor.ts) — stored in payload.uid ONLY when that receipt is
  *   anonymous. One account → one tag across pumps AND chokes; SQL
  *   projections resolve legacy email-mask-era receipts via dkey md5.

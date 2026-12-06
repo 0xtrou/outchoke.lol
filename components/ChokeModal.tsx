@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TwitterButton } from "@/components/TwitterButton";
+import { SignInButton } from "@/components/SignInButton";
 import { Logo } from "@/components/Logo";
 import { useSession } from "@/components/SessionProvider";
 import { MessageField, type QuotePick } from "@/components/MessageField";
@@ -52,7 +52,7 @@ const CONSEQUENCES = (
 );
 
 /**
- * CHOKE flow, in order: X login gate (fail-closed server-side too) → solve
+ * CHOKE flow, in order: sign-in gate (fail-closed server-side too) → solve
  * the server captcha → pick your quote + confirm → the choke lands and
  * this tab is escorted onto the victim's site via location.assign (CSP
  * form-action blocks cross-domain 302s on form navigations — see choke()).
@@ -68,9 +68,9 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
   const [showIdentity, setShowIdentity] = useState(false);
   // Identity is seeded server-side (no post-mount fetch → no flicker).
   const { user: sessionUser, refresh } = useSession();
-  const me = sessionUser ? { handle: sessionUser.handle, avatar: sessionUser.avatar } : null;
+  const me = sessionUser ? { handle: sessionUser.handle } : null;
 
-  // Captcha leg only — the X gate is decided from the session context
+  // Captcha leg only — the sign-in gate is decided from the session context
   // (re-checked fresh on open below), never from a per-mount /me fetch.
   const loadQuiz = useCallback(async () => {
     setQuiz(null);
@@ -187,7 +187,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     }
     visit?.close();
     toast.error(data.error || "choke failed");
-    if (data.error === "sign in with x first") {
+    if (data.error === "sign in first") {
       setStage("auth");
       return;
     }
@@ -217,11 +217,11 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
                 chokes need receipts now
               </p>
               <p className="mt-1.5 text-xs font-bold leading-relaxed">
-                sign in with x to throw hands. you choose anon or front your @handle —
+                sign in with your email to throw hands. you choose anon or front your pumper handle —
                 default keeps you ghost.
               </p>
             </div>
-            <TwitterButton />
+            <SignInButton />
             <Button
               variant="outline"
               disabled={busy}

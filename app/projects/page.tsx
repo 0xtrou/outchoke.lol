@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { ChevronLeft, ChevronRight, Eye, FolderKanban } from "lucide-react";
 import { StageChrome } from "@/components/StageChrome";
-import { TwitterButton } from "@/components/TwitterButton";
+import { SignInButton } from "@/components/SignInButton";
 import { Logo } from "@/components/Logo";
 import { OpenSubmitButton } from "@/components/OpenSubmitButton";
 import { store } from "@/lib/store";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Session-owned listings — private to the signed-in X account. Reads ride
+/** Session-owned listings — private to the signed-in account. Reads ride
  *  the session sub server-side (fail-closed); no session renders sign-in. */
 export default async function MyProjectsPage({
   searchParams,
@@ -45,7 +45,7 @@ export default async function MyProjectsPage({
                 Sign in to see the listings you put on the board and how each one is doing.
               </p>
               <div className="mt-6 flex justify-center">
-                <TwitterButton label="Sign in" />
+                <SignInButton label="Sign in" className="max-w-xs" />
               </div>
             </div>
           </div>
@@ -209,7 +209,7 @@ export default async function MyProjectsPage({
           )}
 
           <p className="mt-6 text-center text-xs text-muted-foreground">
-            every row is yours alone: identity rides your x login, counts fold live off the ledger.
+            every row is yours alone: identity rides your email sign-in, counts fold live off the ledger.
           </p>
         </div>
       </main>

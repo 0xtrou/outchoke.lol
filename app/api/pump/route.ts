@@ -11,7 +11,7 @@ import { resolvePromptText } from "@/lib/messages";
 export const dynamic = "force-dynamic";
 
 /**
- * Spend POWER to pump — instant, no checkout redirect. The third money gate:
+ * Spend POWER to pump — instant. The spend gate:
  * fail-closed session, server-side catalog pricing (client sends only an
  * integer power amount), one-time nonce for idempotency, atomic overdraft-
  * proof debit inside `spend_power`.
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   }
   const session = sessionFromCookieHeader(req.headers.get("cookie"));
   if (!session) {
-    return Response.json({ error: "sign in with x to pump", code: "login" }, { status: 401 });
+    return Response.json({ error: "sign in to pump", code: "login" }, { status: 401 });
   }
 
   let body: {
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   }
 
   // Display identity resolves SERVER-SIDE from the session: show=true rides
-  // @handle + avatar, otherwise the pump rides the stable anon# tag.
+  // the account's public @handle, otherwise the pump rides the stable anon# tag.
   const wantsIdentity =
     body.show === true || body.show === "1" || body.show === "true" || body.show === "on";
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     const security = String(body.security ?? "").trim().toLowerCase();
     if (security !== CONFIRM_WORD) {
       return Response.json(
-        { error: `type "${CONFIRM_WORD}" to confirm — pumps are final, no refunds` },
+        { error: `type "${CONFIRM_WORD}" to confirm — pumps are final, no take-backs` },
         { status: 400 }
       );
     }
@@ -124,7 +124,6 @@ export async function POST(req: Request) {
       power,
       band: bandForPower(power).key,
       name: displayName,
-      avatar: wantsIdentity ? (session.avatar ?? "") : "",
       anonUid,
       clientId: sanitizeClientId(body.clientId),
       refDomain: ref,
@@ -136,7 +135,7 @@ export async function POST(req: Request) {
       if (result.code === "broke") {
         return Response.json(
           {
-            error: "not enough power — grab some first",
+            error: "not enough power — claim today's free power or come back after the daily reset",
             code: "broke",
             // server-folded truth (stored scale) — beats the client's stale
             // wallet chip, which is what made the modal self-contradictory
@@ -154,7 +153,7 @@ export async function POST(req: Request) {
       return Response.json({ error: "bad pump request", code: result.code }, { status: 400 });
     }
 
-    // A completed spend is a REAL pump-open signal (was: checkout created).
+    // A completed spend is a REAL pump-open signal.
     void store.recordMetric(body.projectId, "pump", 1, ipHash(ip)).catch(() => {});
 
     return Response.json({

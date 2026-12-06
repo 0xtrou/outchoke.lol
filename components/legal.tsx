@@ -5,7 +5,7 @@ import { StageChrome } from "@/components/StageChrome";
 export const LEGAL_UPDATED = "2026-08-27";
 
 /** Shared shell for the legal pages. Same energy as the app, but the words
- *  are plain and binding — this is the page a payment dispute lands on. */
+ *  are plain and binding — this is the page disputes land on. */
 export function LegalPage({
   title,
   icon: Icon,

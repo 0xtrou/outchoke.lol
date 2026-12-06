@@ -2,13 +2,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { CONFIRM_WORD as WHALE_WORD } from "./power";
 
 /**
- * Stateless math-captcha for whale-tier checkout gating. The challenge
+ * Stateless math-captcha for big-pour gating. The challenge
  * answer lives inside an HMAC-signed payload the client carries back —
- * no server storage, replay-bounded by expiry. Friction gate for $100+
+ * no server storage, replay-bounded by expiry. Friction gate for big
  * pumps, not bank auth.
  */
 const SECRET =
-  process.env.MOONPAY_WEBHOOK_TOKEN ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "outchoke-dev-secret";
+  process.env.AUTH_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "outchoke-dev-secret";
 const TTL_MS = 10 * 60 * 1000;
 
 export function captchaIssue(): { id: string; question: string } {

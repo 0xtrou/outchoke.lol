@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * CHOKE — the counter-action to pumping. Drains a project's outchoke power
- * DOWN, but it is never free: sign in with X, solve a server-verified
+ * DOWN, but it is never free: sign in, solve a server-verified
  * captcha, pick a lore-deck quote, confirm the consequences, get bounced to the
  * victim's site through THIS server (the 302 IS the observation point), and
  * the same IP is locked out for 30s. Chokes credit ONLY through this route.
@@ -69,14 +69,13 @@ async function runChoke(
   handle: string,
   sub: string,
   rating: number,
-  showIdentity: boolean,
-  avatar: string
+  showIdentity: boolean
 ): Promise<ChokeOutcome> {
   if (!projectId || typeof projectId !== "string" || !proof || typeof proof !== "string") {
     return { ok: false, code: "broken", message: "bad body", status: 400 };
   }
   if (!handle || !sub) {
-    return { ok: false, code: "login", message: "sign in with x first", status: 401 };
+    return { ok: false, code: "login", message: "sign in first", status: 401 };
   }
 
   // every ledger write keys on the registrable ROOT domain — normalize here
@@ -97,7 +96,6 @@ async function runChoke(
     twHandle: handle,
     twId: sub,
     rating,
-    twAvatar: avatar,
     showIdentity,
     // anon chokes ride the stable pseudonymous tag instead of nothing
     uid: showIdentity ? "" : anonAlias(sub),
@@ -193,7 +191,7 @@ export async function POST(req: Request) {
       const out: ChokeOutcome = {
         ok: false,
         code: "login",
-        message: "sign in with x first",
+        message: "sign in first",
         status: 401,
       };
       return finishChoke(isForm, projectId, out);
@@ -208,8 +206,7 @@ export async function POST(req: Request) {
       session.handle,
       session.sub,
       rating,
-      show,
-      session.avatar ?? ""
+      show
     );
     if (out.ok && proof) {
       after(async () => {

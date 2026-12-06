@@ -5,7 +5,7 @@ import { call } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-/** Best-effort consent evidence for chargeback defense. The device gate
+/** Best-effort consent evidence. The device gate
  *  (components/TermsGate.tsx) stays the UX source of truth; this log is
  *  additive ONLY — it never gates any action. Every request answers
  *  {ok:true}; storage failures are swallowed by design. */

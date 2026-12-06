@@ -3,20 +3,19 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export interface SessionUser {
+  /** public pseudonym used on opted-in receipts */
   handle: string;
-  name?: string | null;
-  avatar?: string | null;
-  /** True = the one-time signup grant receipt exists for this
-   *  account (server-derived per request). Undefined = not yet resolved
-   *  (db hiccup or pre-enrichment client refresh) — treat as unknown,
-   *  never as unclaimed. */
-  signupGrantClaimed?: boolean;
+  /** the signed-in address — only ever shown back to its owner */
+  email: string;
 }
 
 export interface WalletState {
   /** display PWR (already ÷10 of ledger stored) */
   power: number;
+  /** today's (Asia/Ho_Chi_Minh day) free claim already taken */
   claimed: boolean;
+  /** epoch ms of the next 00:00 UTC+7 claim reset */
+  nextResetAt: number;
 }
 
 interface SessionCtxValue {
@@ -33,7 +32,7 @@ interface SessionCtxValue {
   /** Re-read /api/power/balance — the ledger is truth. */
   refreshWallet: () => Promise<WalletState | null>;
   /** Optimistic local write after a confirmed action (claim pour, pump
-   *  spend, topup confirm). Accepts a value or an updater. */
+   *  spend). Accepts a value or an updater. */
   patchWallet: (
     value: WalletState | null | ((prev: WalletState | null) => WalletState | null)
   ) => void;
@@ -55,13 +54,15 @@ const SessionCtx = createContext<SessionCtxValue>({
  */
 export function SessionProvider({
   user,
+  initialWallet = null,
   children,
 }: {
   user: SessionUser | null;
+  initialWallet?: WalletState | null;
   children: React.ReactNode;
 }) {
   const [current, setCurrent] = useState<SessionUser | null>(user);
-  const [wallet, setWallet] = useState<WalletState | null>(null);
+  const [wallet, setWallet] = useState<WalletState | null>(user ? initialWallet : null);
   const refresh = useCallback(async (): Promise<SessionUser | null> => {
     try {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
@@ -77,9 +78,9 @@ export function SessionProvider({
     try {
       const res = await fetch("/api/power/balance", { cache: "no-store" });
       if (!res.ok) return null;
-      const w = (await res.json()) as { power?: number; claimed?: boolean };
+      const w = (await res.json()) as { power?: number; claimed?: boolean; nextResetAt?: number };
       if (typeof w.power !== "number") return null;
-      const next = { power: w.power, claimed: Boolean(w.claimed) };
+      const next = { power: w.power, claimed: Boolean(w.claimed), nextResetAt: Number(w.nextResetAt) || 0 };
       setWallet(next);
       return next;
     } catch {
@@ -93,7 +94,7 @@ export function SessionProvider({
     []
   );
   // Signed-in chrome (sidebar balance chip) needs a balance without waiting
-  // for the gift sheet to open. Signed out → nothing to mirror.
+  // for the pump sheet to open. Signed out → nothing to mirror.
   useEffect(() => {
     if (current) void refreshWallet();
     else setWallet(null);

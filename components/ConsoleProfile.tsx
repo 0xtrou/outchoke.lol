@@ -6,23 +6,16 @@ import {
   ArrowDownToLine,
   ChevronLeft,
   ChevronRight,
-  Check,
-  ExternalLink,
   FileText,
-  Loader2,
   Search,
-  ShieldCheck,
-  Sparkles,
-  X,
   Zap,
 } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { TierGlyph } from "@/components/IconGlyph";
+import { DailyClaimButton } from "@/components/DailyClaim";
 import { useSession } from "@/components/SessionProvider";
 import { TimeStamp } from "@/lib/time";
-import { BANDS, SIGNUP_CLAIM_POWER, STORAGE_PER_POWER, fmtInt } from "@/lib/power";
+import { fmtInt } from "@/lib/power";
 import { buzz, blip } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
@@ -40,34 +33,27 @@ export interface LedgerRowView {
 const PER_PAGE = 10;
 
 /**
- * The console — account control room: claim the welcome drop (premium offer
- * sheet), buy perk packs (moonpay commerce hand-off), and audit every credit with
- * full-text search, pagination, per-row formal PDFs.
+ * The console — account control room: today's free POWER claim, the balance,
+ * and every credit with full-text search, pagination, per-row printable records.
  */
 export function ConsoleProfile({
   initialRows,
   initialTotal,
   initialPower,
-  initialClaimed,
 }: {
   initialRows: LedgerRowView[];
   initialTotal: number;
   initialPower: number;
-  initialClaimed: boolean;
 }) {
-  const { user } = useSession();
+  const { user, wallet } = useSession();
   const [rows, setRows] = useState(initialRows);
   const [total, setTotal] = useState(initialTotal);
-  const [power, setPower] = useState(initialPower);
-  const [claimed, setClaimed] = useState(initialClaimed);
-  const [claiming, setClaiming] = useState(false);
+  const power = wallet?.power ?? initialPower;
 
   const [qLive, setQLive] = useState("");
   const [page, setPage] = useState(1);
   const [loadingList, setLoadingList] = useState(false);
   const firstRender = useRef(true);
-  const [buying, setBuying] = useState<string | null>(null);
-  const [pendingPack, setPendingPack] = useState<string | null>(null);
 
   // ── server query (search + page) ─────────────────────────────────────────
   const load = useCallback(
@@ -101,48 +87,12 @@ export function ConsoleProfile({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, qLive]);
 
-  async function claim() {
-    if (claiming) return;
-    setClaiming(true);
+  const onClaimed = () => {
     blip();
     buzz(20);
-    try {
-      const res = await fetch("/api/power/claim", { method: "POST" });
-      const data = (await res.json()) as { ok?: boolean; alreadyClaimed?: boolean; power?: number };
-      if (data.ok || data.alreadyClaimed) {
-        setClaimed(true);
-        if (typeof data.power === "number") setPower(data.power);
-        toast.success(`Welcome credit claimed — ${SIGNUP_CLAIM_POWER} POWER added.`);
-        // surface the grant row without waiting for a manual filter poke
-        await load({ page: 1, q: qLive.trim() });
-      }
-    } catch {
-      /* keep state */
-    } finally {
-      setClaiming(false);
-    }
-  }
-
-  async function topup(bandKey: string) {
-    if (buying) return;
-    setBuying(bandKey);
-    blip();
-    buzz(20);
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ band: bandKey }),
-      });
-      const data = (await res.json()) as { url?: string; co?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? "checkout failed");
-      if (data.co) sessionStorage.setItem("outchoke-last-topup", data.co);
-      window.location.href = data.url;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "checkout failed. try again.");
-      setBuying(null);
-    }
-  }
+    // surface the new grant row without waiting for a manual filter poke
+    void load({ page: 1, q: qLive.trim() });
+  };
 
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
 
@@ -160,123 +110,21 @@ export function ConsoleProfile({
               {fmtInt(power)}
             </p>
             <p className="mt-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              applicable to any project on the board · non-expiring
+              applicable to any project on the board · topped up free every day
             </p>
           </div>
         </div>
 
-        {/* welcome-drop offer sheet */}
-        {!claimed && (
-          <div className="relative mt-6 overflow-hidden rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent p-5 sm:p-6">
-            <div className="pointer-events-none absolute -left-10 -top-10 size-40 rounded-full bg-hot/10 blur-3xl" aria-hidden />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-[9px] font-black uppercase tracking-[0.22em] text-primary">
-                  <Sparkles className="size-3" aria-hidden /> welcome offer
-                </p>
-                <p className="mt-3 text-xl font-black uppercase tracking-tight sm:text-2xl">
-                  claim your free <span className="text-glow text-primary">{SIGNUP_CLAIM_POWER} POWER</span>
-                </p>
-                <p className="mt-1 max-w-md text-xs font-semibold leading-relaxed text-neutral-400">
-                  A starting credit issued by the platform at no charge.
-                </p>
-              </div>
-              <Button
-                onClick={claim}
-                disabled={claiming}
-                size="lg"
-                className="h-12 shrink-0 rounded-full bg-gradient-to-r from-primary to-hot px-8 text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
-              >
-                {claiming ? <Loader2 className="size-4 animate-spin" /> : `Claim FREE ${SIGNUP_CLAIM_POWER} POWER`}
-              </Button>
-            </div>
-          </div>
-        )}
-
         {user?.handle && (
           <p className="mt-4 text-xs font-bold text-muted-foreground">
-            Signed in as <span className="text-foreground">@{user.handle}</span> — the records below are limited to this account.
+            Signed in as <span className="text-foreground">{user.email}</span> (public handle{" "}
+            <span className="text-foreground">@{user.handle}</span>) — the records below are limited to this account.
           </p>
         )}
       </div>
 
-      {/* ── perk purchase cards ── */}
-      <div className="glass overflow-hidden rounded-3xl border border-white/10">
-        <div className="border-b border-white/10 px-5 py-3">
-          <p className="text-[10px] font-black uppercase tracking-[0.28em] text-muted-foreground">
-            Credit packs — one-time purchases
-          </p>
-        </div>
-        <div className="grid grid-cols-3 gap-3 p-4 sm:grid-cols-6">
-          {BANDS.map((b) => (
-            <button
-              key={b.key}
-              onClick={() => {
-                setPendingPack(b.key);
-                blip();
-                buzz(20);
-              }}
-              disabled={buying !== null}
-              className={cn(
-                "group glass-hint flex flex-col items-center gap-1.5 rounded-2xl border p-3 pt-4 transition-all duration-200 hover:-translate-y-0.5 disabled:opacity-60 active:scale-95",
-                pendingPack === b.key ? "border-primary ring-2 ring-primary" : "border-white/10 hover:border-primary/40"
-              )}
-            >
-              {buying === b.key ? (
-                <Loader2 className="my-3 size-5 animate-spin text-primary" />
-              ) : (
-                <TierGlyph
-                  tier={b.key}
-                  aria-hidden
-                  className="size-6 transition-transform duration-200 group-hover:scale-110"
-                />
-              )}
-              <span className="text-base font-black tabular-nums leading-none">{fmtInt(b.power)}</span>
-              <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">POWER</span>
-            </button>
-          ))}
-        </div>
-        {pendingPack && (() => {
-          const pack = BANDS.find((b) => b.key === pendingPack);
-          if (!pack) return null;
-          return (
-            <div className="mx-4 mb-2 space-y-3 rounded-2xl border-2 border-primary/50 bg-primary/5 p-4">
-              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-                <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
-                confirm your {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
-              </p>
-              <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
-                <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                  one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, settled through moonpay commerce (crypto wallet or card)
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                  credits land on your balance automatically the moment payment clears — a formal deposit receipt is issued under your account
-                </li>
-                <li className="flex items-start gap-2">
-                  <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
-                  final purchase — non-refundable closed-loop site credit, no cash-out, disputes void remaining balance
-                </li>
-              </ul>
-              <Button
-                onClick={() => topup(pack.key)}
-                disabled={buying !== null}
-                size="lg"
-                className="h-12 w-full rounded-full bg-gradient-to-r from-primary to-hot text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
-              >
-                {buying === pack.key ? <Loader2 className="size-5 animate-spin" /> : "confirm — go to checkout →"}
-              </Button>
-              <Button variant="outline" size="sm" disabled={buying !== null} className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => setPendingPack(null)}>
-                pick a different size
-              </Button>
-            </div>
-          );
-        })()}
-        <p className="px-4 pb-4 text-center text-[10px] leading-snug text-muted-foreground">
-          Checkout is settled through MoonPay Commerce. Credits are applied to your balance automatically upon confirmation.
-        </p>
-      </div>
+      {/* ── free daily claim ── */}
+      <DailyClaimButton variant="card" onClaimed={onClaimed} />
 
       {/* ── ledger ── */}
       <div className="glass overflow-hidden rounded-3xl border border-white/10">
@@ -304,7 +152,7 @@ export function ConsoleProfile({
             <p className="text-sm font-bold text-muted-foreground">
               {qLive
                 ? "No credits match that search."
-                : "No credits recorded yet. Activate the welcome credit above or purchase a pack to begin."}
+                : "No credits recorded yet. Claim today's free POWER above to begin."}
             </p>
           </div>
         ) : (
@@ -322,7 +170,7 @@ export function ConsoleProfile({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-bold">
-                    {r.kind === "pack" ? "Credit purchase" : "Promotional credit"}
+                    Daily POWER claim
                   </span>
                   <span className="block text-[11px] font-semibold text-muted-foreground">
                     <TimeStamp ts={r.ts} />
@@ -336,19 +184,6 @@ export function ConsoleProfile({
                     >
                       receipt <FileText className="size-2.5" aria-hidden />
                     </Link>
-                    {r.kind === "pack" && (
-                      <>
-                        {" "}
-                        <a
-                          href={`/api/moonpay-link/${r.rid}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 underline decoration-dotted hover:text-foreground"
-                        >
-                          payment <ExternalLink className="size-2.5" aria-hidden />
-                        </a>
-                      </>
-                    )}
                   </span>
                 </span>
                 <span className="shrink-0 text-base font-black tabular-nums text-primary">
@@ -387,7 +222,7 @@ export function ConsoleProfile({
       </div>
 
       <p className="px-1 text-center text-[10px] leading-relaxed text-muted-foreground">
-        POWER is a closed-loop site credit: non-refundable, non-transferable, no cash value. Payment disputes void the remaining balance.
+        POWER is a free, closed-loop site credit: no cash value, non-transferable, can&apos;t be bought or sold. Daily claims don&apos;t carry over.
       </p>
     </div>
   );

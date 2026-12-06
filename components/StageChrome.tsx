@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Menu } from "lucide-react";
-import { toast } from "sonner";
 import { StageSidebar } from "@/components/StageSidebar";
 import { BrandLogo } from "@/components/BrandLogo";
 import { SearchBox } from "@/components/SearchBox";
 import { termsAccepted, termsDeclined } from "@/components/TermsGate";
+import { LOGIN_INTENT_KEY } from "@/components/SignInButton";
 import { toPower } from "@/lib/power";
 
 // Rarely-opened modal — keep its module (form, inputs, dialog) out of the
@@ -55,22 +55,14 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
     return () => window.removeEventListener("outchoke-open-submit", open);
   }, []);
 
-  // Post-login return leg: the X callback lands on /?login=failed on any
-  // failure (previously a silent no-op) and a stash from TwitterButton
-  // reopens the flow the user signed in from. Intent is cosmetic only —
-  // the modal re-gates on the real session.
+  // Post-login return leg: /login sends you back to the page you came from;
+  // a stash from SignInButton reopens the flow you signed in from. Intent is
+  // cosmetic only — the modal re-gates on the real session.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("login") === "failed") {
-      toast.error("x sign-in failed — give it another go.");
-      params.delete("login");
-      const qs = params.toString();
-      window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
-    }
     try {
-      const intent = sessionStorage.getItem("outchoke-login-intent");
+      const intent = sessionStorage.getItem(LOGIN_INTENT_KEY);
       if (!intent) return;
-      sessionStorage.removeItem("outchoke-login-intent");
+      sessionStorage.removeItem(LOGIN_INTENT_KEY);
       if (intent === "submit") setSubmitOpen(true);
     } catch {
       /* storage blocked — nothing to restore */

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { StageChrome } from "@/components/StageChrome";
-import { TwitterButton } from "@/components/TwitterButton";
+import { SignInButton } from "@/components/SignInButton";
 import { ConsoleProfile } from "@/components/ConsoleProfile";
 import { AccountHistory } from "@/components/AccountHistory";
 import { store } from "@/lib/store";
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** The console — available balance, welcome credit activation, credit pack
- *  purchases, the credit history with search and printable formal receipts,
- *  plus the account-wide action receipt history. */
+/** The console — available balance, today's free POWER claim, the credit
+ *  history with search and printable records, plus the account-wide action
+ *  receipt history. */
 export default async function ConsolePage() {
   const jar = await cookies();
   const session = verifySessionToken(jar.get(SESSION_COOKIE)?.value);
@@ -31,11 +31,11 @@ export default async function ConsolePage() {
             <div className="glass mt-24 rounded-3xl border border-white/10 p-8 text-center">
               <h1 className="text-3xl font-black uppercase tracking-tighter">console</h1>
               <p className="mx-auto mt-3 max-w-md text-sm font-bold text-muted-foreground">
-                Sign in to view your balance, purchase credit packs, and review the complete
-                transaction history with printable receipts.
+                Sign in to claim your free daily POWER, see your balance, and review the
+                complete history with printable records.
               </p>
               <div className="mt-6 flex justify-center">
-                <TwitterButton label="Sign in" />
+                <SignInButton label="Sign in" className="max-w-xs" />
               </div>
             </div>
           ) : (
@@ -48,17 +48,16 @@ export default async function ConsolePage() {
 }
 
 async function ConsoleServer({ sub }: { sub: string }) {
-  const [{ rows, total }, wallet] = await Promise.all([
+  const [{ rows, total }, balance] = await Promise.all([
     store.powerLedger(sub, 1, 10, "in").catch(() => ({ rows: [], total: 0 })),
-    store.powerWallet(sub).catch(() => ({ power: 0, claimed: true })),
+    store.powerBalance(sub).catch(() => 0),
   ]);
 
   return (
     <>
       <ConsoleProfile
         initialTotal={total}
-        initialPower={toPower(wallet.power)}
-        initialClaimed={wallet.claimed}
+        initialPower={toPower(balance)}
         initialRows={rows.map((r) => ({
           rid: r.rid,
           kind: r.kind,

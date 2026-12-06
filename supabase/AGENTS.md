@@ -52,7 +52,8 @@ Idempotency = unique partial indexes on receipt payloads:
 
 | kind | constraint key |
 |---|---|
-| vote | `payload->>'id'` (spend nonce; packs carry the moonpay charge id) |
+| vote | `payload->>'id'` (spend nonce) |
+| grant | `(payload->>'id', payload->>'sub')` — daily claim id `daily:<YYYY-MM-DD>` (Asia/Ho_Chi_Minh day) |
 | choke | `payload->>'proof'` |
 | pump | `(kind, payload->>'id')` |
 | view | `payload->>'dk'` (hashed-IP dedupe window) |
@@ -64,7 +65,8 @@ conflict). Cursor logic uses `seq >` only — never contiguity.
 
 | fn | notes |
 |---|---|
-| `credit_vote(project, checkout_id, amount_cents, tier, name?, ref?, client?)` | THE money path: idempotent insert + before/after ranks + vote/overtake events, all one transaction. Duplicate → `{ok:false,duplicate:true}` |
+| `spend_power(project, sub, nonce, power, …)` | THE pump path: per-sub advisory lock, nonce-idempotent insert, overdraft abort, before/after ranks + vote/overtake events, all one transaction. (`credit_vote` is legacy.) |
+| `power_wallet(sub)` | balance fold (grants in − spends out) |
 | `choke_new_challenge()` / `choke_verify_answer(id, answer)` / `choke_consume(proof, project, ip_hash, cooldown)` | captcha chain; consume is atomic burn→cooldown→receipt→event |
 | `record_interaction(kind, project, ip_hash, n, dedupe_key?)` | views/links/pumps |
 | `board(limit)` | ranked board computed live from receipts |
@@ -75,11 +77,11 @@ conflict). Cursor logic uses `seq >` only — never contiguity.
 | `purge_expired()` | cron janitor — idempotent |
 | `purge_seeds()` | LAUNCH SWITCH: deletes synthetic projects+receipts, resets watermarks |
 
-## Invariants (break these = break money)
+## Invariants (break these = break the board)
 
-1. Money credits ONLY through `credit_vote` (webhook path). The unique index
-   on checkout id is the idempotency claim — no other mechanism exists or is
-   needed.
+1. POWER enters ONLY as `kind='grant'` daily-claim rows (`/api/power/claim`,
+   unique per (grant id, sub) — see docs/schema-auth-claims.md) and leaves
+   ONLY through `spend_power`. There is no purchase path.
 2. RLS stays ON with ZERO policies on every table. Service key bypasses RLS;
    anon/authed see nothing. Adding a "handy" policy is a security regression.
 3. Checkpoint discipline: overwrite-folds advance the watermark AFTER a

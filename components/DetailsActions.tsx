@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Banknote, Hand, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ShareSheet } from "@/components/ShareSheet";
-import { GiftBar } from "@/components/GiftBar";
+import { PumpSheet } from "@/components/PumpSheet";
 import { ChokeModal } from "@/components/ChokeModal";
 import { useTermsDeclined } from "@/components/TermsGate";
 import type { RankedProject } from "@/lib/types";
@@ -14,7 +14,7 @@ import type { RankedProject } from "@/lib/types";
  * [pump it] [choke] [share] — pump opens the real gift panel, choke
  * runs the captcha → confirm → visit → reload toll.
  *
- * Declined users get the share button only — pump/choke/gift are money
+ * Declined users get the share button only — pump/choke are action
  * surfaces and consent was refused.
  */
 export function DetailsActions({ project }: { project: RankedProject }) {
@@ -86,7 +86,7 @@ export function DetailsActions({ project }: { project: RankedProject }) {
 
       {shareOpen && <ShareSheet project={project} onClose={() => setShareOpen(false)} />}
       <ChokeModal project={project} open={chokeOpen} onOpenChange={setChokeOpen} />
-      <GiftBar project={project} clientId={clientId} open={giftOpen} onOpenChange={setGiftOpen} />
+      <PumpSheet project={project} clientId={clientId} open={giftOpen} onOpenChange={setGiftOpen} />
     </>
   );
 }

@@ -6,7 +6,7 @@ Living system map. Read this before extending anything. Pairs with `AGENTS.md` (
 ┌───────────────────────────── BROWSER (one tab) ─────────────────────────────┐
 │ MAIN THREAD — UI rendering + display-state mutation ONLY                     │
 │   Feed (index-math scroll pager) · ProjectStage tiles · Ticker surfaces      │
-│   EffectsLayer (FX lane, rAF-batched) · modals/GiftBar                       │
+│   EffectsLayer (FX lane, rAF-batched) · modals/PumpSheet                     │
 │                                                                              │
 │ COMPUTE FACTORY        lib/compute.ts ──► workers/compute.worker.ts          │
 │   one pooled worker     └─ shared registry: lib/compute-jobs.ts              │
@@ -84,14 +84,14 @@ receipt written ─┬─ receipts row (atomic)
 
 Measured (linked DB → local prod build): trigger→raw-notify **+8ms**, notify→app-frame **~0.3s**. Client-side injected-event full path remains 213ms.
 
-Event writers (all atomic inside their RPC): `spend_power` → `vote` (+ `overtake` on rank climb) · `choke_consume` → `clicks` w/ rid · `record_interaction` → `metric` (dupe-suppressed) · `submit_project` → `submit` w/rid. Wallet ops (`grant_pack_power`, `grant_signup_power`) intentionally write NO events — like the visit beacon, they are account-private ledger rows, not feed content.
+Event writers (all atomic inside their RPC): `spend_power` → `vote` (+ `overtake` on rank climb) · `choke_consume` → `clicks` w/ rid · `record_interaction` → `metric` (dupe-suppressed) · `submit_project` → `submit` w/rid. Wallet ops (daily-claim grants via `lib/db/auth.ts#claimDaily`) intentionally write NO events — like the visit beacon, they are account-private ledger rows, not feed content.
 
 ## 3. Backend shape (Supabase Postgres)
 
 ### Ledger + projections
 - `receipts` append-only; `seq bigserial` IS the public rid (`/receipts/:kind/:rid`). Kind allowlist (LIVE-VERIFIED incl. submit/view/search/visit/pump/link): the live `receipts_kind_check` is a SUPERSET of every runtime writer — but the repo's migration files disagree among themselves (see §6 hazards); the DATABASE is the source of truth here, healed out-of-band.
 - Projections folded from ledger by pg_cron **(live: jobid 1 `agg_stats_job()`, jobid 2 `agg_buckets_job()`, both `5 seconds`)**: `project_stats` additive delta-fold w/ advisory lock + checkpoint tx; `chart_buckets` full-truth recompute of touched series across tfs 60/900/3600/86400. Repo does NOT contain the `cron.schedule()` DDL — treat live dashboard config as canonical, and never assume a fresh DB replica has them scheduled.
-- Reads: `board_v3(p_limit)` (board snapshot incl. lastDonor cascade), `chart_series/_system` via lib/candlestore.ts (30s memo, stale-max 10min, projection-only, fail-open empty), `receipt_public` whitelist projection (checkout ids/proofs/ip_hash NEVER leave), `project_ratings` read-time aggregate, `day_digest` archives, `visit_sources` attribution rollup, prompt pool by ids.
+- Reads: `board_v3(p_limit)` (board snapshot incl. lastDonor cascade), `chart_series/_system` via lib/candlestore.ts (30s memo, stale-max 10min, projection-only, fail-open empty), `receipt_public` whitelist projection (nonces/proofs/ip_hash NEVER leave), `project_ratings` read-time aggregate, `day_digest` archives, `visit_sources` attribution rollup, prompt pool by ids.
 
 #### Donor materialized read-model
 The `donors` table is an aggregated read-model for donor/pumper identity and totals, folded from vote receipts by `agg_stats_job()` (same 5s pg_cron cycle as `project_stats`).
@@ -121,22 +121,21 @@ coalesce(
 - `donor_page` donation HISTORY still reads from `receipts` (the `donors` table holds aggregates only — total_cents, votes, last_tier, last_ts). The history query applies the same 3-namespace key resolution to match receipt rows to the donor.
 - Anonymous donors (no dkey/uid/handle) are excluded from the donors table entirely.
 
-- Receipt-kind allowlist additions (POWER refactor): `pack`, `grant` (+ reserved `void`). Both are account-private: excluded from receipt_public/enumeration/sitemap gates (closed lists), never in events, retention = money-forever.
-- Retention janitor: Vercel cron daily 03:00 → `/api/worker` → `purge_expired()`: events >24h, ops tables, auth_debug >30d, consent_log >180d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever. Optional WORKER_SECRET on POST.
-- Idempotency keys: uniq payload.id per kind — spend nonces reuse the vote index, packs use their own charge ids, grants dedupe on grantId (`signup` once-per-account forever), choke proof single-use, visit dk `{sid}:{path}:{30min bucket}`. MoonPay retries safe (webhook 500s on dup until unique-index bounce absorbs it).
+- Receipt-kind allowlist additions (POWER refactor): `grant` (+ legacy `pack`, reserved `void`). Grants are account-private: excluded from receipt_public/enumeration/sitemap gates (closed lists), never in events, retention = money-forever.
+- Retention janitor: Workers cron daily 03:00 → `/api/worker` → `purge_expired()`: events >24h, ops tables, auth_debug >30d, consent_log >180d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever. Optional WORKER_SECRET on POST.
+- Idempotency keys: uniq payload.id per kind — spend nonces reuse the vote index, grants dedupe on (grantId, sub) — daily claim id `daily:<YYYY-MM-DD>` in Asia/Ho_Chi_Minh = once per account per day, choke proof single-use, visit dk `{sid}:{path}:{30min bucket}`.
 
 ### Money + choke ingestion gates (order matters, fail-closed)
-- POWER is the single currency (1 PWR = 10 stored cents-scale units; display always integer via lib/power.ts). Two rails:
-- Top-up rail: `/api/checkout` (RL 10/60s, X session) → createTopupCheckout (size from OUR band config server-side, `additionalJSON` kind=power + session sub stamped server-side) → webhook dual-verify (Bearer shared token + X-Signature HMAC-SHA256 of raw body) → `grant_pack_power(...)` idempotent on MoonPay charge id. Legacy direct-pump webhook path removed; Polar rail deleted 2026-08-28 (account rejected).
-- Spend rail: `/api/pump` (RL 30/60s, X session fail-closed, integer-power multiples-of-10 validation, ≥1000 PWR typed confirm word, prompt id resolve, ref validate) → `spend_power(...)`: per-sub pg advisory lock → nonce-dedup insert → folded-balance overdraft abort → vote receipt + vote/overtake events atomically. Client NEVER talks to MoonPay/Supabase directly (CSP connect-src 'self').
-- Choke: challenge (TTL 120s) → answer (RL'd) → single-use proof (TTL 300s) → POST with X session (fail-closed HMAC cookie) + non-empty msg → `choke_consume` (proof burn → 30s/IP cooldown claim → receipt → clicks event in ONE tx) → 302 transit to victim.
+- POWER is the single currency (1 PWR = 10 stored cents-scale units; display always integer via lib/power.ts). It is FREE — nothing is sold. Two rails:
+- Claim rail: `/api/power/claim` (RL 10/60s, session fail-closed) → `authStore.claimDaily(sub, claimDayKey(), DAILY_CLAIM_POWER)` — unique per (sub, Asia/Ho_Chi_Minh day), no carry-over. Purchase rails are deleted.
+- Spend rail: `/api/pump` (RL 30/60s, session fail-closed, integer-power multiples-of-10 validation, ≥1000 PWR typed confirm word, prompt id resolve, ref validate) → `spend_power(...)`: per-sub pg advisory lock → nonce-dedup insert → folded-balance overdraft abort → vote receipt + vote/overtake events atomically. Client NEVER talks to Supabase directly (CSP connect-src 'self').
+- Choke: challenge (TTL 120s) → answer (RL'd) → single-use proof (TTL 300s) → POST with session (fail-closed HMAC cookie) + non-empty msg → `choke_consume` (proof burn → 30s/IP cooldown claim → receipt → clicks event in ONE tx) → 302 transit to victim.
 - Rate limits (lib/ratelimit.ts → `rate_limit_check` fixed windows keyed salted ipHash): notable scopes chokequiz/chokeverify 30·60, beacon 60·60, crawl 40·60 + per-domain 3·60, submit 3/3600, search 120·60, ohlcv 300·60.
 
 ### Crawler / external-fetch subsystems
 - `/api/crawl` — submit-time metadata scrape (UA `outchoke.lol-crawler/1.0`, HTTPS-only root domain, 5s / 512KB caps, title/og/description extract).
 - Submit reachability pre-gate fetches the site (4s abort, any HTTP counts alive).
 - `/api/logo/[id]` — favicon chain Google s2 → DDG ip3 → direct favicon.ico → brand SVG (never 404); hits 24h CDN cached, misses 300s.
-- `/api/avatar` — X avatar proxy whitelisted to `pbs.twimg.com/profile_images/*`.
 - `/r/[id]` outbound 302 stamps utm attribution + records `link` metric (open-redirect guarded, fail-closed).
 - Domain boundary everywhere: lib/validate.ts normalize/rootDomain (curated PSL subset) — uniqueness by key shape, no scattered checks.
 

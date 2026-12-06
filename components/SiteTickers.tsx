@@ -176,7 +176,7 @@ export function suspendPrivateTicker(on: boolean): void {
 
 /**
  * Layout-level chrome: top marquee + bottom activity list on every screen.
- * Declined devices get zero money surfaces — component renders nothing there.
+ * Declined devices get zero action surfaces — component renders nothing there.
  */
 export function SiteTickers() {
   const [, bump] = useState(0);

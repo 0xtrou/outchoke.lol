@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const session = sessionFromCookieHeader(req.headers.get("cookie"));
   if (!session) {
     return Response.json(
-      { error: "sign in with x to submit", code: "login" },
+      { error: "sign in to submit", code: "login" },
       { status: 401 }
     );
   }
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
 
   try {
     // Listing receipts ride the same anon display rule as every action:
-    // pseudonymous uid only; the X sub stays internal for moderation.
+    // pseudonymous uid only; the account sub stays internal for moderation.
     const result = await store.submitProject({
       id: domain,
       name,

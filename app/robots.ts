@@ -7,7 +7,7 @@ const BLOCKED = [
   "/console/",
   "/projects",
   "/projects/",
-  "/success",
+  "/login",
   "/embed",
   "/r/",
   "/project/",

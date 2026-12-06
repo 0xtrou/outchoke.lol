@@ -9,7 +9,6 @@ import { Hand, Handshake, Sparkles, Star, Trophy, UserRound, Zap } from "lucide-
 import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
 import { TimeStamp } from "@/lib/time";
-import { xAvatarSrc } from "@/lib/validate";
 import { anonProfileHref, handleProfileHref } from "@/lib/anon";
 
 export const revalidate = 300;
@@ -141,17 +140,6 @@ export default async function ReceiptPage({ params }: { params: Params }) {
           <article className="mt-4 overflow-hidden rounded-3xl border-2 border-border bg-background/60">
             <header className="flex items-center gap-3 border-b border-border/60 px-6 py-5">
               {(() => {
-                const face = r.twAvatar || r.avatar;
-                if (face) {
-                  return (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={xAvatarSrc(face)}
-                      alt=""
-                      className="size-8 shrink-0 rounded-full border border-border/60"
-                    />
-                  );
-                }
                 return r.kind === "vote" ? (
                   <TierGlyph tier={(r.tier as TierKey) || "spice"} aria-hidden className="size-8 shrink-0 text-primary" />
                 ) : r.kind === "submit" ? (

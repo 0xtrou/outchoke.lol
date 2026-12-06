@@ -4,14 +4,14 @@ import { useEffect, useState } from "react";
 import { Check, FileText, Lock, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const TERMS_VERSION = "2026-08-27";
+export const TERMS_VERSION = "2026-12-06";
 const KEY = "outchoke-terms-accepted";
 // Declining IS version-scoped: a material terms bump deserves one re-surface
 // even for prior decliners (Art.13 notice duty). Anti-nag spirit intact:
 // same-version decliners are never re-harassed — only new versions knock once.
 const DECLINED_KEY = "outchoke-terms-declined";
 
-/** Best-effort server-side consent evidence (chargeback defense). The device
+/** Best-effort server-side consent evidence. The device
  *  store above stays the UX truth; this ping is additive fire-and-forget and
  *  must never block or surface errors. */
 function logConsent(declined: boolean): void {
@@ -36,7 +36,7 @@ export function termsAccepted(): boolean {
 }
 
 /** Read-only flag: the user cancelled the gate — browsing keeps working,
- *  but pay/choke/submit actions and X sign-in stay hidden. */
+ *  but claim/pump/choke/submit actions and sign-in stay hidden. */
 export function termsDeclined(): boolean {
   try {
     return localStorage.getItem(DECLINED_KEY) === TERMS_VERSION;
@@ -46,7 +46,7 @@ export function termsDeclined(): boolean {
 }
 
 /** Live view of the decline flag: reacts instantly when the gate fires.
- *  Shared by every component that hides money/identity surfaces for
+ *  Shared by every component that hides action/identity surfaces for
  *  decliners. */
 export function useTermsDeclined(): boolean {
   const [declined, setDeclined] = useState(false);
@@ -67,7 +67,7 @@ export function useTermsDeclined(): boolean {
 /**
  * First-load legal gate. The app stays mounted (SEO/SSR content intact);
  * accepting unlocks the full arena, declining keeps the app browsable in
- * read-only mode with pay/choke/submit and X sign-in hidden. No third path.
+ * read-only mode with claim/pump/choke/submit and sign-in hidden. No third path.
  */
 export function TermsGate() {
   const [acceptedDocs, setAcceptedDocs] = useState(false);
@@ -116,7 +116,7 @@ export function TermsGate() {
             OUTCHOKE.LOL is an independent internet experiment created in the spirit
             of the satirical software wave begun by outbit.lol — not affiliated with
             it or any similar project. It offers a public entertainment board where
-            community-submitted websites are ordered by voluntary credit purchases.
+            community-submitted websites are ordered by free credit that signed-in visitors claim daily and direct at them.
             Review this notice and the three documents below before agreeing.
           </p>
         </header>
@@ -178,8 +178,8 @@ export function TermsGate() {
               What agreeing means
             </p>
             <ul className="space-y-1.5 text-xs leading-relaxed text-neutral-400">
-              <li className="flex gap-2"><span className="text-neutral-600">—</span> Credit is a prepaid, closed-loop entertainment facility acquired through our payment processor. Acquisitions are final and non-refundable.</li>
-              <li className="flex gap-2"><span className="text-neutral-600">—</span> Directing credit toward a submission creates a public record on the board. Your balance and purchase history remain private to your account.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> Credit is a free, closed-loop entertainment facility claimed once a day. It has no cash value and is never sold. Spent credit is final.</li>
+              <li className="flex gap-2"><span className="text-neutral-600">—</span> Directing credit toward a submission creates a public record on the board. Your email, balance and credit history remain private to your account.</li>
               <li className="flex gap-2"><span className="text-neutral-600">—</span> Identity appears alongside a record only when you elect it per action; otherwise records stand unattributed.</li>
               <li className="flex gap-2"><span className="text-neutral-600">—</span> This experiment is not a trading or investment product. Charts are decorative, and nothing here constitutes advice.</li>
             </ul>
@@ -189,7 +189,7 @@ export function TermsGate() {
           <section className="space-y-2" aria-label="Confirmations">
             {([
               ["docs", "I have read and accept the Terms of Service, Privacy Policy and Disclaimer."],
-              ["age", "I confirm I am 18 years or older and legally eligible to use this platform, and that I spend voluntarily, at my own risk, using funds I can afford to lose."],
+              ["age", "I confirm I am 18 years or older and legally eligible to use this platform, and that I take part voluntarily and at my own risk."],
             ] as const).map(([key, label]) => {
               const val = key === "docs" ? acceptedDocs : confirmedEligibility;
               const set = key === "docs" ? setAcceptedDocs : setConfirmedEligibility;

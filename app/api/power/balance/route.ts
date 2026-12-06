@@ -1,7 +1,6 @@
-import { store } from "@/lib/store";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { sessionFromCookieHeader } from "@/lib/session";
-import { toPower } from "@/lib/power";
+import { walletFor } from "@/lib/wallet";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +14,9 @@ export async function GET(req: Request) {
     return Response.json({ error: "slow down" }, { status: 429 });
   }
   try {
-    const w = await store.powerWallet(session.sub);
-    return Response.json(
-      { power: toPower(w.power), claimed: w.claimed },
-      { headers: { "Cache-Control": "no-store" } }
-    );
+    return Response.json(await walletFor(session.sub), { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("[power:balance]", err);
-    return Response.json({ error: "credit balance lookup failed" }, { status: 500 });
+    return Response.json({ error: "balance lookup failed" }, { status: 500 });
   }
 }

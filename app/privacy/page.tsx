@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/legal";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How the OUTCHOKE.LOL internet experiment handles information: minimal processing for account access, service integrity and payments — with a clear division between public records of board activity and your personal balance.",
+    "How the OUTCHOKE.LOL internet experiment handles information: minimal processing for email sign-in and service integrity — with a clear division between public records of board activity and your personal balance.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -34,10 +34,10 @@ export default function PrivacyPage() {
 
       <h2>What is involved in using the site</h2>
       <ul>
-        <li><strong>Account access.</strong> Interactive features require signing in through a third-party identity provider chosen by us (currently X). Only the public profile details needed to recognise your account reach us; authentication secrets held by that provider stay there, and we do not retain them beyond completing sign-in.</li>
+        <li><strong>Account access.</strong> Interactive features require signing in with your email address. We send a short-lived one-time code to it through our email delivery provider; we store the address (as your account key) and only a keyed hash of each code, which expires within minutes. We never show your email publicly — opted-in records carry a generated public handle instead — and never use it for marketing.</li>
         <li><strong>Your choices.</strong> What you voluntarily tell the experiment — which submissions to support or challenge, any short text or rating attached to such support, whether your public identity should appear alongside it, and any listing you may submit yourself.</li>
         <li><strong>Service integrity.</strong> To keep the board fair against automated abuse, the site processes limited technical signals from your connection and device, pseudonymised and kept only briefly. Proof-of-interaction challenges exist solely to distinguish humans from scripts.</li>
-        <li><strong>Payments.</strong> Acquiring credit runs entirely through our payment processor as merchant of record. Card and bank data go only to that processor under its own policies. From payment completion we record the reference, the receiving account, the amount, and the resulting allocation of credit.</li>
+        <li><strong>No payments.</strong> Credit is free and claimed daily; we process no card, bank or wallet data of any kind.</li>
         <li><strong>Diagnostics.</strong> Short-lived technical records may be kept to resolve faults or evidencing consent; these relate to service operation, are retained on measured schedules, and are never used for marketing.</li>
       </ul>
 
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
           stands without personal attribution.
         </li>
         <li>
-          Your <strong>balance, purchases, grants and transaction history remain private</strong>{" "}
+          Your <strong>email address, balance, daily claims and credit history remain private</strong>{" "}
           — visible exclusively within your authenticated account area and excluded
           from all public surfaces, listings, and search engines. Other visitors,
           signed in or not, gain no knowledge of their existence.
@@ -71,16 +71,14 @@ export default function PrivacyPage() {
         — abuse handling, fulfilling lawful requests, and protecting the platform —
         they exist solely for those purposes, are restricted to operators, are never
         published, sold, shared, or used commercially, and are detached from records
-        promptly upon request (see below). Where a request intersects an active
-        payment dispute, we pause erasure steps until that matter concludes, because
-        partial alteration would harm both parties equally.
+        promptly upon request (see below).
       </p>
 
       <h2>Your controls</h2>
       <ul>
         <li>Display of identity is always per-action and off unless you switch it on; leaving it off keeps records unattributed.</li>
         <li>You may ask at any time for the linkage between your account and past records to be detached — dm <strong>@_solo_engineer on x</strong>. Records themselves become fully anonymous in the process.</li>
-        <li>Your purchase and usage history can be reviewed or exported privately through the documents available in your account area.</li>
+        <li>Your credit and usage history can be reviewed or exported privately through the documents available in your account area.</li>
         <li>Preference data (such as theme selection) lives only in your own browser storage.</li>
       </ul>
 

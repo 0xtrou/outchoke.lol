@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Check, X, ShieldCheck, Zap, Plus, Download } from "lucide-react";
+import { Loader2, Check, X, ShieldCheck, Zap, Download, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { LegalNote } from "@/components/LegalNote";
@@ -11,10 +11,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useSession } from "@/components/SessionProvider";
 import { MessageField, type QuotePick } from "@/components/MessageField";
 import { StarPicker } from "@/components/StarPicker";
-import { TierGlyph } from "@/components/IconGlyph";
 import { Logo } from "@/components/Logo";
-import { TwitterButton } from "@/components/TwitterButton";
-import { ClaimSheet } from "@/components/ClaimSheet";
+import { SignInButton } from "@/components/SignInButton";
+import { DailyClaimButton, useDailyClaim } from "@/components/DailyClaim";
 import type { Project } from "@/lib/types";
 import {
   BANDS,
@@ -23,30 +22,26 @@ import {
   POWER_MULTIPLE,
   CONFIRM_THRESHOLD_POWER,
   CONFIRM_WORD,
-  SIGNUP_CLAIM_POWER,
-  STORAGE_PER_POWER,
+  CLAIM_RESET_LABEL,
+  DAILY_CLAIM_POWER,
   fmtInt,
-  toStored,
 } from "@/lib/power";
 import { blip, buzz } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
-interface GiftBarProps {
+interface PumpSheetProps {
   project: Project | null;
   clientId: string;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }
 
-type Mode = "spend" | "topup";
-
 /**
- * The power panel. Balance chip up top, chipped spends land instantly via
- * /api/pump — no redirect. Dry wallet flips into the top-up sheet which hands
- * off to moonpay commerce; grants ride home through /success.
+ * The pump panel. Balance chip + today's free claim up top, chipped spends
+ * land instantly via /api/pump. A dry wallet points at the daily claim —
+ * POWER is free, there is nothing to buy.
  */
-export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps) {
-  const [mode, setMode] = useState<Mode>("spend");
+export function PumpSheet({ project, clientId, onOpenChange, open }: PumpSheetProps) {
   const [power, setPower] = useState(30);
   const [custom, setCustom] = useState("");
   const [prompt, setPrompt] = useState<QuotePick | null>(null);
@@ -56,12 +51,10 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   const [captcha, setCaptcha] = useState<{ id: string; question: string } | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
   const [captchaNonce, setCaptchaNonce] = useState(0);
-  const [claimOpen, setClaimOpen] = useState(false);
   // balance is null when the 402 lands before /api/power/balance ever resolved
   const [shortfall, setShortfall] = useState<{ balance: number | null; needed: number } | null>(null);
-  const [pendingPack, setPendingPack] = useState<string | null>(null);
-  const [buying, setBuying] = useState(false);
   const { user: sessionUser, refresh, wallet, refreshWallet, patchWallet } = useSession();
+  const claim = useDailyClaim();
   const authed = Boolean(sessionUser);
   const me = sessionUser?.handle ? { handle: sessionUser.handle } : null;
   const [showIdentity, setShowIdentity] = useState(false);
@@ -86,7 +79,6 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
   useEffect(() => {
     if (open) return;
     setShortfall(null);
-    setPendingPack(null);
   }, [open]);
 
   useEffect(() => {
@@ -166,7 +158,11 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         }
         throw new Error(data.error ?? "pump failed");
       }
-      patchWallet((w) => ({ power: typeof data.balance === "number" ? data.balance : (w?.power ?? 0), claimed: w?.claimed ?? true }));
+      patchWallet((w) => ({
+        power: typeof data.balance === "number" ? data.balance : (w?.power ?? 0),
+        claimed: w?.claimed ?? false,
+        nextResetAt: w?.nextResetAt ?? 0,
+      }));
       onOpenChange(false);
       try {
         localStorage.setItem("outchoke-last-vote", project.id);
@@ -179,32 +175,9 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
       buzz([60, 80, 60]);
       blipBig();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "pump failed. try again.";
-      if ((err instanceof Error && err.message.includes("not enough power")) || msg.includes("not enough")) {
-        setMode("topup");
-      }
-      toast.error(msg);
+      toast.error(err instanceof Error ? err.message : "pump failed. try again.");
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function confirmPack() {
-    if (!pendingPack || buying) return;
-    setBuying(true);
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ band: pendingPack }),
-      });
-      const data = (await res.json()) as { url?: string; co?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? "checkout failed");
-      if (data.co) sessionStorage.setItem("outchoke-last-topup", data.co);
-      window.location.href = data.url;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "checkout failed. try again.");
-      setBuying(false);
     }
   }
 
@@ -235,20 +208,26 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
                   needs <span className="tabular-nums text-foreground">{fmtInt(shortfall.needed)}</span>
                 </p>
               ) : (
-                <p className="mt-1 text-xs font-bold text-muted-foreground">top up and come back swinging.</p>
+                <p className="mt-1 text-xs font-bold text-muted-foreground">grab today&apos;s free power and come back swinging.</p>
               )}
-              <Button
-                onClick={() => {
-                  setShortfall(null);
-                  setPendingPack(null);
-                  setMode("topup");
-                  blip([520], 0.08, 0.04);
-                }}
-                className="mt-5 h-12 w-full rounded-full bg-gradient-to-r from-primary to-hot text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
-                size="lg"
-              >
-                <Plus className="size-4" aria-hidden /> get more
-              </Button>
+              {claim.available ? (
+                <Button
+                  onClick={async () => {
+                    await claim.claim();
+                    setShortfall(null);
+                  }}
+                  disabled={claim.claiming}
+                  className="mt-5 h-12 w-full rounded-full bg-gradient-to-r from-primary to-hot text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
+                  size="lg"
+                >
+                  {claim.claiming ? <Loader2 className="size-4 animate-spin" /> : <>claim today&apos;s {DAILY_CLAIM_POWER} power</>}
+                </Button>
+              ) : (
+                <p className="mt-5 flex items-center justify-center gap-1.5 text-xs font-black uppercase tracking-widest text-muted-foreground">
+                  <Timer className="size-3.5" aria-hidden />
+                  {claim.resetIn ? `fresh power in ${claim.resetIn}` : `fresh power at ${CLAIM_RESET_LABEL}`}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => setShortfall(null)}
@@ -263,86 +242,13 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         {!authed ? (
           <div className="space-y-4 px-1 py-6">
             <p className="text-center text-sm font-bold text-muted-foreground">
-              pumps ride an x identity now. claim your free {SIGNUP_CLAIM_POWER} power after sign-in — anon by default.
+              pumps need an account. sign in with your email, then claim {DAILY_CLAIM_POWER} free power every day — anon by default.
             </p>
-            <TwitterButton label="sign in to pump" />
-          </div>
-        ) : mode === "topup" ? (
-          /* ── top-up sheet ── credit packs only — prices never render here ── */
-          <div className="space-y-4 px-1">
-            <div className="glass flex items-center justify-between rounded-2xl border border-white/10 p-4">
-              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">your power</span>
-              <span className="flex items-center gap-1.5 text-xl font-black tabular-nums">
-                <Zap className="size-4 text-primary" aria-hidden />
-                {wallet ? fmtInt(wallet.power) : "…"}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-              {BANDS.map((b) => (
-                <button
-                  key={b.key}
-                  onClick={() => {
-                    setPendingPack(b.key);
-                    blip([520], 0.08, 0.04);
-                  }}
-                  className={cn(
-                    "group glass-hint flex flex-col items-center gap-1.5 rounded-2xl border p-3 pt-4 transition-all duration-200 hover:-translate-y-0.5 active:scale-95",
-                    pendingPack === b.key ? "border-primary ring-2 ring-primary" : "border-white/10 hover:border-primary/40"
-                  )}
-                >
-                  <TierGlyph tier={b.key} aria-hidden className="size-6 transition-transform duration-200 group-hover:scale-110" />
-                  <span className="text-base font-black tabular-nums leading-none">{fmtInt(b.power)}</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">power · ${fmtInt(b.power / STORAGE_PER_POWER)}</span>
-                </button>
-              ))}
-            </div>
-            {pendingPack && (() => {
-              const pack = BANDS.find((b) => b.key === pendingPack);
-              if (!pack) return null;
-              return (
-                <div className="space-y-3 rounded-2xl border-2 border-primary/50 bg-primary/5 p-4">
-                  <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-                    <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
-                    confirm your {fmtInt(pack.power)} power pack — ${fmtInt(pack.power / STORAGE_PER_POWER)}
-                  </p>
-                  <ul className="space-y-1.5 text-xs font-semibold leading-relaxed">
-                    <li className="flex items-start gap-2">
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                      one-time charge of ${fmtInt(pack.power / STORAGE_PER_POWER)} for {fmtInt(pack.power)} power, settled through moonpay commerce (crypto wallet or card)
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                      credits land on your balance automatically the moment payment clears
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
-                      final purchase — non-refundable closed-loop site credit, no cash-out, disputes void remaining balance
-                    </li>
-                  </ul>
-                  <Button
-                    onClick={confirmPack}
-                    disabled={buying}
-                    className="h-12 w-full rounded-full bg-gradient-to-r from-primary to-hot text-sm font-black uppercase tracking-widest text-black shadow-[0_10px_36px_-10px_var(--color-primary)] transition-all hover:brightness-110 active:scale-[0.98]"
-                    size="lg"
-                  >
-                    {buying ? <Loader2 className="size-5 animate-spin" /> : "confirm — go to checkout →"}
-                  </Button>
-                  <Button variant="outline" size="sm" disabled={buying} className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => setPendingPack(null)}>
-                    pick a different pack
-                  </Button>
-                </div>
-              );
-            })()}
-            <p className="text-center text-[10px] leading-snug text-muted-foreground">
-              top-ups are one-time, settled through moonpay commerce checkout. credits land back here automatically.
-            </p>
-            <Button variant="outline" size="sm" className="w-full rounded-full font-black uppercase tracking-widest" onClick={() => { setPendingPack(null); setMode("spend"); }}>
-              back to pumping
-            </Button>
+            <SignInButton label="sign in to pump" />
           </div>
         ) : (
         <div className="space-y-4 px-1">
-          {/* wallet strip — balance, claim, grab-more */}
+          {/* wallet strip — balance + today's free claim */}
           <div className="glass flex items-center justify-between gap-2 rounded-2xl border border-white/10 p-3">
             <span className="flex min-w-0 items-center gap-2">
               <Zap className="size-4 shrink-0 text-primary" aria-hidden />
@@ -350,30 +256,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               <span className="text-lg font-black tabular-nums">{wallet ? fmtInt(wallet.power) : "…"}</span>
             </span>
             <span className="flex shrink-0 items-center gap-2">
-              {wallet && !wallet.claimed && (
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setClaimOpen(true);
-                    onOpenChange(false); // the claim sheet owns the stage now
-                  }}
-                  className="h-8 rounded-full bg-gradient-to-r from-primary to-hot px-3 text-[11px] font-black uppercase tracking-widest text-black"
-                >
-                  {`+${SIGNUP_CLAIM_POWER} free`}
-                </Button>
-              )}
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setPendingPack(null);
-                  setMode("topup");
-                  blip([520], 0.08, 0.04);
-                }}
-                className="h-8 rounded-full px-3 text-[11px] font-black uppercase tracking-widest"
-              >
-                <Plus className="size-3" aria-hidden /> get more
-              </Button>
+              <DailyClaimButton variant="chip" onClaimed={() => blipBig()} />
             </span>
           </div>
 
@@ -448,11 +331,11 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={3} />
-                ride anon by default — flip the switch below to front your @handle on feed + receipt
+                ride anon by default — flip the switch below to front your pumper handle on feed + receipt
               </li>
               <li className="flex items-start gap-2">
                 <X className="mt-0.5 size-3.5 shrink-0 text-hot" strokeWidth={3} />
-                nothing else. no equity, no tokens, no refunds. it&apos;s a pump — a final entry on the board.
+                nothing else. no equity, no tokens, no cash value. it&apos;s a pump — a final entry on the board.
               </li>
             </ul>
           </div>
@@ -466,7 +349,7 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
               </div>
               <div className="space-y-1">
                 <Label className="text-[11px] text-muted-foreground">
-                  type "{CONFIRM_WORD}" — pumps are final, no refunds
+                  type "{CONFIRM_WORD}" — pumps are final, no take-backs
                 </Label>
                 <Input
                   value={security}
@@ -569,13 +452,6 @@ export function GiftBar({ project, clientId, onOpenChange, open }: GiftBarProps)
         )}
       </SheetContent>
 
-      {/* welcome-grant sheet — opened from the wallet-strip chip; the gift
-          sheet steps aside so the claim flow owns the stage */}
-      <ClaimSheet
-        open={claimOpen}
-        onOpenChange={setClaimOpen}
-        onClaimed={() => blipBig()} // wallet patch happens inside ClaimSheet
-      />
     </Sheet>
   );
 }

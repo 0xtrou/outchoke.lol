@@ -27,7 +27,6 @@ export interface TickerEntryLike {
   receiptKind?: "vote" | "choke" | "submit";
   ts?: number;
   icon?: IconToken; // metric glyphs
-  avatar?: string; // only present when the user opted into a public identity
 }
 
 /** Single source of truth for ticker copy, shared by the worker (live)
@@ -46,7 +45,6 @@ export function tickerEntryFrom(
       rid: e.rid,
       receiptKind: e.receiptKind,
       ts: e.ts,
-      avatar: e.avatar,
     };
   }
   if (e.type === "submit") {
@@ -97,7 +95,6 @@ export function tickerEntryFrom(
       rid: e.rid,
       receiptKind: e.receiptKind,
       ts: e.ts,
-      avatar: e.twAvatar,
       icon: "choke",
     };
   }

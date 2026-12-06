@@ -88,7 +88,6 @@ export interface SpendPowerArgs {
   power: number;
   band: string;
   name?: string;
-  avatar?: string;
   anonUid?: string;
   clientId?: string;
   refDomain?: string;
@@ -151,7 +150,7 @@ export const store = {
       p_power: args.power,
       p_label: args.band,
       p_name: args.name ?? "",
-      p_avatar: args.avatar ?? "",
+      p_avatar: "", // legacy RPC arg — avatars are gone, always empty
       p_anon_uid: args.anonUid ?? "",
       p_client_id: args.clientId ?? "",
       p_ref: args.refDomain ?? "",
@@ -160,92 +159,13 @@ export const store = {
     });
   },
 
-  /** Balance in STORED scale + whether the signup grant receipt
-   *  already exists for this sub (claimed=true = grant minted). */
-  async powerWallet(sub: string): Promise<{ power: number; claimed: boolean }> {
-    const v = await rpc<{ power: number; claimed: boolean }>("power_wallet", { p_sub: sub });
-    return { power: Number(v?.power ?? 0), claimed: Boolean(v?.claimed) };
+  /** Balance in STORED scale (grants in − spends out). */
+  async powerBalance(sub: string): Promise<number> {
+    const v = await rpc<{ power: number }>("power_wallet", { p_sub: sub });
+    return Number(v?.power ?? 0);
   },
 
-  /** One-time welcome claim. Server dedupes forever via uniq_grant_id. */
-  async claimSignupPower(sub: string): Promise<{ ok: boolean; code?: string; rid?: number }> {
-    return rpc("grant_signup_power", { p_sub: sub });
-  },
-
-  /** Roster: last-seen X profile (login leg). Fire-and-forget callers. */
-  async upsertUserProfile(sub: string, handle: string, name: string | null): Promise<void> {
-    await rpc("upsert_user_profile", { p_sub: sub, p_handle: handle, p_name: name });
-  },
-
-  /** Consented marketing email (user-initiated surfaces only, e.g. X OAuth email). */
-  async upsertUserEmail(sub: string, email: string): Promise<void> {
-    await rpc("set_user_marketing_email", { p_sub: sub, p_email: email });
-  },
-
-  /** Billing/receipt emails from MoonPay checkouts — deduped array (users.moonpay_emails), NOT promo consent. */
-  async upsertUserBillingEmail(sub: string, email: string): Promise<void> {
-    await rpc("upsert_user_billing_email", { p_sub: sub, p_email: email });
-  },
-
-  /** MoonPay webhook side of a top-up — idempotent on charge id. */
-  async grantPackPower(
-    checkoutId: string,
-    sub: string,
-    powerStored: number,
-    paidCents: number
-  ): Promise<{ ok: boolean; duplicate?: boolean; rid?: number }> {
-    return rpc("grant_pack_power", {
-      p_checkout_id: checkoutId,
-      p_sub: sub,
-      p_power: powerStored,
-      p_paid_cents: paidCents,
-    });
-  },
-
-  /** Post-topup confirmation lookup for the success page poll. */
-  async packLookup(
-    checkoutId: string
-  ): Promise<{ rid: number; sub: string; power: number; paidCents: number; ts: number } | null> {
-    const res = await rpc<{
-      rid: number;
-      sub: string;
-      power: number;
-      paid_cents: number;
-      ts: string;
-    }[]>("pack_lookup", { p_checkout_id: checkoutId });
-    const v = Array.isArray(res) ? res[0] : (res as unknown as never);
-    if (!v) return null;
-    return {
-      rid: Number(v.rid),
-      sub: v.sub,
-      power: Number(v.power),
-      paidCents: Number(v.paid_cents),
-      ts: new Date(v.ts).getTime(),
-    };
-  },
-
-  async packLookupSub(
-    sub: string
-  ): Promise<{ rid: number; sub: string; power: number; paidCents: number; ts: number } | null> {
-    const res = await rpc<{
-      rid: number;
-      sub: string;
-      power: number;
-      paid_cents: number;
-      ts: string;
-    }[]>("pack_lookup_sub", { p_sub: sub });
-    const v = Array.isArray(res) ? res[0] : (res as unknown as never);
-    if (!v) return null;
-    return {
-      rid: Number(v.rid),
-      sub: v.sub,
-      power: Number(v.power),
-      paidCents: Number(v.paid_cents),
-      ts: new Date(v.ts).getTime(),
-    };
-  },
-
-  /** Own-wallet history — credits (packs/grants) and spends, newest first. */
+  /** Own-wallet history — credits (daily grants) and spends, newest first. */
   async powerLedger(
     sub: string,
     page = 1,
@@ -457,8 +377,6 @@ export const store = {
       dkey: string;
       uid: string; // anon# tag, present only on anonymous rows
       twHandle: string;
-      avatar: string;
-      twAvatar: string;
       msg: string;
       rating: number;
     } | null>("receipt_public", { p_kind: kind, p_rid: rid });
@@ -533,7 +451,7 @@ export const store = {
     ip: string,
     cooldownSec: number,
     clientId = "",
-    opts: { msg?: string; twHandle?: string; twId?: string; rating?: number; twAvatar?: string; showIdentity?: boolean; uid?: string } = {}
+    opts: { msg?: string; twHandle?: string; twId?: string; rating?: number; showIdentity?: boolean; uid?: string } = {}
   ): Promise<{ ok: boolean; code?: string; url?: string; retryAfter?: number }> {
     return rpc("choke_consume", {
       p_proof: proof,
@@ -545,7 +463,7 @@ export const store = {
       p_tw_handle: opts.twHandle ?? "",
       p_tw_id: opts.twId ?? "",
       p_rating: opts.rating ?? 0,
-      p_tw_avatar: opts.twAvatar ?? "",
+      p_tw_avatar: "", // legacy RPC arg — avatars are gone, always empty
       p_show_identity: opts.showIdentity ?? false,
       p_uid: opts.uid ?? "",
     });
@@ -653,27 +571,11 @@ export const store = {
   async powerLedgerRow(
     sub: string,
     rid: number
-  ): Promise<
-    | (LedgerRow & {
-        paidCentsStored: number;
-        checkoutId: string;
-        senderPK: string;
-        txSig: string;
-        fromToken: string;
-        fromAmount: string;
-        toToken: string;
-        toAmount: string;
-      })
-    | null
-  > {
+  ): Promise<LedgerRow | null> {
     const res = await rpc<
       {
         rid: number; kind: string; project_id: string | null; ts: string;
         power: number; flow: "in" | "out"; label: string; msg: string; who: string;
-        paid_cents: number; checkout_id: string;
-        sender_pk: string; tx_sig: string;
-        from_token: string; from_amount: string;
-        to_token: string; to_amount: string;
       }[]
     >("power_ledger_row", { p_sub: sub, p_rid: rid });
     const v = Array.isArray(res) ? res[0] : (res as unknown as never);
@@ -688,14 +590,6 @@ export const store = {
       label: v.label ?? "",
       msg: v.msg ?? "",
       who: v.who ?? "",
-      paidCentsStored: Number(v.paid_cents ?? 0),
-      checkoutId: v.checkout_id ?? "",
-      senderPK: v.sender_pk ?? "",
-      txSig: v.tx_sig ?? "",
-      fromToken: v.from_token ?? "",
-      fromAmount: v.from_amount ?? "",
-      toToken: v.to_token ?? "",
-      toAmount: v.to_amount ?? "",
     };
   },
 
@@ -711,33 +605,6 @@ export const store = {
       p_max: MAX_PROJECTS,
       p_uid: input.uid ?? "",
       p_sub: input.sub ?? "",
-    });
-  },
-
-  /** Persist hel.io charge → pageUrl mapping for moonpay-link redirect. */
-  async storeChargeUrl(chargeId: string, pageUrl: string): Promise<void> {
-    await rpc('store_charge_url', { p_charge_id: chargeId, p_page_url: pageUrl });
-  },
-
-  /** Resolve the hel.io pageUrl for a charge ID. */
-  async resolveChargeUrl(chargeId: string): Promise<string | null> {
-    return rpc<string | null>('resolve_charge_url', { p_charge_id: chargeId });
-  },
-
-  /** Verify a charge was created by our checkout API. */
-  async verifyChargeExists(chargeId: string): Promise<string | null> {
-    return rpc<string | null>('verify_charge_exists', { p_charge_id: chargeId });
-  },
-
-  /** Enrich a pack receipt with on-chain wallet/tx details. */
-  async enrichPackReceipt(
-    rid: number, senderPK: string, txSig: string,
-    fromToken: string, fromAmount: string, toToken: string, toAmount: string
-  ): Promise<void> {
-    await rpc('enrich_pack_receipt', {
-      p_rid: rid, p_sender_pk: senderPK, p_tx_sig: txSig,
-      p_from_token: fromToken, p_from_amount: fromAmount,
-      p_to_token: toToken, p_to_amount: toAmount,
     });
   },
 };

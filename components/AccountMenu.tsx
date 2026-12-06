@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, FolderKanban, LogOut, Zap } from "lucide-react";
-import { XLogo } from "@/components/TwitterButton";
+import { ChevronDown, FolderKanban, LogOut, UserRound, Zap } from "lucide-react";
 import { useSession } from "@/components/SessionProvider";
-import { xAvatarSrc } from "@/lib/validate";
 import { fmtInt } from "@/lib/power";
 import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
@@ -14,7 +12,7 @@ import { usePathname } from "next/navigation";
  * The authed account chip + its dropdown — lives once in THE nav
  * (StageSidebar) and inherits both the desktop rail and the mobile sheet.
  * Shows the LIVE power balance next to the handle; the balance rides the
- * shared session wallet mirror (claim pours, pump spends and topups patch
+ * shared session wallet mirror (daily claims and pump spends patch
  * it app-wide) and re-reads the ledger every time the menu opens.
  */
 export function AccountMenu({ onAction }: { onAction?: () => void }) {
@@ -63,13 +61,8 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
         className="flex w-full items-center justify-between gap-2 rounded-xl bg-muted/40 px-2.5 py-2 transition-colors hover:bg-muted/60"
       >
         <span className="flex min-w-0 items-center gap-2 text-xs font-black tracking-wide">
-          {user.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={xAvatarSrc(user.avatar)} alt="" className="size-5 shrink-0 rounded-full" />
-          ) : (
-            <XLogo className="size-3.5 shrink-0" />
-          )}
-          <span className="truncate">@{user.handle}</span>
+          <UserRound className="size-3.5 shrink-0" aria-hidden />
+          <span className="truncate" title={user.email}>@{user.handle}</span>
           <span
             className="ml-auto flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-black tabular-nums text-primary"
             title="your power balance"
@@ -90,22 +83,9 @@ export function AccountMenu({ onAction }: { onAction?: () => void }) {
           aria-label="account"
           className="absolute bottom-full left-0 z-[130] mb-2 w-full overflow-hidden rounded-xl border border-border/60 bg-background shadow-lg shadow-black/20"
         >
-          <a
-            role="menuitem"
-            href={`https://x.com/${user.handle}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={close}
-            className="flex items-center gap-2 border-b border-border/40 px-3 py-2.5 text-[11px] font-bold text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground"
-          >
-            {user.avatar ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={xAvatarSrc(user.avatar)} alt="" className="size-4 shrink-0 rounded-full" />
-            ) : (
-              <XLogo className="size-3 shrink-0" />
-            )}
-            view your x profile
-          </a>
+          <p className="truncate border-b border-border/40 px-3 py-2.5 text-[11px] font-bold text-muted-foreground" title={user.email}>
+            signed in as <span className="text-foreground">{user.email}</span>
+          </p>
           <Link
             role="menuitem"
             href="/console"
