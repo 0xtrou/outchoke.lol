@@ -3,7 +3,7 @@
 Promised publicly by `/privacy` ("Your controls") and §9/§7 of the terms.
 This is the human procedure that makes those promises executable.
 
-Contact: dm `@_trou3` on X. Verify requester owns the session/account before acting:
+Contact: dm `@_solo_engineer` on X. Verify requester owns the session/account before acting:
 the console shows the signed-in account's own ledger; only act on claims matching that
 identity (or clear off-platform evidence like an email thread tied to a MoonPay Commerce receipt).
 

@@ -61,6 +61,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: "@_solo_engineer",
       title: `${p.name} — #${p.rank} on OUTCHOKE.LOL`,
       description: `${pwrVal} power pumped. the internet's scoreboard. outlast the ones who fold.`,
     },
@@ -156,7 +157,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         rel="noopener noreferrer"
         className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground"
       >
-        own this site? dm @_trou3 to edit this listing
+        own this site? dm @_solo_engineer to edit this listing
       </a>
 
       <LiveStats projectId={p.id} initial={p} />

@@ -129,7 +129,7 @@ export default async function ConsoleReceiptPage({
             </div>
             <div className="text-right text-[11px] leading-relaxed text-neutral-600">
               <p className="font-bold text-black">OUTCHOKE</p>
-              <p>x.com/_trou3</p>
+              <p>x.com/_solo_engineer</p>
               <p>Document {ref}</p>
             </div>
           </header>

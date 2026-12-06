@@ -62,7 +62,7 @@ export async function generateMetadata({
       type: "video.other",
       url: `/p/${p.id}`,
     },
-    twitter: { card: "summary_large_image" },
+    twitter: { card: "summary_large_image", site: "@_solo_engineer" },
   };
 }
 

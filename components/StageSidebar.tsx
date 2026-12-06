@@ -232,12 +232,12 @@ export function StageSidebar({ stats, mobile = false, onAction }: StageSidebarPr
           <br />
           built by{" "}
           <a
-            href="https://x.com/_trou3"
+            href="https://x.com/_solo_engineer"
             target="_blank"
             rel="noopener noreferrer"
             className="text-foreground underline decoration-primary/60 hover:text-primary"
           >
-            @_trou3
+            @_solo_engineer
           </a>
         </div>
       </div>

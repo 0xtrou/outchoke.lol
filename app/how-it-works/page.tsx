@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/opengraph-image" }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", site: "@_solo_engineer" },
 };
 
 export default function HowItWorksPage() {
@@ -112,7 +112,7 @@ export default function HowItWorksPage() {
       <p>
         Submissions use the same x sign-in as everything else. Listed something of
         urs and the name/tagline reads wrong? Hit{" "}
-        <strong>&ldquo;dm @_trou3 to edit this listing&rdquo;</strong> on the details
+        <strong>&ldquo;dm @_solo_engineer to edit this listing&rdquo;</strong> on the details
         page and a prefilled DM opens.
       </p>
 

@@ -79,7 +79,7 @@ export default function PrivacyPage() {
       <h2>Your controls</h2>
       <ul>
         <li>Display of identity is always per-action and off unless you switch it on; leaving it off keeps records unattributed.</li>
-        <li>You may ask at any time for the linkage between your account and past records to be detached — dm <strong>@_trou3 on x</strong>. Records themselves become fully anonymous in the process.</li>
+        <li>You may ask at any time for the linkage between your account and past records to be detached — dm <strong>@_solo_engineer on x</strong>. Records themselves become fully anonymous in the process.</li>
         <li>Your purchase and usage history can be reviewed or exported privately through the documents available in your account area.</li>
         <li>Preference data (such as theme selection) lives only in your own browser storage.</li>
       </ul>
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
       <h2>Changes and contact</h2>
       <p>
         Material updates to this policy appear here. Questions, requests, or reports:
-        dm <strong>@_trou3 on x</strong>.
+        dm <strong>@_solo_engineer on x</strong>.
       </p>
     </LegalPage>
   );

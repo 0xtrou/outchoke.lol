@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     description: "the whole wave in numbers. total pumped, pumps, chokes, views, engagements.",
     type: "website",
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", site: "@_solo_engineer" },
 };
 
 async function board(): Promise<RankedProject[]> {
