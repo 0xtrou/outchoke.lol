@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { ArrowLeft, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export function EmailSignIn({ next, signedInAs }: { next: string; signedInAs: st
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/email/start", {
+      const res = await fetch(BASE_PATH + "/api/auth/email/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -63,14 +64,14 @@ export function EmailSignIn({ next, signedInAs }: { next: string; signedInAs: st
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/email/verify", {
+      const res = await fetch(BASE_PATH + "/api/auth/email/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) throw new Error(data.error ?? "that code didn't work.");
-      window.location.assign(next);
+      window.location.assign(`${BASE_PATH}${next}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "that code didn't work.");
       setBusy(false);
@@ -88,7 +89,7 @@ export function EmailSignIn({ next, signedInAs }: { next: string; signedInAs: st
       {signedInAs ? (
         <p className="mt-1 text-xs font-bold text-muted-foreground">
           you&apos;re signed in as <span className="text-foreground">{signedInAs}</span>.{" "}
-          <a href="/api/auth/logout" className="text-primary underline-offset-4 hover:underline">
+          <a href={`${BASE_PATH}/api/auth/logout`} className="text-primary underline-offset-4 hover:underline">
             log out
           </a>{" "}
           to switch.

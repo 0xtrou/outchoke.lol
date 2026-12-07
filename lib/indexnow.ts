@@ -20,6 +20,9 @@ export async function pingIndexNow(urls: string[]): Promise<void> {
       body: JSON.stringify({
         host: new URL(SITE_URL).host,
         key: INDEXNOW_KEY,
+        // The key file lives under the base path (/outchoke/<key>.txt), not
+        // at the host root, so engines must be told where to find it.
+        keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`,
         urlList: urls.slice(0, 100),
       }),
       signal: AbortSignal.timeout(3000),

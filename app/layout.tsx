@@ -9,6 +9,7 @@ import { SessionProvider } from "@/components/SessionProvider";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { walletFor, type WalletView } from "@/lib/wallet";
 import { SITE_URL } from "@/lib/site";
+import { withBase } from "@/lib/base-path";
 import "./globals.css";
 
 const baseUrl = SITE_URL;
@@ -39,13 +40,14 @@ export const metadata: Metadata = {
     description: "send a pump. watch it rank. choke with honor, outlast the rest.",
   },
   robots: { index: true, follow: true },
-  manifest: "/manifest.webmanifest",
+  // manifest/icons are emitted verbatim (not resolved against metadataBase).
+  manifest: withBase("/manifest.webmanifest"),
   icons: {
     icon: [
-      { url: "/icon", type: "image/png", sizes: "48x48" },
-      { url: "/icons/icon?resolution=192x192", type: "image/png", sizes: "192x192" },
+      { url: withBase("/icon"), type: "image/png", sizes: "48x48" },
+      { url: withBase("/icons/icon?resolution=192x192"), type: "image/png", sizes: "192x192" },
     ],
-    apple: [{ url: "/apple-icon", sizes: "180x180" }],
+    apple: [{ url: withBase("/apple-icon"), sizes: "180x180" }],
   },
 };
 

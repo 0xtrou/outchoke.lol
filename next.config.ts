@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+import { BASE_PATH } from "./lib/base-path";
 
 // `next dev` gets the wrangler.jsonc bindings (local D1) through this.
 initOpenNextCloudflareForDev();
@@ -36,13 +37,16 @@ const csp =
             // against prod hit this) — explicitly trust our own hosts.
             // www + apex + vercel alias all listed: any doc origin we serve
             // must be able to POST back to any of them.
-            "form-action 'self' https://outchoke.vercel.app https://outchoke.solo.engineer https://outchoke.lol https://www.outchoke.lol",
+            "form-action 'self' https://opensource.solo.engineer https://outchoke.vercel.app https://outchoke.solo.engineer https://outchoke.lol https://www.outchoke.lol",
           ].join("; "),
         },
       ]
     : [];
 
 const nextConfig: NextConfig = {
+  // Served at https://opensource.solo.engineer/outchoke (a Workers route on
+  // the shared host). Static assets land in .open-next/assets/outchoke/.
+  basePath: BASE_PATH,
   poweredByHeader: false,
   // Enables forbidden()/unauthorized() server triggers → app/forbidden.tsx
   // + app/unauthorized.tsx boundaries. Additive; nothing else changes.

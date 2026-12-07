@@ -20,7 +20,7 @@
   // esbuild injects __name() helpers.
   "keep_names": false,
   "vars": {
-    "NEXT_PUBLIC_APP_URL": "https://outchoke.solo.engineer"
+    "NEXT_PUBLIC_APP_URL": "https://opensource.solo.engineer/outchoke"
   },
   "d1_databases": [
     {

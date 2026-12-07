@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import type { LucideIcon } from "lucide-react";
 import { AtSign, Check, Link2, MessageCircle, MessagesSquare, Send, Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ function shareText(project: RankedProject): string {
 }
 
 function shareUrl(project: RankedProject): string {
-  return `${window.location.origin}/p/${project.id}`;
+  return `${window.location.origin}${BASE_PATH}/p/${project.id}`;
 }
 
 /** Platform share targets — the feed view (/p/{id}) is the canonical share URL. */

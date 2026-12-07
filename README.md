@@ -27,7 +27,7 @@ Storage is Cloudflare D1 (SQLite). Schema: `migrations/`; data functions: `lib/s
 
 ## production setup
 
-Infrastructure as code: `deploy/production.json` declares the D1 database, the worker, its custom domain `outchoke.solo.engineer`, vars and secret names; `npm run deploy` (`scripts/deploy.ts`) creates missing resources, applies D1 migrations, builds, deploys and sets missing secrets. See **DEPLOYMENT_GUIDE.md**.
+Infrastructure as code: `deploy/production.json` declares the D1 database, the worker, its Workers routes on `opensource.solo.engineer/outchoke` (Next `basePath: "/outchoke"`), vars and secret names; `npm run deploy` (`scripts/deploy.ts`) creates missing resources, applies D1 migrations, builds, deploys and sets missing secrets. See **DEPLOYMENT_GUIDE.md**.
 
 ## security model
 
@@ -70,7 +70,7 @@ Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains ar
 - **Outbound links transit the server** — `/r/{id}` 302 counts real click-throughs; choke confirmations 302 through the app too ("no transit, no count").
 - **Embed badge** (the growth loop): `GET /embed/{id}` serves a cached SVG of a project's live rank + power:
   ```html
-  <a href="https://outchoke.lol/p/yourapp.lol"><img src="https://outchoke.lol/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="460" height="192"></a>
+  <a href="https://opensource.solo.engineer/outchoke/p/yourapp.lol"><img src="https://opensource.solo.engineer/outchoke/embed/yourapp.lol" alt="rank on OUTCHOKE.LOL" width="460" height="192"></a>
   ```
 - **Affiliate attribution** — any link with `?ref=yourapp.lol` persists the ref; pumps from referred visitors are credited to the referrer on the ranks board. Referrer is validated against the board at pump time.
 - Dynamic OG images show live totals for share previews. `robots.txt` blocks `/api/` only.

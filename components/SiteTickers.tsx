@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { BASE_PATH } from "@/lib/base-path";
 
 import { useEffect, useState } from "react";
 import { Ticker } from "@/components/Ticker";
@@ -53,7 +54,7 @@ function ingest(events: LiveEvent[], opts?: { silent?: boolean }) {
 
 async function loadBoard() {
   try {
-    const res = await fetch("/api/projects", { cache: "no-store" });
+    const res = await fetch(BASE_PATH + "/api/projects", { cache: "no-store" });
     if (!res.ok) return;
     const snap = (await res.json()) as { projects: RankedProject[] };
     board = snap.projects ?? [];
@@ -65,7 +66,7 @@ async function loadBoard() {
 
 function connect() {
   es?.close();
-  es = new EventSource(`/api/stream?since=${since}`);
+  es = new EventSource(`${BASE_PATH}/api/stream?since=${since}`);
   es.onmessage = (msg) => {
     try {
       ingest([JSON.parse(msg.data) as LiveEvent]);
@@ -114,7 +115,7 @@ function start() {
     // route owns the tickers — the worker seeds those rows itself.
     if (!suspended) {
       try {
-        const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
+        const res = await fetch(BASE_PATH + "/api/events?since=0&tail=1", { cache: "no-store" });
         if (res.ok) {
           const data = (await res.json()) as { events: LiveEvent[] };
           // /api/events pages ascending; prepending while walking that order

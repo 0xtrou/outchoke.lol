@@ -1,4 +1,5 @@
 import { App } from "@/components/App";
+import { withBase } from "@/lib/base-path";
 import { store } from "@/lib/store";
 import { fmtInt, toPower } from "@/lib/power";
 import { SITE_URL } from "@/lib/site";
@@ -53,10 +54,10 @@ export default async function Page() {
       {/* Crawlable internal links — the feed renders client-side, so this
           sr-only nav gives crawlers (and screen readers) the full board. */}
       <nav className="sr-only" aria-label="the board">
-        <a href="/ranks">the ranks — the internet's leaderboard ranked by pump totals</a>
-        <a href="/stats">stats — the whole wave in numbers</a>
+        <a href={withBase("/ranks")}>the ranks — the internet's leaderboard ranked by pump totals</a>
+        <a href={withBase("/stats")}>stats — the whole wave in numbers</a>
         {projects.map((p) => (
-          <a key={p.id} href={`/product/${p.id}/details`}>
+          <a key={p.id} href={withBase(`/product/${p.id}/details`)}>
             {p.name} ({p.domain}) — rank #{p.rank}, {fmtInt(toPower(p.usdCents))} power pumped
           </a>
         ))}

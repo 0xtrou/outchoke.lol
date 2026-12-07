@@ -1,15 +1,15 @@
 /**
  * Production deploy for outchoke, driven by deploy/production.json. Usage (npm run deploy -- <cmd>):
- *   bun scripts/deploy.ts              resources, migrate, build, DNS cutover, deploy, secrets
+ *   bun scripts/deploy.ts              resources, migrate, build, deploy, secrets
  *   bun scripts/deploy.ts resources    create missing D1 databases and record their ids in the manifest
  *   bun scripts/deploy.ts migrate      apply pending D1 migrations (migrations/) to production
  *   bun scripts/deploy.ts secrets      set missing secrets on every worker
  *   bun scripts/deploy.ts rotate NAME  new value for one platform secret, set on every worker that uses it
  *   bun scripts/deploy.ts config       only write .deploy/<worker>.production.json (inspect, or `wrangler deploy --dry-run -c` it)
  *
- * Needs CLOUDFLARE_API_TOKEN (Workers, D1, DNS edit on the zone) and CLOUDFLARE_ACCOUNT_ID.
+ * Needs CLOUDFLARE_API_TOKEN (Workers, Workers Routes and D1 on the zone) and CLOUDFLARE_ACCOUNT_ID.
  * Generated files go to .deploy/ (gitignored): wrangler.production.json (wrangler.jsonc + manifest
- * ids, vars and custom domains) and secrets.json.
+ * ids, vars and routes) and secrets.json.
  *
  * Secrets: a platform secret (`secrets` in the manifest) is set on a worker only when that worker
  * does not have it yet. Values are generated once into .deploy/secrets.json; keep a copy in the
@@ -18,8 +18,9 @@
  * secrets are copied from the named shell variable on every run; when it is unset they are
  * skipped with a warning.
  *
- * DNS: before deploying, each custom domain's existing record is deleted only when it is a CNAME
- * to a target in dns.replace_cname_targets (the dead Vercel host). Nothing else is touched.
+ * Routes: each worker is attached with Workers routes (`routes` in the manifest, e.g.
+ * "opensource.solo.engineer/outchoke" + ".../outchoke/*") on the manifest `zone`. No custom
+ * domains and no DNS records are managed here: the shared host's DNS exists independently.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -35,7 +36,7 @@ const SECRETS_FILE = join(OUT, "secrets.json");
 interface WorkerCfg {
   name: string;
   dir: string;
-  domains: string[];
+  routes: string[];
   vars: Record<string, string>;
   secrets?: string[];
   from_env?: Record<string, string>;
@@ -45,7 +46,6 @@ interface Cfg {
   zone: string;
   d1: Record<string, string>;
   workers: WorkerCfg[];
-  dns?: { replace_cname_targets?: string[] };
 }
 
 const cfg: Cfg = JSON.parse(readFileSync(MANIFEST, "utf8"));
@@ -147,7 +147,7 @@ function productionConfig(w: WorkerCfg): string {
     d1_databases: d1,
     vars: w.vars,
     workers_dev: true,
-    routes: w.domains.map((d) => ({ pattern: d, custom_domain: true })),
+    routes: w.routes.map((pattern) => ({ pattern, zone_name: cfg.zone })),
   };
   const file = join(OUT, `${w.name}.production.json`);
   writeFileSync(file, `${JSON.stringify(conf, null, 2)}\n`);
@@ -261,36 +261,6 @@ async function rotate(name: string): Promise<void> {
   }
 }
 
-// ── DNS cutover ─────────────────────────────────────────────────────────────
-
-interface DnsRecord {
-  id: string;
-  type: string;
-  name: string;
-  content: string;
-}
-
-/** Remove a legacy CNAME (exact name, listed target only) so the custom domain can attach. */
-async function freeDomains(w: WorkerCfg): Promise<void> {
-  const targets = new Set((cfg.dns?.replace_cname_targets ?? []).map((t) => t.toLowerCase().replace(/\.$/, "")));
-  const zones = await cf<{ id: string }[]>(`/zones?name=${encodeURIComponent(cfg.zone)}`);
-  const zone = zones[0]?.id;
-  if (!zone) throw new Error(`zone ${cfg.zone} not found`);
-  for (const domain of w.domains) {
-    if (domain !== cfg.zone && !domain.endsWith(`.${cfg.zone}`)) throw new Error(`${domain} is not in zone ${cfg.zone}`);
-    const records = await cf<DnsRecord[]>(`/zones/${zone}/dns_records?name=${encodeURIComponent(domain)}`);
-    for (const r of records) {
-      const target = r.content.toLowerCase().replace(/\.$/, "");
-      if (r.type === "CNAME" && r.name === domain && targets.has(target)) {
-        await cf(`/zones/${zone}/dns_records/${r.id}`, { method: "DELETE" });
-        log(`DNS: removed CNAME ${r.name} -> ${r.content} (record ${r.id})`);
-      } else {
-        log(`DNS: keeping ${r.type} ${r.name} -> ${r.content}`);
-      }
-    }
-  }
-}
-
 // ── build + deploy ──────────────────────────────────────────────────────────
 
 async function deployWorker(w: WorkerCfg, values: Record<string, string>): Promise<void> {
@@ -299,10 +269,9 @@ async function deployWorker(w: WorkerCfg, values: Record<string, string>): Promi
   log(`building ${w.name}`);
   run(["npx", "opennextjs-cloudflare", "build"], dir, undefined, { NEXT_PUBLIC_APP_URL: w.vars.NEXT_PUBLIC_APP_URL });
   const conf = productionConfig(w);
-  await freeDomains(w);
   const out = wrangler(["deploy", "-c", conf], dir);
   const version = /Current Version ID:\s*(\S+)/.exec(out)?.[1];
-  log(`deployed ${w.name}${version ? ` (version ${version})` : ""}${w.domains.length ? ` → ${w.domains.join(", ")}` : ""}`);
+  log(`deployed ${w.name}${version ? ` (version ${version})` : ""}${w.routes.length ? ` → ${w.routes.join(", ")}` : ""}`);
   await putSecrets(w, values);
 }
 

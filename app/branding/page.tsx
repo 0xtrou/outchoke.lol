@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withBase } from "@/lib/base-path";
 import { Download } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HAND_URI } from "@/lib/brand-image";
@@ -75,7 +76,7 @@ export default function BrandingPage() {
         <h1 className="text-3xl font-black uppercase tracking-tighter">branding</h1>
         <p className="mt-2 max-w-xl text-sm text-muted-foreground">
           official assets, shown on light and dark. paths are relative to{" "}
-          <code className="text-foreground">https://outchoke.solo.engineer</code>.
+          <code className="text-foreground">https://opensource.solo.engineer/outchoke</code>.
         </p>
 
         <div className="mt-8 space-y-10">
@@ -100,11 +101,11 @@ export default function BrandingPage() {
             <Swatches
               label="wordmark image — dark"
               url="/branding/wordmark/dark/opengraph-image (1200×630)"
-              downloads={[["/branding/wordmark/dark/opengraph-image", "wordmark dark"]]}
+              downloads={[[withBase("/branding/wordmark/dark/opengraph-image"), "wordmark dark"]]}
               darkOnly
               dark={
                 <img
-                  src="/branding/wordmark/dark/opengraph-image"
+                  src={withBase("/branding/wordmark/dark/opengraph-image")}
                   width={360}
                   height={189}
                   alt="OUTCHOKE.LOL wordmark, dark"
@@ -115,11 +116,11 @@ export default function BrandingPage() {
             <Swatches
               label="wordmark image — light"
               url="/branding/wordmark/light/opengraph-image (1200×630)"
-              downloads={[["/branding/wordmark/light/opengraph-image", "wordmark light"]]}
+              downloads={[[withBase("/branding/wordmark/light/opengraph-image"), "wordmark light"]]}
               darkOnly
               dark={
                 <img
-                  src="/branding/wordmark/light/opengraph-image"
+                  src={withBase("/branding/wordmark/light/opengraph-image")}
                   width={360}
                   height={189}
                   alt="OUTCHOKE.LOL wordmark, light"
@@ -130,16 +131,16 @@ export default function BrandingPage() {
             <Swatches
               label="mark — hand glyph"
               url="/icons/icon?resolution=1024x1024 (any WxH)"
-              downloads={[["/icons/icon?resolution=1024x1024", "mark 1024"]]}
+              downloads={[[withBase("/icons/icon?resolution=1024x1024"), "mark 1024"]]}
               light={<img src={HAND_URI} width={96} height={96} alt="" />}
               dark={<img src={HAND_URI} width={96} height={96} alt="" />}
             />
             <Swatches
               label="app icon"
               url="/apple-icon (180×180) · /icon (48×48)"
-              downloads={[["/apple-icon", "app icon 180"]]}
+              downloads={[[withBase("/apple-icon"), "app icon 180"]]}
               darkOnly
-              dark={<img src="/apple-icon" width={96} height={96} alt="" className="rounded-[22%]" />}
+              dark={<img src={withBase("/apple-icon")} width={96} height={96} alt="" className="rounded-[22%]" />}
             />
           </section>
 
@@ -150,9 +151,9 @@ export default function BrandingPage() {
             <Swatches
               label="og card"
               url="/opengraph-image (1200×630)"
-              downloads={[["/opengraph-image", "og card"]]}
+              downloads={[[withBase("/opengraph-image"), "og card"]]}
               darkOnly
-              dark={<img src="/opengraph-image" width={320} height={168} alt="" className="rounded-xl" />}
+              dark={<img src={withBase("/opengraph-image")} width={320} height={168} alt="" className="rounded-xl" />}
             />
           </section>
         </div>

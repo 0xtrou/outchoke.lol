@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ExternalLink, Gift, Handshake, Search, TrendingUp, Trophy, Zap } from "lucide-react";
 import { CountUp } from "@/components/CountUp";
@@ -137,7 +138,7 @@ const LeaderboardRow = memo(function LeaderboardRow({
           </Link>
           <div className="flex flex-wrap items-center gap-x-1.5 text-[9px] font-bold text-muted-foreground">
             <a
-              href={`/r/${p.id}`}
+              href={`${BASE_PATH}/r/${p.id}`}
               target="_blank"
               rel="noopener nofollow sponsored"
               className="inline-flex items-center gap-0.5 hover:text-foreground"

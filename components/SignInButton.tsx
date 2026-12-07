@@ -2,13 +2,25 @@
 
 import { Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BASE_PATH } from "@/lib/base-path";
 
 export const LOGIN_INTENT_KEY = "outchoke-login-intent";
 
-/** Where /login sends you back to — same-origin paths only. */
+/** App path (no base path) of the current page. */
+function currentAppPath(): string {
+  if (typeof window === "undefined") return "/";
+  const p = window.location.pathname;
+  const app = p === BASE_PATH ? "/" : p.startsWith(`${BASE_PATH}/`) ? p.slice(BASE_PATH.length) : p;
+  return app + window.location.search;
+}
+
+/** Browser URL of /login (base path included, for location.href); `next` is
+ *  an app path (no base path) — same-origin paths only. */
 export function loginHref(next?: string): string {
-  const n = next ?? (typeof window !== "undefined" ? window.location.pathname + window.location.search : "/");
-  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? `/login?next=${encodeURIComponent(n)}` : "/login";
+  const n = next ?? currentAppPath();
+  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login")
+    ? `${BASE_PATH}/login?next=${encodeURIComponent(n)}`
+    : `${BASE_PATH}/login`;
 }
 
 /**

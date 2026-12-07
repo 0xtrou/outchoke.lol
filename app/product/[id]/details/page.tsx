@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BASE_PATH } from "@/lib/base-path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
@@ -128,7 +129,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <h1 className="text-5xl font-black uppercase tracking-tighter">{p.name}</h1>
 
       <a
-        href={`/r/${p.id}`}
+        href={`${BASE_PATH}/r/${p.id}`}
         target="_blank"
         rel="noopener nofollow sponsored"
         className="glass rounded-full border px-4 py-1.5 text-sm font-bold text-primary hover:underline"
@@ -191,7 +192,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <div className="mb-3 flex justify-center rounded-xl bg-muted/30 p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/embed/${p.id}`}
+            src={`${BASE_PATH}/embed/${p.id}`}
             alt={`${p.name} rank on OUTCHOKE.LOL`}
             width={460}
             height={192}
@@ -212,7 +213,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <div className="mb-3 flex justify-center rounded-xl border border-border/40 bg-muted/30 p-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/embed/${p.id}?theme=light`}
+            src={`${BASE_PATH}/embed/${p.id}?theme=light`}
             alt={`${p.name} rank on OUTCHOKE.LOL (light)`}
             width={460}
             height={192}
@@ -231,7 +232,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </p>
         <div className="mb-3 overflow-hidden rounded-xl border border-border/40">
           <iframe
-            src={`/embed/${p.id}/reviews`}
+            src={`${BASE_PATH}/embed/${p.id}/reviews`}
             title={`${p.name} receipts on OUTCHOKE.LOL`}
             className="block h-[360px] w-full"
             loading="lazy"
@@ -247,7 +248,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </p>
         <div className="mb-3 overflow-hidden rounded-xl border border-border/40">
           <iframe
-            src={`/embed/${p.id}/reviews?theme=light`}
+            src={`${BASE_PATH}/embed/${p.id}/reviews?theme=light`}
             title={`${p.name} receipts on OUTCHOKE.LOL (light)`}
             className="block h-[360px] w-full"
             loading="lazy"

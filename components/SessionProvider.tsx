@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 
 export interface SessionUser {
   /** public pseudonym used on opted-in receipts */
@@ -65,7 +66,7 @@ export function SessionProvider({
   const [wallet, setWallet] = useState<WalletState | null>(user ? initialWallet : null);
   const refresh = useCallback(async (): Promise<SessionUser | null> => {
     try {
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const res = await fetch(BASE_PATH + "/api/auth/me", { cache: "no-store" });
       if (!res.ok) return null;
       const data = (await res.json()) as { user: SessionUser | null };
       setCurrent(data.user ?? null);
@@ -76,7 +77,7 @@ export function SessionProvider({
   }, []);
   const refreshWallet = useCallback(async (): Promise<WalletState | null> => {
     try {
-      const res = await fetch("/api/power/balance", { cache: "no-store" });
+      const res = await fetch(BASE_PATH + "/api/power/balance", { cache: "no-store" });
       if (!res.ok) return null;
       const w = (await res.json()) as { power?: number; claimed?: boolean; nextResetAt?: number };
       if (typeof w.power !== "number") return null;

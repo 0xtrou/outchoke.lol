@@ -4,8 +4,8 @@ Meta-leaderboard for the meme-SaaS wave: projects get listed (any root domain), 
 
 - **Storage**: Cloudflare D1 ONLY (binding `DB`, schema in `migrations/`, data functions in `lib/store.ts` + `lib/db/auth.ts`). No Redis, no demo mode. The board starts empty; the only seed data is the lore deck (`migrations/0002_prompt_deck.sql`).
 - **POWER economy (2026-12-06: free):** one integer currency app-wide. Display PWR = stored amountCents-scale ÷ 10 (`toPower()` in `lib/power.ts`) — legacy rows render as equal-value PWR, candles/board folds untouched. Bands (`BANDS`, keys spice…whale) are SIZE classes for spend chips + FX; internal identifiers stay legacy on purpose: receipts kind `'grant'`, kind `'vote'`=spend, `.usdCents`. The ONLY way in is the **daily claim**: `DAILY_CLAIM_POWER` (100) once per account per Asia/Ho_Chi_Minh day (reset 00:00 UTC+7, no carry-over) via `/api/power/claim` → `lib/db/auth.ts#claimDaily` (unique per (sub, day)). Buying POWER and the one-time welcome claim are GONE — never re-add a purchase path. Wallet ops are account-private ledger rows (no events, no public projection). Legal pages keep the final/closed-loop/no-cash-value stance.
-- **Prod**: Cloudflare Workers (`outchoke` worker, see DEPLOYMENT_GUIDE.md); canonical origin `https://outchoke.solo.engineer`. The old Vercel project is history (`docs/archive/`).
-- **Deploy**: `npm run deploy` (`scripts/deploy.ts` applies `deploy/production.json`: D1, migrations, build, custom domain, secrets).
+- **Prod**: Cloudflare Workers (`outchoke` worker, see DEPLOYMENT_GUIDE.md); canonical URL `https://opensource.solo.engineer/outchoke` (Next `basePath: "/outchoke"` from `lib/base-path.ts`; raw fetch/EventSource/`<a>`/`<img>`/location calls must prefix `BASE_PATH` themselves — `<Link>`/router/redirect/metadata get it from Next). Legacy hosts `outchoke.solo.engineer`, `outchoke.lol`, `www.outchoke.lol` 301 there via the shared `solo-legacy-redirects` worker (solo.engineer repo). The old Vercel project is history (`docs/archive/`).
+- **Deploy**: `npm run deploy` (`scripts/deploy.ts` applies `deploy/production.json`: D1, migrations, build, Workers routes, secrets). Deploy only from a session with `npm run deploy` — no CI deploy workflows.
 - **Repo**: `git@github.com:0xtrou/outchoke.lol.git` (private), branch `main`
 - **Local dir**: `~/Workspace/Cabin/outdoor.lol` (folder kept the old name — filesystem only, don't rename casually)
 
@@ -63,7 +63,7 @@ Cross-cutting: **realtime fan-out = the `events` table** — SSE polls `events W
 | Realtime | `app/api/stream/route.ts` (SSE) + `app/api/events` fallback, `hooks/useLive.ts`, `lib/tickerText.ts` preserves rid/receiptKind/ts through ticker entries |
 | Daily claim | `lib/power.ts` (`DAILY_CLAIM_POWER`, `claimDayKey`, `nextClaimResetAt`), `lib/wallet.ts` (balance + claimed-today view), `app/api/power/{claim,balance,ledger}` |
 | Domains | `lib/validate.ts` — ANY TLD allowed, normalized to ROOT domain, unique per root at submit |
-| Site URL | `lib/site.ts` — `NEXT_PUBLIC_APP_URL` → `VERCEL_PROJECT_PRODUCTION_URL` (legacy) → localhost. No hardcoded prod domain. |
+| Site URL | `lib/site.ts` — `NEXT_PUBLIC_APP_URL` → `VERCEL_PROJECT_PRODUCTION_URL` (legacy) → localhost (origin only) + `BASE_PATH` = `SITE_URL`. No hardcoded prod domain. |
 | Accounts | `accounts` keyed by `sub` (`u_…`), unique normalized `email` (sign-in key, never public) + generated public `handle` (`pumper_xxxxxx`), created on first verified code. Private, server-only. See `docs/schema-auth-claims.md`. |
 | Logos | `app/api/logo/[id]` — s2 → DuckDuckGo ip3 → favicon.ico → brand-tile SVG (never 404s). |
 
@@ -85,7 +85,7 @@ Every crawlable page gets an `opengraph-image.tsx` next to its `page.tsx` — Ne
 - POWER credits **only** from `/api/power/claim` (daily, unique per account per Asia/Ho_Chi_Minh day). There is no payment surface; never add one.
 - Chokes credit **only** through `/api/choke` with (1) a verified session cookie — HMAC-signed by `lib/session.ts`, fail-closed verify, no session = 401 even with a valid captcha proof; (2) a one-time proof from `/api/choke/verify`; (3) a non-empty message; per-IP 30s cooldown. All gates enforced server-side; the modal mirrors them for UX only.
 - **Sign-in is email OTP, server-owned**: `/api/auth/email/start` (per-IP + per-email rate limits, generic response, code stored only as HMAC, 10-min TTL) → `/api/auth/email/verify` (attempt counted before a constant-time compare, max 5 per code, single-use consume, account find-or-create by normalized email) → signed `ock_session` cookie. No third-party identity provider.
-- CSP (prod only): `worker-src 'self' blob:` is REQUIRED (Next bundles workers as blob:) — removing it blanks the feed. `connect-src 'self'` — browser never talks to the database or Resend directly. `form-action 'self' https://outchoke.vercel.app https://outchoke.lol` — choke form actions must stay RELATIVE (`/api/choke`); absolute actions to our own prod hosts are allowlisted after the preview-deploy incident.
+- CSP (prod only): `worker-src 'self' blob:` is REQUIRED (Next bundles workers as blob:) — removing it blanks the feed. `connect-src 'self'` — browser never talks to the database or Resend directly. `form-action 'self' https://opensource.solo.engineer https://outchoke.vercel.app https://outchoke.solo.engineer https://outchoke.lol https://www.outchoke.lol` — choke form actions must stay RELATIVE (`/api/choke`); absolute actions to our own prod hosts are allowlisted after the preview-deploy incident.
 - Rate limits in `lib/ratelimit.ts` (one atomic D1 upsert per hit, IP hashes salted with `AUTH_SECRET`). D1 has no public endpoint: only the worker binding reaches it. Never add an API that runs caller-supplied SQL.
 
 ## Env / deploy state

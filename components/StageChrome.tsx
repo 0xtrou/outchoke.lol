@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import dynamic from "next/dynamic";
 import { Menu } from "lucide-react";
 import { StageSidebar } from "@/components/StageSidebar";
@@ -74,7 +75,7 @@ export function StageChrome({ stats, onSubmitted }: StageChromeProps) {
     let dead = false;
     const load = async () => {
       try {
-        const res = await fetch("/api/projects", { cache: "no-store" });
+        const res = await fetch(BASE_PATH + "/api/projects", { cache: "no-store" });
         if (!res.ok) return;
         const data = (await res.json()) as {
           projects?: Array<{ views?: number; usdCents?: number; clicks?: number }>;

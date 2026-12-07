@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { usePathname } from "next/navigation";
 
 const SID_KEY = "outchoke-sid";
@@ -43,7 +44,7 @@ export function Beacon() {
         attrib = JSON.parse(sessionStorage.getItem(ATTRIB_KEY) ?? "{}");
       } catch {}
 
-      fetch("/api/beacon", {
+      fetch(BASE_PATH + "/api/beacon", {
         method: "POST",
         keepalive: true,
         headers: { "content-type": "application/json" },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import Link from "next/link";
 import {
   ArrowDownToLine,
@@ -62,7 +63,7 @@ export function ConsoleProfile({
       try {
         const params = new URLSearchParams({ page: String(opts.page), per: String(PER_PAGE) });
         if (opts.q) params.set("q", opts.q);
-        const res = await fetch(`/api/power/ledger?${params}`, { cache: "no-store" });
+        const res = await fetch(`${BASE_PATH}/api/power/ledger?${params}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = (await res.json()) as { rows: LedgerRowView[]; total: number };
         setRows(data.rows);

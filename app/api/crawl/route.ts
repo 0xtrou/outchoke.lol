@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       signal: ac.signal,
       redirect: "follow",
       headers: {
-        "User-Agent": "outchoke.lol-crawler/1.0 (+https://outchoke.solo.engineer)",
+        "User-Agent": "outchoke.lol-crawler/1.0 (+https://opensource.solo.engineer/outchoke)",
         Accept: "text/html,application/xhtml+xml",
       },
       cache: "no-store",

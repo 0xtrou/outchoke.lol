@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { blip } from "@/lib/sfx";
@@ -75,7 +76,7 @@ export function SearchBox() {
     setBusy(true);
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q.trim())}`, { cache: "no-store" });
+        const res = await fetch(`${BASE_PATH}/api/search?q=${encodeURIComponent(q.trim())}`, { cache: "no-store" });
         const data = (await res.json()) as { results?: SearchResult[] };
         if (!cancelled) {
           setResults(data.results ?? []);
