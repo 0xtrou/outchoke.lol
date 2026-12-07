@@ -27,6 +27,11 @@
  * accepts the stored one, and the public URL is served by Vercel (x-vercel-id). The rewrite in the solo.engineer
  * repo is verified through those probes and by that repo's own `bun run deploy check`.
  */
+if (!process.env.OUTCHOKE_UNSUNSET) {
+  console.error("outchoke was sunset on 2026-12-07; deploy/production.json records what was deleted. Nothing to deploy.");
+  process.exit(1);
+}
+
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";

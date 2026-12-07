@@ -1,5 +1,7 @@
 # OUTCHOKE.LOL
 
+> **Sunset on 2026-12-07.** outchoke is no longer hosted: the app, its database and every deployment were removed. The code stays here as open source under the MIT license. `scripts/deploy.ts` is kept for reference only; don't run it.
+
 the leaderboard that ranks the .lol meme wave. claim free power every day, pump what you love, choke what you don't. watch it rank.
 
 TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming · email sign-in · free daily POWER · dark/light mode · fully responsive.
