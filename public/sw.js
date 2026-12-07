@@ -1,7 +1,11 @@
 /* outchoke.lol service worker — installability + minimal offline shell.
-   NEVER touches /api/* — SSE and money paths stay untouched. */
-const CACHE = "outchoke-shell-v1";
-const SHELL = ["/"];
+   NEVER touches /api/* — SSE and money paths stay untouched.
+   The app lives under a base path (/outchoke); every path here is derived
+   from the registration scope, so this file holds no hardcoded prefix. */
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, ""); // "/outchoke"
+const CACHE = "outchoke-shell-v2";
+const HOME = `${BASE}/`;
+const SHELL = [HOME];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -26,29 +30,31 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (!url.pathname.startsWith(`${BASE}/`) && url.pathname !== BASE) return;
+  const path = url.pathname.slice(BASE.length) || "/";
+  if (path.startsWith("/api/")) return;
 
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put("/", copy));
+          caches.open(CACHE).then((cache) => cache.put(HOME, copy));
           return res;
         })
         .catch(() =>
-          caches.match("/").then((hit) => hit || Response.error())
+          caches.match(HOME).then((hit) => hit || Response.error())
         )
     );
     return;
   }
 
   const cacheFirst =
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/icons/") ||
-    url.pathname === "/icon" ||
-    url.pathname === "/apple-icon" ||
-    url.pathname.startsWith("/_next/image");
+    path.startsWith("/_next/static/") ||
+    path.startsWith("/icons/") ||
+    path === "/icon" ||
+    path === "/apple-icon" ||
+    path.startsWith("/_next/image");
 
   if (cacheFirst && event.request.method === "GET") {
     event.respondWith(
@@ -72,7 +78,7 @@ self.addEventListener("fetch", (event) => {
 let deploySha = null;
 setInterval(async () => {
   try {
-    const res = await fetch("/api/projects", { cache: "no-store" });
+    const res = await fetch(`${BASE}/api/projects`, { cache: "no-store" });
     const sha = res.headers.get("x-deploy-id");
     if (!sha) return;
     if (deploySha && deploySha !== sha) {

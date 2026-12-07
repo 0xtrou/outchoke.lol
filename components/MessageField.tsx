@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -37,7 +38,7 @@ export function MessageField({
   const refill = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/messages?kind=${kind}`, { cache: "no-store" });
+      const res = await fetch(`${BASE_PATH}/api/messages?kind=${kind}`, { cache: "no-store" });
       const data = (await res.json()) as { messages?: PoolItem[] };
       const msgs = (data.messages ?? []).filter((m) => m && Number.isInteger(m.id) && m.text);
       setPool(msgs);

@@ -3,7 +3,7 @@
 interface __BaseEnv_CloudflareEnv {
 	DB: D1Database;
 	ASSETS: Fetcher;
-	NEXT_PUBLIC_APP_URL: "https://outchoke.solo.engineer";
+	NEXT_PUBLIC_APP_URL: "https://opensource.solo.engineer/outchoke";
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

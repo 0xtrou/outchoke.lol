@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { DoorOpen, Hand, Hourglass, Loader2, Lock, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -77,7 +78,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     setProof(null);
     setStage("quiz");
     try {
-      const res = await fetch("/api/choke", { cache: "no-store" });
+      const res = await fetch(BASE_PATH + "/api/choke", { cache: "no-store" });
       if (!res.ok) throw new Error();
       setQuiz((await res.json()) as Quiz);
     } catch {
@@ -110,7 +111,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     setStage("sending");
     (async () => {
       try {
-        const res = await fetch("/api/choke/verify", {
+        const res = await fetch(BASE_PATH + "/api/choke/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ challengeId: quiz.challengeId, answer: option }),
@@ -154,7 +155,7 @@ export function ChokeModal({ project, open, onOpenChange, onEngage }: ChokeModal
     const visit = window.open("about:blank", "_blank");
     let data: { ok?: boolean; url?: string; error?: string; retryAfter?: number };
     try {
-      const res = await fetch("/api/choke", {
+      const res = await fetch(BASE_PATH + "/api/choke", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

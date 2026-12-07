@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { Gift, Loader2, Timer, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ export function useDailyClaim(onClaimed?: (granted: number) => void) {
     if (claiming) return;
     setClaiming(true);
     try {
-      const res = await fetch("/api/power/claim", { method: "POST" });
+      const res = await fetch(BASE_PATH + "/api/power/claim", { method: "POST" });
       const data = (await res.json().catch(() => null)) as {
         ok?: boolean;
         alreadyClaimed?: boolean;

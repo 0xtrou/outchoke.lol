@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { ReceiptHistoryTable } from "@/components/ReceiptHistoryTable";
 
 /** Pumper-page feed of the shared receipt table: every vote receipt this
@@ -9,7 +10,7 @@ import { ReceiptHistoryTable } from "@/components/ReceiptHistoryTable";
 export function UserReceiptHistory({ donorKey }: { donorKey: string }) {
   const load = useCallback(
     async (page: number) => {
-      const res = await fetch(`/api/user-receipts?key=${encodeURIComponent(donorKey)}&page=${page}`, {
+      const res = await fetch(`${BASE_PATH}/api/user-receipts?key=${encodeURIComponent(donorKey)}&page=${page}`, {
         cache: "no-store",
       });
       if (!res.ok) throw new Error("bad response");

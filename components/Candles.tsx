@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { createPortal } from "react-dom";
 import { useTheme } from "next-themes";
 import { Maximize2, Minimize2 } from "lucide-react";
@@ -70,7 +71,7 @@ async function fetchCandles(projectId: string, metric: string, tf: number): Prom
       ttl: 30_000,
       fetcher: async () => {
         const res = await fetch(
-          `/api/ohlcv?project=${encodeURIComponent(projectId)}&metric=${metric}&tf=${tf}`,
+          `${BASE_PATH}/api/ohlcv?project=${encodeURIComponent(projectId)}&metric=${metric}&tf=${tf}`,
           { cache: "no-store" }
         );
         if (!res.ok) throw new Error(String(res.status));

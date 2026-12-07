@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withBase } from "@/lib/base-path";
 import { ScrollText } from "lucide-react";
 import { LegalPage } from "@/components/legal";
 
@@ -34,8 +35,8 @@ export default function TermsPage() {
         the operator of OUTCHOKE.LOL (&quot;we&quot;, &quot;us&quot;). By creating
         an account, claiming credit, or otherwise using this site you accept these
         Terms together with the two further documents incorporated by reference:
-        the <a href="/privacy" className="text-primary underline">Privacy Policy</a>{" "}
-        and the <a href="/disclaimer" className="text-primary underline">Disclaimer</a>.
+        the <a href={withBase("/privacy")} className="text-primary underline">Privacy Policy</a>{" "}
+        and the <a href={withBase("/disclaimer")} className="text-primary underline">Disclaimer</a>.
         If you do not accept them, do not use the site.
       </p>
 

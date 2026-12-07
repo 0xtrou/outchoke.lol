@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, Gauge, Hand, Link2, Rocket, Search, Zap } from "lucide-react";
+import { BASE_PATH } from "@/lib/base-path";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -27,7 +28,7 @@ export function LiveStats({ projectId, initial }: LiveStatsProps) {
     let cancelled = false;
     const poll = async () => {
       try {
-        const res = await fetch("/api/projects", { cache: "no-store" });
+        const res = await fetch(BASE_PATH + "/api/projects", { cache: "no-store" });
         if (!res.ok) return;
         const data = (await res.json()) as { projects?: RankedProject[] };
         const next = data.projects?.find((x) => x.id === projectId);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BASE_PATH, withBase } from "@/lib/base-path";
 import { Check, FileText, Lock, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -16,7 +17,7 @@ const DECLINED_KEY = "outchoke-terms-declined";
  *  must never block or surface errors. */
 function logConsent(declined: boolean): void {
   try {
-    void fetch("/api/consent", {
+    void fetch(BASE_PATH + "/api/consent", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(declined ? { v: TERMS_VERSION, d: 1 } : { v: TERMS_VERSION }),
@@ -150,7 +151,7 @@ export function TermsGate() {
               ].map(({ href, Icon, name, blurb }) => (
                 <a
                   key={href}
-                  href={href}
+                  href={withBase(href)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-start gap-3 bg-neutral-900/40 px-4 py-3 transition-colors hover:bg-neutral-900"

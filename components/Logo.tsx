@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { cn } from "@/lib/utils";
 import { projectIcon } from "@/lib/icons";
 
@@ -50,7 +51,7 @@ export function Logo({ projectId, icon, alt, className, style, iconClassName }: 
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`/api/logo/${encodeURIComponent(projectId)}`}
+          src={`${BASE_PATH}/api/logo/${encodeURIComponent(projectId)}`}
           alt={alt}
           onError={() => setFailed(true)}
           loading="lazy"

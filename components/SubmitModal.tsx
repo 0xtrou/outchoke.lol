@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import { Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
     if (crawling || !domain.trim()) return;
     setCrawling(true);
     try {
-      const res = await fetch("/api/crawl", {
+      const res = await fetch(BASE_PATH + "/api/crawl", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ domain }),
@@ -75,7 +76,7 @@ export function SubmitModal({ open, onOpenChange, onSubmitted }: SubmitModalProp
     if (loading) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/submit", {
+      const res = await fetch(BASE_PATH + "/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, domain, tagline, icon }),

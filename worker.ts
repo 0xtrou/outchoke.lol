@@ -4,6 +4,7 @@
  * used to be a Vercel cron hitting GET /api/worker.
  * Run `opennextjs-cloudflare build` first (npm run deploy / preview do).
  */
+import { BASE_PATH } from "./lib/base-path";
 // @ts-ignore: generated at build time
 import { default as handler } from "./.open-next/worker.js";
 
@@ -11,8 +12,9 @@ export default {
   fetch: handler.fetch,
 
   async scheduled(_controller: unknown, env: CloudflareEnv, ctx: unknown) {
-    const origin = env.NEXT_PUBLIC_APP_URL || "https://outchoke.solo.engineer";
-    const req = new Request(new URL("/api/worker", origin), {
+    // The app is mounted under its base path; only the origin of the env URL matters.
+    const origin = new URL(env.NEXT_PUBLIC_APP_URL || "https://opensource.solo.engineer").origin;
+    const req = new Request(`${origin}${BASE_PATH}/api/worker`, {
       method: "POST",
       headers: (env as { WORKER_SECRET?: string }).WORKER_SECRET
         ? { Authorization: `Bearer ${(env as { WORKER_SECRET?: string }).WORKER_SECRET}` }

@@ -6,7 +6,7 @@ with one D1 database (`outchoke`). Everything in production is declared in
 
 | File | Role |
 |---|---|
-| `deploy/production.json` | the manifest: D1 ids, worker name, custom domains, vars, secret names, `from_env` mapping, DNS cutover rule. Ids are not secrets and are committed. |
+| `deploy/production.json` | the manifest: D1 ids, worker name, Workers routes, vars, secret names, `from_env` mapping. Ids are not secrets and are committed. |
 | `scripts/deploy.ts` | applies the manifest with wrangler + the Cloudflare API |
 | `wrangler.jsonc` | local/dev config (local D1, crons, compat flags). The deploy script turns it into `.deploy/outchoke.production.json` with the manifest's ids, vars and routes. Crons are defined only here. |
 | `migrations/` | D1 schema (wrangler D1 migrations, tracked in the `d1_migrations` table) |
@@ -18,9 +18,10 @@ The old Supabase + Vercel setup is gone (history: `docs/archive/`).
 ## Deploy
 
 ```bash
-export CLOUDFLARE_API_TOKEN=...      # Workers Scripts, D1, Zone DNS edit on solo.engineer
+export CLOUDFLARE_API_TOKEN=...      # Workers Scripts, D1, Workers Routes on solo.engineer
 export CLOUDFLARE_ACCOUNT_ID=...
 export SOLO_ENGINEER_RESEND_API_KEY=...   # optional; becomes RESEND_API_KEY
+export POSTHOG_PROJECT_TOKEN=phc_...      # optional; public PostHog token inlined at build (NEXT_PUBLIC_POSTHOG_TOKEN)
 
 npm run deploy                 # everything below, in order
 npm run deploy -- resources    # create missing D1 databases, write their ids into the manifest
@@ -36,15 +37,20 @@ npm run deploy -- config       # only write .deploy/outchoke.production.json
    written back to `deploy/production.json` — commit it).
 2. **migrate**: `wrangler d1 migrations apply outchoke --remote`.
 3. **build**: `opennextjs-cloudflare build` with `NEXT_PUBLIC_APP_URL` from the manifest.
-4. **DNS cutover**: for each custom domain, a record on that exact name is deleted only when it
-   is a CNAME to a target in `dns.replace_cname_targets` (`cname.vercel-dns.com`, the dead Vercel
-   host); the deletion is logged. Any other record is left alone (wrangler then refuses to attach
-   the domain — resolve it by hand).
-5. **deploy**: `wrangler deploy -c .deploy/outchoke.production.json` (custom domain attached as a
-   Workers custom domain; `workers.dev` stays on).
-6. **secrets** (below).
+4. **deploy**: `wrangler deploy -c .deploy/outchoke.production.json`, attaching the Workers
+   route `opensource.solo.engineer/outchoke*` on zone `solo.engineer` (one pattern: it also
+   matches `/outchoke?x=1`, which a plain `/outchoke` route misses) (`workers.dev` stays on). No DNS records are managed here.
+5. **secrets** (below).
 
-A brand-new custom domain can answer 5xx for a few minutes while its certificate is issued.
+### Serving under /outchoke
+
+The app is served at **https://opensource.solo.engineer/outchoke**. The host
+`opensource.solo.engineer` is shared: its index worker (owned by the solo.engineer repo) takes
+`opensource.solo.engineer/*`, and the more specific routes above win for this app. Next runs with
+`basePath: "/outchoke"` (`lib/base-path.ts`), so OpenNext emits static assets under
+`.open-next/assets/outchoke/`. `<Link>`, `router`, `redirect()` and metadata get the prefix from
+Next; raw `fetch`/`EventSource`/`<a>`/`<img>`/`location.href` calls prefix `BASE_PATH` themselves,
+and `SITE_URL` (`lib/site.ts`) is `<origin>/outchoke`.
 
 ## Secrets
 
@@ -109,17 +115,18 @@ Asia/Ho_Chi_Minh day (reset 00:00 UTC+7). There is no purchase path anywhere.
 
 ## Smoke test after deploy
 
-- `/`, `/ranks`, `/stats`, `/u`, `/how-it-works`, `/terms`, `/login`, `/console` answer 200 with
-  no console errors, on both `https://outchoke.solo.engineer` and the workers.dev URL.
+- `/outchoke`, `/outchoke/ranks`, `/outchoke/stats`, `/outchoke/u`, `/outchoke/how-it-works`,
+  `/outchoke/terms`, `/outchoke/login`, `/outchoke/console` answer 200 with no console errors on
+  `https://opensource.solo.engineer`.
 - `POST /api/power/claim` signed out → 401.
-- Janitor: `curl -X POST -H "Authorization: Bearer $(jq -r .WORKER_SECRET .deploy/secrets.json)" https://outchoke.solo.engineer/api/worker` → `{"ok":true,…}`.
+- Janitor: `curl -X POST -H "Authorization: Bearer $(jq -r .WORKER_SECRET .deploy/secrets.json)" https://opensource.solo.engineer/outchoke/api/worker` → `{"ok":true,…}`.
 - With `RESEND_API_KEY` set: `/login` → request a code → email arrives → code signs you in →
   console shows "claim today's 100 POWER"; a second claim returns `alreadyClaimed`.
 
-## Legacy domain redirect (outchoke.lol)
+## Legacy hostnames
 
-`outchoke.lol` and `www.outchoke.lol` are served by the tiny `outchoke-redirect` worker (`redirect/`), attached as Workers custom domains, which 301s every request to `https://outchoke.solo.engineer` with path and query kept. The zone's MX/TXT records (mail forwarding) are untouched.
-
-```bash
-npx wrangler deploy -c redirect/wrangler.jsonc
-```
+`outchoke.solo.engineer`, `outchoke.lol` and `www.outchoke.lol` are attached (as Workers custom
+domains) to the shared `solo-legacy-redirects` worker, owned by the solo.engineer repo, which
+301s every request to `https://opensource.solo.engineer/outchoke` with path and query kept. Nothing
+in this repo deploys or manages them. The outchoke.lol zone's MX/TXT records (mail forwarding) are
+untouched.

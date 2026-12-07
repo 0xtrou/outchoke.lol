@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { withBase } from "@/lib/base-path";
 import { RefreshCw } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -294,7 +295,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
               className="ae-brand"
               onClick={(e) => {
                 e.preventDefault();
-                window.location.href = "/";
+                window.location.href = withBase("/");
               }}
             >
               <BrandLogo onClick={() => undefined} />
@@ -324,7 +325,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 <RefreshCw aria-hidden className="ae-svgbtn" />
                 retry
               </button>
-              <a href="/" className="ae-link">
+              <a href={withBase("/")} className="ae-link">
                 back home
               </a>
             </div>

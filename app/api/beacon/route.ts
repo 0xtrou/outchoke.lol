@@ -18,7 +18,7 @@ function cleanUtm(s: unknown): string {
 }
 
 const SELF_REF =
-  /^(www\.)?(outchoke\.solo\.engineer|outchoke\.lol|outchoke\.vercel\.app|outchoke\.[a-z0-9-]+\.workers\.dev|localhost|127\.0\.0\.1)$/i;
+  /^(www\.)?(opensource\.solo\.engineer|outchoke\.solo\.engineer|outchoke\.lol|outchoke\.vercel\.app|outchoke\.[a-z0-9-]+\.workers\.dev|localhost|127\.0\.0\.1)$/i;
 
 export async function POST(req: Request) {
   try {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import dynamic from "next/dynamic";
 import { Hand } from "lucide-react";
 import { toast } from "sonner";
@@ -105,7 +106,7 @@ function AppInner({
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch("/api/events?since=0&tail=1", { cache: "no-store" });
+        const res = await fetch(BASE_PATH + "/api/events?since=0&tail=1", { cache: "no-store" });
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as { events?: LiveEvent[] };
         if (!cancelled && data.events?.length) engine.postReplay(data.events);
@@ -157,7 +158,7 @@ function AppInner({
       const el = document.querySelector(sel);
       if (el) el.setAttribute(attr, value);
     };
-    const base = window.location.origin;
+    const base = window.location.origin + BASE_PATH;
     const p = activeId ? boardRef.current.find((x) => x.id === activeId) : null;
 
     if (view === "ranks") {
@@ -189,7 +190,7 @@ function AppInner({
   // (replaceState — scrolling must not spam browser history).
   useEffect(() => {
     if (view !== "feed" || !activeId) return;
-    const target = `/p/${activeId}`;
+    const target = `${BASE_PATH}/p/${activeId}`;
     if (window.location.pathname !== target) {
       window.history.replaceState(null, "", target);
     }
@@ -203,7 +204,7 @@ function AppInner({
       if (voted && /^[a-z0-9][a-z0-9-]{0,61}(\.[a-z0-9][a-z0-9-]{0,61})+$/i.test(voted)) {
         setFocusId(voted);
         setView("feed");
-        window.history.replaceState({}, "", "/");
+        window.history.replaceState({}, "", BASE_PATH);
         return;
       }
       // Choke form redirects land back here with ?choke=<code> on failure —
@@ -217,7 +218,7 @@ function AppInner({
           broken: "choke machine broke. try again",
         };
         toast.error(msgs[code] ?? "choke failed");
-        window.history.replaceState({}, "", "/");
+        window.history.replaceState({}, "", BASE_PATH);
       }
     } catch {
       /* private mode */
@@ -294,7 +295,7 @@ function AppInner({
       const next = feedProjects[idx + offset];
       if (next?.id) {
         const img = new Image();
-        img.src = `/api/logo/${next.id}`;
+        img.src = `${BASE_PATH}/api/logo/${next.id}`;
       }
     }
   }, [activeId, feedProjects]);

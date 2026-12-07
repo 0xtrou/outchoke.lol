@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { BASE_PATH } from "@/lib/base-path";
 
+// Paths are host-absolute: the app is served under BASE_PATH.
 const BLOCKED = [
   "/api/",
   "/console",
@@ -12,7 +14,7 @@ const BLOCKED = [
   "/r/",
   "/project/",
   "/u/",
-];
+].map((p) => `${BASE_PATH}${p}`);
 
 const AI_CRAWLERS = [
   "GPTBot",
@@ -32,8 +34,8 @@ export default function robots(): MetadataRoute.Robots {
   const base = SITE_URL;
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: BLOCKED },
-      ...AI_CRAWLERS.map((userAgent) => ({ userAgent, allow: "/" })),
+      { userAgent: "*", allow: `${BASE_PATH}/`, disallow: BLOCKED },
+      ...AI_CRAWLERS.map((userAgent) => ({ userAgent, allow: `${BASE_PATH}/` })),
     ],
     sitemap: `${base}/sitemap-index.xml`,
   };

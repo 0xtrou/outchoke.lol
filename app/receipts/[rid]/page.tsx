@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withBase } from "@/lib/base-path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StageChrome } from "@/components/StageChrome";
@@ -268,7 +269,7 @@ export default async function ReceiptPage({ params }: { params: Params }) {
           <p className="mt-6 text-center text-[10px] leading-relaxed text-muted-foreground">
             receipts are append-only ledger entries — power amounts verified against the ledger, chokes proven via captcha.
             every quote is a line from our lore deck, never a typed note. pump = a final entry on the board.{" "}
-            <a href="/terms" className="underline hover:text-foreground">terms</a>
+            <a href={withBase("/terms")} className="underline hover:text-foreground">terms</a>
           </p>
           <p className="mt-2 text-center text-[10px] leading-relaxed text-muted-foreground">
             spot a bad receipt? reports go to @_solo_engineer on x — reviewed at our discretion per the terms; unlawful content does not belong here.

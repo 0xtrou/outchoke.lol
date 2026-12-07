@@ -8,6 +8,7 @@ import { store } from "@/lib/store";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
 import { fmtInt, toPower } from "@/lib/power";
 import { PrintButton } from "@/components/PrintButton";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,7 @@ export default async function ConsoleReceiptPage({
       ["Project", row.projectId],
       ["Power spent", power],
       ["Size class", row.label ? row.label.toUpperCase() : "-"],
-      ["Public record", `outchoke.solo.engineer/receipts/pump/${row.rid}`]
+      ["Public record", `${SITE_URL.replace(/^https?:\/\//, "")}/receipts/${row.rid}`]
     );
     terms.push(
       ["Linked quote", row.msg ? `\u201c${row.msg}\u201d` : "Not attached"],

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { fmtInt, toPower } from "@/lib/power";
@@ -34,7 +35,7 @@ function TopPumpersTable({ projectId }: { projectId: string }) {
   const load = useCallback(async () => {
     try {
       const res = await fetch(
-        `/api/project-donors?project=${encodeURIComponent(projectId)}&page=${page}`,
+        `${BASE_PATH}/api/project-donors?project=${encodeURIComponent(projectId)}&page=${page}`,
         { cache: "no-store" }
       );
       if (res.ok) setData(await res.json());
@@ -113,7 +114,7 @@ export function ProjectDonors({ projectId }: { projectId: string }) {
 
   const loadHistory = useCallback(async (p: number) => {
     const res = await fetch(
-      `/api/project-history?project=${encodeURIComponent(projectId)}&page=${p}`,
+      `${BASE_PATH}/api/project-history?project=${encodeURIComponent(projectId)}&page=${p}`,
       { cache: "no-store" }
     );
     if (!res.ok) throw new Error("bad response");

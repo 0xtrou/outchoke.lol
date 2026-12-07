@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BASE_PATH } from "@/lib/base-path";
 import type { LiveEvent, Snapshot } from "@/lib/types";
 import { FQ, peek, put } from "@/lib/fastquery";
 
@@ -81,7 +82,7 @@ export function useLive(
     const ac = new AbortController();
     snapshotAbortRef.current = ac;
     try {
-      const res = await fetch("/api/projects", { cache: "no-store", signal: ac.signal });
+      const res = await fetch(BASE_PATH + "/api/projects", { cache: "no-store", signal: ac.signal });
       if (!res.ok) return;
       const sha = res.headers.get("x-deploy-id");
       if (sha) {
@@ -149,7 +150,7 @@ export function useLive(
       pollAbortRef.current = ac;
       try {
         const res = await fetch(
-          `/api/events?since=${cursorRef.current}&clientId=${clientIdRef.current}`,
+          `${BASE_PATH}/api/events?since=${cursorRef.current}&clientId=${clientIdRef.current}`,
           { cache: "no-store", signal: ac.signal }
         );
         if (res.ok) {
@@ -177,7 +178,7 @@ export function useLive(
     }
     esRef.current?.close();
     const es = new EventSource(
-      `/api/stream?since=${cursorRef.current}&clientId=${clientIdRef.current}`
+      `${BASE_PATH}/api/stream?since=${cursorRef.current}&clientId=${clientIdRef.current}`
     );
     esRef.current = es;
     es.onopen = () => {

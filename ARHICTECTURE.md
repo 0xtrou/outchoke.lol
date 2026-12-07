@@ -145,7 +145,7 @@ Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers
 ## 5. Production state
 
 - Cloudflare D1 `outchoke` (id in `deploy/production.json`), migrations tracked by wrangler in `d1_migrations`.
-- Worker `outchoke`, custom domain `outchoke.solo.engineer`, also `outchoke.<account>.workers.dev`. Deployed by `npm run deploy` (scripts/deploy.ts), see DEPLOYMENT_GUIDE.md.
+- Worker `outchoke`, Workers route `opensource.solo.engineer/outchoke*` (Next basePath `/outchoke`), also `outchoke.<account>.workers.dev`. Deployed by `npm run deploy` (scripts/deploy.ts), see DEPLOYMENT_GUIDE.md.
 - History (Supabase Postgres ledger, pg_cron folds, LISTEN/NOTIFY push bus, Vercel) ended 2026-12-06; nothing was migrated — the D1 board started empty.
 
 ## 6. Known hazards (do not re-trip)

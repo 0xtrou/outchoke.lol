@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { BASE_PATH } from "@/lib/base-path";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Eye, Hand, Link2, Rocket, Share2, Users, Zap } from "lucide-react";
@@ -128,7 +129,7 @@ export function ProjectStage({ project, active, onPump, onSpark, onEngage }: Pro
                 {project.name}
               </Link>
               <a
-                href={`/r/${project.id}`}
+                href={`${BASE_PATH}/r/${project.id}`}
                 target="_blank"
                 rel="noopener nofollow sponsored"
                 onClick={() => onEngage(project.id, 1, "link")}

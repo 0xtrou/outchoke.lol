@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { store } from "@/lib/store";
 import { SEED } from "@/lib/seed";
 import { SITE_URL } from "@/lib/site";
+import { BASE_PATH } from "@/lib/base-path";
 import type { Project, RankedProject, Totals } from "@/lib/types";
 
 export interface OgData {
@@ -20,9 +21,9 @@ export async function loadLogoDataUri(projectId: string): Promise<string | null>
   try {
     const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host");
-    const origin = host ? `${h.get("x-forwarded-proto") ?? "http"}://${host}` : SITE_URL;
+    const base = host ? `${h.get("x-forwarded-proto") ?? "http"}://${host}${BASE_PATH}` : SITE_URL;
     const res = await fetch(
-      `${origin}/api/logo/${encodeURIComponent(projectId)}`,
+      `${base}/api/logo/${encodeURIComponent(projectId)}`,
       { signal: AbortSignal.timeout(2500), next: { revalidate: 300 } }
     );
     if (!res.ok) return null;

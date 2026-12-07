@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BASE_PATH, withBase } from "@/lib/base-path";
 import { Loader2, Check, X, ShieldCheck, Zap, Download, Timer } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -90,7 +91,7 @@ export function PumpSheet({ project, clientId, onOpenChange, open }: PumpSheetPr
     let dead = false;
     setCaptcha(null);
     setCaptchaAnswer("");
-    fetch("/api/captcha", { cache: "no-store" })
+    fetch(BASE_PATH + "/api/captcha", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((c) => {
         if (!dead && c) setCaptcha(c);
@@ -130,7 +131,7 @@ export function PumpSheet({ project, clientId, onOpenChange, open }: PumpSheetPr
       /* private mode */
     }
     try {
-      const res = await fetch("/api/pump", {
+      const res = await fetch(BASE_PATH + "/api/pump", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -441,7 +442,7 @@ export function PumpSheet({ project, clientId, onOpenChange, open }: PumpSheetPr
           </Button>
           <div className="text-center">
             <a
-              href="/console"
+              href={withBase("/console")}
               className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-muted-underline transition-colors hover:text-foreground"
             >
               <Download className="size-3" aria-hidden /> your console &amp; records
