@@ -28,7 +28,7 @@ If something renders wrong for no reason, do this FIRST before debugging.
 
 ## Stack
 
-Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Cloudflare D1 via the worker binding (`lib/db/d1.ts`, no SDK) · Resend HTTP API for sign-in codes (`lib/email.ts`, raw fetch, no SDK) · dayjs+relativeTime for all time deltas (`lib/time.tsx` — moment-format output; do NOT add moment.js, it's legacy/maintenance). Zero other runtime deps on the client.
+Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Cloudflare D1 via the worker binding (`lib/db/d1.ts`, no SDK) · Resend HTTP API for sign-in codes (`lib/email.ts`, raw fetch, no SDK) · dayjs+relativeTime for all time deltas (`lib/time.tsx` — moment-format output; do NOT add moment.js, it's legacy/maintenance). PostHog (`posthog-js`, `components/PostHogInit.tsx`: shared solo.engineer project via the `https://solo.engineer/ingest` proxy, `app: outchoke`, identify by `sub` never email, reset on sign-out, inputs masked in replays; token from `NEXT_PUBLIC_POSTHOG_TOKEN` at build). Zero other runtime deps on the client.
 
 ## Architecture principles (the WHY behind the map)
 

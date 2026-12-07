@@ -1,5 +1,5 @@
 {
-  "$comment": "Production resources and settings for outchoke, applied by scripts/deploy.ts (npm run deploy). Ids are not secrets. Secret VALUES are never stored here: `secrets` are platform secrets generated once into .deploy/secrets.json (gitignored) and set on the worker only while it lacks them; `from_env` maps worker secret <- shell variable. Crons live in wrangler.jsonc. `routes` are Workers routes on `zone`: the app is served at https://opensource.solo.engineer/outchoke (Next basePath /outchoke); the host's index worker (solo.engineer repo) owns opensource.solo.engineer/* and the more specific routes here win. DNS for the host is managed outside this repo.",
+  "$comment": "Production resources and settings for outchoke, applied by scripts/deploy.ts (npm run deploy). Ids are not secrets. Secret VALUES are never stored here: `secrets` are platform secrets generated once into .deploy/secrets.json (gitignored) and set on the worker only while it lacks them; `from_env` maps worker secret <- shell variable. Crons live in wrangler.jsonc. `build_from_env` maps a PUBLIC build-time value (inlined into the client bundle) <- shell variable: NEXT_PUBLIC_POSTHOG_TOKEN is the shared solo.engineer PostHog project token (phc_..., public by design); unset = analytics off. `routes` are Workers routes on `zone`: the app is served at https://opensource.solo.engineer/outchoke (Next basePath /outchoke); the host's index worker (solo.engineer repo) owns opensource.solo.engineer/* and the more specific route here wins. One pattern `opensource.solo.engineer/outchoke*` covers /outchoke, /outchoke/... and query strings. DNS for the host is managed outside this repo.",
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
   "zone": "solo.engineer",
   "d1": {
@@ -10,8 +10,7 @@
       "name": "outchoke",
       "dir": ".",
       "routes": [
-        "opensource.solo.engineer/outchoke",
-        "opensource.solo.engineer/outchoke/*"
+        "opensource.solo.engineer/outchoke*"
       ],
       "vars": {
         "NEXT_PUBLIC_APP_URL": "https://opensource.solo.engineer/outchoke",
@@ -24,6 +23,9 @@
       ],
       "from_env": {
         "RESEND_API_KEY": "SOLO_ENGINEER_RESEND_API_KEY"
+      },
+      "build_from_env": {
+        "NEXT_PUBLIC_POSTHOG_TOKEN": "POSTHOG_PROJECT_TOKEN"
       }
     }
   ]

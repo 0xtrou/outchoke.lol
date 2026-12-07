@@ -1,6 +1,7 @@
 /**
  * Production deploy for outchoke, driven by deploy/production.json. Usage (npm run deploy -- <cmd>):
  *   bun scripts/deploy.ts              resources, migrate, build, deploy, secrets
+ *                                      (build_from_env: public NEXT_PUBLIC_* values copied from the shell)
  *   bun scripts/deploy.ts resources    create missing D1 databases and record their ids in the manifest
  *   bun scripts/deploy.ts migrate      apply pending D1 migrations (migrations/) to production
  *   bun scripts/deploy.ts secrets      set missing secrets on every worker
@@ -40,6 +41,8 @@ interface WorkerCfg {
   vars: Record<string, string>;
   secrets?: string[];
   from_env?: Record<string, string>;
+  /** build-time (NEXT_PUBLIC_*) value <- shell variable; public values only, inlined into the bundle */
+  build_from_env?: Record<string, string>;
 }
 interface Cfg {
   account_id_env: string;
@@ -267,7 +270,13 @@ async function deployWorker(w: WorkerCfg, values: Record<string, string>): Promi
   guard(w);
   const dir = resolve(ROOT, w.dir);
   log(`building ${w.name}`);
-  run(["npx", "opennextjs-cloudflare", "build"], dir, undefined, { NEXT_PUBLIC_APP_URL: w.vars.NEXT_PUBLIC_APP_URL });
+  const buildEnv: Record<string, string> = { NEXT_PUBLIC_APP_URL: w.vars.NEXT_PUBLIC_APP_URL };
+  for (const [k, envName] of Object.entries(w.build_from_env ?? {})) {
+    const v = process.env[envName];
+    if (v) buildEnv[k] = v;
+    else log(`WARNING ${w.name}: ${k} not set at build (export ${envName}); the feature it enables stays off`);
+  }
+  run(["npx", "opennextjs-cloudflare", "build"], dir, undefined, buildEnv);
   const conf = productionConfig(w);
   const out = wrangler(["deploy", "-c", conf], dir);
   const version = /Current Version ID:\s*(\S+)/.exec(out)?.[1];

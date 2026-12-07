@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { BASE_PATH } from "@/lib/base-path";
 
 export interface SessionUser {
+  /** internal account id (`sub`) — analytics identity only, never rendered */
+  id: string;
   /** public pseudonym used on opted-in receipts */
   handle: string;
   /** the signed-in address — only ever shown back to its owner */

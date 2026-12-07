@@ -18,6 +18,7 @@ show the console); only act on claims matching that identity.
 | Auth-debug diagnostics | `auth_debug` | auto-purged after 30d (`20260828000005_retention_reapply.sql`); early-delete manually if asked |
 | Legacy masked-email rows | pre-auth donor payloads | payload already only holds mask+hash; wipe remaining hash on request |
 | Wallet/export copies | none server-side beyond ledger rows themselves | nothing extra stored |
+| Product analytics + session replays | PostHog (shared solo.engineer project, US cloud, filter `app = outchoke`); signed-in visitors are identified by account `sub` (never email), inputs are masked in replays | in PostHog, find the person by distinct id = the account's `sub` and delete the person with its events and recordings |
 
 ## What CANNOT be removed (explain, don't argue)
 

@@ -28,8 +28,11 @@ export default function PrivacyPage() {
         We process only the minimum information required to operate a public,
         credit-based leaderboard experiment — nothing more, retained no longer
         than useful. We never sell data, run advertising trackers, or profile you
-        across other sites. Analytics, where enabled, are aggregate visitor counts
-        supplied cookieless by our hosting provider.
+        across other sites. We use PostHog for product analytics and session
+        replay: page views, clicks and a replay of how pages are used, with
+        everything typed into inputs masked before it leaves your browser. When
+        you are signed in, these are linked to an internal account id — never
+        your email.
       </p>
 
       <h2>What is involved in using the site</h2>

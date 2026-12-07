@@ -21,6 +21,7 @@ The old Supabase + Vercel setup is gone (history: `docs/archive/`).
 export CLOUDFLARE_API_TOKEN=...      # Workers Scripts, D1, Workers Routes on solo.engineer
 export CLOUDFLARE_ACCOUNT_ID=...
 export SOLO_ENGINEER_RESEND_API_KEY=...   # optional; becomes RESEND_API_KEY
+export POSTHOG_PROJECT_TOKEN=phc_...      # optional; public PostHog token inlined at build (NEXT_PUBLIC_POSTHOG_TOKEN)
 
 npm run deploy                 # everything below, in order
 npm run deploy -- resources    # create missing D1 databases, write their ids into the manifest
@@ -37,8 +38,8 @@ npm run deploy -- config       # only write .deploy/outchoke.production.json
 2. **migrate**: `wrangler d1 migrations apply outchoke --remote`.
 3. **build**: `opennextjs-cloudflare build` with `NEXT_PUBLIC_APP_URL` from the manifest.
 4. **deploy**: `wrangler deploy -c .deploy/outchoke.production.json`, attaching the Workers
-   routes `opensource.solo.engineer/outchoke` and `opensource.solo.engineer/outchoke/*` on zone
-   `solo.engineer` (`workers.dev` stays on). No DNS records are managed here.
+   route `opensource.solo.engineer/outchoke*` on zone `solo.engineer` (one pattern: it also
+   matches `/outchoke?x=1`, which a plain `/outchoke` route misses) (`workers.dev` stays on). No DNS records are managed here.
 5. **secrets** (below).
 
 ### Serving under /outchoke

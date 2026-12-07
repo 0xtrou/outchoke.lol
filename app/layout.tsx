@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SwRegister } from "@/components/SwRegister";
 import { Beacon } from "@/components/Beacon";
+import { PostHogInit } from "@/components/PostHogInit";
 import { SiteTickers } from "@/components/SiteTickers";
 import { SessionProvider } from "@/components/SessionProvider";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/session";
@@ -100,7 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <ThemeProvider>
           <SessionProvider
-            user={session ? { handle: session.handle, email: session.email } : null}
+            user={session ? { id: session.sub, handle: session.handle, email: session.email } : null}
             initialWallet={wallet}
           >
             <SiteTickers />
@@ -108,6 +109,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Toaster position="top-center" richColors />
             <SwRegister />
             <Beacon />
+            <PostHogInit />
           </SessionProvider>
         </ThemeProvider>
       </body>
