@@ -346,7 +346,7 @@ export function ProjectOg({ project, totals, rank, onBoard, logoDataUri, rating 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={HAND_URI} width={20} height={20} />
             <span style={{ fontSize: 14, fontWeight: 900, color: "#fafafa", letterSpacing: "-0.02em" }}>
-              OUTCHOKE<span style={{ color: LIME }}>.SOLO.ENGINEER</span>
+              OPENSOURCE.SOLO.ENGINEER<span style={{ color: LIME }}>/OUTCHOKE</span>
             </span>
           </div>
         </div>
