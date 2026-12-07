@@ -1,5 +1,6 @@
 import { db, nowMs } from "@/lib/db/d1";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
+import { bearerMatches } from "@/lib/cron-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +8,8 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
 /**
- * Janitor (the daily cron in worker.ts POSTs here with WORKER_SECRET).
+ * Janitor. The daily Vercel cron (vercel.json) GETs here with
+ * `Authorization: Bearer $CRON_SECRET`; `POST` with WORKER_SECRET or CRON_SECRET works too.
  * Expires transient state, prunes the live feed (24h) and soft receipts
  * (90d; projections keep their totals), ages out consent evidence (180d)
  * and dead sign-in codes. Idempotent; safe to hammer.
@@ -40,9 +42,12 @@ async function run(): Promise<Response> {
 }
 
 export async function GET(req: Request) {
-  const ip = clientIp(req);
-  if (!(await rateLimit("worker", ip, 30, 60))) {
-    return Response.json({ error: "slow down" }, { status: 429 });
+  // The Vercel cron is authenticated and skips the limiter; anyone else is rate-limited.
+  if (!bearerMatches(req)) {
+    const ip = clientIp(req);
+    if (!(await rateLimit("worker", ip, 30, 60))) {
+      return Response.json({ error: "slow down" }, { status: 429 });
+    }
   }
   return run().catch((err) => {
     console.error("[worker]", err);
@@ -51,12 +56,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const secret = process.env.WORKER_SECRET;
-  if (secret) {
-    const auth = req.headers.get("authorization") ?? "";
-    if (auth !== `Bearer ${secret}`) {
-      return Response.json({ error: "unauthorized" }, { status: 401 });
-    }
+  // Fail closed: with neither secret configured nothing matches.
+  if (!bearerMatches(req)) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   return run().catch((err) => {
     console.error("[worker]", err);

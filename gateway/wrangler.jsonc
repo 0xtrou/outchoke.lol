@@ -1,0 +1,21 @@
+{
+  // outchoke-db: authenticated HTTP gateway in front of the D1 database `outchoke`.
+  // Production id, name and secret names live in deploy/production.json (scripts/deploy.ts
+  // generates .deploy/outchoke-db.production.json from this file + the manifest).
+  // The tests (and `wrangler d1 migrations apply outchoke --local`) also use this file for a local D1.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "outchoke-db",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "outchoke",
+      // local placeholder; the production id comes from deploy/production.json
+      "database_id": "00000000-0000-0000-0000-00000000c0de",
+      "migrations_dir": "../migrations"
+    }
+  ]
+}

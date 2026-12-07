@@ -15,11 +15,11 @@ export async function freshD1(): Promise<{ db: D1Database; dispose: () => Promis
   const dir = mkdtempSync(join(tmpdir(), "outchoke-d1-"));
   execFileSync(
     "npx",
-    ["wrangler", "d1", "migrations", "apply", "outchoke", "--local", "--persist-to", dir],
+    ["wrangler", "d1", "migrations", "apply", "outchoke", "--local", "--persist-to", dir, "-c", "gateway/wrangler.jsonc"],
     { cwd: ROOT, stdio: "pipe", env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } }
   );
   const proxy = await getPlatformProxy<{ DB: unknown }>({
-    configPath: join(ROOT, "wrangler.jsonc"),
+    configPath: join(ROOT, "gateway/wrangler.jsonc"),
     persist: { path: join(dir, "v3") },
   });
   const db = proxy.env.DB as D1Database;

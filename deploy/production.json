@@ -1,32 +1,69 @@
 {
-  "$comment": "Production resources and settings for outchoke, applied by scripts/deploy.ts (npm run deploy). Ids are not secrets. Secret VALUES are never stored here: `secrets` are platform secrets generated once into .deploy/secrets.json (gitignored) and set on the worker only while it lacks them; `from_env` maps worker secret <- shell variable. Crons live in wrangler.jsonc. `build_from_env` maps a PUBLIC build-time value (inlined into the client bundle) <- shell variable: NEXT_PUBLIC_POSTHOG_TOKEN is the shared solo.engineer PostHog project token (phc_..., public by design); unset = analytics off. `routes` are Workers routes on `zone`: the app is served at https://opensource.solo.engineer/outchoke (Next basePath /outchoke); the host's index worker (solo.engineer repo) owns opensource.solo.engineer/* and the more specific route here wins. One pattern `opensource.solo.engineer/outchoke*` covers /outchoke, /outchoke/... and query strings. DNS for the host is managed outside this repo.",
+  "$comment": "Every production resource of outchoke, applied by `bun run deploy` and diffed live by `bun run deploy check` (exit 1 on drift). Ids are not secrets; no secret VALUE is ever stored here. Deploys are manual (Vercel CLI + wrangler, no Git link, no CI). Layout: the Next.js app runs on Vercel (project outchoke); its D1 database stays on Cloudflare behind the authenticated gateway Worker outchoke-db, which the app calls over HTTPS. The public URL https://opensource.solo.engineer/outchoke is a rewrite in the solo.engineer repo (packages/opensource/vercel.json) to the project's *.vercel.app URL; that repo's `bun run deploy check` guards that side.",
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
-  "zone": "solo.engineer",
+  "token_env": "CLOUDFLARE_API_TOKEN",
   "d1": {
-    "outchoke": "546d3a50-db2a-49f2-83ca-45b9618eda89"
+    "outchoke": "546d3a50-db2a-49f2-83ca-45b9618eda89",
+    "$region": "ENAM (eastern North America); the Vercel function region iad1 (Washington, D.C.) is the closest"
   },
-  "workers": [
-    {
+  "gateway": {
+    "$comment": "Worker outchoke-db (gateway/): POST /query and /batch over the D1 binding DB, bearer-token auth. Served on workers.dev only (no route, no custom domain, no cron).",
+    "name": "outchoke-db",
+    "dir": "gateway",
+    "d1_binding": { "binding": "DB", "database": "outchoke" },
+    "workers_dev": true,
+    "secrets": ["OUTCHOKE_DB_TOKEN"]
+  },
+  "vercel": {
+    "team_id": "team_8uJP6ydO0XIry6lzBuHU1VDg",
+    "token_env": "VERCEL_API_KEY",
+    "cli": "vercel@latest",
+    "project": {
       "name": "outchoke",
-      "dir": ".",
-      "routes": [
-        "opensource.solo.engineer/outchoke*"
-      ],
-      "vars": {
-        "NEXT_PUBLIC_APP_URL": "https://opensource.solo.engineer/outchoke",
-        "EMAIL_FROM": "outchoke <no-reply@updates.solo.engineer>"
+      "settings": {
+        "framework": "nextjs",
+        "buildCommand": null,
+        "installCommand": null,
+        "outputDirectory": null,
+        "rootDirectory": null,
+        "serverlessFunctionRegion": "iad1"
       },
-      "secrets": [
-        "AUTH_SECRET",
-        "WORKER_SECRET",
-        "INDEXNOW_KEY"
-      ],
-      "from_env": {
-        "RESEND_API_KEY": "SOLO_ENGINEER_RESEND_API_KEY"
-      },
-      "build_from_env": {
-        "NEXT_PUBLIC_POSTHOG_TOKEN": "POSTHOG_PROJECT_TOKEN"
-      }
+      "regions": ["iad1"],
+      "domains": ["outchoke.vercel.app"],
+      "domains_comment": "Only the project's own *.vercel.app. outchoke.lol was dropped on purpose and must not come back; the public host is the solo-opensource rewrite.",
+      "git_link": "disconnected",
+      "crons": [{ "path": "/outchoke/api/worker", "schedule": "0 3 * * *" }],
+      "env": [
+        { "name": "NEXT_PUBLIC_APP_URL", "source": "literal", "value": "https://opensource.solo.engineer/outchoke", "type": "plain" },
+        { "name": "EMAIL_FROM", "source": "literal", "value": "outchoke <no-reply@updates.solo.engineer>", "type": "plain" },
+        { "name": "RESEND_API_KEY", "source": "shell:SOLO_ENGINEER_RESEND_API_KEY", "type": "sensitive" },
+        { "name": "NEXT_PUBLIC_POSTHOG_TOKEN", "source": "shell:POSTHOG_PROJECT_TOKEN", "type": "plain", "note": "public phc_ token inlined at build; shared solo.engineer PostHog project. Unset = analytics off." },
+        { "name": "OUTCHOKE_DB_URL", "source": "gateway-url", "type": "plain", "note": "https://<gateway>.<account subdomain>.workers.dev, computed from the Cloudflare API" },
+        { "name": "OUTCHOKE_DB_TOKEN", "source": "generated", "type": "sensitive", "note": "same value as the gateway secret OUTCHOKE_DB_TOKEN" },
+        { "name": "CRON_SECRET", "source": "generated", "type": "sensitive", "note": "Vercel cron sends it as Authorization: Bearer" },
+        { "name": "AUTH_SECRET", "source": "generated", "type": "sensitive", "note": "rotating signs everyone out and voids sign-in codes in flight" },
+        { "name": "WORKER_SECRET", "source": "generated", "type": "sensitive", "note": "manual POST /api/worker" },
+        { "name": "INDEXNOW_KEY", "source": "generated", "type": "sensitive", "note": "seeds the IndexNow key; rotating changes the key file URL" }
+      ]
     }
-  ]
+  },
+  "public": {
+    "url": "https://opensource.solo.engineer/outchoke",
+    "index_rewrite": {
+      "repo": "0xtrou/solo.engineer",
+      "file": "packages/opensource/vercel.json",
+      "rewrites": [
+        { "source": "/outchoke", "destination": "https://outchoke.vercel.app/outchoke" },
+        { "source": "/outchoke/:path(.*)", "destination": "https://outchoke.vercel.app/outchoke/:path(.*)" }
+      ]
+    },
+    "probes": ["/outchoke", "/outchoke/ranks", "/outchoke/api/projects", "/outchoke/opengraph-image"]
+  },
+  "retired": {
+    "$comment": "Deleted when outchoke moved to Vercel (2026-12-07). `check` fails if they come back. Do not recreate.",
+    "worker": "outchoke",
+    "routes": ["opensource.solo.engineer/outchoke*"],
+    "zone": "solo.engineer",
+    "zone_id": "04c8962c262cd2ceece2fea6271d8c69"
+  }
 }
