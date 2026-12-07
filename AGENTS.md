@@ -2,10 +2,10 @@
 
 Meta-leaderboard for the meme-SaaS wave: projects get listed (any root domain), users **PUMP** them with free POWER (claimed once a day, nothing is sold) and **CHOKE** them down (captcha-gated counter-action). Sign-in is email + 6-digit code. TikTok vertical feed, TikTok-live effects, live SSE everything, klinecharts power/choke candles. Degen lowercase copy everywhere — match the tone.
 
-- **Storage**: Cloudflare D1 ONLY (binding `DB`, schema in `migrations/`, data functions in `lib/store.ts` + `lib/db/auth.ts`). No Redis, no demo mode. The board starts empty; the only seed data is the lore deck (`migrations/0002_prompt_deck.sql`).
+- **Storage**: Cloudflare D1 ONLY (database `outchoke`, schema in `migrations/`, data functions in `lib/store.ts` + `lib/db/auth.ts`). The app runs on Vercel, so it reaches D1 through the authenticated gateway Worker `outchoke-db` (`gateway/`, `lib/db/d1.ts` HTTP client: `OUTCHOKE_DB_URL` + `OUTCHOKE_DB_TOKEN`); only tests and the gateway hold a real D1 binding. No Redis, no demo mode. The board starts empty; the only seed data is the lore deck (`migrations/0002_prompt_deck.sql`).
 - **POWER economy (2026-12-06: free):** one integer currency app-wide. Display PWR = stored amountCents-scale ÷ 10 (`toPower()` in `lib/power.ts`) — legacy rows render as equal-value PWR, candles/board folds untouched. Bands (`BANDS`, keys spice…whale) are SIZE classes for spend chips + FX; internal identifiers stay legacy on purpose: receipts kind `'grant'`, kind `'vote'`=spend, `.usdCents`. The ONLY way in is the **daily claim**: `DAILY_CLAIM_POWER` (100) once per account per Asia/Ho_Chi_Minh day (reset 00:00 UTC+7, no carry-over) via `/api/power/claim` → `lib/db/auth.ts#claimDaily` (unique per (sub, day)). Buying POWER and the one-time welcome claim are GONE — never re-add a purchase path. Wallet ops are account-private ledger rows (no events, no public projection). Legal pages keep the final/closed-loop/no-cash-value stance.
-- **Prod**: Cloudflare Workers (`outchoke` worker, see DEPLOYMENT_GUIDE.md); canonical URL `https://opensource.solo.engineer/outchoke` (Next `basePath: "/outchoke"` from `lib/base-path.ts`; raw fetch/EventSource/`<a>`/`<img>`/location calls must prefix `BASE_PATH` themselves — `<Link>`/router/redirect/metadata get it from Next). Legacy hosts `outchoke.solo.engineer`, `outchoke.lol`, `www.outchoke.lol` 301 there via the shared `solo-legacy-redirects` worker (solo.engineer repo). The old Vercel project is history (`docs/archive/`).
-- **Deploy**: `npm run deploy` (`scripts/deploy.ts` applies `deploy/production.json`: D1, migrations, build, Workers routes, secrets). Deploy only from a session with `npm run deploy` — no CI deploy workflows.
+- **Prod**: Vercel (project `outchoke`, region `iad1`, no Git link; moved off Cloudflare Workers 2026-12-07; see DEPLOYMENT_GUIDE.md); canonical URL `https://opensource.solo.engineer/outchoke` (Next `basePath: "/outchoke"` from `lib/base-path.ts`; raw fetch/EventSource/`<a>`/`<img>`/location calls must prefix `BASE_PATH` themselves — `<Link>`/router/redirect/metadata get it from Next). The public URL is a rewrite in the solo.engineer repo (`packages/opensource/vercel.json`: `/outchoke*` -> `https://outchoke.vercel.app/outchoke*`). The legacy hosts (`outchoke.solo.engineer`, `outchoke.lol`, `www.outchoke.lol`) were dropped on purpose and must not come back; the Vercel project's only domain is its own `*.vercel.app`. The first Vercel setup (Supabase, MoonPay) is history (`docs/archive/`).
+- **Deploy**: `bun run deploy [gateway|app|env]` (`scripts/deploy.ts` applies `deploy/production.json`: D1 migrations, the gateway Worker and its secret, the Vercel project settings/env, the production deploy), then `bun run deploy check` (diffs live state, exit 1 on drift). Manual only: no CI, no Git auto-deploy. Keep `deploy/production.json` in step with any dashboard change.
 - **Repo**: `git@github.com:0xtrou/outchoke.lol.git` (private), branch `main`
 - **Local dir**: `~/Workspace/Cabin/outdoor.lol` (folder kept the old name — filesystem only, don't rename casually)
 
@@ -15,7 +15,8 @@ Meta-leaderboard for the meme-SaaS wave: projects get listed (any root domain), 
 bun run dev            # dev on :3000 (user's preference — NOT npm run dev)
 npm run build          # production build (turbopack)
 bunx tsc --noEmit      # typecheck gate — always run before commit
-npm run deploy         # OpenNext build + wrangler deploy (Cloudflare Workers)
+bun run deploy         # gateway Worker + Vercel production deploy (manifest: deploy/production.json)
+bun run deploy check   # live state vs manifest, exit 1 on drift
 ```
 
 ### Build/dev gotcha (recurring)
@@ -28,7 +29,7 @@ If something renders wrong for no reason, do this FIRST before debugging.
 
 ## Stack
 
-Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Cloudflare D1 via the worker binding (`lib/db/d1.ts`, no SDK) · Resend HTTP API for sign-in codes (`lib/email.ts`, raw fetch, no SDK) · dayjs+relativeTime for all time deltas (`lib/time.tsx` — moment-format output; do NOT add moment.js, it's legacy/maintenance). PostHog (`posthog-js`, `components/PostHogInit.tsx`: shared solo.engineer project via the `https://solo.engineer/ingest` proxy, `app: outchoke`, identify by `sub` never email, reset on sign-out, inputs masked in replays; token from `NEXT_PUBLIC_POSTHOG_TOKEN` at build). Zero other runtime deps on the client.
+Next.js 15 App Router + Turbopack · TypeScript strict · Tailwind v4 (CSS-first tokens in `app/globals.css`, oklch) · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · klinecharts v10 · Cloudflare D1 over the gateway Worker's HTTP API (`lib/db/d1.ts`, no SDK) · Resend HTTP API for sign-in codes (`lib/email.ts`, raw fetch, no SDK) · dayjs+relativeTime for all time deltas (`lib/time.tsx` — moment-format output; do NOT add moment.js, it's legacy/maintenance). PostHog (`posthog-js`, `components/PostHogInit.tsx`: shared solo.engineer project via the `https://solo.engineer/ingest` proxy, `app: outchoke`, identify by `sub` never email, reset on sign-out, inputs masked in replays; token from `NEXT_PUBLIC_POSTHOG_TOKEN` at build). Zero other runtime deps on the client.
 
 ## Architecture principles (the WHY behind the map)
 
@@ -50,7 +51,7 @@ Cross-cutting: **realtime fan-out = the `events` table** — SSE polls `events W
 |---|---|
 | Compute factory (off-main-thread computes) | `lib/compute.ts` (pooled worker, timeouts, failover), `workers/compute.worker.ts` (host), `lib/compute-jobs.ts` (shared job registry + board fold engine + fallback impls), `hooks/useBoardEngine.ts` (burst bridge) |
 | FastQuery precache | `lib/fastquery.ts` (`cachedFetch`/`swr`/`peek`/`put`, coalesced skip-unchanged write-back), `lib/idb.ts` (IndexedDB KV, batched `setMany`) |
-| Ledger store (D1) | `lib/db/d1.ts` (binding + `all/first/run/batch`), `lib/store.ts` (typed data functions), schema + triggers in `migrations/` |
+| Ledger store (D1) | `lib/db/d1.ts` (D1 interface + HTTP client for `gateway/` + `all/first/run/batch`), `lib/store.ts` (typed data functions), schema + triggers in `migrations/` |
 | Email sign-in (OTP) | `lib/otp.ts` (pure: code gen, HMAC hash, constant-time check, expiry/attempt rules), `lib/email.ts` (Resend payload + send, fail-closed without `RESEND_API_KEY`), `lib/db/auth.ts` (storage interface: codes, accounts, daily claims — schema in `docs/schema-auth-claims.md`), `app/api/auth/email/{start,verify}`, `app/api/auth/{logout,me}`, `app/login` + `components/EmailSignIn.tsx`, `components/SignInButton.tsx`; session cookie `lib/session.ts` (HMAC, fail-closed) |
 | Choke flow: sign-in → captcha → message+confirm → 302 to victim, 30s/IP cooldown | `app/api/choke/route.ts`, `app/api/choke/verify/route.ts`, `components/ChokeModal.tsx` |
 | Pump flow + required message | `components/PumpSheet.tsx` + `MessageField.tsx` → `/api/pump` → `store.spendPower()`; free daily claim via `components/DailyClaim.tsx` → `/api/power/claim` |
@@ -86,13 +87,13 @@ Every crawlable page gets an `opengraph-image.tsx` next to its `page.tsx` — Ne
 - Chokes credit **only** through `/api/choke` with (1) a verified session cookie — HMAC-signed by `lib/session.ts`, fail-closed verify, no session = 401 even with a valid captcha proof; (2) a one-time proof from `/api/choke/verify`; (3) a non-empty message; per-IP 30s cooldown. All gates enforced server-side; the modal mirrors them for UX only.
 - **Sign-in is email OTP, server-owned**: `/api/auth/email/start` (per-IP + per-email rate limits, generic response, code stored only as HMAC, 10-min TTL) → `/api/auth/email/verify` (attempt counted before a constant-time compare, max 5 per code, single-use consume, account find-or-create by normalized email) → signed `ock_session` cookie. No third-party identity provider.
 - CSP (prod only): `worker-src 'self' blob:` is REQUIRED (Next bundles workers as blob:) — removing it blanks the feed. `connect-src 'self'` — browser never talks to the database or Resend directly. `form-action 'self' https://opensource.solo.engineer https://outchoke.vercel.app https://outchoke.solo.engineer https://outchoke.lol https://www.outchoke.lol` — choke form actions must stay RELATIVE (`/api/choke`); absolute actions to our own prod hosts are allowlisted after the preview-deploy incident.
-- Rate limits in `lib/ratelimit.ts` (one atomic D1 upsert per hit, IP hashes salted with `AUTH_SECRET`). D1 has no public endpoint: only the worker binding reaches it. Never add an API that runs caller-supplied SQL.
+- Rate limits in `lib/ratelimit.ts` (one atomic D1 upsert per hit, IP hashes salted with `AUTH_SECRET`). D1 has no public endpoint: only the `outchoke-db` gateway Worker (bearer token, constant-time compare) reaches it. Never add an API that runs caller-supplied SQL.
 
 ## Env / deploy state
 
 See **DEPLOYMENT_GUIDE.md** for the operator runbook (secrets, deploy, sign-in, daily claim, post-deploy probes). Quick state:
 
-- D1 `outchoke` (id in `deploy/production.json`), migrations applied by `npm run deploy` (`-- migrate` alone). Platform secrets generated into gitignored `.deploy/secrets.json`.
+- D1 `outchoke` (id in `deploy/production.json`), migrations applied by `bun run deploy` (`migrate` alone). Platform secrets generated into gitignored `.deploy/secrets.json`, set on Vercel (`AUTH_SECRET`, `WORKER_SECRET`, `CRON_SECRET`, `INDEXNOW_KEY`, `OUTCHOKE_DB_TOKEN`) and the gateway (`OUTCHOKE_DB_TOKEN`).
 - **Sign-in = email + 6-digit code** (2026-12-06). X login was removed entirely; the public @_solo_engineer brand links stay.
 - **No payments.** The payment processor integration and every purchase route/env var were removed 2026-12-06 (history in `docs/archive/`).
 
@@ -108,7 +109,7 @@ See **DEPLOYMENT_GUIDE.md** for the operator runbook (secrets, deploy, sign-in, 
 - **CSP `form-action` vs absolute actions**: a build that resolves the choke form target through `NEXT_PUBLIC_APP_URL` (e.g. preview deploys) violates `form-action 'self'` because the document origin differs from the post origin. Fix is BOTH: keep form actions relative AND allowlist our own prod hosts in next.config.ts (done 2026-08-26).
 - **SQLite upsert from SELECT needs `WHERE 1`**: `INSERT … SELECT … ON CONFLICT DO …` is a parse error without a WHERE clause on the SELECT.
 - **dayjs not moment**: moment.js is maintenance-mode legacy; `lib/time.tsx` wraps dayjs+relativeTime for moment-format output. `<TimeStamp>` renders the deterministic full-timestamp on SSR then swaps to the live delta after mount (`suppressHydrationWarning`) — don't "fix" that mismatch, it's intentional.
-- Schema changes = a NEW numbered file in `migrations/` (`npx wrangler d1 migrations create outchoke <name>`); never edit an applied migration.
+- Schema changes = a NEW numbered file in `migrations/` (`npx wrangler d1 migrations create outchoke <name> -c gateway/wrangler.jsonc`); never edit an applied migration.
 
 ## Conventions
 
@@ -127,5 +128,5 @@ See **DEPLOYMENT_GUIDE.md** for the operator runbook (secrets, deploy, sign-in, 
 - Light mode = FLAT & SOLID (2026-08-26): zero box/drop shadows app-wide in light — enforced by a `html:not(.dark)` kill switch at the top of `globals.css` (`box-shadow: none !important`, drop-shadow filters stripped, `pump-pulse` animation off). Depth comes from `border-2` solid borders + solid fills, never `shadow-*`/`drop-shadow-*` classes for light. Dark keeps its glows/shadows untouched.
 - Viewport scaling: today's sizes are FLOORS — charts/slide furniture grow with vh on bigger screens (`.chart-feed-h`, `.chart-details-h` in globals.css; plain CSS utilities because Tailwind v4 silently drops nested `max()/min()` arbitrary classes). Ranks rows/page scales with viewport height via `usePerPage`.
 - Rebrand happened: outdoor.lol → outchoke.lol everywhere (storage keys `outchoke-*`, UA `outchoke.lol-crawler`).
-- Commit style: conventional-ish one-liners. **Deploy after meaningful changes** with `npm run deploy` from an up-to-date `main` checkout (never from a stale worktree). NOTE: multiple agents share this working tree — re-read files before editing, commit fast, never assume your last read is current.
+- Commit style: conventional-ish one-liners. **Deploy after meaningful changes** with `bun run deploy` from an up-to-date `main` checkout (never from a stale worktree). NOTE: multiple agents share this working tree — re-read files before editing, commit fast, never assume your last read is current.
 - QA before shipping: `bunx tsc --noEmit`, then a playwright probe for anything visual; clean build (`rm -rf .next`) before deploys when dev was running.

@@ -1,5 +1,5 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { BASE_PATH } from "@/lib/base-path";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 type OgFont = {
   name: string;
@@ -10,15 +10,13 @@ type OgFont = {
 
 /** Embedded Inter (closest free match to the app's system-ui stack) so every
  *  ImageResponse renders identical type instead of satori's fallback font.
- *  Workers have no filesystem: the fonts ship as static assets
- *  (public/og-fonts, emitted under the base path: .open-next/assets/outchoke/og-fonts)
- *  and are read through the ASSETS binding. */
+ *  The fonts live in public/og-fonts and are read from disk (the Vercel
+ *  function bundle includes them: see outputFileTracingIncludes in next.config.ts). */
 export const OG_FAMILY = "Inter";
 
 let fontsPromise: Promise<OgFont[]> | null = null;
 
 async function load(): Promise<OgFont[]> {
-  const { env } = await getCloudflareContext({ async: true });
   const files = [
     ["Inter-Regular.otf", 400],
     ["Inter-Bold.otf", 700],
@@ -26,9 +24,9 @@ async function load(): Promise<OgFont[]> {
   ] as const;
   return Promise.all(
     files.map(async ([file, weight]) => {
-      const res = await env.ASSETS.fetch(new URL(`${BASE_PATH}/og-fonts/${file}`, "https://assets.local"));
-      if (!res.ok) throw new Error(`og font ${file}: ${res.status}`);
-      return { name: OG_FAMILY, data: await res.arrayBuffer(), weight, style: "normal" as const };
+      const buf = await readFile(join(process.cwd(), "public/og-fonts", file));
+      const data = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+      return { name: OG_FAMILY, data, weight, style: "normal" as const };
     })
   );
 }

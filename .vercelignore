@@ -1,0 +1,12 @@
+.deploy
+.next
+.wrangler
+.open-next
+.env*
+.temp
+gateway
+tests
+docs
+deploy
+scripts
+node_modules

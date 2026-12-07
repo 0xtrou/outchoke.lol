@@ -1,9 +1,5 @@
 import type { NextConfig } from "next";
-import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { BASE_PATH } from "./lib/base-path";
-
-// `next dev` gets the wrangler.jsonc bindings (local D1) through this.
-initOpenNextCloudflareForDev();
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -46,9 +42,13 @@ const csp =
     : [];
 
 const nextConfig: NextConfig = {
-  // Served at https://opensource.solo.engineer/outchoke (a Workers route on
-  // the shared host). Static assets land in .open-next/assets/outchoke/.
+  // Served at https://opensource.solo.engineer/outchoke (the solo-opensource
+  // Vercel project rewrites /outchoke* to this app). Static assets are under
+  // /outchoke/_next/.
   basePath: BASE_PATH,
+  // og-fonts are read with fs at request time (lib/og-font.ts); make sure the
+  // function bundles ship them.
+  outputFileTracingIncludes: { "/**": ["./public/og-fonts/**"] },
   poweredByHeader: false,
   // Enables forbidden()/unauthorized() server triggers → app/forbidden.tsx
   // + app/unauthorized.tsx boundaries. Additive; nothing else changes.

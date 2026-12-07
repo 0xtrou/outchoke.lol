@@ -18,16 +18,18 @@ TikTok-style vertical feed · TikTok-live gift effects · realtime SSE streaming
 ```bash
 npm install
 npm run db:migrate:local   # create the local D1 (.wrangler/state) from migrations/
-npm test                   # vitest: OTP, daily-claim boundary, email payload, D1 integration (real SQL)
-bun run dev                # http://localhost:3000, local D1 bound via wrangler.jsonc
-npm run preview            # production build on workerd, http://localhost:8787
+npm test                   # vitest: OTP, daily-claim boundary, email payload, D1 integration (real SQL), gateway + HTTP client
+npm run gateway:dev        # the gateway Worker on http://localhost:8787 over the local D1 (second terminal)
+bun run dev                # http://localhost:3000; needs OUTCHOKE_DB_URL=http://localhost:8787 and OUTCHOKE_DB_TOKEN (see .env.example)
 ```
 
-Storage is Cloudflare D1 (SQLite). Schema: `migrations/`; data functions: `lib/store.ts`, `lib/db/auth.ts` (sign-in + daily-claim contract in `docs/schema-auth-claims.md`). Local secrets go in `.dev.vars` (gitignored), e.g. `AUTH_SECRET=...`, `RESEND_API_KEY=...`.
+Storage is Cloudflare D1 (SQLite). Schema: `migrations/`; data functions: `lib/store.ts`, `lib/db/auth.ts` (sign-in + daily-claim contract in `docs/schema-auth-claims.md`). The app reaches D1 only through the `outchoke-db` gateway Worker (`gateway/`, `lib/db/d1.ts`). Local secrets go in `.env.local` (gitignored), e.g. `AUTH_SECRET=...`, `RESEND_API_KEY=...`.
 
 ## production setup
 
-Infrastructure as code: `deploy/production.json` declares the D1 database, the worker, its Workers routes on `opensource.solo.engineer/outchoke` (Next `basePath: "/outchoke"`), vars and secret names; `npm run deploy` (`scripts/deploy.ts`) creates missing resources, applies D1 migrations, builds, deploys and sets missing secrets. See **DEPLOYMENT_GUIDE.md**.
+The Next.js app runs on **Vercel** (project `outchoke`, region `iad1`); its D1 database stays on **Cloudflare** behind the authenticated gateway Worker `outchoke-db`. The public URL `https://opensource.solo.engineer/outchoke` is a rewrite in the solo.engineer repo (`packages/opensource/vercel.json`) to the Vercel project (Next `basePath: "/outchoke"`).
+
+Infrastructure as code: `deploy/production.json` declares the D1 id, the gateway Worker, the Vercel project (settings, domains, env names with their source, region, cron) and the rewrite that lives in the other repo. `bun run deploy` (`scripts/deploy.ts`) is idempotent: D1 migrations, gateway Worker and secret, Vercel settings and env, production deploy. `bun run deploy check` diffs live state against the manifest and exits 1 on drift. Deploys are manual (no CI, no Git auto-deploy). See **DEPLOYMENT_GUIDE.md**.
 
 ## security model
 
@@ -36,7 +38,7 @@ Infrastructure as code: `deploy/production.json` declares the D1 database, the w
 - **daily claim** — once per account per Asia/Ho_Chi_Minh day, enforced by a unique (account, day) key in storage, not by the client.
 - **rate limits** (D1-backed fixed windows on salted hashes, one atomic upsert per hit): sign-in, claim, pump, choke, submit 3/hour/IP, and more.
 - **input sanitization everywhere** — names/tags stripped to safe sets and length caps, domains normalized to the registrable root, client ids restricted to `[A-Za-z0-9_-]`.
-- **no database surface** — D1 is reachable only through the worker's binding; there is no public database endpoint or key.
+- **no database surface** — D1 has no public endpoint: only the `outchoke-db` gateway Worker holds the binding, it answers only requests with its bearer token (constant-time compare), and it accepts SQL only from the app (the app never runs caller-supplied SQL).
 - **headers** — nosniff, DENY framing, referrer policy, permissions policy, and a CSP (prod) with `connect-src 'self'` — the browser never talks to the database or the email provider directly.
 
 ## realtime architecture
@@ -58,7 +60,7 @@ Event cursors are monotonic AUTOINCREMENT ids so reconnects never miss or replay
 
 Every claim, pump and interaction lands in an **append-only receipts table** first — daily-claim grants, pump spends, choke/view/link receipts with hashed IPs. Unique indexes make every write idempotent by natural key (spend nonce, (account, claim day), captcha proof, dedupe window).
 
-Totals are served from additive **projections** (`project_stats`, `chart_buckets`) folded off the ledger by AFTER INSERT triggers in the same statement as each receipt — reads stay cheap, and the ledger remains the source of truth they fold from. `/api/worker` (Workers cron, daily) is the retention janitor.
+Totals are served from additive **projections** (`project_stats`, `chart_buckets`) folded off the ledger by AFTER INSERT triggers in the same statement as each receipt — reads stay cheap, and the ledger remains the source of truth they fold from. `/api/worker` (Vercel cron, daily, `CRON_SECRET`) is the retention janitor.
 
 `GET /api/ohlcv?project={id|system}&metric=ppc&tf={60|900|3600|86400}` is the standard OHLCV endpoint (`{timestamp,open,high,low,close,volume}`) — built from the `chart_buckets` projection, memoized briefly per instance, fail-open on errors. Live last-bar updates ride the SSE tick channel.
 
@@ -85,11 +87,11 @@ Listings are **root-domain unique**: any domain is allowed, `www.`/subdomains ar
 
 ## stack
 
-Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · Cloudflare Workers + D1 (via @opennextjs/cloudflare) · Resend HTTP API for sign-in email — zero other runtime deps.
+Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · shadcn/ui + Radix · next-themes (dark default) · sonner · lucide · Vercel + Cloudflare D1 (through the `outchoke-db` gateway Worker) · Resend HTTP API for sign-in email — zero other runtime deps.
 
 ## deploy checklist
 
-- [ ] `npm run deploy` with `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `SOLO_ENGINEER_RESEND_API_KEY` exported (DEPLOYMENT_GUIDE.md)
+- [ ] `bun run deploy` with `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VERCEL_API_KEY` and `SOLO_ENGINEER_RESEND_API_KEY` exported, then `bun run deploy check` (DEPLOYMENT_GUIDE.md)
 - [ ] `.deploy/secrets.json` copied to the password manager
 - [ ] Sign in with a real inbox, claim today's power, pump something
 

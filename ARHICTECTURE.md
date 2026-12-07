@@ -21,12 +21,12 @@ Living system map. Read this before extending anything. Pairs with `AGENTS.md` (
      SSE /api/stream        GET /api/projects         GET /api/ohlcv
            │                        │                        │
 ┌──────────▼────────────────────────▼────────────────────────▼────────────────┐
-│ CLOUDFLARE WORKER `outchoke` (Next App Router via @opennextjs/cloudflare)    │
+│ VERCEL `outchoke` (Next App Router, iad1; basePath /outchoke)                │
 │   stream: polls events by id cursor every 1.5s [400ms μ-cache,               │
 │   single-flight] · projects: 3s μ-cache + single-flight · ohlcv: 30s cache   │
-│   daily cron (worker.ts) → POST /api/worker retention janitor                │
+│   Vercel cron (vercel.json) → GET /api/worker retention janitor             │
 └──────────┬──────────────────────────────────────────────────────────────────┘
-           ▼  binding DB
+           ▼  HTTPS + bearer token → Worker `outchoke-db` (gateway/) → binding DB
 ┌──────────────────────────── CLOUDFLARE D1 `outchoke` ────────────────────────┐
 │ LEDGER receipts (append-only) ──AFTER INSERT triggers──► project_stats       │
 │   INTEGER seq = public rid      chart_buckets (4 TFs × usd|taps) · donors    │
@@ -83,7 +83,7 @@ Event writers (triggers in `migrations/0001_init.sql`): vote receipt → `vote` 
 
 ## 3. Backend shape (Cloudflare D1)
 
-Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers, `0002_prompt_deck.sql` the lore deck the pump/choke flows need). Data functions: `lib/store.ts` (ledger, board, receipts, choke), `lib/db/auth.ts` (OTP codes, accounts, daily claim), `lib/ratelimit.ts`, `lib/candlestore.ts`, `lib/messages.ts`; all go through `lib/db/d1.ts#db()` = `getCloudflareContext().env.DB`. Timestamps are INTEGER epoch ms everywhere.
+Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers, `0002_prompt_deck.sql` the lore deck the pump/choke flows need). Data functions: `lib/store.ts` (ledger, board, receipts, choke), `lib/db/auth.ts` (OTP codes, accounts, daily claim), `lib/ratelimit.ts`, `lib/candlestore.ts`, `lib/messages.ts`; all go through `lib/db/d1.ts#db()`: the HTTP client over the gateway Worker (`OUTCHOKE_DB_URL` + `OUTCHOKE_DB_TOKEN`), or a D1 binding handed in by the tests. `batch` is one request run by the gateway with `env.DB.batch`, so it stays one transaction. Timestamps are INTEGER epoch ms everywhere.
 
 ### Ledger + projections
 - `receipts` append-only; `seq INTEGER PRIMARY KEY AUTOINCREMENT` IS the public rid (`/receipts/:rid`), never reused. Kinds (CHECK): vote (spend = pump), grant (daily claim), choke, submit, view, link, pump (pump-open metric), search, visit. Key fields are real columns (`sub`, `dedupe`, `amount`, `tier`, `msg`, `name`, `uid`, `rating`, `show`, `tw_handle`, `ref`, `client`; visit UTM data in `meta` JSON).
@@ -94,7 +94,7 @@ Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers
 #### Donor read-model
 `donors` (donor_key PK, display, total_cents, votes, last_tier, last_ts) is folded by the vote trigger. Donor key = the pump's `uid` (anon#xxxxxx, anonymous pumps) or its opted-in `@handle` (`name`). Display only moves forward to an opted-in name. `donorBoard` reads `donors`; `donorPage`/`donorReceipts`/`projectDonors` match receipts with the same key rule (`uid`, else `name` when it is an @handle) — keep the trigger and these queries in sync or the same human splits into two rows.
 
-- Retention janitor: Workers cron daily 03:00 UTC → `POST /api/worker` (Bearer WORKER_SECRET): events >24h, expired challenges/proofs/cooldowns/rate limits, viewers >10min, consent_log >180d, sign-in codes expired >1d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever.
+- Retention janitor: Vercel cron daily 03:00 UTC → `GET /api/worker` (Bearer CRON_SECRET; `POST` with CRON_SECRET or WORKER_SECRET): events >24h, expired challenges/proofs/cooldowns/rate limits, viewers >10min, consent_log >180d, sign-in codes expired >1d, soft receipt kinds (view/link/search/visit) >90d; money kinds forever.
 - Idempotency = unique indexes: `(kind, dedupe)` for every kind but grant (spend nonce, choke proof, view/search/visit window key, one submit per project), `(sub, dedupe)` for grants — daily claim id `daily:<YYYY-MM-DD>` in Asia/Ho_Chi_Minh = once per account per day.
 
 ### Money + choke ingestion gates (order matters, fail-closed)
@@ -120,7 +120,7 @@ Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers
 | logo/avatar success/fallback | 24h CDN / 300s fallback |
 | sitemaps/RSS/indexnow key | s-maxage 600–3600 ranges |
 | OG image routes | force-dynamic (D1 is per-request only); fail-open glyph card |
-| pages | force-dynamic: D1 is not reachable during `next build`, and no incremental cache is configured, so every DB-reading page renders on request |
+| pages | force-dynamic: the database is not reachable during `next build`, so every DB-reading page renders on request |
 
 ## 4. Extension playbook
 
@@ -145,8 +145,9 @@ Schema: `migrations/` (wrangler D1 migrations; `0001_init.sql` schema + triggers
 ## 5. Production state
 
 - Cloudflare D1 `outchoke` (id in `deploy/production.json`), migrations tracked by wrangler in `d1_migrations`.
-- Worker `outchoke`, Workers route `opensource.solo.engineer/outchoke*` (Next basePath `/outchoke`), also `outchoke.<account>.workers.dev`. Deployed by `npm run deploy` (scripts/deploy.ts), see DEPLOYMENT_GUIDE.md.
-- History (Supabase Postgres ledger, pg_cron folds, LISTEN/NOTIFY push bus, Vercel) ended 2026-12-06; nothing was migrated — the D1 board started empty.
+- Vercel project `outchoke` (Next basePath `/outchoke`, region `iad1`, next to the D1 primary in ENAM), reached through the solo.engineer rewrite `opensource.solo.engineer/outchoke*` -> `outchoke.vercel.app`. Gateway Worker `outchoke-db` on workers.dev (D1 binding `DB`, secret `OUTCHOKE_DB_TOKEN`). Deployed by `bun run deploy` (scripts/deploy.ts), checked by `bun run deploy check`; see DEPLOYMENT_GUIDE.md.
+- Moved from Cloudflare Workers (OpenNext) to Vercel on 2026-12-07; the Worker `outchoke` and its route were deleted, D1 stayed.
+- History (Supabase Postgres ledger, pg_cron folds, LISTEN/NOTIFY push bus, the first Vercel setup) ended 2026-12-06; nothing was migrated — the D1 board started empty.
 
 ## 6. Known hazards (do not re-trip)
 
