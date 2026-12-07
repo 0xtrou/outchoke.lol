@@ -83,6 +83,13 @@ const nextConfig: NextConfig = {
         headers: [...securityHeaders, ...csp],
       },
       {
+        // The basePath root itself (/outchoke) is not matched by the pattern
+        // above, which Next prefixes with "/outchoke/".
+        source: "/outchoke",
+        basePath: false,
+        headers: [...securityHeaders, ...csp],
+      },
+      {
         // Embed widgets are framable by design — cross-origin iframes are
         // the whole point of /embed/*. X-Frame-Options DENY (even same-origin)
         // and frame-ancestors 'none' would make every embed blank.

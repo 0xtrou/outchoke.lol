@@ -26,7 +26,8 @@
         "installCommand": null,
         "outputDirectory": null,
         "rootDirectory": null,
-        "serverlessFunctionRegion": "iad1"
+        "serverlessFunctionRegion": "iad1",
+        "autoAssignCustomDomains": true
       },
       "regions": ["iad1"],
       "domains": ["outchoke.vercel.app"],
